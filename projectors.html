@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projectors · Quantum Wiki</title>
+<meta name="description" content="What a projector does to a quantum state, what its rank means, and how projectors describe measurement. Explained in plain words.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/projector-sim.js"></script>
+</head>
+<body data-page="projectors">
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span>›</span><span>Topics</span><span>›</span><span>Projectors</span></nav>
+<div class="eyebrow">Topic 1 · Linear algebra for quantum physics</div>
+<h1>Projectors</h1>
+<p class="lead">A projector keeps one part of a quantum state and throws the rest away. This page shows what that means, how the <em>rank</em> measures the size of the part that is kept, and how projectors describe measurements.</p>
+<div class="meta"><span>Level: beginner</span><span>About 10 minutes</span><span>Has an interactive demo</span></div>
+
+<!-- ============ 1. What is a projector ============ -->
+<section class="intro">
+  <div>
+    <h2 id="what">What is a projector?</h2>
+    <p>Shine a light straight down on a stick. Its shadow on the floor is the <em>projection</em> of the stick onto the floor.</p>
+    <p>A projector \(P\) does the same thing to a quantum state. It keeps the part of the state that lies in a chosen <a href="glossary.html#subspace">subspace</a> (a line, a plane, or a bigger flat space) and removes everything else.</p>
+  </div>
+  <div class="math-card">
+    <div class="eyebrow">The two rules</div>
+    \[P^\dagger = P\]
+    \[P^2 = P\]
+    <p class="subnote">Eigenvalues can only be 0 or 1</p>
+  </div>
+</section>
+
+<h3>What the two rules mean</h3>
+<ul>
+  <li>\(P^\dagger = P\): the projector equals its own conjugate transpose. We call this <a href="glossary.html#hermitian">Hermitian</a>. It makes sure the projector can describe something we can actually measure.</li>
+  <li>\(P^2 = P\): using it twice is the same as using it once. Once the shadow is on the floor, projecting it onto the floor again changes nothing.</li>
+</ul>
+<div class="plain"><p><strong>In short.</strong> Every direction is either fully kept (eigenvalue 1) or fully removed (eigenvalue 0). Nothing is kept “halfway”.</p></div>
+
+<!-- ============ 2. Rank ============ -->
+<section class="section">
+  <h2 id="rank">Rank: how much does it keep?</h2>
+  <p>The <strong>rank</strong> of a projector is the number of independent directions it keeps. Pick states \(|\varphi_1\rangle, \dots, |\varphi_r\rangle\) that have length 1, are at right angles to each other, and together span the kept subspace. Then</p>
+  <div class="eq">\[ P = \sum_{j=1}^{r} |\varphi_j\rangle\langle\varphi_j|, \qquad \operatorname{rank}(P) = \operatorname{Tr}(P) = r. \]</div>
+  <p>So you can read the rank straight from the <a href="glossary.html#trace">trace</a> (the sum of the diagonal entries).</p>
+
+  <h3>A picture in 3D</h3>
+  <p>Take an arrow in ordinary 3D space. A rank-1 projector keeps its shadow on a line. Rank 2 keeps its shadow on a plane. Rank 3 keeps the whole arrow.</p>
+  <div class="rank-grid">
+    <article class="rank-card"><div class="rank-num">Rank 1</div><h3>A line</h3><p class="caption">One direction is kept</p><svg class="diagram" viewBox="0 0 180 155" role="img" aria-label="An arrow projected onto a line"><path class="axis" d="M21 114 H164 M69 134 V15 M31 140 L134 32"/><path class="proj" d="M20 114 H164"/><circle cx="69" cy="114" r="3" fill="currentColor"/><path class="original" d="M69 114 L128 36 M120 41 L128 36 L127 46"/><path class="drop" d="M128 36 V114"/><path class="proj" d="M69 114 H128 M121 109 L128 114 L121 119"/><circle cx="128" cy="114" r="3.2" fill="var(--diagram)"/><text class="label" x="133" y="35">ψ</text><text x="112" y="135">Pψ</text><text x="12" y="149">1D subspace</text></svg></article>
+    <article class="rank-card"><div class="rank-num">Rank 2</div><h3>A plane</h3><p class="caption">Two directions are kept</p><svg class="diagram" viewBox="0 0 180 155" role="img" aria-label="An arrow projected onto a plane"><path class="axis" d="M74 141 V12 M10 112 H174 M20 147 L160 41"/><path class="surface" d="M10 112 L103 112 L169 62 L76 62 Z"/><circle cx="74" cy="103" r="3" fill="currentColor"/><path class="original" d="M74 103 L133 26 M125 31 L133 26 L132 36"/><path class="drop" d="M133 26 V82"/><path class="proj" d="M74 103 L133 82 M123 81 L133 82 L126 88"/><circle cx="133" cy="82" r="3.2" fill="var(--diagram)"/><text class="label" x="139" y="25">ψ</text><text x="137" y="95">Pψ</text><text x="12" y="149">2D subspace</text></svg></article>
+    <article class="rank-card"><div class="rank-num">Rank 3</div><h3>All of 3D space</h3><p class="caption">All three directions are kept</p><svg class="diagram" viewBox="0 0 180 155" role="img" aria-label="An arrow left unchanged by a projector onto all of 3D space"><path class="surface" d="M26 56 L108 56 L108 131 L26 131 Z M26 56 L73 21 L155 21 L108 56 Z M108 56 L155 21 L155 96 L108 131 Z"/><path class="drop" d="M73 21 V96 H155 M73 96 L26 131"/><circle cx="64" cy="110" r="3" fill="currentColor"/><path class="proj" d="M64 110 L128 40 M119 44 L128 40 L127 50"/><text class="label" x="131" y="38">ψ</text><text x="119" y="53">= Pψ</text><text x="12" y="149">3D subspace</text></svg></article>
+  </div>
+  <div class="legend"><span><i class="swatch"></i> Original arrow</span><span><i class="swatch projected"></i> Kept part / subspace</span><span><i class="swatch drop"></i> Removed part</span></div>
+  <div class="plain warn"><p><strong>Note.</strong> These pictures use ordinary space to build a feeling for the idea. Real quantum states use complex numbers, and the rank counts complex dimensions. A rank-3 projector keeps <em>everything</em> only when the whole space has 3 dimensions.</p></div>
+</section>
+
+<!-- ============ 3. Four-level example ============ -->
+<section class="section">
+  <h2 id="example">Example: four basis states</h2>
+  <p>Take a system with four basis states \(|0\rangle, |1\rangle, |2\rangle, |3\rangle\). Each projector below keeps one more basis state than the one before. In the small matrices, the highlighted 1s show which directions are kept.</p>
+  <div class="examples">
+    <div class="example"><div class="example-rank">Rank<b>1</b></div><div><div class="example-title">\(P_1 = |0\rangle\langle 0|\)</div><p>Keeps only \(|0\rangle\). If this outcome happens, the system ends up in \(|0\rangle\).</p></div><div class="matrix" data-rank="1" aria-label="Diagonal matrix 1, 0, 0, 0"></div></div>
+    <div class="example"><div class="example-rank">Rank<b>2</b></div><div><div class="example-title">\(P_2 = |0\rangle\langle 0| + |1\rangle\langle 1|\)</div><p>Keeps a 2D subspace. The outcome does not tell you whether the system is in \(|0\rangle\), in \(|1\rangle\), or in a superposition of both.</p></div><div class="matrix" data-rank="2" aria-label="Diagonal matrix 1, 1, 0, 0"></div></div>
+    <div class="example"><div class="example-rank">Rank<b>3</b></div><div><div class="example-title">\(P_3 = |0\rangle\langle 0| + |1\rangle\langle 1| + |2\rangle\langle 2|\)</div><p>Keeps three directions. The outcome still cannot tell those three apart.</p></div><div class="matrix" data-rank="3" aria-label="Diagonal matrix 1, 1, 1, 0"></div></div>
+    <div class="example"><div class="example-rank">Rank<b>4</b></div><div><div class="example-title">\(P_4 = I\)</div><p>Keeps everything. This outcome always happens, tells you nothing new, and leaves the state as it was.</p></div><div class="matrix" data-rank="4" aria-label="The 4 by 4 identity matrix"></div></div>
+  </div>
+</section>
+
+<!-- ============ 4. Measurement ============ -->
+<section class="section">
+  <h2 id="measurement">Projectors in a measurement</h2>
+  <p>In a projective measurement, every possible outcome has its own projector. Let the state be \(|\psi\rangle\), normalised so that all its probabilities add up to 1.</p>
+
+  <h3>1. The chance of an outcome</h3>
+  <p>The probability of the outcome that belongs to \(P\) is the squared length of the kept part. This is the <a href="glossary.html#born-rule">Born rule</a>:</p>
+  <div class="eq">\[ p = \langle\psi|P|\psi\rangle = \bigl\|\,P|\psi\rangle\,\bigr\|^2 \]</div>
+
+  <h3>2. The state after the outcome</h3>
+  <p>If this outcome happens (so \(p > 0\)), the new state is the kept part, stretched back to length 1:</p>
+  <div class="eq">\[ |\psi'\rangle = \frac{P|\psi\rangle}{\sqrt{p}} \]</div>
+
+  <h3>3. A worked example</h3>
+  <p>Let \(|\psi\rangle = \alpha|0\rangle + \beta|1\rangle + \gamma|2\rangle + \delta|3\rangle\) and use the rank-2 projector \(P_2\) from above:</p>
+  <div class="eq">\[ \begin{aligned} P_2|\psi\rangle &= \alpha|0\rangle + \beta|1\rangle \\[4pt] p &= |\alpha|^2 + |\beta|^2 \\[4pt] |\psi'\rangle &= \frac{\alpha|0\rangle + \beta|1\rangle}{\sqrt{|\alpha|^2 + |\beta|^2}} \end{aligned} \]</div>
+  <p>The parts along \(|2\rangle\) and \(|3\rangle\) are gone. The two kept parts keep their relative size and phase, so a superposition of \(|0\rangle\) and \(|1\rangle\) stays a superposition.</p>
+</section>
+
+<!-- ============ 5. Interactive ============ -->
+<section class="section">
+  <h2 id="try">Try it: a four-level projector</h2>
+  <p>Pick a rank, then move the sliders to set how likely each basis state is at the start. You will see the chance of the outcome and the state that is left afterwards.</p>
+  <div class="widget">
+    <div class="widget-head"><h3>Four-level state</h3><span>Interactive · uses the projectors \(P_1\) to \(P_4\) above</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Rank of the projector</p>
+        <div class="seg" id="rank-buttons" role="group" aria-label="Rank of the projector">
+          <button type="button" data-rank="1" aria-pressed="false">1</button><button type="button" data-rank="2" aria-pressed="true">2</button><button type="button" data-rank="3" aria-pressed="false">3</button><button type="button" data-rank="4" aria-pressed="false">4</button>
+        </div>
+        <p class="control-label">Starting weights (rescaled to add up to 100%)</p>
+        <div id="sliders"></div>
+        <button type="button" id="reset" class="linkbtn">Reset</button>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Chance of this outcome</div>
+        <div class="big-number" id="prob">50.0%</div>
+        <div class="bar-bg"><div class="bar-fill" id="prob-bar"></div></div>
+        <div class="out-label">State after the outcome (probabilities)</div>
+        <div id="post-state"></div>
+        <p class="widget-note" id="sim-note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. Meaning ============ -->
+<section class="section">
+  <h2 id="meaning">What the rank tells you</h2>
+  <p>A bigger rank keeps more directions. But <strong>keeping more does not mean telling more apart</strong>: every state inside the kept subspace gives the same outcome.</p>
+  <div class="chain"><span>Bigger rank</span><span class="arrow">→</span><span>Bigger kept subspace</span><span class="arrow">→</span><span>Less specific outcome</span></div>
+  <div class="plain"><p><strong>Key idea.</strong> If one kept subspace sits inside another, the projector with the larger rank gives a rougher answer. After the outcome, more possible states are still left over.</p></div>
+  <dl class="definition-list">
+    <dt>Rank is not the number of outcomes</dt><dd>The rank is the size of one kept subspace. A rank-2 projector can be just one of the two outcomes of a yes/no measurement.</dd>
+    <dt>Several states, one outcome</dt><dd>When you measure a quantity, all states with the same value share one projector (this is called <a href="glossary.html#degeneracy">degeneracy</a>). Its rank is how many such directions there are, and the measurement cannot tell them apart.</dd>
+    <dt>Before vs. after</dt><dd>A rank-1 outcome fixes the state <em>after</em> the measurement (up to a phase). It does not tell you what the unknown state was <em>before</em>.</dd>
+    <dt>“Less specific”</dt><dd>This is about the subspace that one outcome picks out. It is not a general rule about how much information every measurement can give.</dd>
+  </dl>
+</section>
+
+<!-- ============ 7. Reading ============ -->
+<section class="section">
+  <h2 id="reading">Further reading</h2>
+  <ol class="references">
+    <li>M. A. Nielsen and I. L. Chuang, <em>Quantum Computation and Quantum Information</em>, 10th anniversary edition, Cambridge University Press (2010), Chapter 2.</li>
+    <li>J. Watrous, <a href="https://cs.uwaterloo.ca/~watrous/TQI/" target="_blank" rel="noopener"><em>The Theory of Quantum Information</em></a>, Cambridge University Press (2018), Chapter 1.</li>
+  </ol>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages">
+  <a href="index.html"><small>← Back</small>Home</a>
+  <a class="next" href="qubit-projectors.html"><small>Next →</small>Qubit projectors and the Bloch sphere</a>
+</nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qubit Projectors · Quantum Wiki</title>
+<meta name="description" content="Why every rank-one qubit projector can be written as (I + r·σ)/2 with r a unit vector on the Bloch sphere. A step-by-step derivation in plain words.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/qubit-builder.js"></script>
+</head>
+<body data-page="qubit-projectors">
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span>›</span><span>Topics</span><span>›</span><span>Qubit projectors</span></nav>
+<div class="eyebrow">Topic 2 · Qubits</div>
+<h1>Qubit Projectors and the Bloch Sphere</h1>
+<p class="lead">For a single qubit, every rank-one projector has the same simple form. It is fixed by one arrow of length 1, which points to a spot on the Bloch sphere. Here is why, in four short steps.</p>
+<div class="meta"><span>Level: beginner to intermediate</span><span>About 10 minutes</span><span>Builds on <a href="projectors.html">Projectors</a></span></div>
+
+<!-- ============ Goal ============ -->
+<section>
+  <h2 id="goal">What we want to show</h2>
+  <p>Let \(\Pi_i\) be a rank-one projector on a qubit. For example, it could be the projector for outcome \(i\) of a measurement. We will show that it can always be written as</p>
+  <div class="result">
+    <span class="eq-label">The result</span>
+    \[ \Pi_i = \frac{I + \mathbf r_i\cdot\boldsymbol\sigma}{2}, \qquad \mathbf r_i \in \mathbb R^3, \quad |\mathbf r_i| = 1. \]
+  </div>
+  <p>Here \(\mathbf r_i\) is an ordinary 3D arrow of length 1, and \(\boldsymbol\sigma = (\sigma_x, \sigma_y, \sigma_z)\) is the list of the three Pauli matrices.</p>
+  <div class="plain"><div>
+    <p><strong>The plan.</strong></p>
+    <ol style="margin:6px 0 0">
+      <li>Write \(\Pi_i\) using the Pauli matrices.</li>
+      <li>Use “rank one” to find the number in front of \(I\).</li>
+      <li>Use “projector” to find the length of the arrow.</li>
+      <li>Draw the picture.</li>
+    </ol>
+  </div></div>
+</section>
+
+<!-- ============ Tools ============ -->
+<section class="section">
+  <h2 id="tools">Tools: the Pauli matrices</h2>
+  <p>We need four \(2\times 2\) matrices: the identity \(I\) and the three <a href="glossary.html#pauli">Pauli matrices</a>.</p>
+  <div class="eq">\[ I = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}, \quad \sigma_x = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \quad \sigma_y = \begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}, \quad \sigma_z = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix} \]</div>
+  <h3>Three facts we will use</h3>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Fact</th><th>In symbols</th><th>Used in</th></tr></thead>
+    <tbody>
+      <tr><td>The trace (sum of the diagonal) of \(I\) is 2. Each Pauli matrix has trace 0.</td><td>\(\operatorname{Tr}(I) = 2,\quad \operatorname{Tr}(\sigma_j) = 0\)</td><td>Step 2</td></tr>
+      <tr><td>Each Pauli matrix squared gives \(I\).</td><td>\(\sigma_x^2 = \sigma_y^2 = \sigma_z^2 = I\)</td><td>Step 3</td></tr>
+      <tr><td>Swapping two different Pauli matrices flips the sign.</td><td>\(\sigma_j\sigma_k = -\sigma_k\sigma_j \;\;(j \neq k)\)</td><td>Step 3</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ Step 1 ============ -->
+<section class="section">
+  <h2 id="step1" data-toc="Step 1 · Pauli basis"><span class="step-num">1</span>Write Π in the Pauli basis</h2>
+  <p>Any Hermitian \(2\times 2\) matrix can be written as a mix of \(I, \sigma_x, \sigma_y, \sigma_z\) with <em>real</em> numbers in front. A projector is Hermitian, so</p>
+  <div class="eq">\[ \Pi_i = \alpha\, I + r_x'\,\sigma_x + r_y'\,\sigma_y + r_z'\,\sigma_z, \qquad \alpha,\ r_x',\ r_y',\ r_z' \in \mathbb R. \]</div>
+  <div class="plain"><p><strong>Why this works.</strong> The set \(\{I, \sigma_x, \sigma_y, \sigma_z\}\) is a <a href="glossary.html#basis">basis</a> for Hermitian \(2\times 2\) matrices. Just as every 3D arrow is a mix of the \(x\), \(y\) and \(z\) directions, every Hermitian \(2\times 2\) matrix is a mix of these four matrices.</p></div>
+  <details class="more"><summary>Check it yourself with a general matrix</summary><div>
+    <p>A general Hermitian \(2\times 2\) matrix looks like the one below, with \(a, b, c, d\) real. It splits into the four pieces like this:</p>
+    \[ \begin{pmatrix} a & b - ic \\ b + ic & d \end{pmatrix} = \frac{a+d}{2}\, I + b\,\sigma_x + c\,\sigma_y + \frac{a-d}{2}\,\sigma_z . \]
+    <p>All four numbers in front are real, as promised.</p>
+  </div></details>
+</section>
+
+<!-- ============ Step 2 ============ -->
+<section class="section">
+  <h2 id="step2" data-toc="Step 2 · Rank one"><span class="step-num">2</span>Use the rank-one condition</h2>
+  <p>A rank-one projector on a qubit keeps exactly one direction. So its eigenvalues are \(1\) (kept) and \(0\) (removed). The trace is the sum of the eigenvalues, so</p>
+  <div class="eq">\[ \operatorname{Tr}(\Pi_i) = 1 + 0 = 1. \]</div>
+  <p>Now take the trace of the expression from Step 1. Since</p>
+  <div class="eq">\[ \operatorname{Tr}(I) = 2, \qquad \operatorname{Tr}(\sigma_j) = 0, \]</div>
+  <p>only the \(I\) term is left:</p>
+  <div class="eq">\[ \operatorname{Tr}(\Pi_i) = 2\alpha = 1 \quad\Longrightarrow\quad \alpha = \frac{1}{2}. \]</div>
+  <p>To tidy up, collect the other three numbers into one arrow, scaled by 2:</p>
+  <div class="eq">\[ \mathbf r_i = 2\,(r_x',\ r_y',\ r_z') = (r_{i,x},\ r_{i,y},\ r_{i,z}). \]</div>
+  <p>Now the projector reads</p>
+  <div class="result">
+    <span class="eq-label">After Step 2</span>
+    \[ \Pi_i = \frac{I + \mathbf r_i\cdot\boldsymbol\sigma}{2}, \qquad \text{where} \quad \mathbf r_i\cdot\boldsymbol\sigma = r_{i,x}\,\sigma_x + r_{i,y}\,\sigma_y + r_{i,z}\,\sigma_z. \]
+  </div>
+  <p class="smalltext">The dot “·” works just like the dot product of two 3D vectors: multiply the matching parts, then add them up.</p>
+</section>
+
+<!-- ============ Step 3 ============ -->
+<section class="section">
+  <h2 id="step3" data-toc="Step 3 · Projector"><span class="step-num">3</span>Use the projector condition</h2>
+  <p>A projector does not change when you apply it twice:</p>
+  <div class="eq">\[ \Pi_i^2 = \Pi_i . \]</div>
+  <p>Square the form from Step 2. Because \(I\) commutes with every matrix, the bracket expands just like \((a+b)^2 = a^2 + 2ab + b^2\):</p>
+  <div class="eq">\[ \begin{aligned} \Pi_i^2 &= \frac{1}{4}\bigl(I + \mathbf r_i\cdot\boldsymbol\sigma\bigr)^2 \\[6pt] &= \frac{1}{4}\Bigl(I + 2\,\mathbf r_i\cdot\boldsymbol\sigma + (\mathbf r_i\cdot\boldsymbol\sigma)^2\Bigr) \\[6pt] &= \frac{1}{4}\Bigl(I + 2\,\mathbf r_i\cdot\boldsymbol\sigma + |\mathbf r_i|^2\, I\Bigr). \end{aligned} \]</div>
+  <p>In the last line we used the <strong>Pauli identity</strong>:</p>
+  <div class="eq">\[ (\mathbf r_i\cdot\boldsymbol\sigma)^2 = |\mathbf r_i|^2\, I, \qquad \text{with} \quad |\mathbf r_i|^2 = r_{i,x}^2 + r_{i,y}^2 + r_{i,z}^2 . \]</div>
+  <details class="more"><summary>Why is the Pauli identity true?</summary><div>
+    <p>Multiply out the square. You get two kinds of terms:</p>
+    <ul>
+      <li><strong>The same matrix twice</strong>, like \(r_x^2\,\sigma_x^2\). Since every \(\sigma_j^2 = I\), these add up to \((r_x^2 + r_y^2 + r_z^2)\,I\).</li>
+      <li><strong>Two different matrices</strong>, like \(r_x r_y\,(\sigma_x\sigma_y + \sigma_y\sigma_x)\). Swapping flips the sign, so each such pair adds up to zero.</li>
+    </ul>
+    \[ (\mathbf r\cdot\boldsymbol\sigma)^2 = \underbrace{\sum_{j} r_j^2\,\sigma_j^2}_{=\;|\mathbf r|^2 I} \;+\; \underbrace{\sum_{j<k} r_j r_k\,\bigl(\sigma_j\sigma_k + \sigma_k\sigma_j\bigr)}_{=\;0} \;=\; |\mathbf r|^2\, I . \]
+  </div></details>
+  <p>Now put \(\Pi_i^2\) and \(\Pi_i\) side by side, both with \(\tfrac14\) in front:</p>
+  <div class="eq">\[ \underbrace{\frac{1}{4}\Bigl(\bigl(1 + |\mathbf r_i|^2\bigr)\, I + 2\,\mathbf r_i\cdot\boldsymbol\sigma\Bigr)}_{\Pi_i^2} \;=\; \underbrace{\frac{1}{4}\Bigl(2\, I + 2\,\mathbf r_i\cdot\boldsymbol\sigma\Bigr)}_{\Pi_i} \]</div>
+  <p>The \(\boldsymbol\sigma\) parts already match. The \(I\) parts must match too:</p>
+  <div class="eq">\[ 1 + |\mathbf r_i|^2 = 2 \quad\Longrightarrow\quad |\mathbf r_i|^2 = 1 . \]</div>
+  <div class="result">
+    <span class="eq-label">After Step 3</span>
+    \[ |\mathbf r_i| = 1 \]
+    <p class="smalltext" style="margin:4px 0 0">A length can never be negative, so the only answer is 1. The arrow \(\mathbf r_i\) is a <strong>unit vector</strong>.</p>
+  </div>
+</section>
+
+<!-- ============ Step 4 ============ -->
+<section class="section">
+  <h2 id="step4" data-toc="Step 4 · The picture"><span class="step-num">4</span>The picture: points on the Bloch sphere</h2>
+  <p>Every 3D arrow of length 1 ends on the surface of a ball of radius 1. For qubits, this ball is called the <a href="glossary.html#bloch-sphere">Bloch sphere</a>.</p>
+  <div class="plain"><p><strong>Main idea.</strong> Each rank-one qubit projector matches exactly one point on the surface of the Bloch sphere, and each point on the surface gives exactly one projector.</p></div>
+
+  <h3>Examples</h3>
+  <p>Here \(|\pm\rangle = \tfrac{1}{\sqrt 2}\bigl(|0\rangle \pm |1\rangle\bigr)\) and \(|{+i}\rangle = \tfrac{1}{\sqrt 2}\bigl(|0\rangle + i|1\rangle\bigr)\).</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Projector</th><th>Pauli form</th><th>As a matrix</th><th>Bloch vector \(\mathbf r\)</th></tr></thead>
+    <tbody>
+      <tr><td>\(|0\rangle\langle 0|\)</td><td>\(\dfrac{I + \sigma_z}{2}\)</td><td>\(\begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}\)</td><td>\((0, 0, 1)\)<br><span class="smalltext">north pole</span></td></tr>
+      <tr><td>\(|1\rangle\langle 1|\)</td><td>\(\dfrac{I - \sigma_z}{2}\)</td><td>\(\begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix}\)</td><td>\((0, 0, -1)\)<br><span class="smalltext">south pole</span></td></tr>
+      <tr><td>\(|{+}\rangle\langle{+}|\)</td><td>\(\dfrac{I + \sigma_x}{2}\)</td><td>\(\dfrac12\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}\)</td><td>\((1, 0, 0)\)<br><span class="smalltext">equator, \(+x\)</span></td></tr>
+      <tr><td>\(|{-}\rangle\langle{-}|\)</td><td>\(\dfrac{I - \sigma_x}{2}\)</td><td>\(\dfrac12\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}\)</td><td>\((-1, 0, 0)\)<br><span class="smalltext">equator, \(-x\)</span></td></tr>
+      <tr><td>\(|{+i}\rangle\langle{+i}|\)</td><td>\(\dfrac{I + \sigma_y}{2}\)</td><td>\(\dfrac12\begin{pmatrix} 1 & -i \\ i & 1 \end{pmatrix}\)</td><td>\((0, 1, 0)\)<br><span class="smalltext">equator, \(+y\)</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Any qubit state</h3>
+  <p>Every qubit state can be described by two angles: \(\theta\) (how far down from the north pole) and \(\varphi\) (how far around the equator).</p>
+  <div class="eq">
+    \[ |\psi\rangle = \cos\frac{\theta}{2}\,|0\rangle + e^{i\varphi}\sin\frac{\theta}{2}\,|1\rangle \]
+    \[ \mathbf r = \bigl(\sin\theta\cos\varphi,\ \ \sin\theta\sin\varphi,\ \ \cos\theta\bigr) \]
+    \[ |\psi\rangle\langle\psi| = \frac{I + \mathbf r\cdot\boldsymbol\sigma}{2} = \frac{1}{2}\begin{pmatrix} 1 + r_z & r_x - i\,r_y \\ r_x + i\,r_y & 1 - r_z \end{pmatrix} \]
+  </div>
+  <p>Play with this in the <a href="bloch-sphere-game.html">Bloch Sphere Explorer</a>. The arrow you move there is exactly \(\mathbf r\).</p>
+
+  <h3>Projectors are pure states</h3>
+  <p>A rank-one projector can always be written as \(\Pi = |\psi\rangle\langle\psi|\) for some state \(|\psi\rangle\). That is exactly the <a href="glossary.html#density-matrix">density matrix</a> \(\rho = |\psi\rangle\langle\psi|\) of a <strong>pure state</strong>, which is a state we know completely.</p>
+  <div class="plain"><p><strong>In short.</strong> Any rank-one qubit projector is also a pure qubit density matrix. The same formula and the same unit arrow describe both.</p></div>
+  <p>States with some randomness in them (<strong>mixed states</strong>) also have the form \(\tfrac12(I + \mathbf r\cdot\boldsymbol\sigma)\), but with a shorter arrow, \(|\mathbf r| &lt; 1\). They sit <em>inside</em> the ball, and they are not projectors. You can see this in the builder below.</p>
+
+  <h3>Opposite points make a measurement</h3>
+  <p>The projectors for \(\mathbf r\) and for the opposite arrow \(-\mathbf r\) add up to the identity:</p>
+  <div class="eq">\[ \frac{I + \mathbf r\cdot\boldsymbol\sigma}{2} + \frac{I - \mathbf r\cdot\boldsymbol\sigma}{2} = I . \]</div>
+  <p>So two opposite points form a complete yes/no measurement. The north and south poles, \(|0\rangle\) and \(|1\rangle\), give the usual measurement along \(z\). If the qubit's own Bloch vector is \(\mathbf s\), the chance of getting the outcome \(\mathbf r\) is</p>
+  <div class="eq">\[ p = \operatorname{Tr}(\rho\, \Pi) = \frac{1 + \mathbf r\cdot\mathbf s}{2}. \]</div>
+  <p>This is 1 when the two arrows point the same way, 0 when they point in opposite directions, and \(\tfrac12\) when they are at right angles.</p>
+</section>
+
+<!-- ============ Builder ============ -->
+<section class="section">
+  <h2 id="builder">Try it: build a qubit projector</h2>
+  <p>Choose a direction with the two angles, and set the length of the arrow. The tool builds \(\tfrac12(I + \mathbf r\cdot\boldsymbol\sigma)\) and checks the rules. Shrink the length below 1 and watch the projector rule \(\Pi^2 = \Pi\) break.</p>
+  <div class="widget">
+    <div class="widget-head"><h3>Projector builder</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="b-theta">θ</label><input type="range" id="b-theta" min="0" max="180" step="1" value="60"><output id="b-theta-out" for="b-theta">60°</output></div>
+        <div class="slider-row"><label for="b-phi">φ</label><input type="range" id="b-phi" min="0" max="360" step="1" value="45"><output id="b-phi-out" for="b-phi">45°</output></div>
+        <div class="slider-row"><label for="b-len">|r|</label><input type="range" id="b-len" min="0" max="100" step="1" value="100"><output id="b-len-out" for="b-len">1.00</output></div>
+        <p class="control-label" style="margin-top:12px">Quick picks</p>
+        <div class="seg" id="b-presets">
+          <button type="button" data-t="0" data-p="0">|0⟩</button><button type="button" data-t="180" data-p="0">|1⟩</button><button type="button" data-t="90" data-p="0">|+⟩</button><button type="button" data-t="90" data-p="180">|−⟩</button><button type="button" data-t="90" data-p="90">|+i⟩</button>
+        </div>
+        <svg class="bloch-mini" id="b-sphere" viewBox="-130 -125 260 250" role="img" aria-label="Sketch of the Bloch sphere with the current arrow"></svg>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Bloch vector</div>
+        <div id="b-vec" style="overflow-x:auto"></div>
+        <div class="out-label" style="margin-top:10px">The matrix \(\Pi = \tfrac12(I + \mathbf r\cdot\boldsymbol\sigma)\)</div>
+        <div id="b-matrix" style="overflow-x:auto"></div>
+        <div class="checks">
+          <div class="check"><span>Trace = 1 (rank-one rule)</span><b id="c-trace"></b></div>
+          <div class="check"><span>Eigenvalues</span><b id="c-eig"></b></div>
+          <div class="check"><span>\(\Pi^2 = \Pi\) (projector rule)</span><b id="c-proj"></b></div>
+        </div>
+        <p class="widget-note" id="b-msg"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Summary ============ -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <div class="result">
+    <span class="eq-label">Bloch form of a rank-one qubit projector</span>
+    \[ \Pi_i = \frac{I + \mathbf r_i\cdot\boldsymbol\sigma}{2}, \qquad \mathbf r_i \in \mathbb R^3, \quad |\mathbf r_i| = 1. \]
+  </div>
+  <ol>
+    <li><strong>Pauli basis.</strong> \(\{I, \sigma_x, \sigma_y, \sigma_z\}\) is a basis, so \(\Pi_i = \alpha I + r_x'\sigma_x + r_y'\sigma_y + r_z'\sigma_z\).</li>
+    <li><strong>Rank one.</strong> \(\operatorname{Tr}(\Pi_i) = 1\) gives \(\alpha = \tfrac12\).</li>
+    <li><strong>Projector.</strong> \(\Pi_i^2 = \Pi_i\) together with \((\mathbf r\cdot\boldsymbol\sigma)^2 = |\mathbf r|^2 I\) gives \(|\mathbf r_i| = 1\).</li>
+    <li><strong>Picture.</strong> Each rank-one qubit projector is a point on the Bloch sphere. It is also a pure-state density matrix.</li>
+  </ol>
+</section>
+
+<section class="section">
+  <h2 id="reading">Further reading</h2>
+  <ol class="references">
+    <li>M. A. Nielsen and I. L. Chuang, <em>Quantum Computation and Quantum Information</em>, Cambridge University Press (2010), Sections 1.2 (the Bloch sphere) and 2.4 (density matrices).</li>
+    <li>J. Preskill, <a href="http://theory.caltech.edu/~preskill/ph229/" target="_blank" rel="noopener">Lecture notes for Physics 219/229: Quantum Computation</a>, Chapter 2.</li>
+  </ol>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages">
+  <a href="projectors.html"><small>← Previous</small>Projectors</a>
+  <a class="next" href="bloch-sphere-game.html"><small>Next →</small>Play: Bloch Sphere Explorer</a>
+</nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+</body>
+</html>

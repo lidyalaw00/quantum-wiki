@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quantum Wiki</title>
+<meta name="description" content="A small wiki on quantum mechanics and quantum information, written in plain words, with clear equations, pictures and minigames.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</head>
+<body data-page="home">
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<div class="eyebrow">Welcome</div>
+<h1>Quantum Wiki</h1>
+<p class="lead">Short, clear notes on quantum mechanics and quantum information. Every page uses plain words, step-by-step maths, pictures, and small games you can play.</p>
+
+<section>
+  <h2 id="topics">Topics</h2>
+  <p>Read these in order. Each one builds on the one before.</p>
+  <div class="cards">
+    <a class="card" href="projectors.html">
+      <span class="tag">Topic 1</span>
+      <h3>Projectors</h3>
+      <p>What a projector does to a state, what its rank means, and how it describes a measurement. Includes a four-level demo.</p>
+      <span class="go">Read →</span>
+    </a>
+    <a class="card" href="qubit-projectors.html">
+      <span class="tag">Topic 2</span>
+      <h3>Qubit projectors and the Bloch sphere</h3>
+      <p>Why every rank-one qubit projector is \(\tfrac12(I + \mathbf r\cdot\boldsymbol\sigma)\) with \(|\mathbf r| = 1\), in four short steps.</p>
+      <span class="go">Read →</span>
+    </a>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="games">Minigames</h2>
+  <p>Learn by playing. Each game comes with an explanation and challenges. <a href="minigames.html">See all minigames →</a></p>
+  <div class="cards">
+    <a class="card" href="bloch-sphere-game.html">
+      <div class="card-icon" aria-hidden="true">🌐</div>
+      <span class="tag">Game 1</span>
+      <h3>Bloch Sphere Explorer</h3>
+      <p>Move a qubit state around a 3D sphere with two angles.</p>
+      <span class="go">Play →</span>
+    </a>
+    <a class="card" href="bb84-game.html">
+      <div class="card-icon" aria-hidden="true">🔐</div>
+      <span class="tag">Game 2</span>
+      <h3>BB84 Secret Key Game</h3>
+      <p>Share a secret key with photons, and catch the spy.</p>
+      <span class="go">Play →</span>
+    </a>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="path">A suggested path</h2>
+  <ol class="path">
+    <li>Read <a href="projectors.html">Projectors</a> and try the four-level demo.</li>
+    <li>Read <a href="qubit-projectors.html">Qubit projectors and the Bloch sphere</a> and play with the projector builder.</li>
+    <li>Play the <a href="bloch-sphere-game.html">Bloch Sphere Explorer</a> and solve its challenges.</li>
+    <li>Play the <a href="bb84-game.html">BB84 Secret Key Game</a> and try to catch Eve.</li>
+    <li>Look up any unfamiliar word in the <a href="glossary.html">Glossary</a>.</li>
+  </ol>
+</section>
+
+<section class="section">
+  <h2 id="notation">Symbols used on this site</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Symbol</th><th>Read as</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>\(|\psi\rangle\)</td><td>“ket psi”</td><td>A quantum state (a column of numbers).</td></tr>
+      <tr><td>\(\langle\psi|\)</td><td>“bra psi”</td><td>The conjugate transpose of \(|\psi\rangle\) (a row).</td></tr>
+      <tr><td>\(\langle\varphi|\psi\rangle\)</td><td>“bra-ket”</td><td>The overlap of two states (a number).</td></tr>
+      <tr><td>\(|\varphi\rangle\langle\varphi|\)</td><td>“ket-bra”</td><td>A matrix. When \(|\varphi\rangle\) has length 1, it is the projector onto \(|\varphi\rangle\).</td></tr>
+      <tr><td>\(P^\dagger\)</td><td>“P dagger”</td><td>The conjugate transpose of \(P\).</td></tr>
+      <tr><td>\(\operatorname{Tr}(P)\)</td><td>“trace of P”</td><td>The sum of the diagonal entries.</td></tr>
+      <tr><td>\(I\)</td><td>“identity”</td><td>The matrix that changes nothing.</td></tr>
+      <tr><td>\(\sigma_x, \sigma_y, \sigma_z\)</td><td>“sigma x, y, z”</td><td>The three Pauli matrices.</td></tr>
+      <tr><td>\(\mathbf r\)</td><td>“r” (bold)</td><td>A 3D arrow, such as the Bloch vector.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section">
+  <h2 id="about">About</h2>
+  <p>Quantum Wiki is a small, growing study reference. Equations are typeset with <a href="https://katex.org" target="_blank" rel="noopener">KaTeX</a>. The minigames come from the <a href="https://quantumncku.wixstudio.com/qnfi/blank-2" target="_blank" rel="noopener">QNFI group at NCKU</a>.</p>
+</section>
+
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+</body>
+</html>

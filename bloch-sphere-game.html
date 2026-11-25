@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bloch Sphere Explorer · Quantum Wiki</title>
+<meta name="description" content="A 3D minigame: move a qubit state around the Bloch sphere with two angles, and learn what the arrow and the numbers mean.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</head>
+<body data-page="bloch-game">
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span>›</span><a href="minigames.html">Minigames</a><span>›</span><span>Bloch Sphere Explorer</span></nav>
+<div class="eyebrow">Minigame 1 · Beginner</div>
+<h1>Bloch Sphere Explorer</h1>
+<p class="lead">Every state of a single qubit is a point on a sphere. Turn two dials, watch the arrow move, and see the state's formula change as you go.</p>
+<ul class="learn" aria-label="What you will learn"><li>Qubit states</li><li>The angles θ and φ</li><li>The Bloch vector</li><li>Measurement chances</li></ul>
+
+<section>
+  <h2 id="play">Play</h2>
+  <div class="game-shell bloch">
+    <div class="game-bar"><span>Bloch Sphere Explorer</span><a href="games/bloch-sphere.html" target="_blank" rel="noopener">Open full screen ↗</a></div>
+    <iframe src="games/bloch-sphere.html" title="Bloch Sphere Explorer game"></iframe>
+  </div>
+  <p class="smalltext">Game from the QNFI group at NCKU. If the sphere does not show, your browser may have 3D graphics (WebGL) turned off.</p>
+</section>
+
+<section class="section">
+  <h2 id="how">How to play</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Control</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Drag</strong> on the sphere</td><td>Turns the view so you can look from any side. The sphere also spins slowly by itself and pauses while you drag.</td></tr>
+      <tr><td><strong>Scroll</strong> or pinch</td><td>Zooms in and out.</td></tr>
+      <tr><td><strong>Polar angle θ</strong> slider (0° to 180°)</td><td>Tilts the arrow down from the top, \(|0\rangle\), to the bottom, \(|1\rangle\).</td></tr>
+      <tr><td><strong>Azimuthal angle φ</strong> slider (0° to 360°)</td><td>Turns the arrow around the vertical axis, like walking around the equator.</td></tr>
+      <tr><td>The two lines of numbers</td><td>The first shows the state, with numbers filled in. The second shows where the arrow points: \(\mathbf r = (x, y, z)\).</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section">
+  <h2 id="physics">What you are seeing</h2>
+
+  <h3>A qubit state</h3>
+  <p>A qubit has two basic states, \(|0\rangle\) and \(|1\rangle\). It can also be in a <a href="glossary.html#superposition">superposition</a> of both. Every qubit state can be written with just two angles:</p>
+  <div class="eq">\[ |\psi\rangle = \cos\frac{\theta}{2}\,|0\rangle + e^{i\varphi}\sin\frac{\theta}{2}\,|1\rangle \]</div>
+  <ul>
+    <li>\(\theta\) decides the <strong>mix</strong> of \(|0\rangle\) and \(|1\rangle\). At \(\theta = 0^\circ\) it is all \(|0\rangle\); at \(\theta = 180^\circ\) it is all \(|1\rangle\).</li>
+    <li>\(\varphi\) is the <strong>phase</strong>: the complex “twist” \(e^{i\varphi}\) on the \(|1\rangle\) part.</li>
+  </ul>
+
+  <h3>The arrow is the Bloch vector</h3>
+  <p>The pink arrow points to</p>
+  <div class="eq">\[ \mathbf r = \bigl(\sin\theta\cos\varphi,\ \ \sin\theta\sin\varphi,\ \ \cos\theta\bigr). \]</div>
+  <p>This arrow always has length 1, so its tip is always on the surface of the sphere. It is the same arrow that appears in the formula for the qubit's projector, \(|\psi\rangle\langle\psi| = \tfrac12(I + \mathbf r\cdot\boldsymbol\sigma)\). See <a href="qubit-projectors.html">Qubit projectors and the Bloch sphere</a> for why.</p>
+
+  <h3>Chances when you measure</h3>
+  <p>If you measure the qubit in the usual \(|0\rangle/|1\rangle\) way, the chances only depend on the height \(z\) of the arrow:</p>
+  <div class="eq">\[ P(0) = \cos^2\frac{\theta}{2} = \frac{1 + z}{2}, \qquad P(1) = \sin^2\frac{\theta}{2} = \frac{1 - z}{2}. \]</div>
+  <p>Arrow at the top: always 0. At the bottom: always 1. Anywhere on the equator: a fair 50/50 coin.</p>
+
+  <details class="more"><summary>Why is there a “half angle” θ/2 in the formula?</summary><div>
+    <p>On the sphere, \(|0\rangle\) and \(|1\rangle\) are at opposite ends, \(180^\circ\) apart. But as states they are “at right angles” (they never overlap), which is \(90^\circ\). So every angle on the sphere is twice the angle between the states. That is where the \(\theta/2\) comes from.</p>
+  </div></details>
+</section>
+
+<section class="section">
+  <h2 id="challenges">Things to try</h2>
+  <p>Use the sliders to make each state. Open the answer to check yourself.</p>
+  <ol class="challenges">
+    <li>Make the state \(|0\rangle\).
+      <details><summary>Show answer</summary><p>Set \(\theta = 0^\circ\) (any \(\varphi\)). The arrow points straight up: \(\mathbf r = (0, 0, 1)\).</p></details></li>
+    <li>Make the state \(|1\rangle\).
+      <details><summary>Show answer</summary><p>Set \(\theta = 180^\circ\). The arrow points straight down: \(\mathbf r = (0, 0, -1)\).</p></details></li>
+    <li>Make \(|+\rangle = \tfrac{1}{\sqrt2}\bigl(|0\rangle + |1\rangle\bigr)\).
+      <details><summary>Show answer</summary><p>\(\theta = 90^\circ,\ \varphi = 0^\circ\). The formula shows \(0.7071\,|0\rangle + 0.7071\,|1\rangle\), and \(\mathbf r = (1, 0, 0)\).</p></details></li>
+    <li>Make \(|-\rangle = \tfrac{1}{\sqrt2}\bigl(|0\rangle - |1\rangle\bigr)\).
+      <details><summary>Show answer</summary><p>\(\theta = 90^\circ,\ \varphi = 180^\circ\). Since \(e^{i\pi} = -1\), the \(|1\rangle\) part gets a minus sign. \(\mathbf r = (-1, 0, 0)\).</p></details></li>
+    <li>Make \(|{+i}\rangle = \tfrac{1}{\sqrt2}\bigl(|0\rangle + i\,|1\rangle\bigr)\).
+      <details><summary>Show answer</summary><p>\(\theta = 90^\circ,\ \varphi = 90^\circ\). Since \(e^{i\pi/2} = i\), the \(|1\rangle\) part becomes \(0.7071\,i\). \(\mathbf r = (0, 1, 0)\).</p></details></li>
+    <li>Make a state that gives 0 with a chance of 75%.
+      <details><summary>Show answer</summary><p>You need \(\cos^2(\theta/2) = 0.75\), so \(\theta/2 = 30^\circ\) and \(\theta = 60^\circ\). The height of the arrow is \(z = 0.5\), and indeed \((1 + 0.5)/2 = 0.75\).</p></details></li>
+    <li>Keep \(\theta\) fixed and move only \(\varphi\). Does the chance of getting 0 change?
+      <details><summary>Show answer</summary><p>No. The height \(z = \cos\theta\) stays the same, so \(P(0)\) stays the same. The phase \(\varphi\) only matters if you measure along \(x\) or \(y\) instead.</p></details></li>
+  </ol>
+</section>
+
+<section class="section">
+  <h2 id="related">Related pages</h2>
+  <ul>
+    <li><a href="qubit-projectors.html">Qubit projectors and the Bloch sphere</a>: why every pure qubit state is a unit arrow.</li>
+    <li><a href="qubit-projectors.html#builder">Projector builder</a>: what happens when the arrow is shorter than 1.</li>
+    <li><a href="bb84-game.html">BB84 Secret Key Game</a>: the states \(|0\rangle, |1\rangle, |+\rangle, |-\rangle\) used to send a secret key.</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages">
+  <a href="qubit-projectors.html"><small>← Previous</small>Qubit projectors</a>
+  <a class="next" href="bb84-game.html"><small>Next →</small>BB84 Secret Key Game</a>
+</nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+</body>
+</html>

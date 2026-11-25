@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glossary · Quantum Wiki</title>
+<meta name="description" content="Short, plain-word meanings of the terms used on Quantum Wiki: projector, rank, trace, Pauli matrices, Bloch sphere, QBER and more.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</head>
+<body data-page="glossary">
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span>›</span><span>Glossary</span></nav>
+<div class="eyebrow">Word list</div>
+<h1>Glossary</h1>
+<p class="lead">Short meanings of the words used on this site, in plain language. Words are grouped by theme.</p>
+
+<section>
+  <h2 id="maths">Maths words</h2>
+  <dl class="glossary">
+    <dt id="basis">Basis</dt>
+    <dd>A set of building blocks that every other state (or matrix) can be made from, like the \(x\), \(y\), \(z\) directions for 3D arrows. For a qubit, \(|0\rangle, |1\rangle\) is the usual basis, and \(|+\rangle, |-\rangle\) is another one.</dd>
+    <dt id="dagger">Conjugate transpose \((\dagger)\)</dt>
+    <dd>\(M^\dagger\) means: flip the matrix over its main diagonal, then replace every number by its complex conjugate (change \(i\) to \(-i\)).</dd>
+    <dt id="eigenvalue">Eigenvalue</dt>
+    <dd>If a matrix only stretches a direction without turning it, \(M|v\rangle = \lambda|v\rangle\), then \(\lambda\) is the stretch factor, called an eigenvalue. A projector only has eigenvalues 0 (removed) and 1 (kept).</dd>
+    <dt id="hermitian">Hermitian</dt>
+    <dd>A matrix that equals its own conjugate transpose, \(M^\dagger = M\). Its eigenvalues are always real numbers, which is why measurable quantities use Hermitian matrices.</dd>
+    <dt id="identity">Identity matrix \(I\)</dt>
+    <dd>The matrix that changes nothing: \(I|\psi\rangle = |\psi\rangle\). It has 1s on the diagonal and 0s elsewhere.</dd>
+    <dt id="orthonormal">Orthonormal</dt>
+    <dd>A set of states that each have length 1 and are all at right angles to each other.</dd>
+    <dt id="rank">Rank</dt>
+    <dd>For a projector: the number of independent directions it keeps. It equals the trace. <span class="see">See <a href="projectors.html#rank">Projectors</a>.</span></dd>
+    <dt id="subspace">Subspace</dt>
+    <dd>A flat space that sits inside the full space and passes through the origin, such as a line or a plane. Adding or stretching states inside it keeps you inside it.</dd>
+    <dt id="trace">Trace \((\operatorname{Tr})\)</dt>
+    <dd>The sum of the numbers on the main diagonal of a matrix. It also equals the sum of the eigenvalues.</dd>
+    <dt id="unit-vector">Unit vector</dt>
+    <dd>An arrow of length exactly 1.</dd>
+  </dl>
+</section>
+
+<section class="section">
+  <h2 id="states">Quantum states</h2>
+  <dl class="glossary">
+    <dt id="bra-ket">Bra–ket notation</dt>
+    <dd>\(|\psi\rangle\) (a “ket”) is a state, written as a column of numbers. \(\langle\psi|\) (a “bra”) is its conjugate transpose, a row. \(\langle\varphi|\psi\rangle\) is a number that measures overlap, and \(|\varphi\rangle\langle\varphi|\) is a matrix.</dd>
+    <dt id="bloch-sphere">Bloch sphere</dt>
+    <dd>A ball of radius 1 that pictures every state of one qubit. Pure states are on the surface; mixed states are inside. <span class="see">Play with it in the <a href="bloch-sphere-game.html">Bloch Sphere Explorer</a>.</span></dd>
+    <dt id="bloch-vector">Bloch vector</dt>
+    <dd>The arrow \(\mathbf r\) from the centre of the Bloch sphere to the state. The state's matrix is \(\tfrac12(I + \mathbf r\cdot\boldsymbol\sigma)\).</dd>
+    <dt id="density-matrix">Density matrix</dt>
+    <dd>A matrix \(\rho\) that describes a quantum state, even one with some randomness in it. For a pure state, \(\rho = |\psi\rangle\langle\psi|\).</dd>
+    <dt id="mixed-state">Mixed state</dt>
+    <dd>A state with some randomness, like “\(|0\rangle\) or \(|1\rangle\), each with chance 50%”. For a qubit, its Bloch vector is shorter than 1.</dd>
+    <dt id="normalised">Normalised</dt>
+    <dd>Having length 1, so that all the probabilities add up to 1.</dd>
+    <dt id="pauli">Pauli matrices</dt>
+    <dd>The three \(2\times2\) matrices \(\sigma_x, \sigma_y, \sigma_z\). Together with \(I\) they can build every Hermitian \(2\times 2\) matrix. <span class="see">See <a href="qubit-projectors.html#tools">Qubit projectors</a>.</span></dd>
+    <dt id="phase">Phase</dt>
+    <dd>A complex factor \(e^{i\varphi}\) in front of part of a state. On the Bloch sphere it is the angle around the equator.</dd>
+    <dt id="pure-state">Pure state</dt>
+    <dd>A state we know completely, \(|\psi\rangle\). For a qubit, its Bloch vector has length exactly 1.</dd>
+    <dt id="qubit">Qubit</dt>
+    <dd>The quantum version of a bit. It has two basic states, \(|0\rangle\) and \(|1\rangle\), and can also be in any superposition of them.</dd>
+    <dt id="superposition">Superposition</dt>
+    <dd>A state made by adding basis states together, like \(\alpha|0\rangle + \beta|1\rangle\).</dd>
+  </dl>
+</section>
+
+<section class="section">
+  <h2 id="measuring">Measurement</h2>
+  <dl class="glossary">
+    <dt id="born-rule">Born rule</dt>
+    <dd>The rule for the chance of an outcome: \(p = \langle\psi|P|\psi\rangle\), where \(P\) is the projector for that outcome.</dd>
+    <dt id="degeneracy">Degeneracy</dt>
+    <dd>When several different directions give the same measurement result. The measurement cannot tell them apart.</dd>
+    <dt id="projective-measurement">Projective measurement</dt>
+    <dd>A measurement described by a set of projectors, one for each outcome, that add up to \(I\).</dd>
+    <dt id="projector">Projector</dt>
+    <dd>A matrix \(P\) with \(P^\dagger = P\) and \(P^2 = P\). It keeps the part of a state inside a subspace and removes the rest. <span class="see">See <a href="projectors.html">Projectors</a>.</span></dd>
+    <dt id="state-update">State after a measurement</dt>
+    <dd>If the outcome for \(P\) happens, the new state is \(P|\psi\rangle / \sqrt{p}\): the kept part, stretched back to length 1.</dd>
+  </dl>
+</section>
+
+<section class="section">
+  <h2 id="crypto">Secret keys (BB84)</h2>
+  <dl class="glossary">
+    <dt id="bb84">BB84</dt>
+    <dd>A method for sharing a secret key using single photons, invented by Charles Bennett and Gilles Brassard in 1984. <span class="see">Play the <a href="bb84-game.html">BB84 Secret Key Game</a>.</span></dd>
+    <dt id="binary-entropy">Binary entropy \(h_2\)</dt>
+    <dd>\(h_2(p) = -p\log_2 p - (1-p)\log_2(1-p)\). How unpredictable a yes/no event with chance \(p\) is, measured in bits. It is 0 when \(p\) is 0 or 1, and 1 when \(p = \tfrac12\).</dd>
+    <dt id="error-correction">Error correction</dt>
+    <dd>Fixing the bits where Alice's and Bob's strings disagree, by talking over a public line.</dd>
+    <dt id="key">Key</dt>
+    <dd>A shared string of random bits used to lock and unlock secret messages.</dd>
+    <dt id="privacy-amplification">Privacy amplification</dt>
+    <dd>Shrinking a key in a clever way so that anything an eavesdropper partly knows about it becomes useless.</dd>
+    <dt id="qber">QBER</dt>
+    <dd>Quantum bit error rate: the share of kept (sifted) bits where Alice and Bob disagree.</dd>
+    <dt id="sifting">Sifting</dt>
+    <dd>Keeping only the rounds where Alice and Bob happened to use the same basis.</dd>
+  </dl>
+</section>
+
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+</body>
+</html>

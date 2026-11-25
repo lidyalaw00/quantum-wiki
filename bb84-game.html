@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BB84 Secret Key Game · Quantum Wiki</title>
+<meta name="description" content="A minigame about BB84 quantum key distribution: Alice and Bob build a secret key with photons, and Eve's spying shows up as errors.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</head>
+<body data-page="bb84-game">
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span>›</span><a href="minigames.html">Minigames</a><span>›</span><span>BB84 Secret Key Game</span></nav>
+<div class="eyebrow">Minigame 2 · Beginner to intermediate</div>
+<h1>BB84 Secret Key Game</h1>
+<p class="lead">Alice wants to share a secret key with Bob. Eve wants to steal it. With quantum states, any spying leaves marks that Alice and Bob can see. Run the experiment and find out when a safe key is possible.</p>
+<ul class="learn" aria-label="What you will learn"><li>Two measurement bases</li><li>Basis sifting</li><li>Error rate (QBER)</li><li>Why spying is detected</li></ul>
+
+<section>
+  <h2 id="play">Play</h2>
+  <div class="game-shell bb84">
+    <div class="game-bar"><span>BB84 Secret Key Game</span><a href="games/bb84.html" target="_blank" rel="noopener">Open full screen ↗</a></div>
+    <iframe src="games/bb84.html" title="BB84 secret key game"></iframe>
+  </div>
+  <p class="smalltext">Game from the QNFI group at NCKU.</p>
+</section>
+
+<section class="section">
+  <h2 id="how">How to play</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Control</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Start Key Exchange</strong></td><td>Alice starts sending photons to Bob. Press again to pause.</td></tr>
+      <tr><td><strong>Channel noise</strong></td><td>How often the line flips a bit by accident (0% to 25%).</td></tr>
+      <tr><td><strong>Eve intercepts</strong></td><td>The share of photons that Eve catches, measures and sends on.</td></tr>
+      <tr><td><strong>Experiment speed</strong></td><td>How many photons are sent each second.</td></tr>
+      <tr><td><strong>Establish Secret Key</strong></td><td>Turns the shared bits into a final secret key. It only works when the error rate is low enough.</td></tr>
+      <tr><td><strong>Full Eve Attack</strong></td><td>Sets Eve to catch every photon, with no noise, and restarts.</td></tr>
+      <tr><td><strong>Reset</strong></td><td>Clears everything.</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>Reading the screen.</strong> The top line counts photons that were <em>sent</em>, <em>intercepted</em> by Eve, <em>sifted</em> (kept) and how many kept bits are <em>errors</em>. The panel below shows the latest bits of Alice, Bob and Eve. A “?” means Eve does not know that bit.</p>
+</section>
+
+<section class="section">
+  <h2 id="idea">The idea in one minute</h2>
+  <ul>
+    <li>A <strong>key</strong> is a string of random 0s and 1s that only Alice and Bob know. They can use it to lock and unlock secret messages.</li>
+    <li>Alice sends each bit on a single photon, in one of two “languages”, called <strong>bases</strong>. Only someone who reads in the right basis gets the right bit.</li>
+    <li>Reading in the wrong basis gives a random result <em>and</em> changes the photon. So if Eve reads the photons, she leaves errors behind.</li>
+    <li>Alice and Bob count the errors. Few errors: they make a key. Too many: someone may be listening, so they stop.</li>
+  </ul>
+</section>
+
+<section class="section">
+  <h2 id="steps">What happens, step by step</h2>
+
+  <h3>1. Alice sends</h3>
+  <p>For every photon, Alice picks a random bit and a random basis, and sends one of four states:</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Basis</th><th>Bit 0</th><th>Bit 1</th><th>On the Bloch sphere</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Z</strong> (upright line in the game)</td><td>\(|0\rangle\)</td><td>\(|1\rangle\)</td><td>north and south poles</td></tr>
+      <tr><td><strong>X</strong> (slanted line in the game)</td><td>\(|+\rangle\)</td><td>\(|-\rangle\)</td><td>two opposite points on the equator</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>2. Bob measures</h3>
+  <p>Bob does not know Alice's basis, so he also picks one at random.</p>
+  <ul>
+    <li><strong>Same basis:</strong> Bob gets Alice's bit for sure.</li>
+    <li><strong>Different basis:</strong> Bob gets a random bit, 50/50. For example, \(|+\rangle\) sits on the equator of the <a href="bloch-sphere-game.html">Bloch sphere</a>, so measuring it in the Z basis is a fair coin toss.</li>
+  </ul>
+
+  <h3>3. Sifting: keep the matching rounds</h3>
+  <p>Afterwards, Alice and Bob tell each other in public <em>which basis</em> they used for each photon, but never the bits. They keep only the rounds where the bases matched. That is about half of all rounds. The kept bits are called the <strong>sifted key</strong>.</p>
+
+  <h3>4. Count the errors</h3>
+  <p>Without noise or spying, the sifted bits of Alice and Bob are identical. Any difference is an error. The share of sifted bits that are wrong is the <strong>quantum bit error rate</strong> (QBER):</p>
+  <div class="eq">\[ Q = \text{QBER} = \frac{\text{number of errors}}{\text{number of sifted bits}} . \]</div>
+  <p class="smalltext">In practice, Alice and Bob compare a random sample of bits and then throw that sample away. The game simply counts the errors in all sifted bits.</p>
+
+  <h3>5. Make the final key</h3>
+  <p>If the QBER is low enough, two clean-up steps turn the sifted bits into a safe key:</p>
+  <ul>
+    <li><strong>Error correction:</strong> Alice and Bob fix the few bits where they disagree.</li>
+    <li><strong>Privacy amplification:</strong> they shrink the key in a clever way, so that whatever Eve partly knows becomes useless.</li>
+  </ul>
+  <p>Press <strong>Establish Secret Key</strong> in the game to see this. Alice's and Bob's final keys match, and Eve's row becomes all “?”.</p>
+</section>
+
+<section class="section">
+  <h2 id="eve">Why Eve gets caught</h2>
+  <p>The simplest attack is <strong>intercept and resend</strong>: Eve catches a photon, measures it in a basis she guesses, and sends Bob a new photon matching her result. Look only at the rounds that Alice and Bob keep:</p>
+  <ul>
+    <li>Half the time Eve guesses the <strong>right</strong> basis. She learns the bit and sends the correct photon. No trace.</li>
+    <li>Half the time she guesses <strong>wrong</strong>. She gets a random result and sends a photon in the wrong basis. Bob, who uses Alice's basis, then gets a random bit, which is wrong half the time.</li>
+  </ul>
+  <p>So each intercepted photon causes an error with chance \(\tfrac12 \times \tfrac12 = \tfrac14\). If Eve catches a fraction \(e\) of the photons,</p>
+  <div class="eq">\[ Q \approx \frac{e}{4}, \qquad \text{so a full attack } (e = 1) \text{ gives } Q \approx 25\%. \]</div>
+  <div class="plain warn"><p><strong>Noise looks like Eve.</strong> Channel noise also flips bits and raises the QBER. Alice and Bob cannot tell noise and spying apart, so to be safe they treat <em>every</em> error as if Eve caused it.</p></div>
+</section>
+
+<section class="section">
+  <h2 id="rate">When is the key safe?</h2>
+  <p>The number at the top of the game is the <strong>key rate</strong>: how many safe key bits Alice and Bob get for each sifted bit. In this ideal model,</p>
+  <div class="eq">\[ r_{\text{ideal}} = 1 - 2\,h_2(Q), \qquad h_2(Q) = -Q\log_2 Q - (1 - Q)\log_2(1 - Q). \]</div>
+  <p>Here \(h_2\) is the <a href="glossary.html#binary-entropy">binary entropy</a>. It measures how unpredictable a coin is that shows “error” with chance \(Q\). The two copies of \(h_2\) are the two costs of cleaning up: one for <strong>error correction</strong>, and one for <strong>privacy amplification</strong>.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>QBER \(Q\)</th><th>Key rate \(r_{\text{ideal}}\)</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td>0%</td><td>1.000</td><td>Every sifted bit becomes a key bit.</td></tr>
+      <tr><td>2%</td><td>0.717</td><td>About 72 key bits per 100 sifted bits.</td></tr>
+      <tr><td>5%</td><td>0.427</td><td>Still a good key, but shorter.</td></tr>
+      <tr><td>10%</td><td>0.062</td><td>Only a small key is left.</td></tr>
+      <tr><td>about 11%</td><td>0</td><td>The limit. Above this, no safe key.</td></tr>
+      <tr><td>25% (full attack)</td><td>0</td><td>Stop. Do not use these bits.</td></tr>
+    </tbody>
+  </table></div>
+  <p>The length of the final key is about</p>
+  <div class="eq">\[ N_{\text{key}} \approx N_{\text{sifted}} \times r_{\text{ideal}} . \]</div>
+  <p class="smalltext">This is a simplified model that pretends very many photons are sent and all devices are perfect. Real systems need extra care for a limited number of photons and for imperfect hardware.</p>
+</section>
+
+<section class="section">
+  <h2 id="challenges">Things to try</h2>
+  <ol class="challenges">
+    <li>Set noise and Eve to 0% and press <strong>Start Key Exchange</strong>. What are the QBER and the key rate?
+      <details><summary>Show answer</summary><p>QBER = 0% and \(r = 1.000\). With a perfect line and no spy, every sifted bit is a key bit.</p></details></li>
+    <li>Compare <em>Sent</em> and <em>Sifted</em>. What share of the photons is kept?
+      <details><summary>Show answer</summary><p>About 50%, because Alice and Bob pick the same basis half the time.</p></details></li>
+    <li>Press <strong>Full Eve Attack</strong>. What happens?
+      <details><summary>Show answer</summary><p>The QBER climbs to about 25%. The key rate drops to 0, the status says to stop, and <strong>Establish Secret Key</strong> is greyed out. Eve has been caught.</p></details></li>
+    <li>Set Eve to 0% and slowly raise the noise. At what noise level does the key rate hit 0?
+      <details><summary>Show answer</summary><p>At about 11%. That is where \(1 - 2\,h_2(Q) = 0\).</p></details></li>
+    <li>Set the noise to 0% and Eve to 40%. Can Alice and Bob still make a key?
+      <details><summary>Show answer</summary><p>Yes, but only a small one. The QBER is about \(40\% / 4 = 10\%\), so \(r \approx 0.06\). Privacy amplification removes Eve's partial knowledge.</p></details></li>
+    <li>Watch the “Eve's knowledge” row while Eve intercepts. Why does it have so many “?”?
+      <details><summary>Show answer</summary><p>Eve only learns a bit when she happens to pick the right basis. Even then, privacy amplification later mixes the bits so that her partial knowledge is worthless.</p></details></li>
+  </ol>
+</section>
+
+<section class="section">
+  <h2 id="related">Related pages</h2>
+  <ul>
+    <li><a href="projectors.html#measurement">Projectors in a measurement</a>: the rule behind Bob's results.</li>
+    <li><a href="qubit-projectors.html#step4">Qubit projectors, Step 4</a>: why opposite points on the Bloch sphere form one measurement.</li>
+    <li><a href="bloch-sphere-game.html">Bloch Sphere Explorer</a>: see where \(|0\rangle, |1\rangle, |+\rangle, |-\rangle\) sit.</li>
+    <li>C. H. Bennett and G. Brassard, “Quantum cryptography: public key distribution and coin tossing” (1984): the original BB84 paper.</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages">
+  <a href="bloch-sphere-game.html"><small>← Previous</small>Bloch Sphere Explorer</a>
+  <a class="next" href="glossary.html"><small>Next →</small>Glossary</a>
+</nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+</body>
+</html>

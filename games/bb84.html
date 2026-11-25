@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BB84 Secret Key Game · Quantum Wiki</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      color: #e6f8ff;
+      background: transparent;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    #qkd-app {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #experiment-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 230px;
+      overflow: hidden;
+    }
+
+    #qkd-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .qkd-display {
+      position: absolute;
+      z-index: 10;
+      top: 10px;
+      left: 50%;
+      width: max-content;
+      max-width: calc(100% - 30px);
+      transform: translateX(-50%);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .qkd-label {
+      color: rgba(220,245,255,.65);
+      font-size: 11px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    #key-expression {
+      margin-top: 3px;
+      color: rgba(235,249,255,.94);
+      font: 19px Georgia, "Times New Roman", serif;
+      white-space: nowrap;
+    }
+
+    #secret-fraction {
+      color: #ff72df;
+      font-size: 30px;
+      text-shadow: 0 0 16px rgba(255,79,216,.5);
+    }
+
+    #qkd-status {
+      margin-top: 1px;
+      color: #7eeaff;
+      font-size: 11px;
+    }
+
+    .experiment-panel {
+      width: min(1120px, calc(100% - 30px));
+      margin: 0 auto 5px;
+      padding: 4px 12px 5px;
+      flex: 0 0 auto;
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 8px 28px;
+    }
+
+    .control {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      color: rgba(230,248,255,.9);
+      font-size: 13px;
+    }
+
+    .control-heading {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .control-value {
+      color: #ff72df;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 14px;
+      margin: 0;
+      cursor: pointer;
+      accent-color: #55e7ff;
+    }
+
+    #eve-slider {
+      accent-color: #ff72df;
+    }
+
+    .statistics-line {
+      margin-top: 7px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px 20px;
+      color: rgba(220,245,255,.76);
+      font: 14px Georgia, "Times New Roman", serif;
+    }
+
+    .stat-value {
+      color: #7eeaff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #qber-value {
+      color: #ff72df;
+    }
+
+    /*
+      Vertically stacked, but deliberately compact.
+    */
+
+    .key-panel {
+      display: block;
+      margin-top: 7px;
+      padding: 7px 13px 8px;
+      border: 1px solid rgba(85,231,255,.18);
+      border-radius: 9px;
+      background: rgba(0,22,29,.14);
+    }
+
+    .key-panel-title {
+      margin: 0 0 3px;
+      color: rgba(220,245,255,.55);
+      font-size: 9px;
+      line-height: 1.2;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .key-row {
+      display: grid;
+      grid-template-columns: 120px minmax(0,1fr);
+      align-items: center;
+      gap: 9px;
+      min-height: 20px;
+    }
+
+    .key-owner {
+      color: rgba(220,245,255,.65);
+      font-size: 11px;
+    }
+
+    .bit-string {
+      min-width: 0;
+      overflow: hidden;
+      color: #7eeaff;
+      font-family: "Courier New", monospace;
+      font-size: 13px;
+      letter-spacing: .11em;
+      white-space: nowrap;
+      direction: rtl;
+      text-align: left;
+    }
+
+    .bit-string.eve {
+      color: #ff8be4;
+    }
+
+    .bit-string.bob {
+      color: #b8f5ff;
+    }
+
+    .bit-string.final {
+      color: #a8ffda;
+      text-shadow: 0 0 9px rgba(86,255,190,.25);
+    }
+
+    .bit-string.empty {
+      color: rgba(220,245,255,.3);
+      letter-spacing: 0;
+    }
+
+    .stage-divider {
+      height: 1px;
+      margin: 5px 0;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(85,231,255,.18),
+        transparent
+      );
+    }
+
+    #postprocess-note {
+      margin-top: 4px;
+      color: rgba(220,245,255,.45);
+      font-size: 9px;
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    .button-row {
+      margin-top: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .qkd-button {
+      padding: 7px 13px;
+      color: #e9fbff;
+      background: transparent;
+      border: 1px solid rgba(85,231,255,.48);
+      border-radius: 7px;
+      font-size: 12px;
+      cursor: pointer;
+      transition:
+        background 160ms ease,
+        border-color 160ms ease,
+        transform 160ms ease;
+    }
+
+    .qkd-button:hover {
+      background: rgba(85,231,255,.1);
+      border-color: rgba(85,231,255,.85);
+    }
+
+    .qkd-button:active {
+      transform: translateY(1px);
+    }
+
+    .qkd-button.primary {
+      color: #061521;
+      background: #55e7ff;
+      border-color: #55e7ff;
+    }
+
+    .qkd-button.primary:hover {
+      background: #79edff;
+    }
+
+    .qkd-button.eve {
+      border-color: rgba(255,114,223,.65);
+    }
+
+    .qkd-button.eve:hover {
+      background: rgba(255,114,223,.1);
+      border-color: #ff72df;
+    }
+
+    .qkd-button.postprocess {
+      color: #caffea;
+      border-color: rgba(92,255,190,.6);
+    }
+
+    .qkd-button.postprocess:hover {
+      background: rgba(92,255,190,.1);
+    }
+
+    .qkd-button:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+    }
+
+    #photon-count {
+      color: rgba(220,245,255,.5);
+      font-size: 10px;
+    }
+
+    .bound-line {
+      margin-top: 4px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+      color: rgba(220,245,255,.42);
+      font-size: 9px;
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    /*
+      Normal desktop.
+    */
+
+    @media (min-width: 800px) {
+      #experiment-stage {
+        min-height: 270px;
+      }
+
+      .qkd-display {
+        top: 10px;
+      }
+
+      .qkd-label {
+        font-size: 12px;
+      }
+
+      #key-expression {
+        font-size: 22px;
+      }
+
+      #secret-fraction {
+        font-size: 34px;
+      }
+
+      #qkd-status {
+        font-size: 12px;
+      }
+
+      .control {
+        font-size: 14px;
+      }
+
+      .statistics-line {
+        font-size: 15px;
+      }
+
+      .key-panel-title {
+        font-size: 10px;
+      }
+
+      .key-owner {
+        font-size: 12px;
+      }
+
+      .bit-string {
+        font-size: 14px;
+      }
+
+      .qkd-button {
+        padding: 8px 15px;
+        font-size: 13px;
+      }
+    }
+
+    /*
+      Shorter desktop and laptop screens.
+    */
+
+    @media
+      (min-width: 800px)
+      and (max-height: 850px) {
+
+      #experiment-stage {
+        min-height: 220px;
+      }
+
+      .qkd-display {
+        top: 6px;
+      }
+
+      .qkd-label {
+        font-size: 10px;
+      }
+
+      #key-expression {
+        margin-top: 2px;
+        font-size: 18px;
+      }
+
+      #secret-fraction {
+        font-size: 27px;
+      }
+
+      #qkd-status {
+        font-size: 10px;
+      }
+
+      .experiment-panel {
+        padding-top: 2px;
+        padding-bottom: 3px;
+      }
+
+      .control {
+        gap: 2px;
+        font-size: 12px;
+      }
+
+      .statistics-line {
+        margin-top: 4px;
+        font-size: 13px;
+      }
+
+      .key-panel {
+        margin-top: 4px;
+        padding-top: 5px;
+        padding-bottom: 5px;
+      }
+
+      .key-panel-title {
+        margin-bottom: 1px;
+        font-size: 8px;
+      }
+
+      .key-row {
+        min-height: 18px;
+      }
+
+      .key-owner {
+        font-size: 10px;
+      }
+
+      .bit-string {
+        font-size: 12px;
+      }
+
+      .stage-divider {
+        margin: 3px 0;
+      }
+
+      #postprocess-note {
+        margin-top: 2px;
+        font-size: 8px;
+      }
+
+      .button-row {
+        margin-top: 4px;
+      }
+
+      .qkd-button {
+        padding: 6px 11px;
+        font-size: 11px;
+      }
+
+      .bound-line {
+        margin-top: 2px;
+        font-size: 8px;
+      }
+    }
+
+    /*
+      Mobile.
+    */
+
+    @media (max-width: 650px) {
+      html,
+      body {
+        overflow: auto;
+      }
+
+      #qkd-app {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+      }
+
+      #experiment-stage {
+        height: 260px;
+        flex: 0 0 260px;
+      }
+
+      .control-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .experiment-panel {
+        width: calc(100% - 12px);
+      }
+
+      #key-expression {
+        font-size: 14px;
+      }
+
+      #secret-fraction {
+        font-size: 22px;
+      }
+
+      .key-row {
+        grid-template-columns: 82px minmax(0,1fr);
+      }
+
+      .bit-string {
+        font-size: 10px;
+      }
+    }
+
+    /* The games are designed for a dark background */
+    :root { color-scheme: dark; }
+    html, body {
+      background: radial-gradient(ellipse at 30% 0%, #0c3340 0%, #06151c 65%) fixed #06151c;
+    }
+  </style>
+  </head>
+
+<body>
+  <div id="qkd-app">
+    <div id="experiment-stage">
+      <canvas
+        id="qkd-canvas"
+        aria-label="Interactive BB84 quantum key distribution simulation"
+      ></canvas>
+
+      <div class="qkd-display">
+        <div class="qkd-label">
+          Ideal BB84 key rate
+        </div>
+
+        <div id="key-expression">
+          r<sub>ideal</sub> = 1 − 2&thinsp;h<sub>2</sub>(QBER) =
+          <span id="secret-fraction">1.000</span>
+        </div>
+
+        <div id="qkd-status">
+          Collecting data…
+        </div>
+      </div>
+    </div>
+
+    <div class="experiment-panel">
+      <div class="control-grid">
+        <label class="control">
+          <span class="control-heading">
+            <span>Channel noise</span>
+            <span id="noise-value" class="control-value">0.0%</span>
+          </span>
+
+          <input
+            id="noise-slider"
+            type="range"
+            min="0"
+            max="25"
+            value="0"
+            step="0.5"
+          >
+        </label>
+
+        <label class="control">
+          <span class="control-heading">
+            <span>Eve intercepts</span>
+            <span id="eve-value" class="control-value">0%</span>
+          </span>
+
+          <input
+            id="eve-slider"
+            type="range"
+            min="0"
+            max="100"
+            value="0"
+            step="1"
+          >
+        </label>
+
+        <label class="control">
+          <span class="control-heading">
+            <span>Experiment speed</span>
+            <span id="speed-value" class="control-value">51 photons/s</span>
+          </span>
+
+          <input
+            id="speed-slider"
+            type="range"
+            min="0"
+            max="100"
+            value="57"
+            step="1"
+          >
+        </label>
+      </div>
+
+      <div class="statistics-line">
+        <span>
+          Sent:
+          <span id="sent-value" class="stat-value">0</span>
+        </span>
+
+        <span>
+          Intercepted:
+          <span id="intercepted-value" class="stat-value">0</span>
+        </span>
+
+        <span>
+          Sifted:
+          <span id="sifted-value" class="stat-value">0</span>
+        </span>
+
+        <span>
+          Errors:
+          <span id="error-value" class="stat-value">0</span>
+        </span>
+
+        <span>
+          QBER:
+          <span id="qber-value" class="stat-value">0.00%</span>
+        </span>
+      </div>
+
+      <div class="key-panel">
+        <div class="key-panel-title">
+          Raw bits · latest 48 rounds
+        </div>
+
+        <div class="key-row">
+          <span class="key-owner">Alice raw</span>
+          <span id="alice-raw" class="bit-string empty">
+            No bits yet
+          </span>
+        </div>
+
+        <div class="key-row">
+          <span class="key-owner">Bob raw</span>
+          <span id="bob-raw" class="bit-string bob empty">
+            No bits yet
+          </span>
+        </div>
+
+        <div class="key-row">
+          <span class="key-owner">Eve’s knowledge</span>
+          <span id="eve-raw" class="bit-string eve empty">
+            ? = unknown
+          </span>
+        </div>
+
+        <div class="stage-divider"></div>
+
+        <div class="key-panel-title">
+          After basis sifting
+        </div>
+
+        <div class="key-row">
+          <span class="key-owner">Alice sifted</span>
+          <span id="alice-sifted" class="bit-string empty">
+            No sifted bits yet
+          </span>
+        </div>
+
+        <div class="key-row">
+          <span class="key-owner">Bob sifted</span>
+          <span id="bob-sifted" class="bit-string bob empty">
+            No sifted bits yet
+          </span>
+        </div>
+
+        <div class="key-row">
+          <span class="key-owner">Eve’s knowledge</span>
+          <span id="eve-sifted" class="bit-string eve empty">
+            ? = unknown
+          </span>
+        </div>
+
+        <div class="stage-divider"></div>
+
+        <div class="key-panel-title">
+          After error correction and privacy amplification
+        </div>
+
+        <div class="key-row">
+          <span class="key-owner">Alice final</span>
+          <span id="alice-final" class="bit-string final empty">
+            Not established
+          </span>
+        </div>
+
+        <div class="key-row">
+          <span class="key-owner">Bob final</span>
+          <span id="bob-final" class="bit-string final empty">
+            Not established
+          </span>
+        </div>
+
+        <div class="key-row">
+          <span class="key-owner">Eve</span>
+          <span id="eve-final" class="bit-string eve empty">
+            No privacy amplification yet
+          </span>
+        </div>
+
+        <div id="postprocess-note">
+          Raw and sifted strings are not yet secret.
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button
+          id="run-button"
+          class="qkd-button primary"
+          type="button"
+        >
+          Start Key Exchange
+        </button>
+
+        <button
+          id="postprocess-button"
+          class="qkd-button postprocess"
+          type="button"
+          disabled
+        >
+          Establish Secret Key
+        </button>
+
+        <button
+          id="eve-button"
+          class="qkd-button eve"
+          type="button"
+        >
+          Full Eve Attack
+        </button>
+
+        <button
+          id="reset-button"
+          class="qkd-button"
+          type="button"
+        >
+          Reset
+        </button>
+
+        <span id="photon-count">
+          0 photons transmitted
+        </span>
+      </div>
+
+      <div class="bound-line">
+        <span>Eve intercepting a fraction <i>e</i> of photons gives QBER ≈ <i>e</i>/4</span>
+        <span>Final key length ≈ N<sub>sifted</sub> × r<sub>ideal</sub></span>
+        <span>Simplified teaching model (ideal, very many photons)</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const $ = id =>
+        document.getElementById(id);
+
+      const canvas =
+        $("qkd-canvas");
+
+      const ctx =
+        canvas.getContext("2d");
+
+      const stage =
+        $("experiment-stage");
+
+      const noiseSlider =
+        $("noise-slider");
+
+      const eveSlider =
+        $("eve-slider");
+
+      const speedSlider =
+        $("speed-slider");
+
+      let width = 1;
+      let height = 1;
+      let dpr = 1;
+      let running = false;
+      let currentPhoton = null;
+      let accumulator = 0;
+      let lastTime =
+        performance.now();
+
+      const DISPLAY_BITS = 48;
+      const MAX_STORED_SIFTED = 10000;
+
+      const stats = {
+        sent: 0,
+        intercepted: 0,
+        sifted: 0,
+        errors: 0
+      };
+
+      const rawRounds = [];
+      const siftedRounds = [];
+
+      function randomBit() {
+        return Math.random() < .5
+          ? 0
+          : 1;
+      }
+
+      function noise() {
+        return Number(
+          noiseSlider.value
+        ) / 100;
+      }
+
+      function eveProbability() {
+        return Number(
+          eveSlider.value
+        ) / 100;
+      }
+
+      function speed() {
+        return Math.max(
+          1,
+          Math.round(
+            Math.pow(
+              10,
+              Number(
+                speedSlider.value
+              ) * 3 / 100
+            )
+          )
+        );
+      }
+
+      function h2(q) {
+        if (q <= 0 || q >= 1) {
+          return 0;
+        }
+
+        return (
+          -q * Math.log2(q) -
+          (1 - q) *
+          Math.log2(1 - q)
+        );
+      }
+
+      function qber() {
+        return stats.sifted
+          ? stats.errors /
+            stats.sifted
+          : 0;
+      }
+
+      function idealRate() {
+        return stats.sifted
+          ? Math.max(
+              0,
+              1 - 2 * h2(qber())
+            )
+          : 1;
+      }
+
+      function setBitText(
+        element,
+        value,
+        emptyText
+      ) {
+        if (value.length) {
+          element.textContent = value;
+          element.classList.remove(
+            "empty"
+          );
+        } else {
+          element.textContent =
+            emptyText;
+
+          element.classList.add(
+            "empty"
+          );
+        }
+      }
+
+      function latestString(
+        records,
+        property
+      ) {
+        return records
+          .slice(-DISPLAY_BITS)
+          .map(
+            record =>
+              record[property]
+          )
+          .join("");
+      }
+
+      function clearFinalKey() {
+        setBitText(
+          $("alice-final"),
+          "",
+          "Not established"
+        );
+
+        setBitText(
+          $("bob-final"),
+          "",
+          "Not established"
+        );
+
+        setBitText(
+          $("eve-final"),
+          "",
+          "No privacy amplification yet"
+        );
+
+        $("postprocess-note")
+          .textContent =
+          "Raw and sifted strings are not yet secret.";
+      }
+
+      function updateBitDisplays() {
+        setBitText(
+          $("alice-raw"),
+          latestString(
+            rawRounds,
+            "aliceBit"
+          ),
+          "No bits yet"
+        );
+
+        setBitText(
+          $("bob-raw"),
+          latestString(
+            rawRounds,
+            "bobBit"
+          ),
+          "No bits yet"
+        );
+
+        setBitText(
+          $("eve-raw"),
+          latestString(
+            rawRounds,
+            "eveKnowledge"
+          ),
+          "? = unknown"
+        );
+
+        setBitText(
+          $("alice-sifted"),
+          latestString(
+            siftedRounds,
+            "aliceBit"
+          ),
+          "No sifted bits yet"
+        );
+
+        setBitText(
+          $("bob-sifted"),
+          latestString(
+            siftedRounds,
+            "bobBit"
+          ),
+          "No sifted bits yet"
+        );
+
+        setBitText(
+          $("eve-sifted"),
+          latestString(
+            siftedRounds,
+            "eveKnowledge"
+          ),
+          "? = unknown"
+        );
+      }
+
+      function updateControls() {
+        $("noise-value")
+          .textContent =
+          (
+            100 * noise()
+          ).toFixed(1) + "%";
+
+        $("eve-value")
+          .textContent =
+          Math.round(
+            100 * eveProbability()
+          ) + "%";
+
+        const currentSpeed =
+          speed();
+
+        $("speed-value")
+          .textContent =
+          currentSpeed
+            .toLocaleString() +
+          (
+            currentSpeed === 1
+              ? " photon/s"
+              : " photons/s"
+          );
+      }
+
+      function updateStatistics() {
+        const currentQber =
+          qber();
+
+        const rate =
+          idealRate();
+
+        $("sent-value").textContent =
+          stats.sent.toLocaleString();
+
+        $("intercepted-value")
+          .textContent =
+          stats.intercepted
+            .toLocaleString();
+
+        $("sifted-value").textContent =
+          stats.sifted
+            .toLocaleString();
+
+        $("error-value").textContent =
+          stats.errors
+            .toLocaleString();
+
+        $("qber-value").textContent =
+          (
+            100 * currentQber
+          ).toFixed(2) + "%";
+
+        $("secret-fraction")
+          .textContent =
+          rate.toFixed(3);
+
+        $("photon-count").textContent =
+          stats.sent
+            .toLocaleString() +
+          (
+            stats.sent === 1
+              ? " photon transmitted"
+              : " photons transmitted"
+          );
+
+        if (stats.sifted < 20) {
+          $("qkd-status")
+            .textContent =
+            "Collecting data…";
+
+          $("qkd-status")
+            .style.color =
+            "#7eeaff";
+        } else if (rate > 0) {
+          $("qkd-status")
+            .textContent =
+            "Safe key possible (ideal model)";
+
+          $("qkd-status")
+            .style.color =
+            "#7eeaff";
+        } else {
+          $("qkd-status")
+            .textContent =
+            "Too many errors: no safe key. Stop!";
+
+          $("qkd-status")
+            .style.color =
+            "#ff72df";
+        }
+
+        $("postprocess-button")
+          .disabled =
+          stats.sifted < 20 ||
+          rate <= 0;
+
+        updateBitDisplays();
+      }
+
+      function resetStatistics() {
+        Object.keys(stats)
+          .forEach(
+            key => {
+              stats[key] = 0;
+            }
+          );
+
+        rawRounds.length = 0;
+        siftedRounds.length = 0;
+
+        currentPhoton = null;
+        accumulator = 0;
+
+        clearFinalKey();
+        updateStatistics();
+      }
+
+      function createPhoton() {
+        const aliceBasis =
+          randomBit();
+
+        const aliceBit =
+          randomBit();
+
+        const bobBasis =
+          randomBit();
+
+        const eveActive =
+          Math.random() <
+          eveProbability();
+
+        let stateBasis =
+          aliceBasis;
+
+        let stateBit =
+          aliceBit;
+
+        let eveBasis = null;
+        let eveBit = null;
+
+        if (eveActive) {
+          eveBasis =
+            randomBit();
+
+          eveBit =
+            eveBasis === aliceBasis
+              ? aliceBit
+              : randomBit();
+
+          stateBasis =
+            eveBasis;
+
+          stateBit =
+            eveBit;
+
+          stats.intercepted++;
+        }
+
+        if (
+          Math.random() < noise()
+        ) {
+          stateBit =
+            1 - stateBit;
+        }
+
+        const bobBit =
+          bobBasis === stateBasis
+            ? stateBit
+            : randomBit();
+
+        const sifted =
+          aliceBasis === bobBasis;
+
+        const error =
+          sifted &&
+          aliceBit !== bobBit;
+
+        const eveKnowledge =
+          eveActive &&
+          eveBasis === aliceBasis
+            ? String(aliceBit)
+            : "?";
+
+        const record = {
+          aliceBasis,
+          aliceBit:
+            String(aliceBit),
+          bobBasis,
+          bobBit:
+            String(bobBit),
+          eveActive,
+          eveBasis,
+          eveBit,
+          eveKnowledge,
+          sifted,
+          error,
+          progress: 0
+        };
+
+        stats.sent++;
+
+        rawRounds.push(record);
+
+        if (
+          rawRounds.length >
+          DISPLAY_BITS
+        ) {
+          rawRounds.shift();
+        }
+
+        if (sifted) {
+          stats.sifted++;
+
+          if (error) {
+            stats.errors++;
+          }
+
+          siftedRounds.push(
+            record
+          );
+
+          if (
+            siftedRounds.length >
+            MAX_STORED_SIFTED
+          ) {
+            siftedRounds.shift();
+          }
+        }
+
+        return record;
+      }
+
+      function privacyAmplify(
+        sourceBits,
+        outputLength
+      ) {
+        let seed =
+          Math.floor(
+            Math.random() *
+            0xffffffff
+          ) >>> 0;
+
+        let result = "";
+
+        function nextRandom() {
+          seed ^= seed << 13;
+          seed ^= seed >>> 17;
+          seed ^= seed << 5;
+
+          return seed >>> 0;
+        }
+
+        for (
+          let output = 0;
+          output < outputLength;
+          output++
+        ) {
+          let parity = 0;
+
+          for (
+            let input = 0;
+            input <
+              sourceBits.length;
+            input++
+          ) {
+            if (
+              (
+                nextRandom() & 1
+              ) === 1
+            ) {
+              parity ^=
+                Number(
+                  sourceBits[input]
+                );
+            }
+          }
+
+          result +=
+            String(parity);
+        }
+
+        return result;
+      }
+
+      function establishSecretKey() {
+        if (
+          stats.sifted < 20 ||
+          idealRate() <= 0
+        ) {
+          return;
+        }
+
+        const aliceSifted =
+          siftedRounds
+            .map(
+              record =>
+                record.aliceBit
+            )
+            .join("");
+
+        const theoreticalLength =
+          Math.floor(
+            stats.sifted *
+            idealRate()
+          );
+
+        const availableLength =
+          Math.floor(
+            aliceSifted.length *
+            idealRate()
+          );
+
+        const previewLength =
+          Math.min(
+            64,
+            theoreticalLength,
+            availableLength
+          );
+
+        if (previewLength < 1) {
+          return;
+        }
+
+        const finalKey =
+          privacyAmplify(
+            aliceSifted,
+            previewLength
+          );
+
+        setBitText(
+          $("alice-final"),
+          finalKey,
+          "Not established"
+        );
+
+        setBitText(
+          $("bob-final"),
+          finalKey,
+          "Not established"
+        );
+
+        setBitText(
+          $("eve-final"),
+          "?".repeat(
+            Math.min(
+              previewLength,
+              32
+            )
+          ),
+          "Information compressed"
+        );
+
+        $("postprocess-note")
+          .textContent =
+          "Error correction made Bob\u2019s bits match Alice\u2019s; " +
+          "privacy amplification wiped out what Eve knew. " +
+          "Expected key length: " +
+          theoreticalLength
+            .toLocaleString() +
+          " bits; showing a " +
+          previewLength +
+          "-bit preview.";
+      }
+
+      function basisName(basis) {
+        return basis === 0
+          ? "Z"
+          : "X";
+      }
+
+      function drawGlow(
+        x,
+        y,
+        radius,
+        color
+      ) {
+        ctx.save();
+
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 18;
+
+        ctx.beginPath();
+
+        ctx.arc(
+          x,
+          y,
+          radius,
+          0,
+          Math.PI * 2
+        );
+
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawStation(
+        x,
+        y,
+        title,
+        basis,
+        bit,
+        color
+      ) {
+        const desktop =
+          width >= 800;
+
+        const radius =
+          desktop
+            ? Math.max(
+                44,
+                Math.min(
+                  64,
+                  Math.min(
+                    width,
+                    height
+                  ) * .16
+                )
+              )
+            : Math.max(
+                30,
+                Math.min(
+                  46,
+                  Math.min(
+                    width,
+                    height
+                  ) * .13
+                )
+              );
+
+        const titleSize =
+          desktop ? 19 : 15;
+
+        const detailSize =
+          desktop ? 13 : 10;
+
+        const bitSize =
+          desktop ? 26 : 19;
+
+        const angleDegrees =
+          basis === 0
+            ? (
+                Number(bit) === 0
+                  ? -90
+                  : 90
+              )
+            : (
+                Number(bit) === 0
+                  ? -45
+                  : 45
+              );
+
+        ctx.save();
+        ctx.translate(x, y);
+
+        ctx.strokeStyle =
+          "rgba(220,245,255,.42)";
+
+        ctx.lineWidth =
+          desktop ? 1.6 : 1.1;
+
+        ctx.beginPath();
+
+        ctx.arc(
+          0,
+          0,
+          radius,
+          0,
+          Math.PI * 2
+        );
+
+        ctx.stroke();
+
+        ctx.save();
+
+        ctx.rotate(
+          angleDegrees *
+          Math.PI / 180
+        );
+
+        ctx.strokeStyle = color;
+        ctx.shadowColor = color;
+
+        ctx.shadowBlur =
+          desktop ? 19 : 13;
+
+        ctx.lineWidth =
+          desktop ? 4.5 : 3;
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+          -radius * .72,
+          0
+        );
+
+        ctx.lineTo(
+          radius * .72,
+          0
+        );
+
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.textAlign = "center";
+        ctx.textBaseline =
+          "alphabetic";
+
+        ctx.fillStyle = "#e6f8ff";
+
+        ctx.font =
+          "500 " +
+          titleSize +
+          "px Arial";
+
+        ctx.fillText(
+          title,
+          0,
+          -radius -
+          (desktop ? 22 : 18)
+        );
+
+        ctx.fillStyle =
+          "rgba(220,245,255,.76)";
+
+        ctx.font =
+          detailSize +
+          "px Arial";
+
+        ctx.fillText(
+          "basis " +
+          basisName(basis) +
+          "   bit " +
+          bit,
+          0,
+          radius +
+          (desktop ? 27 : 22)
+        );
+
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+
+        ctx.shadowBlur =
+          desktop ? 16 : 11;
+
+        ctx.font =
+          "600 " +
+          bitSize +
+          "px Arial";
+
+        ctx.fillText(
+          bit,
+          0,
+          desktop ? 9 : 7
+        );
+
+        ctx.restore();
+      }
+
+      function drawEve(
+        x,
+        y,
+        photon
+      ) {
+        const desktop =
+          width >= 800;
+
+        const radius =
+          desktop ? 30 : 22;
+
+        ctx.save();
+
+        ctx.strokeStyle =
+          "rgba(255,114,223,.78)";
+
+        ctx.lineWidth =
+          desktop ? 1.6 : 1.1;
+
+        ctx.beginPath();
+
+        ctx.arc(
+          x,
+          y,
+          radius,
+          0,
+          Math.PI * 2
+        );
+
+        ctx.stroke();
+
+        drawGlow(
+          x,
+          y,
+          desktop ? 7 : 5,
+          "#ff72df"
+        );
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#f8eeff";
+
+        ctx.font =
+          "500 " +
+          (desktop ? 18 : 14) +
+          "px Arial";
+
+        ctx.fillText(
+          "Eve",
+          x,
+          y - radius -
+          (desktop ? 11 : 8)
+        );
+
+        ctx.fillStyle =
+          "rgba(255,214,245,.8)";
+
+        ctx.font =
+          (
+            desktop ? 12 : 9
+          ) +
+          "px Arial";
+
+        ctx.fillText(
+          photon.eveActive
+            ? "intercepts in " +
+              basisName(
+                photon.eveBasis
+              )
+            : "waiting",
+          x,
+          y + radius +
+          (desktop ? 19 : 14)
+        );
+
+        ctx.restore();
+      }
+
+      function drawPhoton(
+        photon,
+        aliceX,
+        y,
+        eveX,
+        bobX
+      ) {
+        let x;
+
+        if (
+          photon.eveActive &&
+          photon.progress < .5
+        ) {
+          x =
+            aliceX +
+            (eveX - aliceX) *
+            photon.progress *
+            2;
+        } else if (
+          photon.eveActive
+        ) {
+          x =
+            eveX +
+            (bobX - eveX) *
+            (
+              photon.progress -
+              .5
+            ) *
+            2;
+        } else {
+          x =
+            aliceX +
+            (bobX - aliceX) *
+            photon.progress;
+        }
+
+        drawGlow(
+          x,
+          y,
+          width >= 800 ? 7 : 5,
+          photon.error
+            ? "#ff72df"
+            : "#7eeaff"
+        );
+      }
+
+      function draw() {
+        ctx.clearRect(
+          0,
+          0,
+          width,
+          height
+        );
+
+        const gradient =
+          ctx.createLinearGradient(
+            0,
+            0,
+            width,
+            height
+          );
+
+        gradient.addColorStop(
+          0,
+          "rgba(0,31,38,.45)"
+        );
+
+        gradient.addColorStop(
+          1,
+          "rgba(9,17,44,.12)"
+        );
+
+        ctx.fillStyle = gradient;
+
+        ctx.fillRect(
+          0,
+          0,
+          width,
+          height
+        );
+
+        const desktop =
+          width >= 800;
+
+        /*
+          Positioned below the title,
+          while remaining inside the stage.
+        */
+
+        const y =
+          desktop
+            ? Math.max(
+                height * .63,
+                170
+              )
+            : Math.max(
+                height * .62,
+                140
+              );
+
+        const aliceX =
+          width * .18;
+
+        const eveX =
+          width * .50;
+
+        const bobX =
+          width * .82;
+
+        ctx.save();
+
+        ctx.strokeStyle =
+          "rgba(85,231,255,.38)";
+
+        ctx.lineWidth =
+          desktop ? 1.4 : 1;
+
+        ctx.setLineDash(
+          desktop
+            ? [8, 11]
+            : [5, 7]
+        );
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+          aliceX,
+          y
+        );
+
+        ctx.lineTo(
+          bobX,
+          y
+        );
+
+        ctx.stroke();
+        ctx.restore();
+
+        const photon =
+          currentPhoton || {
+            aliceBasis: 0,
+            aliceBit: "0",
+            bobBasis: 0,
+            bobBit: "0",
+            eveActive: false,
+            eveBasis: 0,
+            error: false
+          };
+
+        drawStation(
+          aliceX,
+          y,
+          "Alice",
+          photon.aliceBasis,
+          photon.aliceBit,
+          "#7eeaff"
+        );
+
+        drawStation(
+          bobX,
+          y,
+          "Bob",
+          photon.bobBasis,
+          photon.bobBit,
+          photon.error
+            ? "#ff72df"
+            : "#7eeaff"
+        );
+
+        if (
+          photon.eveActive ||
+          eveProbability() > 0
+        ) {
+          drawEve(
+            eveX,
+            y,
+            photon
+          );
+        }
+
+        if (currentPhoton) {
+          drawPhoton(
+            photon,
+            aliceX,
+            y,
+            eveX,
+            bobX
+          );
+        }
+
+        let message =
+          "Alice and Bob independently choose Z or X for every photon";
+
+        if (currentPhoton) {
+          message =
+            "Alice: " +
+            basisName(
+              photon.aliceBasis
+            ) +
+            "   ·   Bob: " +
+            basisName(
+              photon.bobBasis
+            ) +
+            (
+              photon.eveActive
+                ? "   ·   Eve intercepts"
+                : ""
+            ) +
+            (
+              photon.sifted
+                ? "   →   sifted bit"
+                : "   →   discarded"
+            );
+        }
+
+        const messageY =
+          Math.min(
+            height - 14,
+            y +
+            (desktop ? 91 : 73)
+          );
+
+        ctx.save();
+
+        ctx.textAlign = "center";
+
+        ctx.fillStyle =
+          "rgba(220,245,255,.64)";
+
+        ctx.font =
+          desktop
+            ? "13px Arial"
+            : "10px Arial";
+
+        ctx.fillText(
+          message,
+          width / 2,
+          messageY
+        );
+
+        ctx.restore();
+      }
+
+      function resizeCanvas() {
+        const box =
+          stage.getBoundingClientRect();
+
+        width =
+          Math.max(
+            box.width,
+            1
+          );
+
+        height =
+          Math.max(
+            box.height,
+            1
+          );
+
+        dpr =
+          Math.min(
+            window.devicePixelRatio ||
+            1,
+            2
+          );
+
+        canvas.width =
+          Math.round(
+            width * dpr
+          );
+
+        canvas.height =
+          Math.round(
+            height * dpr
+          );
+
+        canvas.style.width =
+          width + "px";
+
+        canvas.style.height =
+          height + "px";
+
+        ctx.setTransform(
+          dpr,
+          0,
+          0,
+          dpr,
+          0,
+          0
+        );
+
+        draw();
+      }
+
+      function animate(timestamp) {
+        const deltaTime =
+          Math.min(
+            (
+              timestamp -
+              lastTime
+            ) / 1000,
+            .08
+          );
+
+        lastTime = timestamp;
+
+        if (running) {
+          accumulator +=
+            deltaTime *
+            speed();
+
+          const rounds =
+            Math.min(
+              Math.floor(
+                accumulator
+              ),
+              5000
+            );
+
+          if (rounds > 0) {
+            accumulator -= rounds;
+
+            let visiblePhoton =
+              null;
+
+            for (
+              let index = 0;
+              index < rounds;
+              index++
+            ) {
+              const photon =
+                createPhoton();
+
+              if (
+                !currentPhoton &&
+                index ===
+                rounds - 1
+              ) {
+                visiblePhoton =
+                  photon;
+              }
+            }
+
+            if (visiblePhoton) {
+              currentPhoton =
+                visiblePhoton;
+            }
+
+            clearFinalKey();
+            updateStatistics();
+          }
+
+          if (currentPhoton) {
+            currentPhoton.progress +=
+              deltaTime * 1.8;
+
+            if (
+              currentPhoton.progress >=
+              1
+            ) {
+              currentPhoton = null;
+            }
+          }
+        }
+
+        draw();
+
+        requestAnimationFrame(
+          animate
+        );
+      }
+
+      $("run-button")
+        .addEventListener(
+          "click",
+          function () {
+            running = !running;
+
+            this.textContent =
+              running
+                ? "Pause Exchange"
+                : "Start Key Exchange";
+          }
+        );
+
+      $("postprocess-button")
+        .addEventListener(
+          "click",
+          function () {
+            running = false;
+
+            $("run-button")
+              .textContent =
+              "Start Key Exchange";
+
+            establishSecretKey();
+          }
+        );
+
+      $("eve-button")
+        .addEventListener(
+          "click",
+          function () {
+            eveSlider.value = 100;
+            noiseSlider.value = 0;
+
+            updateControls();
+            resetStatistics();
+
+            running = true;
+
+            $("run-button")
+              .textContent =
+              "Pause Exchange";
+          }
+        );
+
+      $("reset-button")
+        .addEventListener(
+          "click",
+          function () {
+            running = false;
+
+            $("run-button")
+              .textContent =
+              "Start Key Exchange";
+
+            resetStatistics();
+          }
+        );
+
+      noiseSlider.addEventListener(
+        "input",
+        function () {
+          updateControls();
+          resetStatistics();
+        }
+      );
+
+      eveSlider.addEventListener(
+        "input",
+        function () {
+          updateControls();
+          resetStatistics();
+        }
+      );
+
+      speedSlider.addEventListener(
+        "input",
+        updateControls
+      );
+
+      window.addEventListener(
+        "resize",
+        resizeCanvas
+      );
+
+      updateControls();
+      resetStatistics();
+      resizeCanvas();
+
+      requestAnimationFrame(
+        animate
+      );
+    }());
+  </script>
+</body>
+</html>

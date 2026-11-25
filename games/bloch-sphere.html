@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bloch Sphere Explorer · Quantum Wiki</title>
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: transparent;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    #bloch-app {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+
+      display: flex;
+      flex-direction: column;
+
+      color: #e6f8ff;
+      background: transparent;
+    }
+
+    /* Sphere automatically uses remaining space */
+
+    #bloch-container {
+      position: relative;
+
+      width: 100%;
+      height: auto;
+      min-height: 0;
+
+      flex: 1 1 auto;
+
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #bloch-container:active {
+      cursor: grabbing;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Borderless controls */
+
+    .state-panel {
+      position: relative;
+
+      width: min(550px, calc(100% - 20px));
+      margin: -6px auto 8px;
+      padding: 4px 8px;
+
+      flex: 0 0 auto;
+
+      color: rgba(230, 248, 255, 0.95);
+      background: transparent;
+
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .angle-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 22px;
+    }
+
+    .angle-controls label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+
+      min-width: 0;
+
+      font-size: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .control-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .angle-value {
+      color: #ff72df;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .angle-controls input[type="range"] {
+      width: 100%;
+      margin: 0;
+
+      cursor: pointer;
+      accent-color: #55e7ff;
+    }
+
+    /* Formula area */
+
+    .state-formula {
+      margin-top: 7px;
+      padding: 0;
+
+      border: none;
+      text-align: center;
+    }
+
+    .formula-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      flex-wrap: nowrap;
+
+      gap: 5px;
+
+      color: rgba(235, 249, 255, 0.94);
+
+      font-family:
+        Georgia,
+        "Times New Roman",
+        serif;
+
+      font-size: 13px;
+      line-height: 1.45;
+
+      white-space: nowrap;
+    }
+
+    .vector-line {
+      margin-top: 3px;
+    }
+
+    #numeric-formula,
+    #bloch-coordinates {
+      color: #7eeaff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .interaction-hint {
+      margin-top: 4px;
+
+      text-align: center;
+
+      color: rgba(210, 238, 255, 0.52);
+
+      font-size: 10px;
+      letter-spacing: 0.04em;
+    }
+
+    @media (max-width: 560px) {
+      .state-panel {
+        width: calc(100% - 16px);
+        margin: -4px auto 6px;
+        padding: 3px 5px;
+      }
+
+      .angle-controls {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .angle-controls label {
+        font-size: 11px;
+      }
+
+      .formula-line {
+        flex-wrap: wrap;
+        gap: 2px 5px;
+
+        white-space: normal;
+        font-size: 11px;
+      }
+
+      .interaction-hint {
+        font-size: 9px;
+      }
+    }
+
+    /* The games are designed for a dark background */
+    :root { color-scheme: dark; }
+    html, body {
+      background: radial-gradient(ellipse at 30% 0%, #0c3340 0%, #06151c 65%) fixed #06151c;
+    }
+  </style>
+  </head>
+
+<body>
+          <div class="interaction-hint">
+          Drag to rotate · Scroll to zoom
+        </div>
+  <div id="bloch-app">
+
+    <div
+      id="bloch-container"
+      role="img"
+      aria-label="Interactive three-dimensional Bloch sphere"
+    ></div>
+
+    <div class="state-panel">
+
+      <div class="angle-controls">
+
+        <label for="theta-slider">
+          <span class="control-title">
+            <span>Polar angle θ</span>
+
+            <span
+              id="theta-value"
+              class="angle-value"
+            >
+              60°
+            </span>
+          </span>
+
+          <input
+            id="theta-slider"
+            type="range"
+            min="0"
+            max="180"
+            value="60"
+            step="1"
+            aria-label="Polar angle theta"
+          >
+        </label>
+
+        <label for="phi-slider">
+          <span class="control-title">
+            <span>Azimuthal angle φ</span>
+
+            <span
+              id="phi-value"
+              class="angle-value"
+            >
+              45°
+            </span>
+          </span>
+
+          <input
+            id="phi-slider"
+            type="range"
+            min="0"
+            max="360"
+            value="45"
+            step="1"
+            aria-label="Azimuthal angle phi"
+          >
+        </label>
+
+      </div>
+
+      <div class="state-formula">
+
+        <div class="formula-line">
+          <span>
+            |ψ⟩ = cos(θ/2)&thinsp;|0⟩ + e<sup>iφ</sup>&thinsp;sin(θ/2)&thinsp;|1⟩
+          </span>
+
+          <span
+            id="numeric-formula"
+            aria-live="polite"
+          >
+            = 0.8660|0⟩ +
+            (0.3536 + 0.3536i)|1⟩
+          </span>
+        </div>
+
+        <div class="formula-line vector-line">
+          <span>
+            <b>r</b> = (sin θ cos φ, sin θ sin φ, cos θ)
+          </span>
+
+          <span
+            id="bloch-coordinates"
+            aria-live="polite"
+          >
+            = (0.6124, 0.6124, 0.5000)
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const container =
+        document.getElementById(
+          "bloch-container"
+        );
+
+      const thetaSlider =
+        document.getElementById(
+          "theta-slider"
+        );
+
+      const phiSlider =
+        document.getElementById(
+          "phi-slider"
+        );
+
+      const thetaValue =
+        document.getElementById(
+          "theta-value"
+        );
+
+      const phiValue =
+        document.getElementById(
+          "phi-value"
+        );
+
+      const numericFormula =
+        document.getElementById(
+          "numeric-formula"
+        );
+
+      const coordinateDisplay =
+        document.getElementById(
+          "bloch-coordinates"
+        );
+
+      /* Scene */
+
+      const scene =
+        new THREE.Scene();
+
+      const camera =
+        new THREE.PerspectiveCamera(
+          40,
+          1,
+          0.1,
+          100
+        );
+
+      camera.position.set(
+        4.0,
+        2.8,
+        4.3
+      );
+
+      /* Renderer */
+
+      const renderer =
+        new THREE.WebGLRenderer({
+          antialias: true,
+          alpha: true
+        });
+
+      renderer.setPixelRatio(
+        Math.min(
+          window.devicePixelRatio || 1,
+          2
+        )
+      );
+
+      renderer.setClearColor(
+        0x000000,
+        0
+      );
+
+      container.appendChild(
+        renderer.domElement
+      );
+
+      /* Camera controls */
+
+      const controls =
+        new THREE.OrbitControls(
+          camera,
+          renderer.domElement
+        );
+
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+
+      controls.enablePan = false;
+
+      controls.minDistance = 3.5;
+      controls.maxDistance = 8;
+
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 0.45;
+
+      controls.target.set(
+        0,
+        0,
+        0
+      );
+
+      /* Bloch-sphere group */
+
+      const blochSphere =
+        new THREE.Group();
+
+      blochSphere.scale.set(
+        1.08,
+        1.08,
+        1.08
+      );
+
+      blochSphere.position.y = -0.08;
+
+      scene.add(blochSphere);
+
+      const sphereRadius = 1.55;
+
+      /* Sphere surface */
+
+      const sphereGeometry =
+        new THREE.SphereGeometry(
+          sphereRadius,
+          48,
+          32
+        );
+
+      const sphereMaterial =
+        new THREE.MeshPhongMaterial({
+          color: 0x196cff,
+          transparent: true,
+          opacity: 0.09,
+          side: THREE.DoubleSide,
+          shininess: 90,
+          depthWrite: false
+        });
+
+      const sphere =
+        new THREE.Mesh(
+          sphereGeometry,
+          sphereMaterial
+        );
+
+      blochSphere.add(sphere);
+
+      /* Wireframe */
+
+      const wireframeGeometry =
+        new THREE.WireframeGeometry(
+          sphereGeometry
+        );
+
+      const wireframeMaterial =
+        new THREE.LineBasicMaterial({
+          color: 0x4deaff,
+          transparent: true,
+          opacity: 0.16
+        });
+
+      const wireframe =
+        new THREE.LineSegments(
+          wireframeGeometry,
+          wireframeMaterial
+        );
+
+      blochSphere.add(wireframe);
+
+      /* Great circles */
+
+      function createCircle(rotation) {
+        const points = [];
+        const segments = 180;
+
+        for (
+          let index = 0;
+          index <= segments;
+          index++
+        ) {
+          const angle =
+            (index / segments) *
+            Math.PI *
+            2;
+
+          points.push(
+            new THREE.Vector3(
+              sphereRadius *
+                Math.cos(angle),
+
+              sphereRadius *
+                Math.sin(angle),
+
+              0
+            )
+          );
+        }
+
+        const geometry =
+          new THREE.BufferGeometry()
+            .setFromPoints(points);
+
+        const material =
+          new THREE.LineBasicMaterial({
+            color: 0x8df7ff,
+            transparent: true,
+            opacity: 0.5
+          });
+
+        const circle =
+          new THREE.Line(
+            geometry,
+            material
+          );
+
+        circle.rotation.set(
+          rotation.x,
+          rotation.y,
+          rotation.z
+        );
+
+        blochSphere.add(circle);
+      }
+
+      createCircle({
+        x: 0,
+        y: 0,
+        z: 0
+      });
+
+      createCircle({
+        x: Math.PI / 2,
+        y: 0,
+        z: 0
+      });
+
+      createCircle({
+        x: 0,
+        y: Math.PI / 2,
+        z: 0
+      });
+
+      /* Coordinate axes */
+
+      function createAxis(
+        start,
+        end,
+        color
+      ) {
+        const geometry =
+          new THREE.BufferGeometry()
+            .setFromPoints([
+              start,
+              end
+            ]);
+
+        const material =
+          new THREE.LineBasicMaterial({
+            color: color,
+            transparent: true,
+            opacity: 0.85
+          });
+
+        const axis =
+          new THREE.Line(
+            geometry,
+            material
+          );
+
+        blochSphere.add(axis);
+      }
+
+      /* X */
+
+      createAxis(
+        new THREE.Vector3(
+          -2,
+          0,
+          0
+        ),
+
+        new THREE.Vector3(
+          2,
+          0,
+          0
+        ),
+
+        0x65e7ff
+      );
+
+      /* Y */
+
+      createAxis(
+        new THREE.Vector3(
+          0,
+          0,
+          -2
+        ),
+
+        new THREE.Vector3(
+          0,
+          0,
+          2
+        ),
+
+        0xa78bfa
+      );
+
+      /* Z */
+
+      createAxis(
+        new THREE.Vector3(
+          0,
+          -2,
+          0
+        ),
+
+        new THREE.Vector3(
+          0,
+          2,
+          0
+        ),
+
+        0xffffff
+      );
+
+      /* Text labels */
+
+      function createLabel(
+        text,
+        position,
+        color,
+        scale
+      ) {
+        const canvas =
+          document.createElement(
+            "canvas"
+          );
+
+        canvas.width = 320;
+        canvas.height = 128;
+
+        const context =
+          canvas.getContext("2d");
+
+        context.clearRect(
+          0,
+          0,
+          canvas.width,
+          canvas.height
+        );
+
+        context.font =
+          "500 48px Arial";
+
+        context.fillStyle =
+          color;
+
+        context.textAlign =
+          "center";
+
+        context.textBaseline =
+          "middle";
+
+        context.shadowColor =
+          color;
+
+        context.shadowBlur = 12;
+
+        context.fillText(
+          text,
+          canvas.width / 2,
+          canvas.height / 2
+        );
+
+        const texture =
+          new THREE.CanvasTexture(
+            canvas
+          );
+
+        texture.minFilter =
+          THREE.LinearFilter;
+
+        const material =
+          new THREE.SpriteMaterial({
+            map: texture,
+            transparent: true,
+            depthTest: false
+          });
+
+        const sprite =
+          new THREE.Sprite(
+            material
+          );
+
+        sprite.position.copy(
+          position
+        );
+
+        const finalScale =
+          scale || 0.8;
+
+        sprite.scale.set(
+          finalScale * 1.3,
+          finalScale * 0.52,
+          1
+        );
+
+        blochSphere.add(sprite);
+
+        return sprite;
+      }
+
+      createLabel(
+        "X",
+        new THREE.Vector3(
+          2.12,
+          0,
+          0
+        ),
+        "#65e7ff",
+        0.72
+      );
+
+      createLabel(
+        "Y",
+        new THREE.Vector3(
+          0,
+          0,
+          2.12
+        ),
+        "#b69cff",
+        0.72
+      );
+
+      /*
+        Positive Z axis
+      */
+
+      createLabel(
+        "|0⟩",
+        new THREE.Vector3(
+          0,
+          1.82,
+          0
+        ),
+        "#ffffff",
+        0.82
+      );
+
+      /*
+        Negative Z axis
+      */
+
+      createLabel(
+        "|1⟩",
+        new THREE.Vector3(
+          0,
+          -1.82,
+          0
+        ),
+        "#ffffff",
+        0.82
+      );
+
+      /* State vector */
+
+      const stateDirection =
+        new THREE.Vector3(
+          0,
+          1,
+          0
+        );
+
+      const arrow =
+        new THREE.ArrowHelper(
+          stateDirection,
+          new THREE.Vector3(
+            0,
+            0,
+            0
+          ),
+          sphereRadius,
+          0xff4fd8,
+          0.25,
+          0.14
+        );
+
+      blochSphere.add(arrow);
+
+      const endpoint =
+        new THREE.Mesh(
+          new THREE.SphereGeometry(
+            0.075,
+            24,
+            16
+          ),
+
+          new THREE.MeshBasicMaterial({
+            color: 0xff4fd8
+          })
+        );
+
+      blochSphere.add(endpoint);
+
+      const stateLabel =
+        createLabel(
+          "|ψ⟩",
+          new THREE.Vector3(),
+          "#ff72df",
+          0.75
+        );
+
+      /* Formatting */
+
+      function cleanNumber(value) {
+        if (
+          Math.abs(value) <
+          0.00005
+        ) {
+          return 0;
+        }
+
+        return value;
+      }
+
+      function formatNumber(value) {
+        return cleanNumber(value)
+          .toFixed(4);
+      }
+
+      function formatComplex(
+        realPart,
+        imaginaryPart
+      ) {
+        const real =
+          cleanNumber(realPart);
+
+        const imaginary =
+          cleanNumber(imaginaryPart);
+
+        const sign =
+          imaginary >= 0
+            ? "+"
+            : "−";
+
+        return (
+          "(" +
+          real.toFixed(4) +
+          " " +
+          sign +
+          " " +
+          Math.abs(imaginary)
+            .toFixed(4) +
+          "i)"
+        );
+      }
+
+      /* Update state */
+
+      function updateQuantumState() {
+        const thetaDegrees =
+          Number(thetaSlider.value);
+
+        const phiDegrees =
+          Number(phiSlider.value);
+
+        const theta =
+          thetaDegrees *
+          Math.PI /
+          180;
+
+        const phi =
+          phiDegrees *
+          Math.PI /
+          180;
+
+        const x =
+          Math.sin(theta) *
+          Math.cos(phi);
+
+        const y =
+          Math.sin(theta) *
+          Math.sin(phi);
+
+        const z =
+          Math.cos(theta);
+
+        const amplitudeZero =
+          Math.cos(theta / 2);
+
+        const amplitudeOneReal =
+          Math.sin(theta / 2) *
+          Math.cos(phi);
+
+        const amplitudeOneImaginary =
+          Math.sin(theta / 2) *
+          Math.sin(phi);
+
+        /*
+          Three.js Y is vertical.
+
+          Mathematical coordinates:
+          (x, y, z)
+
+          Three.js coordinates:
+          (x, z, y)
+        */
+
+        stateDirection
+          .set(
+            x,
+            z,
+            y
+          )
+          .normalize();
+
+        arrow.setDirection(
+          stateDirection
+        );
+
+        endpoint.position
+          .copy(stateDirection)
+          .multiplyScalar(
+            sphereRadius
+          );
+
+        stateLabel.position
+          .copy(stateDirection)
+          .multiplyScalar(1.88);
+
+        thetaValue.textContent =
+          thetaDegrees + "°";
+
+        phiValue.textContent =
+          phiDegrees + "°";
+
+        numericFormula.textContent =
+          "= " +
+          formatNumber(
+            amplitudeZero
+          ) +
+          "|0⟩ + " +
+          formatComplex(
+            amplitudeOneReal,
+            amplitudeOneImaginary
+          ) +
+          "|1⟩";
+
+        coordinateDisplay.textContent =
+          "= (" +
+          formatNumber(x) +
+          ", " +
+          formatNumber(y) +
+          ", " +
+          formatNumber(z) +
+          ")";
+      }
+
+      thetaSlider.addEventListener(
+        "input",
+        updateQuantumState
+      );
+
+      phiSlider.addEventListener(
+        "input",
+        updateQuantumState
+      );
+
+      /* Keep slider interaction separate */
+
+      const statePanel =
+        document.querySelector(
+          ".state-panel"
+        );
+
+      [
+        "pointerdown",
+        "mousedown",
+        "touchstart",
+        "wheel"
+      ].forEach(
+        function (eventName) {
+          statePanel.addEventListener(
+            eventName,
+            function (event) {
+              event.stopPropagation();
+            }
+          );
+        }
+      );
+
+      /* Lighting */
+
+      scene.add(
+        new THREE.AmbientLight(
+          0x8fcfff,
+          0.85
+        )
+      );
+
+      const cyanLight =
+        new THREE.PointLight(
+          0x00ddff,
+          1.6,
+          20
+        );
+
+      cyanLight.position.set(
+        4,
+        4,
+        5
+      );
+
+      scene.add(cyanLight);
+
+      const violetLight =
+        new THREE.PointLight(
+          0x8b5cff,
+          1.2,
+          20
+        );
+
+      violetLight.position.set(
+        -4,
+        -2,
+        3
+      );
+
+      scene.add(violetLight);
+
+      /* Responsive rendering */
+
+      function resizeBlochSphere() {
+        const width =
+          Math.max(
+            container.clientWidth,
+            1
+          );
+
+        const height =
+          Math.max(
+            container.clientHeight,
+            1
+          );
+
+        camera.aspect =
+          width / height;
+
+        camera.updateProjectionMatrix();
+
+        renderer.setSize(
+          width,
+          height,
+          false
+        );
+      }
+
+      window.addEventListener(
+        "resize",
+        resizeBlochSphere
+      );
+
+      if (
+        "ResizeObserver" in window
+      ) {
+        const resizeObserver =
+          new ResizeObserver(
+            resizeBlochSphere
+          );
+
+        resizeObserver.observe(
+          container
+        );
+      }
+
+      /* Pause automatic rotation */
+
+      let rotationTimer;
+
+      function pauseAutoRotation() {
+        controls.autoRotate = false;
+
+        clearTimeout(
+          rotationTimer
+        );
+
+        rotationTimer =
+          setTimeout(
+            function () {
+              controls.autoRotate = true;
+            },
+            2500
+          );
+      }
+
+      renderer.domElement
+        .addEventListener(
+          "pointerdown",
+          pauseAutoRotation
+        );
+
+      renderer.domElement
+        .addEventListener(
+          "wheel",
+          pauseAutoRotation,
+          {
+            passive: true
+          }
+        );
+
+      resizeBlochSphere();
+      updateQuantumState();
+
+      /* Animation */
+
+      function animate() {
+        requestAnimationFrame(
+          animate
+        );
+
+        controls.update();
+
+        renderer.render(
+          scene,
+          camera
+        );
+      }
+
+      animate();
+    }());
+  </script>
+</body>
+</html>
