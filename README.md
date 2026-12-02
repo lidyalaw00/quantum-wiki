@@ -42,3 +42,7 @@ Write maths with `\( ... \)` for inline formulas and `\[ ... \]` for display for
 ## Credits
 
 The minigames come from the [minigames page](https://quantumncku.wixstudio.com/qnfi/blank-2) of the QNFI group at National Cheng Kung University (NCKU). The 3D sphere uses [three.js](https://threejs.org).
+
+## License
+
+Original educational content, including lesson subpages, is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) by Lidya (lidyalaw00), except where otherwise noted. Third-party materials and software code are excluded. See [LICENSE.md](LICENSE.md) for scope, attribution, and exceptions, or the [website license page](https://lidyalaw00.github.io/quantum-wiki/license.html).
