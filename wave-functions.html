@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wave functions and wave packets · Quantum Wiki</title>
+<meta name="description" content="What the wave function ψ(x) = ⟨x|ψ⟩ means, why momentum acts as −iħ d/dx, how position and momentum wave functions are Fourier transforms of each other, and why the Gaussian wave packet has the smallest possible uncertainty. Explained in plain words with interactive plots.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/wave-functions.js"></script>
+<style>
+  .wf-plots { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 16px; }
+  .wf-plots > div { min-width: 0; }
+  .wf-cap { font-size: 13px; color: var(--muted); margin: 6px 2px 0; line-height: 1.45; }
+  .wf-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .wf-legend i { display: inline-block; width: 20px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  .wf-verdict { font-weight: 700; margin: 10px 0 0; }
+  .wf-verdict.ok { color: var(--good); }
+  .wf-verdict.no { color: var(--accent2); }
+  .wf-ratio { font-size: 14px; margin: 8px 0 4px; overflow-x: auto; }
+  .wf-check { display: flex; gap: 8px; align-items: center; font-size: 14px; margin: 12px 0 4px; }
+  .wf-check input { accent-color: var(--accent); width: 17px; height: 17px; }
+  canvas.wf-square { height: 300px; }
+  .wf-grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wf-num { font-size: 13px; color: var(--muted); margin: 8px 0 0; font-variant-numeric: tabular-nums; }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="wave-functions"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part I · Chapter 1.12</div>
+<h1>Wave functions and wave packets</h1>
+<p class="lead">The wave function \(\psi(x)\) is nothing new: it is just the list of components of a ket in the position basis. This page shows how momentum then becomes a derivative, how the position and momentum pictures are linked by a Fourier transform, and why a Gaussian wave packet is as sharp as quantum mechanics allows.</p>
+<div class="meta"><span>Level: intermediate</span><span>About 50 minutes</span><span>6 interactive widgets</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Fundamental Concepts 11</em> (last two slides), <em>12</em> and <em>13</em> (Sakurai, <em>Modern Quantum Mechanics</em>, §1.7 “Wave functions in position and momentum space”). Notation: bold \(\boldsymbol{x}, \boldsymbol{p}\) are operators, plain \(x, p\) are numbers (their eigenvalues), \(\mathbb{I}\) is the identity operator. In the widgets we use units with \(\hbar = 1\).</p>
+
+<!-- ================= 1. Big idea ================= -->
+<section>
+  <h2 id="big-idea">The big idea</h2>
+  <p>A ket \(|\psi\rangle\) is an abstract arrow. To calculate with it, we write down its components in some <a href="glossary.html#basis">basis</a>. For a spin ½ that was a list of two numbers. For a particle moving along a line, the natural basis is the set of position eigenkets \(|x\rangle\): one ket for every point \(x\) on the line.</p>
+  <p>There is one component for every real number \(x\), so the “list of components” is really a <em>function</em> of \(x\). That function is the <a href="glossary.html#wave-function">wave function</a>:</p>
+  <div class="result"><span class="eq-label">Key idea</span>\[ \psi(x) \equiv \langle x|\psi\rangle \qquad \text{(the component of } |\psi\rangle \text{ along } |x\rangle\text{)} \]</div>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 640 230" role="img" aria-label="Left: a discrete state is a list of six numbers drawn as bars. Right: a state in the position basis is a smooth function of x.">
+      <text x="20" y="22">Discrete basis {|i⟩}: a list of numbers cᵢ</text>
+      <path class="stroke" d="M30 170 H300"/>
+      <rect class="fill-accent" x="50" y="120" width="22" height="50" opacity=".75"/>
+      <rect class="fill-accent" x="90" y="70" width="22" height="100" opacity=".75"/>
+      <rect class="fill-accent" x="130" y="50" width="22" height="120" opacity=".75"/>
+      <rect class="fill-accent" x="170" y="95" width="22" height="75" opacity=".75"/>
+      <rect class="fill-accent" x="210" y="135" width="22" height="35" opacity=".75"/>
+      <rect class="fill-accent" x="250" y="155" width="22" height="15" opacity=".75"/>
+      <text x="52" y="190">c₁</text><text x="92" y="190">c₂</text><text x="132" y="190">c₃</text><text x="172" y="190">c₄</text><text x="212" y="190">c₅</text><text x="252" y="190">c₆</text>
+      <text class="muted" x="30" y="218">|ψ⟩ = Σ cᵢ |i⟩, with cᵢ = ⟨i|ψ⟩</text>
+      <text x="345" y="22">Position basis {|x⟩}: a function ψ(x)</text>
+      <path class="stroke" d="M345 170 H625"/>
+      <g class="accent" stroke-width="1" opacity=".45">
+        <path d="M380 170 V163.1 M410 170 V143.9 M440 170 V106.6 M470 170 V71.1 M500 170 V70.2 M530 170 V91.4 M560 170 V105.4 M590 170 V147.9"/>
+      </g>
+      <path class="accent" stroke-width="2.6" d="M350 168.8 L353 168.6 L356 168.3 L359 167.9 L362 167.5 L365 167.0 L368 166.4 L371 165.8 L374 165.0 L377 164.1 L380 163.1 L383 162.0 L386 160.7 L389 159.3 L392 157.7 L395 155.9 L398 153.9 L401 151.7 L404 149.3 L407 146.7 L410 143.9 L413 140.9 L416 137.7 L419 134.4 L422 130.8 L425 127.0 L428 123.1 L431 119.1 L434 115.0 L437 110.8 L440 106.6 L443 102.4 L446 98.2 L449 94.1 L452 90.1 L455 86.3 L458 82.7 L461 79.4 L464 76.3 L467 73.5 L470 71.1 L473 69.1 L476 67.5 L479 66.4 L482 65.7 L485 65.4 L488 65.6 L491 66.1 L494 67.1 L497 68.5 L500 70.2 L503 72.2 L506 74.4 L509 76.7 L512 79.2 L515 81.6 L518 83.9 L521 86.1 L524 88.1 L527 89.9 L530 91.4 L533 92.7 L536 93.8 L539 94.7 L542 95.6 L545 96.5 L548 97.6 L551 98.9 L554 100.7 L557 102.8 L560 105.4 L563 108.6 L566 112.2 L569 116.3 L572 120.7 L575 125.3 L578 130.1 L581 134.9 L584 139.5 L587 143.9 L590 147.9 L593 151.6 L596 154.9 L599 157.8 L602 160.2 L605 162.3 L608 163.9 L611 165.3 L614 166.4 L617 167.2 L620 167.9"/>
+      <text x="612" y="190">x</text>
+      <text class="muted" x="345" y="218">|ψ⟩ = ∫dx ψ(x) |x⟩, with ψ(x) = ⟨x|ψ⟩</text>
+    </svg>
+    <figcaption>Same idea, two kinds of basis. With infinitely many, closely packed basis kets the bars merge into a curve, and sums become integrals.</figcaption>
+  </figure>
+
+  <p>Almost every rule you know for a discrete basis has a twin for the position basis. Sums become integrals, and the Kronecker delta \(\delta_{ij}\) (1 if \(i = j\), 0 otherwise) becomes the Dirac delta \(\delta(x-x')\):</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Idea</th><th>Discrete basis \(\{|i\rangle\}\)</th><th>Position basis \(\{|x\rangle\}\)</th></tr></thead>
+    <tbody>
+      <tr><td>Eigenvalue equation</td><td>\(\mathbf{A}|i\rangle = \lambda_i|i\rangle\)</td><td>\(\boldsymbol{x}|x\rangle = x|x\rangle\)</td></tr>
+      <tr><td>Orthonormal</td><td>\(\langle i|j\rangle = \delta_{ij}\)</td><td>\(\langle x'|x\rangle = \delta(x'-x)\)</td></tr>
+      <tr><td>Complete</td><td>\(\sum_i |i\rangle\langle i| = \mathbb{I}\)</td><td>\(\int \mathrm{d}x\, |x\rangle\langle x| = \mathbb{I}\)</td></tr>
+      <tr><td>Expansion</td><td>\(|\psi\rangle = \sum_i c_i |i\rangle\)</td><td>\(|\psi\rangle = \int \mathrm{d}x\, \psi(x)|x\rangle\)</td></tr>
+      <tr><td>Component</td><td>\(c_i = \langle i|\psi\rangle\)</td><td>\(\psi(x) = \langle x|\psi\rangle\)</td></tr>
+      <tr><td>Probability</td><td>\(|c_i|^2\)</td><td>\(|\psi(x)|^2\,\mathrm{d}x\)</td></tr>
+      <tr><td>Normalised</td><td>\(\sum_i |c_i|^2 = 1\)</td><td>\(\int \mathrm{d}x\, |\psi(x)|^2 = 1\)</td></tr>
+      <tr><td>Inner product</td><td>\(\sum_i b_i^* c_i\)</td><td>\(\int \mathrm{d}x\, \varphi^*(x)\psi(x)\)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="plain"><p><strong>In short.</strong> A wave function is a ket written out in the position basis. Everything on this page comes from one trick: insert the identity \(\mathbb{I} = \int \mathrm{d}x\,|x\rangle\langle x|\) (or its momentum twin) in the right place.</p></div>
+</section>
+
+<!-- ================= 2. Position wave function ================= -->
+<section class="section">
+  <h2 id="position-basis" data-toc="The wave function ψ(x)">The wave function ψ(x) = ⟨x|ψ⟩</h2>
+  <h3>Position eigenkets</h3>
+  <p>The position eigenkets \(\{|x\rangle\}\) obey</p>
+  <div class="eq">\[ \boldsymbol{x}\,|x\rangle = x\,|x\rangle, \qquad \langle x'|x\rangle = \delta(x'-x), \qquad \int_{-\infty}^{\infty}\mathrm{d}x\,|x\rangle\langle x| = \mathbb{I}. \]</div>
+  <p>The <a href="glossary.html#dirac-delta">Dirac delta</a> \(\delta(x'-x)\) is zero unless \(x' = x\), and its total area is 1. It replaces “\(=1\) if equal, \(=0\) otherwise”. A state \(|x\rangle\) is an idealisation (a particle at one exact point). It cannot be normalised to 1, but it is a perfectly good basis ket. The last equation, the <a href="glossary.html#completeness-relation">completeness relation</a>, says these kets are enough to build every state.</p>
+
+  <h3>Expanding a state</h3>
+  <p>Put the identity in front of any ket:</p>
+  <div class="eq">\[ |\psi\rangle = \mathbb{I}\,|\psi\rangle = \int_{-\infty}^{\infty}\mathrm{d}x\,|x\rangle\langle x|\psi\rangle = \int_{-\infty}^{\infty}\mathrm{d}x\;\psi(x)\,|x\rangle . \]</div>
+  <p>This is the state “in the position representation”. The number \(\psi(x) = \langle x|\psi\rangle\) is the weight of \(|x\rangle\) in \(|\psi\rangle\), exactly like \(c_i = \langle i|\psi\rangle\) in a discrete basis.</p>
+
+  <h3>What ψ(x) means</h3>
+  <p>\(\psi(x)\) is a <strong>probability amplitude</strong>: a complex number whose size squared gives a probability. Because \(x\) is continuous, \(|\psi(x)|^2\) is a <a href="glossary.html#probability-density">probability density</a> (probability per unit length):</p>
+  <div class="result"><span class="eq-label">Born rule in position space</span>\[ \text{Prob}\big(\text{particle found between } x \text{ and } x+\mathrm{d}x\big) = |\langle x|\psi\rangle|^2\,\mathrm{d}x = |\psi(x)|^2\,\mathrm{d}x \]</div>
+  <p>The page <a href="position-momentum.html">Position, momentum and translation</a> derives this from a detector that can only locate the particle inside a small window. For a <a href="glossary.html#normalised">normalised</a> state, insert the identity into \(\langle\psi|\psi\rangle\):</p>
+  <div class="eq">\[ 1 = \langle\psi|\psi\rangle = \int\mathrm{d}x\,\langle\psi|x\rangle\langle x|\psi\rangle = \int_{-\infty}^{\infty}\mathrm{d}x\,|\psi(x)|^2 . \]</div>
+  <p>So the particle is found <em>somewhere</em> with probability 1. Here we used \(\langle\psi|x\rangle = \langle x|\psi\rangle^* = \psi^*(x)\). Since \(\int|\psi|^2\mathrm{d}x\) has no units, \(\psi(x)\) has units of \(1/\sqrt{\text{length}}\).</p>
+
+  <h3>The overlap of two states</h3>
+  <p>Insert the identity between a bra and a ket:</p>
+  <div class="result"><span class="eq-label">Inner product in position space</span>\[ \langle\varphi|\psi\rangle = \int\mathrm{d}x\,\langle\varphi|x\rangle\langle x|\psi\rangle = \int_{-\infty}^{\infty}\mathrm{d}x\;\varphi^*(x)\,\psi(x) \]</div>
+  <p>This is the probability amplitude for finding the state \(|\psi\rangle\) in the state \(|\varphi\rangle\). Its value is <strong>basis independent</strong>: the position basis is only one way to compute it. (Later we compute the same number in momentum space.)</p>
+  <div class="plain warn"><p><strong>Careful.</strong> The bra brings a complex conjugate: \(\langle\varphi|x\rangle = \varphi^*(x)\). Writing \(\int\varphi(x)\psi^*(x)\,\mathrm{d}x\) gives \(\langle\psi|\varphi\rangle\), the complex conjugate of what you wanted.</p></div>
+
+  <details class="more"><summary>Two small examples</summary><div>
+    <p><strong>A flat state.</strong> Let \(\psi(x) = 1/\sqrt{a}\) for \(0 &lt; x &lt; a\) and zero elsewhere. Then \(\int|\psi|^2\mathrm{d}x = a\cdot\frac1a = 1\), and the chance to find the particle in the left half is \(\int_0^{a/2}\frac1a\,\mathrm{d}x = \frac12\).</p>
+    <p><strong>No overlap.</strong> If \(\varphi(x)\) is a copy of \(\psi(x)\) moved so far away that the two never overlap, then \(\varphi^*(x)\psi(x) = 0\) at every \(x\), so \(\langle\varphi|\psi\rangle = 0\): the two states are orthogonal.</p>
+  </div></details>
+  <p class="smalltext">Notation: Sakurai writes \(\psi_\alpha(x') = \langle x'|\alpha\rangle\), with a prime marking a number (an eigenvalue). We drop the prime when nothing can be confused.</p>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>In the position representation, \(\langle\varphi|\psi\rangle\) equals:</p>
+      <ol>
+        <li>\(\int\mathrm{d}x\,\varphi(x)\,\psi^*(x)\)</li>
+        <li>\(\int\mathrm{d}x\,\varphi^*(x)\,\psi(x)\)</li>
+        <li>\(\int\mathrm{d}x\,\varphi(x)\,\psi(x)\)</li>
+        <li>\(\int\mathrm{d}x\,|\varphi(x)|\,|\psi(x)|\)</li>
+      </ol>
+      <div class="why"><p>Insert \(\int\mathrm{d}x\,|x\rangle\langle x| = \mathbb{I}\): \(\langle\varphi|x\rangle\langle x|\psi\rangle = \varphi^*(x)\psi(x)\). The bra gives the complex conjugate. Option A is \(\langle\psi|\varphi\rangle\), the complex conjugate of the answer.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3. Eigenfunctions ================= -->
+<section class="section">
+  <h2 id="eigenfunctions">Eigenfunctions of an observable</h2>
+  <p>Take an observable \(\mathbf{A}\) with a discrete set of eigenkets, \(\mathbf{A}|i\rangle = \lambda_i|i\rangle\), and \(\sum_i|i\rangle\langle i| = \mathbb{I}\). Expand a state in them, then look at it in the position basis:</p>
+  <div class="eq">\[ \begin{aligned} |\psi\rangle &= \sum_i |i\rangle\langle i|\psi\rangle = \sum_i c_i\,|i\rangle, \\ \langle x|\psi\rangle &= \sum_i \langle x|i\rangle\langle i|\psi\rangle \quad\Longrightarrow\quad \psi(x) = \sum_i c_i\,u_i(x). \end{aligned} \]</div>
+  <p>The function \(u_i(x) \equiv \langle x|i\rangle\) is the wave function of the eigenket \(|i\rangle\). It is called an <a href="glossary.html#eigenfunction">eigenfunction</a> of \(\mathbf{A}\) with <a href="glossary.html#eigenvalue">eigenvalue</a> \(\lambda_i\). So any wave function is a <a href="glossary.html#superposition">superposition</a> of eigenfunctions, with the <em>same</em> coefficients \(c_i = \langle i|\psi\rangle\) as before.</p>
+
+  <h3>Why the name “eigenfunction”?</h3>
+  <ol class="steps">
+    <li><p>Start from the eigenvalue equation and take its component along \(|x\rangle\):</p><div class="eq">\[ \langle x|\mathbf{A}|i\rangle = \langle x|\lambda_i|i\rangle = \lambda_i\langle x|i\rangle = \lambda_i\,u_i(x). \]</div></li>
+    <li><p>The combination \(\langle x|\mathbf{A}\) tells us how \(\mathbf{A}\) acts on wave functions. Write this action as “\(\mathbf{A}\)” acting on the function \(u_i(x)\). Then</p><div class="eq">\[ \mathbf{A}\,u_i(x) = \lambda_i\,u_i(x). \]</div><p>This is the eigenvalue equation, now in wave-function form. For \(\boldsymbol{x}\) and \(\boldsymbol{p}\) we will see exactly what this action is (multiply, or differentiate).</p></li>
+  </ol>
+  <p>The matrix elements of \(\mathbf{A}\) can also be computed in position space by inserting the identity twice:</p>
+  <div class="eq">\[ \langle i|\mathbf{A}|j\rangle = \int\mathrm{d}x'\!\int\mathrm{d}x\;\langle i|x'\rangle\langle x'|\mathbf{A}|x\rangle\langle x|j\rangle = \int\mathrm{d}x'\!\int\mathrm{d}x\;u_i^*(x')\,\langle x'|\mathbf{A}|x\rangle\,u_j(x). \]</div>
+  <div class="plain"><p><strong>Example.</strong> For a particle in a box \(0 &lt; x &lt; L\), the energy eigenfunctions are \(u_n(x) = \sqrt{2/L}\,\sin(n\pi x/L)\). Any state in the box is \(\psi(x) = \sum_n c_n u_n(x)\), and \(|c_n|^2\) is the chance of measuring energy number \(n\). You will meet these again on <a href="wave-equation.html">The wave equation and probability flow</a>.</p></div>
+  <div class="plain warn"><p><strong>Do not mix them up.</strong> \(c_i = \langle i|\psi\rangle\) is a number that depends on the state. \(u_i(x) = \langle x|i\rangle\) is a function that belongs to the observable. The wave function needs both: \(\psi(x) = \sum_i c_i u_i(x)\) (no complex conjugates).</p></div>
+</section>
+
+<!-- ================= 4. Functions of x ================= -->
+<section class="section">
+  <h2 id="functions-of-x" data-toc="Functions of x">Matrix elements and functions of x</h2>
+  <p>How do we compute a general matrix element \(\langle\varphi|\mathbf{A}|\psi\rangle\) with wave functions? Insert \(\mathbb{I} = \int\mathrm{d}x'\,|x'\rangle\langle x'|\) on the left of \(\mathbf{A}\) and \(\mathbb{I} = \int\mathrm{d}x\,|x\rangle\langle x|\) on the right:</p>
+  <div class="eq">\[ \langle\varphi|\mathbf{A}|\psi\rangle = \int\mathrm{d}x'\!\int\mathrm{d}x\;\langle\varphi|x'\rangle\langle x'|\mathbf{A}|x\rangle\langle x|\psi\rangle = \int\mathrm{d}x'\!\int\mathrm{d}x\;\varphi^*(x')\,\langle x'|\mathbf{A}|x\rangle\,\psi(x). \]</div>
+  <p>The object \(\langle x'|\mathbf{A}|x\rangle\) is the continuous version of a matrix: two continuous labels instead of two indices. In general this is a double integral. It becomes much simpler <em>if</em> \(\mathbf{A}\) is a function of the position operator.</p>
+  <h3>Worked example: \(\mathbf{A} = \boldsymbol{x}^2\)</h3>
+  <ol class="steps">
+    <li><p>\(|x\rangle\) is an eigenket of \(\boldsymbol{x}\), so applying \(\boldsymbol{x}\) twice gives \(x^2\):</p><div class="eq">\[ \langle x'|\boldsymbol{x}^2|x\rangle = \langle x'|\boldsymbol{x}\,(x|x\rangle) = x^2\langle x'|x\rangle = x^2\,\delta(x'-x). \]</div></li>
+    <li><p>Put this into the double integral. The delta function kills the \(x'\) integral:</p><div class="eq">\[ \langle\varphi|\boldsymbol{x}^2|\psi\rangle = \int\mathrm{d}x'\!\int\mathrm{d}x\;\varphi^*(x')\,x^2\,\delta(x'-x)\,\psi(x) = \int\mathrm{d}x\;\varphi^*(x)\,x^2\,\psi(x). \]</div></li>
+    <li><p>The same works for any power: \(\langle\varphi|\boldsymbol{x}^n|\psi\rangle = \int\mathrm{d}x\,\varphi^*(x)\,x^n\,\psi(x)\). An analytic function (one that can be written as a power series) is \(f(\boldsymbol{x}) = \sum_n a_n\boldsymbol{x}^n\), so, adding the powers term by term:</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result</span>\[ \langle\varphi|f(\boldsymbol{x})|\psi\rangle = \int_{-\infty}^{\infty}\mathrm{d}x\;\varphi^*(x)\,f(x)\,\psi(x) \]</div>
+  <p>With \(\varphi = \psi\) this gives the familiar averages, for example \(\langle\boldsymbol{x}^2\rangle = \int\mathrm{d}x\,x^2\,|\psi(x)|^2\).</p>
+  <div class="plain"><p><strong>In short.</strong> In the position basis, a function of the position operator simply <em>multiplies</em> the wave function by \(f(x)\). The “matrix” \(\langle x'|f(\boldsymbol{x})|x\rangle = f(x)\,\delta(x'-x)\) is diagonal.</p></div>
+</section>
+
+<!-- ================= 5. Momentum operator ================= -->
+<section class="section">
+  <h2 id="momentum-operator" data-toc="Momentum as a derivative">Momentum as a derivative</h2>
+  <p>What does the momentum operator do to a wave function? The key fact from <a href="position-momentum.html">Position, momentum and translation</a> is that <strong>momentum generates translations</strong>: the operator</p>
+  <div class="eq">\[ \mathcal{T}(\Delta x) = \exp\!\left(-\frac{i\boldsymbol{p}\,\Delta x}{\hbar}\right), \qquad \mathcal{T}(\Delta x)\,|x\rangle = |x+\Delta x\rangle \]</div>
+  <p>moves a state to the right by \(\Delta x\). Now think of a graph: sliding a curve to the right by a tiny step \(\Delta x\) changes its height at each point by about \(-\Delta x\) times its slope. Compare the two descriptions and you can read off what \(\boldsymbol{p}\) does.</p>
+  <ol class="steps">
+    <li><p>Translate a general state. Insert the identity and move each \(|x\rangle\):</p><div class="eq">\[ \mathcal{T}(\Delta x)|\psi\rangle = \int\mathrm{d}x\;\mathcal{T}(\Delta x)|x\rangle\langle x|\psi\rangle = \int_{-\infty}^{\infty}\mathrm{d}x\;|x+\Delta x\rangle\langle x|\psi\rangle . \]</div></li>
+    <li><p>Rename the integration variable, \(x+\Delta x \to x\). The limits stay \(\pm\infty\):</p><div class="eq">\[ \mathcal{T}(\Delta x)|\psi\rangle = \int_{-\infty}^{\infty}\mathrm{d}x\;|x\rangle\langle x-\Delta x|\psi\rangle = \int\mathrm{d}x\;|x\rangle\,\psi(x-\Delta x). \]</div><p>The new wave function is the old one shifted right: \(\psi(x) \to \psi(x-\Delta x)\).</p></li>
+    <li><p>Taylor-expand the shifted wave function for small \(\Delta x\):</p><div class="eq">\[ \psi(x-\Delta x) = \psi(x) - \Delta x\,\frac{\partial\psi(x)}{\partial x} + O\big[(\Delta x)^2\big]. \]</div></li>
+    <li><p>On the left, keep only the first order of the exponential, \(\mathcal{T}(\Delta x) \approx \mathbb{I} - i\boldsymbol{p}\Delta x/\hbar\):</p><div class="eq">\[ \Big(\mathbb{I} - \frac{i\boldsymbol{p}\,\Delta x}{\hbar}\Big)|\psi\rangle = \int\mathrm{d}x\;|x\rangle\Big[\langle x|\psi\rangle - \Delta x\,\frac{\partial\langle x|\psi\rangle}{\partial x}\Big] = |\psi\rangle - \Delta x\int\mathrm{d}x\;|x\rangle\,\frac{\partial\langle x|\psi\rangle}{\partial x}. \]</div><p>(The first term on the right is \(\int\mathrm{d}x\,|x\rangle\langle x|\psi\rangle = |\psi\rangle\) by completeness.)</p></li>
+    <li><p>Cancel \(|\psi\rangle\) on both sides, cancel the common factor \(\Delta x\), and multiply by \(i\hbar\):</p><div class="eq">\[ \boldsymbol{p}\,|\psi\rangle = \int\mathrm{d}x'\;|x'\rangle\Big(-i\hbar\,\frac{\partial\langle x'|\psi\rangle}{\partial x'}\Big). \]</div></li>
+    <li><p>Take the component along \(\langle x|\). Since \(\langle x|x'\rangle = \delta(x-x')\), the integral collapses:</p><div class="eq">\[ \langle x|\boldsymbol{p}|\psi\rangle = -i\hbar\,\frac{\partial}{\partial x}\langle x|\psi\rangle . \]</div></li>
+    <li><p>Finally choose \(|\psi\rangle = |x'\rangle\), so \(\langle x|\psi\rangle = \delta(x-x')\).</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result: momentum in the position basis</span>\[ \langle x|\boldsymbol{p}|\psi\rangle = -i\hbar\,\frac{\partial\psi(x)}{\partial x}, \qquad \langle x|\boldsymbol{p}|x'\rangle = -i\hbar\,\frac{\partial}{\partial x}\,\delta(x-x'), \qquad \boxed{\;\boldsymbol{p} \doteq -i\hbar\,\frac{\partial}{\partial x}\;} \]</div>
+  <p>The sign \(\doteq\) means “is represented by”: \(\boldsymbol{p}\) is an abstract operator on kets, and \(-i\hbar\,\partial/\partial x\) is what it looks like when it acts on wave functions. The “matrix element” \(\langle x|\boldsymbol{p}|x'\rangle\) is in quotes because it is the derivative of a delta function, not an ordinary number. Unlike \(f(\boldsymbol{x})\), it is not simply diagonal.</p>
+  <div class="plain"><p><strong>In short.</strong> Momentum is \(-i\hbar\) times the slope of the wave function. Nothing was assumed about \(\psi\): we only compared the first-order terms in \(\Delta x\) on both sides, so the result is exact.</p></div>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Shift = slope</h3><span>Interactive · why a shift becomes a derivative</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="smalltext" style="margin-top:0">Test function: the bump \(\psi(x) = \pi^{-1/4}e^{-x^2/2}\). Slide it by \(\Delta x\) and compare the exact result with the first-order (slope) guess.</p>
+        <p class="control-label">Shift the wave function</p>
+        <div class="slider-row"><label for="wf-shift-dx">Δx</label><input type="range" id="wf-shift-dx" min="-2" max="2" step="0.05" value="0.5"><output id="wf-shift-dx-out" for="wf-shift-dx">0.50</output></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Largest gap</span><b id="wf-shift-err">–</b></div>
+          <div class="stat"><span class="out-label">Gap ÷ (Δx)²</span><b id="wf-shift-ratio">–</b></div>
+        </div>
+        <p class="widget-note" id="wf-shift-note" aria-live="polite"></p>
+      </div>
+      <div class="widget-out">
+        <canvas class="plot" id="wf-shift-plot" aria-label="Plot of the wave function, its exact shift and the first-order approximation"></canvas>
+        <p class="wf-cap">Solid: exact shifted curve \(\psi(x-\Delta x)\). Dashed orange: first-order guess \(\psi(x) - \Delta x\,\psi'(x)\). Thin dashed: the original.</p>
+      </div>
+    </div>
+  </div>
+  <div class="plain warn"><p><strong>Common mistake: the sign.</strong> \(\psi(x-\Delta x)\) with \(\Delta x &gt; 0\) is the curve moved to the <em>right</em>. And \(\mathcal{T} = e^{-i\boldsymbol{p}\Delta x/\hbar}\) has a minus sign. These two minus signs together give \(\boldsymbol{p} \doteq -i\hbar\,\partial_x\), not \(+i\hbar\,\partial_x\).</p></div>
+</section>
+
+<!-- ================= 6. Functions of p ================= -->
+<section class="section">
+  <h2 id="functions-of-p" data-toc="Powers and functions of p">Powers and functions of p</h2>
+  <p>The result of the last section can be written as an identity for the bra: \(\langle x|\boldsymbol{p} = -i\hbar\,\frac{\partial}{\partial x}\langle x|\). With it, every momentum matrix element becomes an integral with a derivative:</p>
+  <div class="eq">\[ \langle\varphi|\boldsymbol{p}|\psi\rangle = \int\mathrm{d}x\;\langle\varphi|x\rangle\Big(-i\hbar\,\frac{\partial\langle x|\psi\rangle}{\partial x}\Big) = \int\mathrm{d}x\;\varphi^*(x)\Big(-i\hbar\,\frac{\partial}{\partial x}\Big)\psi(x). \]</div>
+  <h3>Powers of p: differentiate n times</h3>
+  <ol class="steps">
+    <li><p>Peel off one \(\boldsymbol{p}\) at a time. Use \(\langle x|\boldsymbol{p} = -i\hbar\,\partial_x\langle x|\) with the ket \(\boldsymbol{p}^{n-1}|\psi\rangle\):</p><div class="eq">\[ \langle x|\boldsymbol{p}\,\boldsymbol{p}^{n-1}|\psi\rangle = -i\hbar\,\frac{\partial}{\partial x}\langle x|\boldsymbol{p}^{n-1}|\psi\rangle . \]</div></li>
+    <li><p>Repeat until no \(\boldsymbol{p}\) is left:</p><div class="eq">\[ \langle x|\boldsymbol{p}^n|\psi\rangle = \Big(-i\hbar\,\frac{\partial}{\partial x}\Big)^{2}\langle x|\boldsymbol{p}^{n-2}|\psi\rangle = \cdots = (-i\hbar)^n\,\frac{\partial^n}{\partial x^n}\langle x|\psi\rangle . \]</div></li>
+    <li><p>Insert the identity to get any matrix element, then sum the power series of an analytic \(f(\boldsymbol{p}) = \sum_n a_n\boldsymbol{p}^n\) term by term.</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result</span>\[ \begin{aligned} \langle\varphi|\boldsymbol{p}^n|\psi\rangle &= \int\mathrm{d}x\;\varphi^*(x)\,(-i\hbar)^n\,\frac{\partial^n}{\partial x^n}\,\psi(x), \\ \langle\varphi|f(\boldsymbol{p})|\psi\rangle &= \int\mathrm{d}x\;\varphi^*(x)\,f\Big(-i\hbar\,\frac{\partial}{\partial x}\Big)\,\psi(x). \end{aligned} \]</div>
+  <p><strong>Examples.</strong> \(\langle x|\boldsymbol{p}^2|\psi\rangle = (-i\hbar)^2\psi''(x) = -\hbar^2\psi''(x)\), so the kinetic energy acts as \(\boldsymbol{p}^2/2m \doteq -(\hbar^2/2m)\,\partial^2/\partial x^2\). And \(\langle x|\boldsymbol{p}^3|\psi\rangle = (-i)^3\hbar^3\psi'''(x) = i\hbar^3\psi'''(x)\), because \((-i)^3 = -i^3 = i\).</p>
+  <div class="compare">
+    <div><h4>Function of position</h4><p>\(f(\boldsymbol{x})\) <strong>multiplies</strong>: \(\psi(x) \mapsto f(x)\,\psi(x)\)</p></div>
+    <div><h4>Function of momentum</h4><p>\(f(\boldsymbol{p})\) <strong>differentiates</strong>: \(\psi(x) \mapsto f(-i\hbar\,\partial_x)\,\psi(x)\)</p></div>
+  </div>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Is it a momentum eigenfunction?</h3><span>Interactive · apply \(-i\hbar\,\partial_x\) and look at the ratio</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Test function \(\psi(x)\)</p>
+        <div class="seg" id="wf-eig-fn" role="group" aria-label="Test function">
+          <button type="button" data-fn="plane" aria-pressed="true">\(e^{ip_0x}\)</button><button type="button" data-fn="cos" aria-pressed="false">\(\cos(p_0x)\)</button><button type="button" data-fn="packet" aria-pressed="false">\(e^{ip_0x - x^2/2}\)</button>
+        </div>
+        <p class="control-label">Operator</p>
+        <div class="seg" id="wf-eig-op" role="group" aria-label="Operator">
+          <button type="button" data-op="p" aria-pressed="true">\(\boldsymbol{p}\)</button><button type="button" data-op="p2" aria-pressed="false">\(\boldsymbol{p}^2\)</button>
+        </div>
+        <div class="slider-row"><label for="wf-eig-p0">p₀</label><input type="range" id="wf-eig-p0" min="-3" max="3" step="0.1" value="2"><output id="wf-eig-p0-out" for="wf-eig-p0">2.0</output></div>
+        <div class="wf-ratio" id="wf-eig-formula"></div>
+        <p class="wf-verdict" id="wf-eig-verdict" aria-live="polite"></p>
+        <p class="widget-note" id="wf-eig-note"></p>
+      </div>
+      <div class="widget-out">
+        <canvas class="plot short" id="wf-eig-psi" aria-label="Real and imaginary parts of the test function"></canvas>
+        <p class="wf-cap">The test function \(\psi(x)\).</p>
+        <canvas class="plot short" id="wf-eig-ratio" aria-label="Real and imaginary parts of the ratio of the operator applied to psi, divided by psi"></canvas>
+        <p class="wf-cap">The ratio \((\text{operator}\;\psi)/\psi\). A flat line means “eigenfunction”, and its height is the eigenvalue (\(\hbar = 1\)).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>\(\langle x|\boldsymbol{p}^3|\psi\rangle\) equals:</p>
+      <ol>
+        <li>\(-i\hbar^3\,\psi'''(x)\)</li>
+        <li>\(i\hbar^3\,\psi'''(x)\)</li>
+        <li>\(-\hbar^3\,\psi'''(x)\)</li>
+        <li>\(\hbar^3\,\psi'''(x)\)</li>
+      </ol>
+      <div class="why"><p>\(\langle x|\boldsymbol{p}^n|\psi\rangle = (-i\hbar)^n\,\partial_x^n\psi\), and \((-i)^3 = -i^3 = -(-i) = i\). So the answer is \(i\hbar^3\psi'''(x)\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 7. Momentum space ================= -->
+<section class="section">
+  <h2 id="momentum-space" data-toc="Momentum-space wave function">The momentum-space wave function</h2>
+  <p>Nothing forces us to use positions as the basis. The momentum eigenkets are just as good:</p>
+  <div class="eq">\[ \boldsymbol{p}\,|p\rangle = p\,|p\rangle, \qquad \langle p|p'\rangle = \delta(p-p'), \qquad \int\mathrm{d}p\;|p\rangle\langle p| = \mathbb{I}. \]</div>
+  <p>The set \(\{|p\rangle\}\) also spans the whole ket space. So an <em>arbitrary</em> ket can be expanded as</p>
+  <div class="eq">\[ |\psi\rangle = \int\mathrm{d}p\;|p\rangle\langle p|\psi\rangle, \qquad \tilde\psi(p) \equiv \langle p|\psi\rangle . \]</div>
+  <p>The coefficient \(\tilde\psi(p)\) is the <a href="glossary.html#momentum-wave-function">momentum-space wave function</a>. It plays the same role for momentum that \(\psi(x)\) plays for position:</p>
+  <div class="result"><span class="eq-label">Born rule in both spaces</span>\[ \begin{aligned} \text{Prob}(\text{momentum between } p \text{ and } p+\mathrm{d}p) &= |\langle p|\psi\rangle|^2\,\mathrm{d}p = |\tilde\psi(p)|^2\,\mathrm{d}p, \\ \text{Prob}(\text{position between } x \text{ and } x+\mathrm{d}x) &= |\langle x|\psi\rangle|^2\,\mathrm{d}x = |\psi(x)|^2\,\mathrm{d}x. \end{aligned} \]</div>
+  <p>Normalisation works the same way. Insert \(\int\mathrm{d}p\,|p\rangle\langle p|\):</p>
+  <div class="eq">\[ 1 = \langle\psi|\psi\rangle = \int\mathrm{d}p\;\langle\psi|p\rangle\langle p|\psi\rangle = \int\mathrm{d}p\;|\tilde\psi(p)|^2 . \]</div>
+  <div class="plain warn"><p><strong>About the notation.</strong> The lecture slides use the same letter, \(\psi(x)\) and \(\psi(p)\), and let the argument tell you which is meant. Sakurai writes \(\phi_\alpha(p')\). We write \(\tilde\psi(p)\) to stress that it is a <em>different function</em>: \(\tilde\psi(3)\) is not \(\psi(3)\).</p></div>
+
+  <h3>The transformation function</h3>
+  <p>For discrete bases, changing basis is done by a unitary matrix whose entries are overlaps of old and new basis kets (see <a href="change-of-basis.html">Change of basis</a>). Here both bases are continuous, so the “matrix entries” carry two continuous labels:</p>
+  <div class="eq">\[ \langle x|p\rangle \quad = \quad \text{the } \textbf{transformation function} \text{ from the } x\text{-representation to the } p\text{-representation.} \]</div>
+  <p>It depends only on the two bases, not on any particular state. Once we know it, we can translate any \(\psi(x)\) into \(\tilde\psi(p)\) and back. The next section finds it.</p>
+  <details class="more"><summary>Side note: what x looks like in momentum space (not on the slides)</summary><div>
+    <p>In the momentum representation the roles swap: \(\boldsymbol{p}\) just multiplies, \(\langle p|\boldsymbol{p}|\psi\rangle = p\,\tilde\psi(p)\), and position becomes a derivative, \(\langle p|\boldsymbol{x}|\psi\rangle = i\hbar\,\frac{\partial}{\partial p}\tilde\psi(p)\). Note the plus sign. (Sakurai §1.7.)</p>
+  </div></details>
+</section>
+
+<!-- ================= 8. Plane waves ================= -->
+<section class="section">
+  <h2 id="plane-wave" data-toc="Plane waves ⟨x|p⟩">Plane waves: the function ⟨x|p⟩</h2>
+  <p>\(\langle x|p\rangle\) can also be read as the wave function of the momentum eigenstate \(|p\rangle\), the momentum “eigenfunction” in the position representation. Call it \(\psi_p(x) = \langle x|p\rangle\). We find it in two steps: a differential equation, then normalisation.</p>
+  <ol class="steps">
+    <li><p>Use \(\langle x|\boldsymbol{p}|\psi\rangle = -i\hbar\,\partial_x\langle x|\psi\rangle\) with \(|\psi\rangle = |p\rangle\). On the left, \(\boldsymbol{p}|p\rangle = p|p\rangle\):</p><div class="eq">\[ p\,\langle x|p\rangle = \langle x|\boldsymbol{p}|p\rangle = -i\hbar\,\frac{\partial\langle x|p\rangle}{\partial x} \quad\Longrightarrow\quad \frac{\mathrm{d}\psi_p}{\mathrm{d}x} = \frac{ip}{\hbar}\,\psi_p . \]</div></li>
+    <li><p>A function whose slope is a constant times itself is an exponential. With an integration constant \(N\):</p><div class="eq">\[ \langle x|p\rangle = N\,\exp\Big(\frac{ipx}{\hbar}\Big). \]</div></li>
+    <li><p>Fix \(N\) by keeping the usual delta normalisation of the position kets. Insert \(\int\mathrm{d}p\,|p\rangle\langle p|\):</p><div class="eq">\[ \delta(x'-x) = \langle x'|x\rangle = \int\mathrm{d}p\;\langle x'|p\rangle\langle p|x\rangle = |N|^2\int_{-\infty}^{\infty}\mathrm{d}p\;\exp\Big[\frac{ip(x'-x)}{\hbar}\Big]. \]</div></li>
+    <li><p>Use the integral form of the delta function, \(\delta(x) = \frac{1}{2\pi}\int_{-\infty}^{\infty}\mathrm{d}\omega\,e^{i\omega x}\). Put \(\omega = p/\hbar\), so that \(\mathrm{d}p = \hbar\,\mathrm{d}\omega\). Then</p><div class="eq">\[ \int_{-\infty}^{\infty}\mathrm{d}p\;e^{ip(x'-x)/\hbar} = 2\pi\hbar\;\delta(x'-x) \quad\Longrightarrow\quad |N|^2\cdot 2\pi\hbar = 1 . \]</div></li>
+    <li><p>Choose \(N\) real and positive (a phase convention): \(N = 1/\sqrt{2\pi\hbar}\).</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result: the transformation function</span>\[ \boxed{\;\langle x|p\rangle = \frac{1}{\sqrt{2\pi\hbar}}\,\exp\Big(\frac{ipx}{\hbar}\Big)\;} \]</div>
+  <p>This is a <a href="glossary.html#plane-wave">plane wave</a>. Its real part is a cosine with wavelength \(\lambda = 2\pi\hbar/p = h/p\), the <a href="glossary.html#de-broglie">de Broglie wavelength</a>. Its size never changes:</p>
+  <div class="eq">\[ |\langle x|p\rangle|^2 = \frac{1}{2\pi\hbar} \quad \text{for every } x. \]</div>
+  <p>A state with a sharp momentum is spread evenly over all space: its position is completely unknown. That is also why it cannot be normalised to 1 (\(\int|\langle x|p\rangle|^2\mathrm{d}x = \infty\)); it is only delta-normalised.</p>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 600 230" role="img" aria-label="A plane wave travelling along x. Flat sheets perpendicular to the x axis mark the places where the phase is constant; they are one wavelength apart.">
+      <g class="fill-bg">
+        <path d="M102 62 L138 36 L138 176 L102 202 Z"/><path d="M202 62 L238 36 L238 176 L202 202 Z"/><path d="M302 62 L338 36 L338 176 L302 202 Z"/><path d="M402 62 L438 36 L438 176 L402 202 Z"/><path d="M502 62 L538 36 L538 176 L502 202 Z"/>
+      </g>
+      <g class="accent" stroke-width="1.4">
+        <path d="M102 62 L138 36 L138 176 L102 202 Z"/><path d="M202 62 L238 36 L238 176 L202 202 Z"/><path d="M302 62 L338 36 L338 176 L302 202 Z"/><path d="M402 62 L438 36 L438 176 L402 202 Z"/><path d="M502 62 L538 36 L538 176 L502 202 Z"/>
+      </g>
+      <path class="stroke" stroke-width="1.5" d="M30 119 H575 M565 113 L577 119 L565 125"/>
+      <text x="578" y="138">x</text>
+      <path class="accent2" stroke-width="2.2" d="M100 110.0 L103 105.5 L106 101.4 L109 98.0 L112 95.2 L115 93.3 L118 92.2 L121 92.1 L124 92.8 L127 94.5 L130 97.0 L133 100.2 L136 104.1 L139 108.4 L142 113.1 L145 118.0 L148 122.9 L151 127.6 L154 131.9 L157 135.8 L160 139.0 L163 141.5 L166 143.2 L169 143.9 L172 143.8 L175 142.7 L178 140.8 L181 138.0 L184 134.6 L187 130.5 L190 126.0 L193 121.3 L196 116.4 L199 111.5 L202 106.9 L205 102.7 L208 99.0 L211 96.0 L214 93.8 L217 92.5 L220 92.0 L223 92.5 L226 93.8 L229 96.0 L232 99.0 L235 102.7 L238 106.9 L241 111.5 L244 116.4 L247 121.3 L250 126.0 L253 130.5 L256 134.6 L259 138.0 L262 140.8 L265 142.7 L268 143.8 L271 143.9 L274 143.2 L277 141.5 L280 139.0 L283 135.8 L286 131.9 L289 127.6 L292 122.9 L295 118.0 L298 113.1 L301 108.4 L304 104.1 L307 100.2 L310 97.0 L313 94.5 L316 92.8 L319 92.1 L322 92.2 L325 93.3 L328 95.2 L331 98.0 L334 101.4 L337 105.5 L340 110.0 L343 114.7 L346 119.6 L349 124.5 L352 129.1 L355 133.3 L358 137.0 L361 140.0 L364 142.2 L367 143.5 L370 144.0 L373 143.5 L376 142.2 L379 140.0 L382 137.0 L385 133.3 L388 129.1 L391 124.5 L394 119.6 L397 114.7 L400 110.0 L403 105.5 L406 101.4 L409 98.0 L412 95.2 L415 93.3 L418 92.2 L421 92.1 L424 92.8 L427 94.5 L430 97.0 L433 100.2 L436 104.1 L439 108.4 L442 113.1 L445 118.0 L448 122.9 L451 127.6 L454 131.9 L457 135.8 L460 139.0 L463 141.5 L466 143.2 L469 143.9 L472 143.8 L475 142.7 L478 140.8 L481 138.0 L484 134.6 L487 130.5 L490 126.0 L493 121.3 L496 116.4 L499 111.5 L502 106.9 L505 102.7 L508 99.0 L511 96.0 L514 93.8 L517 92.5 L520 92.0 L523 92.5 L526 93.8 L529 96.0"/>
+      <path class="stroke" stroke-width="1.2" d="M120 216 H220 M120 210 V222 M220 210 V222"/>
+      <text x="138" y="212" class="muted">λ = 2πħ/p</text>
+      <text x="250" y="24">sheets of constant phase (wavefronts)</text>
+      <text x="22" y="100" class="muted">Re⟨x|p⟩</text>
+    </svg>
+    <figcaption>A momentum eigenfunction. On each flat sheet perpendicular to the direction of motion the phase \(px/\hbar\) is the same. The sheets repeat every wavelength. (After the lecturer’s hand drawing.)</figcaption>
+  </figure>
+
+  <h3>Why the strange normalisation? A box that grows</h3>
+  <p>A plane wave cannot be squeezed into “total probability 1”. A useful trick is to put it in a box of length \(L\) first: \(\psi_L(x) = e^{ipx/\hbar}/\sqrt{L}\) inside the box. Then the density is \(1/L\) and the total probability is 1. Make the box longer and the density drops towards zero. Meanwhile the overlap integral of two plane waves, \(\int_{-L/2}^{L/2}\mathrm{d}x\,e^{-ipx/\hbar}e^{ip'x/\hbar}\), turns into a taller and thinner spike, which in the limit is exactly \(2\pi\hbar\,\delta(p'-p)\). Dividing by \(2\pi\hbar\) (the factor \(|N|^2\) from above) leaves \(\langle p|p'\rangle = \delta(p-p')\).</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>A plane wave in a growing box</h3><span>Interactive · \(\hbar = 1\), \(p = 2\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Length of the box</p>
+        <div class="slider-row"><label for="wf-box-L">L</label><input type="range" id="wf-box-L" min="0" max="1" step="0.005" value="0.25"><output id="wf-box-L-out" for="wf-box-L">6.3</output></div>
+        <div class="stat-grid wf-grid2">
+          <div class="stat"><span class="out-label">Density 1/L</span><b id="wf-box-dens">–</b></div>
+          <div class="stat"><span class="out-label">Spike height</span><b id="wf-box-peak">–</b></div>
+          <div class="stat"><span class="out-label">Spike width</span><b id="wf-box-width">–</b></div>
+          <div class="stat"><span class="out-label">Spike area</span><b id="wf-box-area">–</b></div>
+        </div>
+        <p class="widget-note" id="wf-box-note" aria-live="polite"></p>
+      </div>
+      <div class="widget-out">
+        <canvas class="plot short" id="wf-box-wave" aria-label="Plane wave inside a box of length L"></canvas>
+        <p class="wf-cap">Inside the box: \(\mathrm{Re}\,\psi_L\) (orange) and the flat density \(|\psi_L|^2 = 1/L\) (shaded). The shaded area is always 1.</p>
+        <canvas class="plot short" id="wf-box-spike" aria-label="The function sin(qL/2) divided by pi q, which becomes a delta function"></canvas>
+        <p class="wf-cap">The overlap of two box waves, \((1/2\pi\hbar)\int_{-L/2}^{L/2}\mathrm{d}x\,e^{iqx/\hbar} = \sin(qL/2\hbar)/(\pi q)\), against \(q = p'-p\). Taller and thinner as \(L\) grows, area always 1: it becomes \(\delta(q)\).</p>
+      </div>
+    </div>
+  </div>
+
+  <details class="more"><summary>Box normalisation in more detail</summary><div>
+    <p>With periodic walls, a box of length \(L\) only allows the momenta \(p_n = 2\pi\hbar n/L\) (\(n = 0, \pm1, \pm2, \dots\)), and the states \(e^{ip_nx/\hbar}/\sqrt{L}\) are orthonormal in the ordinary sense: \(\langle p_n|p_m\rangle = \delta_{nm}\). Neighbouring momenta are \(\Delta p = 2\pi\hbar/L\) apart, so a sum over states turns into an integral as the box grows:</p>
+    <div class="eq">\[ \sum_n \;\longrightarrow\; \frac{L}{2\pi\hbar}\int\mathrm{d}p . \]</div>
+    <p>To keep \(\int\mathrm{d}p\,|p\rangle\langle p| = \mathbb{I}\), each box state must be rescaled by \(\sqrt{L/2\pi\hbar}\), which turns \(1/\sqrt{L}\) into \(1/\sqrt{2\pi\hbar}\). That is exactly the \(N\) found above.</p>
+  </div></details>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>The position probability density of a momentum eigenstate, \(|\langle x|p\rangle|^2\), is:</p>
+      <ol>
+        <li>a Gaussian centred at \(x = p\)</li>
+        <li>constant, equal to \(1/(2\pi\hbar)\) for all \(x\)</li>
+        <li>zero everywhere except at \(x = 0\)</li>
+        <li>oscillating like \(\cos^2(px/\hbar)\)</li>
+      </ol>
+      <div class="why"><p>\(\langle x|p\rangle = \frac{1}{\sqrt{2\pi\hbar}}e^{ipx/\hbar}\) has constant size, because \(|e^{i\theta}| = 1\). Only its real part oscillates (option D confuses \(|\psi|^2\) with \((\mathrm{Re}\,\psi)^2\)). A sharp momentum means a completely unknown position.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 9. Fourier ================= -->
+<section class="section">
+  <h2 id="fourier" data-toc="Fourier transform">Position and momentum: a Fourier pair</h2>
+  <p>Now we can translate between the two pictures. Insert the momentum identity into \(\psi(x)\), or the position identity into \(\tilde\psi(p)\), and use \(\langle x|p\rangle\) and \(\langle p|x\rangle = \langle x|p\rangle^*\):</p>
+  <div class="eq">\[ \begin{aligned} \psi(x) = \langle x|\psi\rangle &= \int\mathrm{d}p\;\langle x|p\rangle\langle p|\psi\rangle = \frac{1}{\sqrt{2\pi\hbar}}\int\mathrm{d}p\;\exp\Big(\frac{ipx}{\hbar}\Big)\,\tilde\psi(p), \\ \tilde\psi(p) = \langle p|\psi\rangle &= \int\mathrm{d}x\;\langle p|x\rangle\langle x|\psi\rangle = \frac{1}{\sqrt{2\pi\hbar}}\int\mathrm{d}x\;\exp\Big(-\frac{ipx}{\hbar}\Big)\,\psi(x). \end{aligned} \]</div>
+  <div class="result"><span class="eq-label">Key result</span><p style="margin:0">The position-space and momentum-space wave functions are <a href="glossary.html#fourier-transform">Fourier transforms</a> of each other (with \(\hbar\) in the right places).</p></div>
+  <p>Read the first line in words: <strong>every wave function is a superposition of plane waves</strong>, and \(\tilde\psi(p)\) is the recipe: how much of the plane wave with momentum \(p\) goes in. A localised bump is called a <a href="glossary.html#wave-packet">wave packet</a>.</p>
+  <div class="plain warn"><p><strong>Watch the signs.</strong> Going from \(\tilde\psi(p)\) to \(\psi(x)\) uses \(e^{+ipx/\hbar}\); going from \(\psi(x)\) to \(\tilde\psi(p)\) uses \(e^{-ipx/\hbar}\) and integrates over \(x\). Mixing them up flips the sign of the average momentum.</p></div>
+  <p>Because the change of basis preserves inner products, the overlap from the first section can be computed in either space: \(\langle\varphi|\psi\rangle = \int\mathrm{d}x\,\varphi^*(x)\psi(x) = \int\mathrm{d}p\,\tilde\varphi^*(p)\tilde\psi(p)\). Basis independent, as promised.</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Build your own wave packet</h3><span>Interactive · add plane waves \(e^{ikx}\), \(\hbar = 1\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="wf-build-n">N</label><input type="range" id="wf-build-n" min="1" max="41" step="1" value="7"><output id="wf-build-n-out" for="wf-build-n">7</output></div>
+        <div class="slider-row"><label for="wf-build-dk">δk</label><input type="range" id="wf-build-dk" min="0.05" max="0.5" step="0.01" value="0.4"><output id="wf-build-dk-out" for="wf-build-dk">0.40</output></div>
+        <div class="slider-row"><label for="wf-build-k0">k₀</label><input type="range" id="wf-build-k0" min="0" max="3" step="0.1" value="2"><output id="wf-build-k0-out" for="wf-build-k0">2.0</output></div>
+        <p class="control-label">Weights of the plane waves</p>
+        <div class="seg" id="wf-build-w" role="group" aria-label="Weights of the plane waves">
+          <button type="button" data-w="gauss" aria-pressed="true">Bell-shaped</button><button type="button" data-w="equal" aria-pressed="false">All equal</button>
+        </div>
+        <p class="smalltext">N plane waves, momenta \(k_0 + j\,\delta k\) spaced by δk, centred on k₀.</p>
+      </div>
+      <div class="widget-out">
+        <canvas class="plot short" id="wf-build-k" aria-label="Weights of the plane waves against their momentum"></canvas>
+        <p class="wf-cap">The recipe: how much of each momentum.</p>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Momentum spread Δp</span><b id="wf-build-dp">–</b></div>
+          <div class="stat"><span class="out-label">Copies repeat every</span><b id="wf-build-period">–</b></div>
+        </div>
+      </div>
+    </div>
+    <canvas class="plot" id="wf-build-x" style="margin-top:14px" aria-label="The resulting wave function in position space"></canvas>
+    <p class="wf-cap">The result in position space: \(\mathrm{Re}\,\psi(x)\) (orange line) and \(|\psi(x)|^2\) (shaded), scaled so the peak is 1.</p>
+    <p class="widget-note" id="wf-build-note" aria-live="polite"></p>
+  </div>
+  <p>Try this: start with N = 1 (one plane wave, no packet at all). Add waves: they add up near \(x = 0\) and cancel elsewhere. Equally spaced momenta all line up again after a distance of \(2\pi/\delta k\). That is why copies of the packet appear. Make δk small and the copies move away to infinity. In the limit of a <em>continuous</em> spread of momenta, which is the Fourier integral above, only one packet is left. And the wider the spread of momenta, the narrower the packet.</p>
+</section>
+
+<!-- ================= 10. Gaussian ================= -->
+<section class="section">
+  <h2 id="gaussian" data-toc="The Gaussian wave packet">The Gaussian wave packet</h2>
+  <p>The standard example of a wave packet is a plane wave inside a bell-shaped envelope, the <a href="glossary.html#gaussian-wave-packet">Gaussian wave packet</a>:</p>
+  <div class="result"><span class="eq-label">Definition</span>\[ \begin{gathered} \psi(x) = \langle x|\psi\rangle = \frac{1}{\pi^{1/4}\sqrt{d}}\,\exp\Big(ikx - \frac{x^2}{2d^2}\Big) \\ \psi(x) \;\propto\; \underbrace{e^{ikx}}_{\text{plane wave}}\;\underbrace{e^{-x^2/2d^2}}_{\text{envelope}} \end{gathered} \]</div>
+  <p>Here \(k\) is the wave number (it gives the packet a push, as we will see) and \(d\) sets the width. The phase \(e^{ikx}\) drops out of the probability density:</p>
+  <div class="eq">\[ \begin{gathered} |\psi(x)|^2 = \frac{1}{d\sqrt{\pi}}\,\exp\Big(-\frac{x^2}{d^2}\Big), \\ \int\mathrm{d}x\,|\psi(x)|^2 = \frac{1}{d\sqrt\pi}\cdot d\sqrt\pi = 1 . \end{gathered} \]</div>
+
+  <h3>A reminder: the bell curve</h3>
+  <p>The Gaussian (normal) distribution with mean \(\mu\) (where the peak sits) and standard deviation \(\sigma\) (how wide it is) is</p>
+  <div class="eq">\[ G_{\mu,\sigma^2}(u) = \frac{1}{\sigma\sqrt{2\pi}}\,\exp\Big[-\frac12\Big(\frac{u-\mu}{\sigma}\Big)^2\Big]. \]</div>
+  <p>Its <a href="glossary.html#variance">variance</a> is \(\sigma^2\) and its peak height is \(1/\sqrt{2\pi\sigma^2}\). Narrow curves are tall because the area is always 1. (The slides call this curve \(\varphi_{\mu,\sigma^2}\).) We use it as a template: whatever sits in the place of \(2\sigma^2\) in the exponent tells us the variance.</p>
+  <figure class="figure">
+    <canvas class="plot" id="wf-normal" aria-label="Four Gaussian curves: mean 0 variance 0.2, mean 0 variance 1, mean 0 variance 5, and mean minus 2 variance 0.5"></canvas>
+    <div class="wf-legend" aria-hidden="true">
+      <span><i style="background:var(--diagram)"></i>μ = 0, σ² = 0.2 (peak 0.89)</span>
+      <span><i style="background:var(--bad)"></i>μ = 0, σ² = 1 (peak 0.40)</span>
+      <span><i style="background:none;height:0;border-top:3px dashed var(--accent2)"></i>μ = 0, σ² = 5 (peak 0.18)</span>
+      <span><i style="background:var(--ink)"></i>μ = −2, σ² = 0.5 (peak 0.56)</span>
+    </div>
+    <figcaption>The four bell curves from the lecture slide (after the figure on Wikipedia’s “Normal distribution” page).</figcaption>
+  </figure>
+
+  <h3>The packet in momentum space</h3>
+  <p>Put the Gaussian into the Fourier formula. To shorten the writing, let \(q = k - p/\hbar\).</p>
+  <ol class="steps">
+    <li><p>Collect everything in one exponent:</p><div class="eq">\[ \tilde\psi(p) = \frac{1}{\sqrt{2\pi\hbar}}\,\frac{1}{\pi^{1/4}\sqrt d}\int_{-\infty}^{\infty}\mathrm{d}x\;\exp\Big(-\frac{ipx}{\hbar} + ikx - \frac{x^2}{2d^2}\Big) = \frac{1}{\sqrt{2\pi\hbar}}\,\frac{1}{\pi^{1/4}\sqrt d}\int\mathrm{d}x\;e^{-x^2/2d^2 + iqx}. \]</div></li>
+    <li><p>Complete the square in the exponent:</p><div class="eq">\[ -\frac{x^2}{2d^2} + iqx = -\frac{1}{2d^2}\big(x - iqd^2\big)^2 - \frac{q^2d^2}{2}. \]</div></li>
+    <li><p>The remaining integral is a plain Gaussian integral (shifting by the constant \(iqd^2\) does not change it):</p><div class="eq">\[ \int_{-\infty}^{\infty}\mathrm{d}x\;e^{-(x-iqd^2)^2/2d^2} = \sqrt{2\pi}\,d . \]</div></li>
+    <li><p>Collect the numbers, and use \(q^2 = (p-\hbar k)^2/\hbar^2\):</p><div class="eq">\[ \frac{1}{\sqrt{2\pi\hbar}}\cdot\frac{1}{\pi^{1/4}\sqrt d}\cdot\sqrt{2\pi}\,d = \frac{\sqrt d}{\pi^{1/4}\sqrt\hbar} = \sqrt{\frac{d}{\hbar\sqrt\pi}}, \qquad e^{-q^2d^2/2} = \exp\Big[-\frac{(p-\hbar k)^2d^2}{2\hbar^2}\Big]. \]</div></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result</span>\[ \begin{gathered} \tilde\psi(p) = \sqrt{\frac{d}{\hbar\sqrt{\pi}}}\;\exp\Big[-\frac{(p-\hbar k)^2\,d^2}{2\hbar^2}\Big], \\ |\tilde\psi(p)|^2 = \frac{d}{\hbar\sqrt\pi}\,\exp\Big[-\frac{(p-\hbar k)^2\,d^2}{\hbar^2}\Big]. \end{gathered} \]</div>
+  <p>Another Gaussian! It is centred on \(p = \hbar k\) (that is the push from \(e^{ikx}\)) and its width is proportional to \(1/d\). (A small note: the slides write \(\int\mathrm{d}p\) in this formula; it must be \(\int\mathrm{d}x\).)</p>
+
+  <h3>Reading off the spreads</h3>
+  <p>Match each density to the template \(e^{-(u-\mu)^2/2\sigma^2}\):</p>
+  <div class="eq">\[ \begin{aligned} |\psi(x)|^2 &\propto \exp\Big(-\frac{x^2}{2\cdot d^2/2}\Big) &&\Rightarrow\quad \langle\boldsymbol{x}\rangle = 0, \quad \langle(\Delta\boldsymbol{x})^2\rangle = \frac{d^2}{2}, \\ |\tilde\psi(p)|^2 &\propto \exp\Big(-\frac{(p-\hbar k)^2}{2\cdot\hbar^2/2d^2}\Big) &&\Rightarrow\quad \langle\boldsymbol{p}\rangle = \hbar k, \quad \langle(\Delta\boldsymbol{p})^2\rangle = \frac{\hbar^2}{2d^2}. \end{aligned} \]</div>
+  <p>(Check: with \(\sigma_p = \hbar/(\sqrt2\,d)\) the template's peak height \(1/(\sigma_p\sqrt{2\pi}) = d/(\hbar\sqrt\pi)\) matches the formula above. Also \(\langle\boldsymbol{p}^2\rangle = \hbar^2k^2 + \hbar^2/2d^2\).) The standard deviations are the square roots: \(\Delta x = \sqrt{\langle(\Delta\boldsymbol{x})^2\rangle} = d/\sqrt2\) and \(\Delta p = \hbar/(\sqrt2\,d)\). Now multiply. The width \(d\) cancels:</p>
+  <div class="result"><span class="eq-label">Minimum uncertainty</span>\[ \begin{gathered} \langle(\Delta\boldsymbol{x})^2\rangle\,\langle(\Delta\boldsymbol{p})^2\rangle = \frac{d^2}{2}\cdot\frac{\hbar^2}{2d^2} = \frac{\hbar^2}{4}, \\ \Delta x\,\Delta p = \frac{d}{\sqrt2}\cdot\frac{\hbar}{\sqrt2\,d} = \frac{\hbar}{2}. \end{gathered} \]</div>
+  <p>The uncertainty relation from \([\boldsymbol{x},\boldsymbol{p}] = i\hbar\) says \(\langle(\Delta\boldsymbol{x})^2\rangle\langle(\Delta\boldsymbol{p})^2\rangle \ge \frac14|\langle[\boldsymbol{x},\boldsymbol{p}]\rangle|^2 = \frac{\hbar^2}{4}\) for <em>every</em> state (see <a href="uncertainty.html">Variance and uncertainty</a>). The Gaussian reaches this floor exactly, for every \(d\) and \(k\). It is a <a href="glossary.html#minimum-uncertainty">minimum-uncertainty wave packet</a>.</p>
+
+  <div class="compare">
+    <div><h4>Squeeze it: d → 0</h4><p>\(\psi(x)\) becomes a spike at the origin (definite position), while \(\tilde\psi(p)\) becomes flat, the same for all \(p\) (completely unknown momentum).</p></div>
+    <div><h4>Stretch it: d → ∞</h4><p>\(\psi(x)\) becomes a plane wave \(e^{ikx}\) over all space, while \(\tilde\psi(p)\) becomes a spike at \(\hbar k\): a momentum eigenstate.</p></div>
+  </div>
+  <p class="smalltext">In both limits the end result (a delta spike or a plane wave) can no longer be normalised to 1. It is only delta-normalised, exactly like the eigenkets \(|x\rangle\) and \(|p\rangle\).</p>
+  <p><strong>Numbers.</strong> For \(d = 1\ \text{nm}\): \(\Delta x = d/\sqrt2 \approx 0.71\ \text{nm}\) and \(\Delta p = \hbar/(\sqrt2\,d) = (1.055\times10^{-34})/(1.414\times10^{-9}) \approx 7.46\times10^{-26}\ \text{kg}\cdot\text{m/s}\). For an electron (\(m \approx 9.11\times10^{-31}\) kg) that is a speed spread of about \(8\times10^{4}\) m/s.</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Gaussian wave-packet explorer</h3><span>Interactive · \(\hbar = 1\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="wf-gp-d">d</label><input type="range" id="wf-gp-d" min="0.4" max="3" step="0.05" value="1"><output id="wf-gp-d-out" for="wf-gp-d">1.00</output></div>
+        <div class="slider-row"><label for="wf-gp-k">k</label><input type="range" id="wf-gp-k" min="-6" max="6" step="0.1" value="3"><output id="wf-gp-k-out" for="wf-gp-k">3.0</output></div>
+        <div class="slider-row"><label for="wf-gp-b">β</label><input type="range" id="wf-gp-b" min="0" max="0.6" step="0.02" value="0"><output id="wf-gp-b-out" for="wf-gp-b">0.00</output></div>
+        <p class="smalltext">β adds an extra twist to the phase, \(e^{i\beta x^2}\) (a “chirp”). Keep it at 0 for the lecture’s packet.</p>
+        <label class="wf-check" for="wf-gp-num"><input type="checkbox" id="wf-gp-num"> Check with a numerical Fourier transform</label>
+        <div class="btn-row"><button type="button" class="btn" id="wf-gp-narrow">Narrow</button><button type="button" class="btn" id="wf-gp-wide">Wide</button><button type="button" class="btn" id="wf-gp-reset">Reset</button></div>
+      </div>
+      <div class="widget-out">
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Δx</span><b id="wf-gp-dx">–</b></div>
+          <div class="stat"><span class="out-label">Δp</span><b id="wf-gp-dp">–</b></div>
+          <div class="stat"><span class="out-label">Δx·Δp</span><b id="wf-gp-prod">–</b></div>
+          <div class="stat"><span class="out-label">⟨p⟩</span><b id="wf-gp-pm">–</b></div>
+        </div>
+        <div class="out-label">How close to the floor ħ/2? (full bar = exactly on it)</div>
+        <div class="bar-bg"><div class="bar-fill" id="wf-gp-bar"></div></div>
+        <p class="widget-note" id="wf-gp-note"></p>
+        <p class="wf-num" id="wf-gp-numout"></p>
+      </div>
+    </div>
+    <div class="wf-plots">
+      <div><canvas class="plot" id="wf-gp-x" aria-label="Position space: real part, imaginary part and probability density of the packet"></canvas><p class="wf-cap">Position space. Dashed lines: the envelope \(\pm|\psi|\) and the marks \(\pm\Delta x\).</p></div>
+      <div><canvas class="plot" id="wf-gp-p" aria-label="Momentum space: probability density of the packet"></canvas><p class="wf-cap">Momentum space \(|\tilde\psi(p)|^2\). Dashed lines: \(\langle p\rangle\pm\Delta p\). Dots: numerical transform.</p></div>
+    </div>
+  </div>
+  <div class="plain warn"><p><strong>Not every bell curve is minimal.</strong> With the twist β the density \(|\psi(x)|^2\) is the same Gaussian, so \(\Delta x\) does not change. But the extra phase mixes in more momenta: \(\Delta x\,\Delta p = \frac{\hbar}{2}\sqrt{1+4\beta^2d^4}\). Minimum uncertainty needs a Gaussian envelope <em>and</em> a phase that grows evenly, like \(e^{ikx}\).</p></div>
+  <div class="plain"><p><strong>Where this goes next.</strong> Left alone, a free Gaussian packet spreads out as time passes (see <a href="heisenberg-picture.html">Schrödinger and Heisenberg pictures</a>). The ground state of the <a href="harmonic-oscillator.html">harmonic oscillator</a> is exactly a Gaussian, and its <a href="coherent-states.html">coherent states</a> are Gaussian packets that swing back and forth while staying minimal.</p></div>
+</section>
+
+<!-- ================= 11. Three dimensions ================= -->
+<section class="section">
+  <h2 id="three-d" data-toc="Three dimensions">Generalisation to three dimensions</h2>
+  <p>Everything above, done on a line, carries over to ordinary 3D space with almost no new ideas. (The FC12 title slide lists this topic crossed out; it is covered at the start of FC13.) Positions become vectors \(\vec r = (x, y, z)\) and momenta \(\vec p = (p_x, p_y, p_z)\). Bold arrows \(\vec{\boldsymbol r}, \vec{\boldsymbol p}\) are the operators.</p>
+
+  <h3>Eigenkets, normalisation and completeness</h3>
+  <p>The three position operators commute, so they share eigenkets \(|\vec r\rangle = |x,y,z\rangle\). The same holds for the three momentum components:</p>
+  <div class="eq">\[ \begin{aligned} \vec{\boldsymbol r}\,|\vec r\rangle &= \vec r\,|\vec r\rangle, & \langle\vec r\,|\vec r\,{}'\rangle &= \delta^3(\vec r-\vec r\,{}'), & \int\mathrm{d}^3r\;|\vec r\rangle\langle\vec r| &= \mathbb{I}, \\ \vec{\boldsymbol p}\,|\vec p\rangle &= \vec p\,|\vec p\rangle, & \langle\vec p\,|\vec p\,{}'\rangle &= \delta^3(\vec p-\vec p\,{}'), & \int\mathrm{d}^3p\;|\vec p\rangle\langle\vec p| &= \mathbb{I}. \end{aligned} \]</div>
+  <p>The 3D delta function is the product of three 1D ones, \(\delta^3(\vec r-\vec r\,{}') = \delta(x-x')\,\delta(y-y')\,\delta(z-z')\): it vanishes unless all three coordinates agree. \(\mathrm{d}^3r = \mathrm{d}x\,\mathrm{d}y\,\mathrm{d}z\) runs over all of space.</p>
+
+  <h3>The two wave functions</h3>
+  <p>An <em>arbitrary</em> ket can be expanded in either basis:</p>
+  <div class="eq">\[ |\psi\rangle = \int\mathrm{d}^3r\;|\vec r\rangle\,\underbrace{\langle\vec r|\psi\rangle}_{\psi(\vec r)}, \qquad |\psi\rangle = \int\mathrm{d}^3p\;|\vec p\rangle\,\underbrace{\langle\vec p|\psi\rangle}_{\tilde\psi(\vec p)} . \]</div>
+  <p>\(\psi(\vec r)\) is the <strong>position-space wave function</strong> and \(\tilde\psi(\vec p)\) the <strong>momentum-space wave function</strong>. As in 1D:</p>
+  <ul>
+    <li>\(|\psi(\vec r)|^2\,\mathrm{d}^3r\) is the probability to find the particle in the small volume \(\mathrm{d}^3r\) around \(\vec r\), and \(\int\mathrm{d}^3r\,|\psi(\vec r)|^2 = 1\). Likewise \(|\tilde\psi(\vec p)|^2\,\mathrm{d}^3p\) for momentum.</li>
+    <li>Overlaps: \(\langle\varphi|\psi\rangle = \int\mathrm{d}^3r\,\varphi^*(\vec r)\psi(\vec r) = \int\mathrm{d}^3p\,\tilde\varphi^*(\vec p)\tilde\psi(\vec p)\).</li>
+    <li>Units: \(\psi(\vec r)\) has units of \(\text{length}^{-3/2}\), and \(\delta^3\) has units of \(\text{length}^{-3}\).</li>
+  </ul>
+
+  <h3>Momentum is −iħ times the gradient</h3>
+  <p>Translations in different directions commute, so the 1D argument works for each direction separately: \(\boldsymbol{p}_x \doteq -i\hbar\,\partial_x\), \(\boldsymbol{p}_y \doteq -i\hbar\,\partial_y\), \(\boldsymbol{p}_z \doteq -i\hbar\,\partial_z\). Together, with the gradient \(\nabla = (\partial_x, \partial_y, \partial_z)\):</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \langle\varphi|\vec{\boldsymbol p}|\psi\rangle = \int\mathrm{d}^3r\;\varphi^*(\vec r)\,\big(-i\hbar\nabla\big)\,\psi(\vec r), \qquad \vec{\boldsymbol p} \doteq -i\hbar\nabla . \]</div>
+
+  <h3>The 3D transformation function and Fourier transform</h3>
+  <div class="result"><span class="eq-label">Key result</span>\[ \begin{aligned} \langle\vec r\,|\vec p\,\rangle &= \frac{1}{(2\pi\hbar)^{3/2}}\,\exp\Big(\frac{i\,\vec p\cdot\vec r}{\hbar}\Big), \\ \psi(\vec r) &= \frac{1}{(2\pi\hbar)^{3/2}}\int\mathrm{d}^3p\;\exp\Big(\frac{i\,\vec p\cdot\vec r}{\hbar}\Big)\,\tilde\psi(\vec p), \\ \tilde\psi(\vec p) &= \frac{1}{(2\pi\hbar)^{3/2}}\int\mathrm{d}^3r\;\exp\Big(-\frac{i\,\vec p\cdot\vec r}{\hbar}\Big)\,\psi(\vec r). \end{aligned} \]</div>
+  <p>The wave functions in the two spaces are <em>again</em> related by a Fourier transform. Compared with 1D: \(px\) becomes \(\vec p\cdot\vec r\), and the factor \((2\pi\hbar)^{-1/2}\) becomes \((2\pi\hbar)^{-3/2}\), one factor \((2\pi\hbar)^{-1/2}\) per direction.</p>
+  <details class="more"><summary>Show the derivation</summary><div>
+    <ol class="steps">
+      <li><p>Matrix element: insert \(\int\mathrm{d}^3r\,|\vec r\rangle\langle\vec r|\) between \(\langle\varphi|\) and \(\vec{\boldsymbol p}\), and use \(\langle\vec r|\vec{\boldsymbol p}|\psi\rangle = -i\hbar\nabla\psi(\vec r)\) and \(\langle\varphi|\vec r\rangle = \varphi^*(\vec r)\).</p></li>
+      <li><p>Plane wave: take \(|\psi\rangle = |\vec p\rangle\). Then \(-i\hbar\nabla\langle\vec r|\vec p\rangle = \vec p\,\langle\vec r|\vec p\rangle\), so \(\langle\vec r|\vec p\rangle = N\,e^{i\vec p\cdot\vec r/\hbar}\). Check: \(-i\hbar\nabla e^{i\vec p\cdot\vec r/\hbar} = -i\hbar\cdot\frac{i\vec p}{\hbar}\,e^{i\vec p\cdot\vec r/\hbar} = \vec p\,e^{i\vec p\cdot\vec r/\hbar}\).</p></li>
+      <li><p>Normalisation: use \(\int\mathrm{d}x\,e^{iqx/\hbar} = 2\pi\hbar\,\delta(q)\) once in each direction:</p><div class="eq">\[ \delta^3(\vec p-\vec p\,{}') = \int\mathrm{d}^3r\;\langle\vec p|\vec r\rangle\langle\vec r|\vec p\,{}'\rangle = |N|^2\int\mathrm{d}^3r\;e^{i(\vec p\,{}'-\vec p)\cdot\vec r/\hbar} = |N|^2\,(2\pi\hbar)^3\,\delta^3(\vec p-\vec p\,{}'), \]</div><p>so \(N = (2\pi\hbar)^{-3/2}\) (chosen real and positive). Equivalently, \(e^{i\vec p\cdot\vec r/\hbar} = e^{ip_xx/\hbar}e^{ip_yy/\hbar}e^{ip_zz/\hbar}\), so \(\langle\vec r|\vec p\rangle = \langle x|p_x\rangle\langle y|p_y\rangle\langle z|p_z\rangle\).</p></li>
+      <li><p>Fourier pair: insert \(\int\mathrm{d}^3p\,|\vec p\rangle\langle\vec p|\) into \(\langle\vec r|\psi\rangle\), and \(\int\mathrm{d}^3r\,|\vec r\rangle\langle\vec r|\) into \(\langle\vec p|\psi\rangle\); \(\langle\vec p|\vec r\rangle = \langle\vec r|\vec p\rangle^*\) gives the minus sign.</p></li>
+    </ol>
+  </div></details>
+  <p>The plane wave \(e^{i\vec p\cdot\vec r/\hbar}\) has the same phase on every plane \(\vec p\cdot\vec r = \text{constant}\): its wavefronts are flat sheets <strong>perpendicular to \(\vec p\)</strong>, one de Broglie wavelength \(h/|\vec p|\) apart.</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>A plane wave in the plane</h3><span>Interactive · a 2D slice of \(\langle\vec r|\vec p\rangle\), \(\hbar = 1\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="wf-pw-th">θ</label><input type="range" id="wf-pw-th" min="0" max="360" step="5" value="30"><output id="wf-pw-th-out" for="wf-pw-th">30°</output></div>
+        <div class="slider-row"><label for="wf-pw-p">|p|</label><input type="range" id="wf-pw-p" min="0.5" max="4" step="0.1" value="2"><output id="wf-pw-p-out" for="wf-pw-p">2.0</output></div>
+        <div class="btn-row"><button type="button" class="btn primary" id="wf-pw-play" aria-pressed="false">▶ Let time run</button></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">p<sub>x</sub></span><b id="wf-pw-px">–</b></div>
+          <div class="stat"><span class="out-label">p<sub>y</sub></span><b id="wf-pw-py">–</b></div>
+          <div class="stat"><span class="out-label">λ = 2π/|p|</span><b id="wf-pw-lam">–</b></div>
+        </div>
+        <p class="widget-note" id="wf-pw-note" aria-live="polite">Colours show \(\mathrm{Re}\,\langle\vec r|\vec p\rangle\): crests (teal) and troughs (orange). The size \(|\langle\vec r|\vec p\rangle|^2\) is the same at every point.</p>
+      </div>
+      <div class="widget-out">
+        <canvas class="plot wf-square" id="wf-pw-canvas" aria-label="Stripes of a plane wave in the xy plane with an arrow showing the momentum direction"></canvas>
+        <p class="wf-cap">Thin lines: crests (wavefronts), perpendicular to the arrow \(\vec p\). With time running (each plane wave then carries the extra factor \(e^{-iEt/\hbar}\) with \(E = p^2/2m\), see <a href="time-evolution.html">Time evolution</a>; here \(m = 1\)) they move along \(\vec p\).</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>A dictionary from 1D to 3D</h3>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>One dimension</th><th>Three dimensions</th></tr></thead>
+    <tbody>
+      <tr><td>\(\boldsymbol{x}|x\rangle = x|x\rangle\)</td><td>\(\vec{\boldsymbol r}|\vec r\rangle = \vec r|\vec r\rangle\)</td></tr>
+      <tr><td>\(\langle x|x'\rangle = \delta(x-x')\)</td><td>\(\langle\vec r|\vec r\,{}'\rangle = \delta^3(\vec r-\vec r\,{}')\)</td></tr>
+      <tr><td>\(\int\mathrm{d}x\,|x\rangle\langle x| = \mathbb{I}\)</td><td>\(\int\mathrm{d}^3r\,|\vec r\rangle\langle\vec r| = \mathbb{I}\)</td></tr>
+      <tr><td>\(\psi(x) = \langle x|\psi\rangle\)</td><td>\(\psi(\vec r) = \langle\vec r|\psi\rangle\)</td></tr>
+      <tr><td>\(\boldsymbol{p} \doteq -i\hbar\,\partial/\partial x\)</td><td>\(\vec{\boldsymbol p} \doteq -i\hbar\nabla\)</td></tr>
+      <tr><td>\(\langle x|p\rangle = (2\pi\hbar)^{-1/2}e^{ipx/\hbar}\)</td><td>\(\langle\vec r|\vec p\rangle = (2\pi\hbar)^{-3/2}e^{i\vec p\cdot\vec r/\hbar}\)</td></tr>
+      <tr><td>\(\tilde\psi(p) = (2\pi\hbar)^{-1/2}\int\mathrm{d}x\,e^{-ipx/\hbar}\psi(x)\)</td><td>\(\tilde\psi(\vec p) = (2\pi\hbar)^{-3/2}\int\mathrm{d}^3r\,e^{-i\vec p\cdot\vec r/\hbar}\psi(\vec r)\)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Example: a 3D Gaussian packet</h3>
+  <p>The product of three 1D packets (with \(k \to k_x, k_y, k_z\)) is</p>
+  <div class="eq">\[ \psi(\vec r) = \frac{1}{\pi^{3/4}d^{3/2}}\,\exp\Big(i\vec k\cdot\vec r - \frac{|\vec r|^2}{2d^2}\Big) \quad\Longrightarrow\quad \tilde\psi(\vec p) = \Big(\frac{d}{\hbar\sqrt\pi}\Big)^{3/2}\exp\Big[-\frac{|\vec p-\hbar\vec k|^2d^2}{2\hbar^2}\Big]. \]</div>
+  <p>Each direction separately has \(\langle(\Delta x)^2\rangle\langle(\Delta p_x)^2\rangle = \hbar^2/4\), and \(\langle\vec{\boldsymbol p}\rangle = \int\mathrm{d}^3r\,\psi^*(-i\hbar\nabla)\psi = \hbar\vec k\). The two limits work as in 1D. For example, a particle sitting exactly at \(\vec r_0\), \(\psi(\vec r) = \delta^3(\vec r-\vec r_0)\), has \(\tilde\psi(\vec p) = (2\pi\hbar)^{-3/2}e^{-i\vec p\cdot\vec r_0/\hbar}\): the same size for every momentum.</p>
+  <div class="plain warn"><p><strong>Uncertainty is per direction.</strong> Since \([\boldsymbol{x}_i, \boldsymbol{p}_j] = i\hbar\,\delta_{ij}\), only matching pairs are limited: \(\Delta x\,\Delta p_x \ge \hbar/2\). But \(\boldsymbol{x}\) and \(\boldsymbol{p}_y\) commute, so \(\Delta x\,\Delta p_y\) can be as small as you like.</p></div>
+</section>
+
+<!-- ================= Quiz ================= -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="Wave functions and wave packets">
+    <div class="quiz-q" data-answer="C">
+      <p>For an analytic function \(f\), \(\langle\varphi|f(\boldsymbol{x})|\psi\rangle\) equals:</p>
+      <ol>
+        <li>\(\int\mathrm{d}x\,\varphi(x)f(x)\psi(x)\)</li>
+        <li>\(\int\mathrm{d}x\,\varphi^*(x)\,f(-i\hbar\,\partial_x)\,\psi(x)\)</li>
+        <li>\(\int\mathrm{d}x\,\varphi^*(x)f(x)\psi(x)\)</li>
+        <li>\(f\big(\int\mathrm{d}x\,\varphi^*(x)\,x\,\psi(x)\big)\)</li>
+      </ol>
+      <div class="why"><p>\(\langle x'|f(\boldsymbol{x})|x\rangle = f(x)\,\delta(x'-x)\), so the double integral collapses to one integral with \(f(x)\) multiplying. A forgets the complex conjugate; B is the rule for \(f(\boldsymbol{p})\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>The “matrix element” \(\langle x|\boldsymbol{p}|x'\rangle\) equals:</p>
+      <ol>
+        <li>\(p\,\delta(x-x')\)</li>
+        <li>\(-i\hbar\,\dfrac{\partial}{\partial x}\delta(x-x')\)</li>
+        <li>\((2\pi\hbar)^{-1/2}\exp(ipx/\hbar)\)</li>
+        <li>0 for \(x \ne x'\) and 1 for \(x = x'\)</li>
+      </ol>
+      <div class="why"><p>Set \(|\psi\rangle = |x'\rangle\) in \(\langle x|\boldsymbol{p}|\psi\rangle = -i\hbar\,\partial_x\langle x|\psi\rangle\) and use \(\langle x|x'\rangle = \delta(x-x')\). It is a derivative of a delta function, which is why “matrix element” is in quotes. C is \(\langle x|p\rangle\), a different object.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>What fixes the constant \(|N|^2 = 1/(2\pi\hbar)\) in \(\langle x|p\rangle = N e^{ipx/\hbar}\)?</p>
+      <ol>
+        <li>\(\int\mathrm{d}x\,|\langle x|p\rangle|^2 = 1\)</li>
+        <li>\(\langle x'|x\rangle = \delta(x'-x)\), evaluated by inserting \(\int\mathrm{d}p\,|p\rangle\langle p|\)</li>
+        <li>\(\langle p|\boldsymbol{p}|p\rangle = p\)</li>
+        <li>Requiring \(\langle x|p\rangle\) to be real</li>
+      </ol>
+      <div class="why"><p>\(\delta(x'-x) = |N|^2\int\mathrm{d}p\,e^{ip(x'-x)/\hbar} = |N|^2\,2\pi\hbar\,\delta(x'-x)\). Option A is impossible: the integral of a constant over all \(x\) diverges, since a plane wave cannot be normalised to 1.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>Which formula gives the momentum-space wave function from the position-space one?</p>
+      <ol>
+        <li>\(\tilde\psi(p) = (2\pi\hbar)^{-1/2}\int\mathrm{d}x\,\exp(-ipx/\hbar)\,\psi(x)\)</li>
+        <li>\(\tilde\psi(p) = \psi(x = p)\)</li>
+        <li>\(\tilde\psi(p) = -i\hbar\,\mathrm{d}\psi/\mathrm{d}x\)</li>
+        <li>\(\tilde\psi(p) = (2\pi\hbar)^{-1/2}\int\mathrm{d}x\,\exp(+ipx/\hbar)\,\psi(x)\)</li>
+      </ol>
+      <div class="why"><p>Insert \(\int\mathrm{d}x\,|x\rangle\langle x|\) into \(\langle p|\psi\rangle\) and use \(\langle p|x\rangle = \langle x|p\rangle^* = \frac{1}{\sqrt{2\pi\hbar}}e^{-ipx/\hbar}\). The \(+\) sign (D) belongs to the inverse transform that gives \(\psi(x)\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>For the Gaussian packet \(\psi(x) = \pi^{-1/4}d^{-1/2}\exp(ikx - x^2/2d^2)\), where is \(|\tilde\psi(p)|^2\) peaked?</p>
+      <ol>
+        <li>\(p = 0\)</li>
+        <li>\(p = \hbar k\)</li>
+        <li>\(p = \hbar/d\)</li>
+        <li>\(p = k\)</li>
+      </ol>
+      <div class="why"><p>\(\tilde\psi(p) \propto \exp[-(p-\hbar k)^2d^2/2\hbar^2]\), a Gaussian centred on \(\hbar k\): the plane-wave factor \(e^{ikx}\) sets the average momentum. D is only right in units with \(\hbar = 1\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="2" data-tol="0.02">
+      <p>A Gaussian packet of the form above has width parameter \(d = 2\) (in some length unit). What is its position variance \(\langle(\Delta\boldsymbol{x})^2\rangle\), in that unit squared?</p>
+      <div class="why"><p>\(|\psi(x)|^2 \propto e^{-x^2/d^2} = e^{-x^2/(2\cdot d^2/2)}\), so the variance is \(d^2/2 = 4/2 = 2\). (The standard deviation is \(\Delta x = d/\sqrt2 \approx 1.41\).)</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>If the width parameter \(d\) of the Gaussian packet is doubled, the momentum variance \(\langle(\Delta\boldsymbol{p})^2\rangle\):</p>
+      <ol>
+        <li>doubles</li>
+        <li>stays the same</li>
+        <li>becomes a quarter of its old value</li>
+        <li>becomes half of its old value</li>
+      </ol>
+      <div class="why"><p>\(\langle(\Delta\boldsymbol{p})^2\rangle = \hbar^2/(2d^2) \propto 1/d^2\), so it is divided by 4. Meanwhile \(\langle(\Delta\boldsymbol{x})^2\rangle = d^2/2\) is multiplied by 4, and the product stays \(\hbar^2/4\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Why is the Gaussian called a “minimum uncertainty” wave packet?</p>
+      <ol>
+        <li>Because its \(\Delta x = 0\)</li>
+        <li>Because \(\langle(\Delta\boldsymbol{x})^2\rangle\langle(\Delta\boldsymbol{p})^2\rangle = \hbar^2/4\), the smallest value allowed by \([\boldsymbol{x},\boldsymbol{p}] = i\hbar\)</li>
+        <li>Because its \(\Delta p = 0\)</li>
+        <li>Because its product \(\langle(\Delta\boldsymbol{x})^2\rangle\langle(\Delta\boldsymbol{p})^2\rangle\) is smaller than \(\hbar^2/4\)</li>
+      </ol>
+      <div class="why"><p>Every state obeys \(\langle(\Delta\boldsymbol{x})^2\rangle\langle(\Delta\boldsymbol{p})^2\rangle \ge \frac14|\langle[\boldsymbol{x},\boldsymbol{p}]\rangle|^2 = \hbar^2/4\). The Gaussian reaches equality for any \(d\). Nothing can go below it, so D is impossible.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="7.46" data-tol="0.1">
+      <p>A Gaussian packet has \(d = 1\ \text{nm}\). Its momentum spread is \(\Delta p = \hbar/(\sqrt2\,d)\). Give \(\Delta p\) in units of \(10^{-26}\ \text{kg}\cdot\text{m/s}\). (Use \(\hbar = 1.055\times10^{-34}\ \text{J}\cdot\text{s}\).)</p>
+      <div class="why"><p>\(\Delta p = \frac{1.055\times10^{-34}}{1.414\times10^{-9}} \approx 7.46\times10^{-26}\ \text{kg}\cdot\text{m/s}\). Forgetting the \(\sqrt2\) gives \(10.5\), a common slip.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Which statement about \(\psi(x) = \cos(2x)\) (with \(x\) in some length unit) is true?</p>
+      <ol>
+        <li>It is an eigenfunction of \(\boldsymbol{p}\) with eigenvalue \(2\hbar\)</li>
+        <li>It is an eigenfunction of both \(\boldsymbol{p}\) and \(\boldsymbol{p}^2\)</li>
+        <li>It is an eigenfunction of \(\boldsymbol{p}^2\) with eigenvalue \(4\hbar^2\), but not of \(\boldsymbol{p}\)</li>
+        <li>It is an eigenfunction of neither</li>
+      </ol>
+      <div class="why"><p>\(-i\hbar\,\partial_x\cos 2x = 2i\hbar\sin 2x\), which is not a multiple of \(\cos 2x\). But \(-\hbar^2\partial_x^2\cos 2x = 4\hbar^2\cos 2x\). In words: \(\cos 2x = \frac12(e^{2ix} + e^{-2ix})\) mixes momenta \(+2\hbar\) and \(-2\hbar\), which have the same \(p^2\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>In three dimensions, the transformation function \(\langle\vec r|\vec p\rangle\) is:</p>
+      <ol>
+        <li>\((2\pi\hbar)^{-1/2}\exp(i\,\vec p\cdot\vec r/\hbar)\)</li>
+        <li>\((2\pi\hbar)^{-3/2}\exp(i\,\vec p\cdot\vec r/\hbar)\)</li>
+        <li>\((2\pi\hbar)^{-3}\exp(-i\,\vec p\cdot\vec r/\hbar)\)</li>
+        <li>\((2\pi\hbar)^{-3/2}\exp(i\,|\vec p|\,|\vec r|/\hbar)\)</li>
+      </ol>
+      <div class="why"><p>It is the product of three 1D factors \((2\pi\hbar)^{-1/2}e^{ip_jx_j/\hbar}\). That gives \((2\pi\hbar)^{-3/2}\) and the dot product \(\vec p\cdot\vec r\) with a plus sign.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>For a particle in 3D, which product of uncertainties has <em>no</em> nonzero lower bound?</p>
+      <ol>
+        <li>\(\Delta x\,\Delta p_x\)</li>
+        <li>\(\Delta y\,\Delta p_y\)</li>
+        <li>\(\Delta x\,\Delta p_y\)</li>
+        <li>\(\Delta z\,\Delta p_z\)</li>
+      </ol>
+      <div class="why"><p>\([\boldsymbol{x},\boldsymbol{p}_y] = 0\), so \(x\) and \(p_y\) can both be sharp. Only matching components obey \(\Delta x_i\,\Delta p_i \ge \hbar/2\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Summary ================= -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>The wave function is the component of a ket along position eigenkets: \(\psi(x) = \langle x|\psi\rangle\). It is a probability amplitude: \(|\psi(x)|^2\mathrm{d}x\) is the chance to find the particle in \(\mathrm{d}x\), and \(\int|\psi|^2\mathrm{d}x = 1\).</li>
+    <li>Overlaps: \(\langle\varphi|\psi\rangle = \int\mathrm{d}x\,\varphi^*(x)\psi(x)\), the same number in any basis.</li>
+    <li>Eigenfunctions \(u_i(x) = \langle x|i\rangle\) obey \(\mathbf{A}u_i = \lambda_iu_i\), and \(\psi(x) = \sum_ic_iu_i(x)\).</li>
+    <li>Functions of position multiply: \(\langle\varphi|f(\boldsymbol{x})|\psi\rangle = \int\varphi^*f(x)\psi\,\mathrm{d}x\).</li>
+    <li>Momentum differentiates: \(\boldsymbol{p} \doteq -i\hbar\,\partial_x\), from \(\mathcal{T}(\Delta x) = e^{-i\boldsymbol{p}\Delta x/\hbar}\) and a Taylor expansion. So \(\langle x|\boldsymbol{p}^n|\psi\rangle = (-i\hbar)^n\partial_x^n\psi\) and \(f(\boldsymbol{p}) \doteq f(-i\hbar\,\partial_x)\).</li>
+    <li>The momentum-space wave function \(\tilde\psi(p) = \langle p|\psi\rangle\) gives \(|\tilde\psi(p)|^2\mathrm{d}p\) for momentum.</li>
+    <li>The transformation function is a plane wave, \(\langle x|p\rangle = e^{ipx/\hbar}/\sqrt{2\pi\hbar}\), fixed by \(\langle x'|x\rangle = \delta(x'-x)\). Hence \(\psi(x)\) and \(\tilde\psi(p)\) are Fourier transforms of each other.</li>
+    <li>The Gaussian packet \(\pi^{-1/4}d^{-1/2}e^{ikx - x^2/2d^2}\) has \(\langle(\Delta\boldsymbol{x})^2\rangle = d^2/2\), \(\langle(\Delta\boldsymbol{p})^2\rangle = \hbar^2/2d^2\), \(\langle\boldsymbol{p}\rangle = \hbar k\): minimum uncertainty \(\Delta x\,\Delta p = \hbar/2\).</li>
+    <li>In 3D: \(\delta^3\), \(\mathrm{d}^3r\), \(\vec{\boldsymbol p} \doteq -i\hbar\nabla\), \(\langle\vec r|\vec p\rangle = (2\pi\hbar)^{-3/2}e^{i\vec p\cdot\vec r/\hbar}\), and a 3D Fourier transform.</li>
+  </ul>
+  <p>Next: how wave functions change in time, starting with <a href="time-evolution.html">Time evolution</a>, and the Schrödinger wave equation on <a href="wave-equation.html">The wave equation and probability flow</a>.</p>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

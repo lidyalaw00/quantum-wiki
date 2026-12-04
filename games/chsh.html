@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CHSH Bell Test</title>
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+
+      color: #e6f8ff;
+      background: transparent;
+
+      font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    #bell-app {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+
+      display: flex;
+      flex-direction: column;
+
+      background: transparent;
+    }
+
+    /* Experiment visualization */
+
+    #experiment-stage {
+      position: relative;
+
+      width: 100%;
+      min-height: 0;
+
+      flex: 1 1 auto;
+
+      overflow: hidden;
+    }
+
+    #bell-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* CHSH expression */
+
+    .chsh-display {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+
+      width: max-content;
+      max-width: calc(100% - 20px);
+
+      transform: translateX(-50%);
+
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .chsh-label {
+      color: rgba(220, 245, 255, 0.65);
+
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    #chsh-expression {
+      margin-top: 4px;
+
+      color: rgba(235, 249, 255, 0.94);
+
+      font-family:
+        Georgia,
+        "Times New Roman",
+        serif;
+
+      font-size: 18px;
+      white-space: nowrap;
+    }
+
+    #chsh-value {
+      color: #ff72df;
+      font-size: 30px;
+
+      text-shadow:
+        0 0 16px
+        rgba(255, 79, 216, 0.5);
+    }
+
+    #bell-status {
+      margin-top: 2px;
+
+      color: #7eeaff;
+      font-size: 11px;
+    }
+
+    /* Borderless controls */
+
+    .experiment-panel {
+      width: min(720px, calc(100% - 20px));
+      margin: -3px auto 8px;
+      padding: 3px 8px 6px;
+
+      flex: 0 0 auto;
+
+      background: transparent;
+      border: none;
+    }
+
+    .angle-grid {
+      display: grid;
+      grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+      gap: 9px 18px;
+    }
+
+    .angle-control,
+    .speed-control {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+
+      min-width: 0;
+
+      color: rgba(230, 248, 255, 0.9);
+      font-size: 11px;
+    }
+
+    .angle-heading,
+    .speed-heading {
+      display: flex;
+      justify-content: space-between;
+      gap: 7px;
+    }
+
+    .angle-value,
+    #speed-value {
+      color: #ff72df;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      margin: 0;
+
+      cursor: pointer;
+      accent-color: #55e7ff;
+    }
+
+    /* Correlations */
+
+    .correlation-line {
+      margin-top: 9px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+
+      gap: 5px 15px;
+
+      color: rgba(220, 245, 255, 0.76);
+
+      font-family:
+        Georgia,
+        "Times New Roman",
+        serif;
+
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .correlation-value {
+      color: #7eeaff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Speed */
+
+    .speed-row {
+      width: min(420px, 100%);
+      margin: 9px auto 0;
+    }
+
+    /* Buttons */
+
+    .button-row {
+      margin-top: 9px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+
+      gap: 8px;
+    }
+
+    .bell-button {
+      padding: 7px 13px;
+
+      color: #e9fbff;
+      background: transparent;
+
+      border:
+        1px solid
+        rgba(85, 231, 255, 0.48);
+
+      border-radius: 7px;
+
+      cursor: pointer;
+
+      transition:
+        background 160ms ease,
+        border-color 160ms ease,
+        transform 160ms ease;
+    }
+
+    .bell-button:hover {
+      background:
+        rgba(85, 231, 255, 0.1);
+
+      border-color:
+        rgba(85, 231, 255, 0.85);
+    }
+
+    .bell-button:active {
+      transform: translateY(1px);
+    }
+
+    .bell-button.primary {
+      color: #061521;
+      background: #55e7ff;
+      border-color: #55e7ff;
+    }
+
+    .bell-button.primary:hover {
+      background: #79edff;
+    }
+
+    .bell-button.optimal {
+      color: #f8eeff;
+
+      border-color:
+        rgba(255, 114, 223, 0.65);
+    }
+
+    .bell-button.optimal:hover {
+      background:
+        rgba(255, 114, 223, 0.1);
+
+      border-color: #ff72df;
+    }
+
+    #trial-count {
+      color: rgba(220, 245, 255, 0.58);
+
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bound-line {
+      margin-top: 7px;
+
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+
+      gap: 6px 17px;
+
+      color: rgba(220, 245, 255, 0.48);
+
+      font-size: 10px;
+      text-align: center;
+    }
+
+    @media (max-width: 650px) {
+      .angle-grid {
+        grid-template-columns:
+          repeat(2, minmax(0, 1fr));
+      }
+
+      .experiment-panel {
+        width: calc(100% - 14px);
+      }
+
+      #chsh-expression {
+        font-size: 14px;
+      }
+
+      #chsh-value {
+        font-size: 24px;
+      }
+
+      .correlation-line {
+        font-size: 11px;
+      }
+    }
+      /* The games are designed for a dark background */
+    :root { color-scheme: dark; }
+    html, body {
+      background: radial-gradient(ellipse at 30% 0%, #0c3340 0%, #06151c 65%) fixed #06151c;
+    }
+  </style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+
+<body><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+  <div id="bell-app">
+
+    <div id="experiment-stage">
+
+      <canvas
+        id="bell-canvas"
+        aria-label="Interactive Bell test with Alice, Bob and an entangled-pair source"
+      ></canvas>
+
+      <div class="chsh-display">
+
+        <div class="chsh-label">
+          CHSH Bell Test Simulation
+        </div>
+
+        <div id="chsh-expression">
+          S =
+          |E₀₀ + E₀₁ + E₁₀ − E₁₁|
+          =
+          <span id="chsh-value">2.828</span>
+        </div>
+
+        <div id="bell-status">
+          CHSH violation
+        </div>
+
+      </div>
+    </div>
+
+    <div class="experiment-panel">
+
+      <!-- Measurement settings -->
+
+      <div class="angle-grid">
+
+        <label class="angle-control">
+          <span class="angle-heading">
+            <span>Alice A₀</span>
+
+            <span
+              id="a0-value"
+              class="angle-value"
+            >
+              0°
+            </span>
+          </span>
+
+          <input
+            id="a0-slider"
+            type="range"
+            min="-180"
+            max="180"
+            value="0"
+            step="1"
+          >
+        </label>
+
+        <label class="angle-control">
+          <span class="angle-heading">
+            <span>Alice A₁</span>
+
+            <span
+              id="a1-value"
+              class="angle-value"
+            >
+              90°
+            </span>
+          </span>
+
+          <input
+            id="a1-slider"
+            type="range"
+            min="-180"
+            max="180"
+            value="90"
+            step="1"
+          >
+        </label>
+
+        <label class="angle-control">
+          <span class="angle-heading">
+            <span>Bob B₀</span>
+
+            <span
+              id="b0-value"
+              class="angle-value"
+            >
+              45°
+            </span>
+          </span>
+
+          <input
+            id="b0-slider"
+            type="range"
+            min="-180"
+            max="180"
+            value="45"
+            step="1"
+          >
+        </label>
+
+        <label class="angle-control">
+          <span class="angle-heading">
+            <span>Bob B₁</span>
+
+            <span
+              id="b1-value"
+              class="angle-value"
+            >
+              −45°
+            </span>
+          </span>
+
+          <input
+            id="b1-slider"
+            type="range"
+            min="-180"
+            max="180"
+            value="-45"
+            step="1"
+          >
+        </label>
+
+      </div>
+
+      <!-- Correlations -->
+
+      <div class="correlation-line">
+
+        <span>
+          E₀₀ =
+          <span
+            id="e00"
+            class="correlation-value"
+          >
+            −0.707
+          </span>
+        </span>
+
+        <span>
+          E₀₁ =
+          <span
+            id="e01"
+            class="correlation-value"
+          >
+            −0.707
+          </span>
+        </span>
+
+        <span>
+          E₁₀ =
+          <span
+            id="e10"
+            class="correlation-value"
+          >
+            −0.707
+          </span>
+        </span>
+
+        <span>
+          E₁₁ =
+          <span
+            id="e11"
+            class="correlation-value"
+          >
+            0.707
+          </span>
+        </span>
+
+      </div>
+
+      <!-- Logarithmic speed slider -->
+
+      <div class="speed-row">
+
+        <label class="speed-control">
+          <span class="speed-heading">
+            <span>Experiment speed</span>
+
+            <span id="speed-value">
+              51 pairs/s
+            </span>
+          </span>
+
+          <input
+            id="speed-slider"
+            type="range"
+            min="0"
+            max="100"
+            value="57"
+            step="1"
+          >
+        </label>
+
+      </div>
+
+      <!-- Buttons -->
+
+      <div class="button-row">
+
+        <button
+          id="run-button"
+          class="bell-button primary"
+          type="button"
+        >
+          Run Bell Test
+        </button>
+
+        <button
+          id="optimal-button"
+          class="bell-button optimal"
+          type="button"
+        >
+          Optimal Angles
+        </button>
+
+        <button
+          id="reset-button"
+          class="bell-button"
+          type="button"
+        >
+          Reset Counts
+        </button>
+
+        <span id="trial-count">
+          0 pairs measured
+        </span>
+
+      </div>
+
+      <div class="bound-line">
+        <span>
+          Classical bound: S ≤ 2
+        </span>
+
+        <span>
+          Quantum bound: S ≤ 2√2 ≈ 2.828
+        </span>
+
+        <span>
+          E(a,b) = −cos(a−b)
+        </span>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const canvas =
+        document.getElementById(
+          "bell-canvas"
+        );
+
+      const context =
+        canvas.getContext("2d");
+
+      const stage =
+        document.getElementById(
+          "experiment-stage"
+        );
+
+      const runButton =
+        document.getElementById(
+          "run-button"
+        );
+
+      const resetButton =
+        document.getElementById(
+          "reset-button"
+        );
+
+      const optimalButton =
+        document.getElementById(
+          "optimal-button"
+        );
+
+      const speedSlider =
+        document.getElementById(
+          "speed-slider"
+        );
+
+      const speedValue =
+        document.getElementById(
+          "speed-value"
+        );
+
+      const chshValueElement =
+        document.getElementById(
+          "chsh-value"
+        );
+
+      const bellStatus =
+        document.getElementById(
+          "bell-status"
+        );
+
+      const trialCountElement =
+        document.getElementById(
+          "trial-count"
+        );
+
+      const sliders = {
+        a0: document.getElementById(
+          "a0-slider"
+        ),
+
+        a1: document.getElementById(
+          "a1-slider"
+        ),
+
+        b0: document.getElementById(
+          "b0-slider"
+        ),
+
+        b1: document.getElementById(
+          "b1-slider"
+        )
+      };
+
+      const angleLabels = {
+        a0: document.getElementById(
+          "a0-value"
+        ),
+
+        a1: document.getElementById(
+          "a1-value"
+        ),
+
+        b0: document.getElementById(
+          "b0-value"
+        ),
+
+        b1: document.getElementById(
+          "b1-value"
+        )
+      };
+
+      const correlationElements = {
+        e00: document.getElementById(
+          "e00"
+        ),
+
+        e01: document.getElementById(
+          "e01"
+        ),
+
+        e10: document.getElementById(
+          "e10"
+        ),
+
+        e11: document.getElementById(
+          "e11"
+        )
+      };
+
+      let width = 1;
+      let height = 1;
+      let pixelRatio = 1;
+
+      let running = false;
+      let progress = 0;
+      let currentTrial = null;
+
+      let lastTime =
+        performance.now();
+
+      let totalTrials = 0;
+      let trialAccumulator = 0;
+
+      const statistics = [
+        {
+          total: 0,
+          sum: 0
+        },
+        {
+          total: 0,
+          sum: 0
+        },
+        {
+          total: 0,
+          sum: 0
+        },
+        {
+          total: 0,
+          sum: 0
+        }
+      ];
+
+      function degreesToRadians(
+        degrees
+      ) {
+        return (
+          degrees *
+          Math.PI /
+          180
+        );
+      }
+
+      function signedAngle(value) {
+        const number =
+          Number(value);
+
+        if (number < 0) {
+          return (
+            "−" +
+            Math.abs(number) +
+            "°"
+          );
+        }
+
+        return number + "°";
+      }
+
+      function formatValue(value) {
+        if (
+          Math.abs(value) <
+          0.0005
+        ) {
+          return "0.000";
+        }
+
+        return value
+          .toFixed(3)
+          .replace("-", "−");
+      }
+
+      function getAngles() {
+        return {
+          a0: Number(
+            sliders.a0.value
+          ),
+
+          a1: Number(
+            sliders.a1.value
+          ),
+
+          b0: Number(
+            sliders.b0.value
+          ),
+
+          b1: Number(
+            sliders.b1.value
+          )
+        };
+      }
+
+      function idealCorrelation(
+        aliceAngle,
+        bobAngle
+      ) {
+        return -Math.cos(
+          degreesToRadians(
+            aliceAngle -
+            bobAngle
+          )
+        );
+      }
+
+      function getIdealValues() {
+        const angles =
+          getAngles();
+
+        const e00 =
+          idealCorrelation(
+            angles.a0,
+            angles.b0
+          );
+
+        const e01 =
+          idealCorrelation(
+            angles.a0,
+            angles.b1
+          );
+
+        const e10 =
+          idealCorrelation(
+            angles.a1,
+            angles.b0
+          );
+
+        const e11 =
+          idealCorrelation(
+            angles.a1,
+            angles.b1
+          );
+
+        const chsh =
+          Math.abs(
+            e00 +
+            e01 +
+            e10 -
+            e11
+          );
+
+        return {
+          e00,
+          e01,
+          e10,
+          e11,
+          chsh
+        };
+      }
+
+      function getExperimentSpeed() {
+        /*
+          Logarithmic scale:
+
+          0   → 1 pair/s
+          33  → about 10 pairs/s
+          67  → about 100 pairs/s
+          100 → 1,000 pairs/s
+        */
+
+        const sliderPosition =
+          Number(
+            speedSlider.value
+          );
+
+        return Math.max(
+          1,
+          Math.round(
+            Math.pow(
+              10,
+              sliderPosition /
+                100 *
+                3
+            )
+          )
+        );
+      }
+
+      function updateSpeedLabel() {
+        const speed =
+          getExperimentSpeed();
+
+        speedValue.textContent =
+          speed.toLocaleString() +
+          (
+            speed === 1
+              ? " pair/s"
+              : " pairs/s"
+          );
+      }
+
+      function updateAngleLabels() {
+        Object.keys(
+          sliders
+        ).forEach(
+          function (key) {
+            angleLabels[key]
+              .textContent =
+              signedAngle(
+                sliders[key].value
+              );
+          }
+        );
+      }
+
+      function updateStatus(
+        value,
+        experimental
+      ) {
+        if (value > 2.001) {
+          bellStatus.textContent =
+            experimental
+              ? "Observed quantum violation"
+              : "Quantum violation";
+
+          bellStatus.style.color =
+            "#7eeaff";
+        } else {
+          bellStatus.textContent =
+            experimental
+              ? "No observed violation"
+              : "Within classical bound";
+
+          bellStatus.style.color =
+            "rgba(220,245,255,0.65)";
+        }
+      }
+
+      function updateIdealDisplay() {
+        const values =
+          getIdealValues();
+
+        correlationElements
+          .e00.textContent =
+          formatValue(values.e00);
+
+        correlationElements
+          .e01.textContent =
+          formatValue(values.e01);
+
+        correlationElements
+          .e10.textContent =
+          formatValue(values.e10);
+
+        correlationElements
+          .e11.textContent =
+          formatValue(values.e11);
+
+        chshValueElement.textContent =
+          values.chsh.toFixed(3);
+
+        updateStatus(
+          values.chsh,
+          false
+        );
+      }
+
+      function resetStatistics() {
+        statistics.forEach(
+          function (entry) {
+            entry.total = 0;
+            entry.sum = 0;
+          }
+        );
+
+        totalTrials = 0;
+        trialAccumulator = 0;
+
+        trialCountElement.textContent =
+          "0 pairs measured";
+
+        updateIdealDisplay();
+      }
+
+      function stopExperiment() {
+        running = false;
+        currentTrial = null;
+        progress = 0;
+        trialAccumulator = 0;
+
+        runButton.textContent =
+          "Run Bell Test";
+      }
+
+      function setOptimalAngles() {
+        sliders.a0.value = 0;
+        sliders.a1.value = 90;
+        sliders.b0.value = 45;
+        sliders.b1.value = -45;
+
+        stopExperiment();
+        updateAngleLabels();
+        resetStatistics();
+      }
+
+      function createTrial() {
+        const settingIndex =
+          Math.floor(
+            Math.random() * 4
+          );
+
+        const aliceSetting =
+          settingIndex >= 2
+            ? 1
+            : 0;
+
+        const bobSetting =
+          settingIndex % 2;
+
+        const angles =
+          getAngles();
+
+        const aliceAngle =
+          aliceSetting === 0
+            ? angles.a0
+            : angles.a1;
+
+        const bobAngle =
+          bobSetting === 0
+            ? angles.b0
+            : angles.b1;
+
+        const correlation =
+          idealCorrelation(
+            aliceAngle,
+            bobAngle
+          );
+
+        const aliceOutcome =
+          Math.random() < 0.5
+            ? 1
+            : -1;
+
+        const sameProbability =
+          (1 + correlation) / 2;
+
+        const sameOutcome =
+          Math.random() <
+          sameProbability;
+
+        const bobOutcome =
+          sameOutcome
+            ? aliceOutcome
+            : -aliceOutcome;
+
+        return {
+          settingIndex,
+          aliceSetting,
+          bobSetting,
+          aliceAngle,
+          bobAngle,
+          aliceOutcome,
+          bobOutcome
+        };
+      }
+
+      function recordTrial(trial) {
+        const entry =
+          statistics[
+            trial.settingIndex
+          ];
+
+        entry.total += 1;
+
+        entry.sum +=
+          trial.aliceOutcome *
+          trial.bobOutcome;
+
+        totalTrials += 1;
+      }
+
+      function updateExperimentalDisplay() {
+        const ideal =
+          getIdealValues();
+
+        const correlations =
+          statistics.map(
+            function (
+              entry,
+              index
+            ) {
+              if (entry.total === 0) {
+                if (index === 0) {
+                  return ideal.e00;
+                }
+
+                if (index === 1) {
+                  return ideal.e01;
+                }
+
+                if (index === 2) {
+                  return ideal.e10;
+                }
+
+                return ideal.e11;
+              }
+
+              return (
+                entry.sum /
+                entry.total
+              );
+            }
+          );
+
+        correlationElements
+          .e00.textContent =
+          formatValue(
+            correlations[0]
+          );
+
+        correlationElements
+          .e01.textContent =
+          formatValue(
+            correlations[1]
+          );
+
+        correlationElements
+          .e10.textContent =
+          formatValue(
+            correlations[2]
+          );
+
+        correlationElements
+          .e11.textContent =
+          formatValue(
+            correlations[3]
+          );
+
+        const chsh =
+          Math.abs(
+            correlations[0] +
+            correlations[1] +
+            correlations[2] -
+            correlations[3]
+          );
+
+        chshValueElement.textContent =
+          chsh.toFixed(3);
+
+        updateStatus(
+          chsh,
+          true
+        );
+      }
+
+      function resizeCanvas() {
+        const rectangle =
+          stage.getBoundingClientRect();
+
+        width =
+          Math.max(
+            rectangle.width,
+            1
+          );
+
+        height =
+          Math.max(
+            rectangle.height,
+            1
+          );
+
+        pixelRatio =
+          Math.min(
+            window.devicePixelRatio ||
+              1,
+            2
+          );
+
+        canvas.width =
+          Math.round(
+            width *
+            pixelRatio
+          );
+
+        canvas.height =
+          Math.round(
+            height *
+            pixelRatio
+          );
+
+        canvas.style.width =
+          width + "px";
+
+        canvas.style.height =
+          height + "px";
+
+        context.setTransform(
+          pixelRatio,
+          0,
+          0,
+          pixelRatio,
+          0,
+          0
+        );
+      }
+
+      function drawGlowCircle(
+        x,
+        y,
+        radius,
+        color
+      ) {
+        context.save();
+
+        context.shadowColor =
+          color;
+
+        context.shadowBlur = 18;
+        context.fillStyle = color;
+
+        context.beginPath();
+
+        context.arc(
+          x,
+          y,
+          radius,
+          0,
+          Math.PI * 2
+        );
+
+        context.fill();
+        context.restore();
+      }
+
+      function drawStation(
+        x,
+        y,
+        partyName,
+        settingPrefix,
+        angles,
+        activeSetting,
+        outcome,
+        colors
+      ) {
+        const radius =
+          Math.min(
+            width,
+            height
+          ) * 0.105;
+
+        context.save();
+
+        context.translate(
+          x,
+          y
+        );
+
+        context.strokeStyle =
+          "rgba(220,245,255,0.34)";
+
+        context.lineWidth = 1.2;
+
+        context.beginPath();
+
+        context.arc(
+          0,
+          0,
+          radius,
+          0,
+          Math.PI * 2
+        );
+
+        context.stroke();
+
+        angles.forEach(
+          function (
+            angle,
+            settingIndex
+          ) {
+            const angleRadians =
+              degreesToRadians(
+                angle
+              );
+
+            const directionX =
+              Math.cos(
+                angleRadians
+              );
+
+            const directionY =
+              -Math.sin(
+                angleRadians
+              );
+
+            const isActive =
+              settingIndex ===
+              activeSetting;
+
+            context.save();
+
+            context.strokeStyle =
+              colors[settingIndex];
+
+            context.lineWidth =
+              isActive ? 3 : 1.4;
+
+            context.globalAlpha =
+              isActive ? 1 : 0.58;
+
+            context.shadowColor =
+              colors[settingIndex];
+
+            context.shadowBlur =
+              isActive ? 13 : 5;
+
+            context.beginPath();
+
+            context.moveTo(
+              -directionX *
+                radius *
+                0.76,
+
+              -directionY *
+                radius *
+                0.76
+            );
+
+            context.lineTo(
+              directionX *
+                radius *
+                0.76,
+
+              directionY *
+                radius *
+                0.76
+            );
+
+            context.stroke();
+            context.restore();
+
+            const labelDistance =
+              radius * 0.98;
+
+            let labelX =
+              directionX *
+              labelDistance;
+
+            let labelY =
+              directionY *
+              labelDistance;
+
+            if (settingIndex === 0) {
+              labelX += 9;
+              labelY -= 7;
+            } else {
+              labelX -= 9;
+              labelY += 13;
+            }
+
+            context.fillStyle =
+              colors[settingIndex];
+
+            context.font =
+              isActive
+                ? "500 13px Arial"
+                : "12px Arial";
+
+            context.textAlign =
+              "center";
+
+            context.textBaseline =
+              "middle";
+
+            context.fillText(
+              settingPrefix +
+                (
+                  settingIndex === 0
+                    ? "₀"
+                    : "₁"
+                ),
+
+              labelX,
+              labelY
+            );
+          }
+        );
+
+        context.fillStyle =
+          "#e6f8ff";
+
+        context.textAlign =
+          "center";
+
+        context.textBaseline =
+          "alphabetic";
+
+        context.font =
+          "500 16px Arial";
+
+        context.fillText(
+          partyName,
+          0,
+          -radius - 22
+        );
+
+        context.font =
+          "11px Arial";
+
+        context.fillStyle =
+          "rgba(220,245,255,0.64)";
+
+        context.fillText(
+          settingPrefix +
+            "₀ = " +
+            signedAngle(angles[0]) +
+            "   " +
+            settingPrefix +
+            "₁ = " +
+            signedAngle(angles[1]),
+
+          0,
+          radius + 25
+        );
+
+        if (
+          outcome === 1 ||
+          outcome === -1
+        ) {
+          context.fillStyle =
+            outcome === 1
+              ? "#7eeaff"
+              : "#ff72df";
+
+          context.font =
+            "500 25px Arial";
+
+          context.shadowColor =
+            context.fillStyle;
+
+          context.shadowBlur = 12;
+
+          context.fillText(
+            outcome === 1
+              ? "+1"
+              : "−1",
+
+            0,
+            9
+          );
+        }
+
+        context.restore();
+      }
+
+      function drawSource(
+        x,
+        y
+      ) {
+        context.save();
+
+        const gradient =
+          context.createRadialGradient(
+            x,
+            y,
+            2,
+            x,
+            y,
+            36
+          );
+
+        gradient.addColorStop(
+          0,
+          "rgba(255,114,223,1)"
+        );
+
+        gradient.addColorStop(
+          0.3,
+          "rgba(167,139,250,0.65)"
+        );
+
+        gradient.addColorStop(
+          1,
+          "rgba(85,231,255,0)"
+        );
+
+        context.fillStyle =
+          gradient;
+
+        context.beginPath();
+
+        context.arc(
+          x,
+          y,
+          36,
+          0,
+          Math.PI * 2
+        );
+
+        context.fill();
+
+        drawGlowCircle(
+          x,
+          y,
+          8,
+          "#ff72df"
+        );
+
+        context.fillStyle =
+          "rgba(230,248,255,0.78)";
+
+        context.font =
+          "12px Arial";
+
+        context.textAlign =
+          "center";
+
+        context.fillText(
+          "Entangled source",
+          x,
+          y + 34
+        );
+
+        context.restore();
+      }
+
+      function drawConnection(
+        startX,
+        startY,
+        endX,
+        endY,
+        color
+      ) {
+        context.save();
+
+        context.strokeStyle =
+          color;
+
+        context.lineWidth = 1;
+        context.globalAlpha = 0.38;
+
+        context.setLineDash([
+          5,
+          7
+        ]);
+
+        context.beginPath();
+
+        context.moveTo(
+          startX,
+          startY
+        );
+
+        context.lineTo(
+          endX,
+          endY
+        );
+
+        context.stroke();
+        context.restore();
+      }
+
+      function drawParticle(
+        startX,
+        startY,
+        endX,
+        endY,
+        amount,
+        color
+      ) {
+        const eased =
+          amount < 0.5
+            ? 2 *
+              amount *
+              amount
+            : 1 -
+              Math.pow(
+                -2 * amount + 2,
+                2
+              ) / 2;
+
+        const x =
+          startX +
+          (endX - startX) *
+          eased;
+
+        const y =
+          startY +
+          (endY - startY) *
+          eased;
+
+        drawGlowCircle(
+          x,
+          y,
+          6,
+          color
+        );
+      }
+
+      function draw() {
+        context.clearRect(
+          0,
+          0,
+          width,
+          height
+        );
+
+        const centreX =
+          width * 0.5;
+
+        const centreY =
+          height * 0.57;
+
+        const aliceX =
+          width * 0.18;
+
+        const bobX =
+          width * 0.82;
+
+        const stationY =
+          height * 0.57;
+
+        const angles =
+          getAngles();
+
+        const aliceActiveSetting =
+          currentTrial
+            ? currentTrial.aliceSetting
+            : 0;
+
+        const bobActiveSetting =
+          currentTrial
+            ? currentTrial.bobSetting
+            : 0;
+
+        let aliceOutcome = null;
+        let bobOutcome = null;
+
+        if (
+          currentTrial &&
+          progress > 0.82
+        ) {
+          aliceOutcome =
+            currentTrial.aliceOutcome;
+
+          bobOutcome =
+            currentTrial.bobOutcome;
+        }
+
+        drawConnection(
+          centreX,
+          centreY,
+          aliceX,
+          stationY,
+          "#55e7ff"
+        );
+
+        drawConnection(
+          centreX,
+          centreY,
+          bobX,
+          stationY,
+          "#a78bfa"
+        );
+
+        drawSource(
+          centreX,
+          centreY
+        );
+
+        drawStation(
+          aliceX,
+          stationY,
+          "Alice",
+          "A",
+          [
+            angles.a0,
+            angles.a1
+          ],
+          aliceActiveSetting,
+          aliceOutcome,
+          [
+            "#55e7ff",
+            "#ff72df"
+          ]
+        );
+
+        drawStation(
+          bobX,
+          stationY,
+          "Bob",
+          "B",
+          [
+            angles.b0,
+            angles.b1
+          ],
+          bobActiveSetting,
+          bobOutcome,
+          [
+            "#a78bfa",
+            "#7eeaff"
+          ]
+        );
+
+        if (
+          currentTrial &&
+          progress < 1
+        ) {
+          drawParticle(
+            centreX,
+            centreY,
+            aliceX,
+            stationY,
+            progress,
+            "#55e7ff"
+          );
+
+          drawParticle(
+            centreX,
+            centreY,
+            bobX,
+            stationY,
+            progress,
+            "#ff72df"
+          );
+        }
+      }
+
+      function animationLoop(time) {
+        const delta =
+          Math.min(
+            time - lastTime,
+            50
+          );
+
+        lastTime = time;
+
+        if (running) {
+          const speed =
+            getExperimentSpeed();
+
+          trialAccumulator +=
+            delta *
+            speed /
+            1000;
+
+          let completedThisFrame = 0;
+
+          while (
+            trialAccumulator >= 1 &&
+            completedThisFrame < 1000
+          ) {
+            if (!currentTrial) {
+              currentTrial =
+                createTrial();
+            }
+
+            recordTrial(
+              currentTrial
+            );
+
+            currentTrial =
+              createTrial();
+
+            trialAccumulator -= 1;
+            completedThisFrame += 1;
+          }
+
+          progress =
+            Math.min(
+              trialAccumulator,
+              0.999
+            );
+
+          if (
+            completedThisFrame > 0
+          ) {
+            trialCountElement
+              .textContent =
+              totalTrials
+                .toLocaleString() +
+              (
+                totalTrials === 1
+                  ? " pair measured"
+                  : " pairs measured"
+              );
+
+            updateExperimentalDisplay();
+          }
+        }
+
+        draw();
+
+        requestAnimationFrame(
+          animationLoop
+        );
+      }
+
+      runButton.addEventListener(
+        "click",
+        function () {
+          running = !running;
+
+          if (running) {
+            if (!currentTrial) {
+              currentTrial =
+                createTrial();
+
+              progress = 0;
+            }
+
+            runButton.textContent =
+              "Pause Test";
+          } else {
+            runButton.textContent =
+              "Run Bell Test";
+          }
+        }
+      );
+
+      resetButton.addEventListener(
+        "click",
+        function () {
+          stopExperiment();
+          resetStatistics();
+        }
+      );
+
+      optimalButton.addEventListener(
+        "click",
+        setOptimalAngles
+      );
+
+      speedSlider.addEventListener(
+        "input",
+        updateSpeedLabel
+      );
+
+      Object.keys(
+        sliders
+      ).forEach(
+        function (key) {
+          sliders[key]
+            .addEventListener(
+              "input",
+              function () {
+                stopExperiment();
+                updateAngleLabels();
+                resetStatistics();
+              }
+            );
+        }
+      );
+
+      window.addEventListener(
+        "resize",
+        resizeCanvas
+      );
+
+      if (
+        "ResizeObserver" in window
+      ) {
+        const observer =
+          new ResizeObserver(
+            resizeCanvas
+          );
+
+        observer.observe(stage);
+      }
+
+      resizeCanvas();
+      updateAngleLabels();
+      updateSpeedLabel();
+      updateIdealDisplay();
+
+      requestAnimationFrame(
+        animationLoop
+      );
+    }());
+  </script>
+<footer class="course-license-footer"><span>Third-party minigames retain their original terms</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer><script>if(window.self!==window.top){document.querySelector(".course-home-header").hidden=true;document.querySelector(".course-home-header").style.setProperty("display","none","important");document.querySelector(".course-license-footer").style.setProperty("display","none","important");}else{document.documentElement.style.overflow="auto";document.body.style.overflow="auto";}</script></body>
+</html>

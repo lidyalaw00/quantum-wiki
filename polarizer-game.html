@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polariser Puzzle · Quantum Wiki</title>
+<meta name="description" content="A puzzle game with polarising filters: rotate filters to let light through crossed polarisers, hit target percentages, find a hidden filter with single photons, and see how it all maps onto spin ½.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/polarizer-game.js"></script>
+<style>
+.pz-game { position: relative; }
+.pz-game [hidden] { display: none !important; }
+.pz-levels button { min-width: 0; padding: 6px 4px; line-height: 1.2; }
+.pz-levels button small { display: block; font-size: 11px; color: var(--accent2); letter-spacing: 1px; font-weight: 400; }
+.pz-brief { background: var(--soft); border-radius: 9px; padding: 10px 14px; margin: 0 0 12px; }
+.pz-brief p { margin: 4px 0 0; font-size: 15px; }
+.pz-brief b { font-size: 16px; }
+#pz-bench { height: 240px; touch-action: pan-y; cursor: default; }
+#pz-bench:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pz-hint-line { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+.pz-group { margin: 0 0 12px; }
+.pz-group[hidden] { display: none; }
+.pz-stars-live { font-size: 22px; color: var(--accent2); letter-spacing: 3px; }
+.pz-overlay { position: absolute; inset: 0; z-index: 5; display: flex; align-items: flex-start; justify-content: center; padding: 70px 12px 12px; border-radius: 12px; background: color-mix(in srgb, var(--bg) 78%, transparent); }
+.pz-overlay[hidden] { display: none; }
+.pz-card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; max-width: 440px; width: 100%; text-align: center; box-shadow: var(--shadow); }
+.pz-card h3 { margin: 0 0 4px; }
+.pz-card p { font-size: 15px; margin: 8px 0; }
+.pz-big-stars { font-size: 40px; color: var(--accent2); letter-spacing: 6px; line-height: 1.2; }
+.pz-card .btn-row { justify-content: center; }
+.pz-tally { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.pz-tally th, .pz-tally td { border-bottom: 1px solid var(--line); padding: 3px 4px; text-align: right; }
+.pz-tally th:first-child, .pz-tally td:first-child { text-align: left; }
+.pz-timer { font-family: var(--serif); font-size: 24px; color: var(--accent2); font-variant-numeric: tabular-nums; }
+.pz-spin-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pz-spin-figs svg { width: 100%; height: auto; display: block; }
+@media (max-width: 780px) { #pz-bench { height: 220px; } .pz-overlay { padding-top: 40px; } }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="polarizer-game"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Minigame · Part I</div>
+<h1>Polariser Puzzle</h1>
+<p class="lead">Two crossed polarising filters block all light. Put a third filter <em>between</em> them, and light comes back. In this game you rotate filters to get light through, hit exact percentages, and track down a hidden filter one photon at a time. Every number in the game comes from one simple rule: a photon passes a filter with probability \(\cos^2(\theta-\chi)\).</p>
+<ul class="learn" aria-label="What you will learn"><li>Malus’s law</li><li>Crossed polarisers</li><li>Filters that add light</li><li>Single photons and probability</li><li>The link to spin ½</li></ul>
+<div class="meta"><span>Level: beginner</span><span>About 20 minutes</span><span>Game · 6 levels</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Fundamental Concepts 2</em> (Sakurai, <em>Modern Quantum Mechanics</em>, §1.1, Fig. 1.4). Background pages: <a href="polarization.html">1.2 Polarised light: an analogy</a> and <a href="stern-gerlach.html">1.1 The Stern–Gerlach experiment</a>.</p>
+
+<!-- ================= PLAY ================= -->
+<section>
+  <h2 id="play">Play</h2>
+  <p>Light comes from a lamp on the left, goes through a row of filters, and lands on a detector on the right. Grey filters are fixed. Coloured filters are yours: drag them round, or select one and use the slider, the buttons or the arrow keys. Angles snap to steps of 5°. The first fixed filter makes the light polarised; we call the light just after it <strong>100%</strong>.</p>
+
+  <div class="widget pz-game" id="pz-game">
+    <div class="widget-head"><h3>Polariser Puzzle</h3><span id="pz-total">Stars 0 / 18 · Score 0</span></div>
+    <div class="seg pz-levels" id="pz-levels" role="group" aria-label="Choose a level" style="margin-top:14px"></div>
+    <div class="pz-brief"><b id="pz-lvl-name">Level 1</b><p id="pz-lvl-goal"></p></div>
+    <canvas id="pz-bench" class="stage" tabindex="0" role="img" aria-label="Optical bench: lamp, filters and detector. Use left and right arrow keys to pick a filter, up and down arrow keys to rotate it."></canvas>
+    <p class="pz-hint-line">Keyboard: click the bench, then <span class="kbd">←</span> <span class="kbd">→</span> pick a filter, <span class="kbd">↑</span> <span class="kbd">↓</span> rotate by 5° (hold <span class="kbd">Shift</span> for 15°).</p>
+    <div class="widget-grid">
+      <div>
+        <div class="pz-group" id="pz-mode-group">
+          <p class="control-label">View</p>
+          <div class="seg" id="pz-mode" role="group" aria-label="View mode">
+            <button type="button" data-mode="beam" aria-pressed="true">Intensity</button><button type="button" data-mode="photons" aria-pressed="false">Photons</button>
+          </div>
+        </div>
+        <div class="pz-group" id="pz-filter-group">
+          <p class="control-label" id="pz-sel-label">Selected filter</p>
+          <div class="slider-row"><label for="pz-angle">Angle</label><input type="range" id="pz-angle" min="0" max="175" step="5" value="0"><output id="pz-angle-out" for="pz-angle">0°</output></div>
+          <div class="btn-row">
+            <button type="button" class="btn" id="pz-minus">−5°</button>
+            <button type="button" class="btn" id="pz-plus">+5°</button>
+            <button type="button" class="btn" id="pz-add" hidden>Add filter</button>
+            <button type="button" class="btn" id="pz-remove" hidden>Remove filter</button>
+          </div>
+        </div>
+        <div class="pz-group" id="pz-fire-group" hidden>
+          <p class="control-label">Send single photons</p>
+          <div class="btn-row">
+            <button type="button" class="btn" id="pz-fire1">Fire 1</button>
+            <button type="button" class="btn" id="pz-fire10">Fire 10</button>
+            <button type="button" class="btn" id="pz-fire50">Fire 50</button>
+            <button type="button" class="btn" id="pz-clear">Clear counts</button>
+          </div>
+        </div>
+        <div class="pz-group" id="pz-guess-group" hidden>
+          <p class="control-label">Your guess for the hidden filter</p>
+          <div class="slider-row"><label for="pz-guess">Guess</label><input type="range" id="pz-guess" min="0" max="175" step="5" value="90"><output id="pz-guess-out" for="pz-guess">90°</output></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="pz-check">Check</button>
+          <button type="button" class="btn primary" id="pz-start" hidden>Start round</button>
+          <button type="button" class="btn" id="pz-reset">Reset level</button>
+        </div>
+        <details class="more" id="pz-hint-box"><summary>Hint</summary><div><p id="pz-hint"></p></div></details>
+      </div>
+      <div class="widget-out">
+        <div id="pz-readout">
+          <div class="out-label" id="pz-main-label">Light reaching the detector</div>
+          <div class="big-number" id="pz-main">0%</div>
+          <div class="bar-bg"><div class="bar-fill" id="pz-bar" style="width:0%"></div></div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label" id="pz-s1-label">Target</span><b id="pz-s1">—</b></div>
+          <div class="stat"><span class="out-label" id="pz-s2-label">Stars now</span><b id="pz-s2" class="pz-stars-live">☆☆☆</b></div>
+        </div>
+        <div id="pz-photon-out" hidden>
+          <div class="stat-grid">
+            <div class="stat"><span class="out-label">Photons past first filter</span><b id="pz-sent">0</b></div>
+            <div class="stat"><span class="out-label">Reached detector</span><b id="pz-hit">0</b></div>
+          </div>
+          <p class="widget-note" id="pz-photon-note"></p>
+        </div>
+        <div id="pz-tally-box" hidden>
+          <div class="out-label">Your test results</div>
+          <table class="pz-tally"><thead><tr><th>Your filter</th><th>Sent</th><th>Passed</th><th>Fraction</th></tr></thead><tbody id="pz-tally"></tbody></table>
+        </div>
+        <p class="widget-note" id="pz-msg" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="pz-overlay" id="pz-overlay" hidden>
+      <div class="pz-card" role="dialog" aria-modal="false" aria-labelledby="pz-ov-title">
+        <h3 id="pz-ov-title">Level complete</h3>
+        <div class="pz-big-stars" id="pz-ov-stars" aria-label="stars">★★★</div>
+        <p id="pz-ov-score"></p>
+        <p id="pz-ov-why"></p>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="pz-ov-next">Next level</button>
+          <button type="button" class="btn" id="pz-ov-retry">Play again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="levels">The six levels</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Level</th><th>Goal</th><th>What it teaches</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1. Let there be light</strong></td><td>One free filter between crossed filters (0° and 90°). Get as much light through as you can.</td><td>A filter in between brings light back; the best is 25% at 45°.</td></tr>
+      <tr><td><strong>2. Hit the target</strong></td><td>Same set-up, but hit a random target percentage.</td><td>Using \(\cos^2\) twice; two angles work.</td></tr>
+      <tr><td><strong>3. Two filters only</strong></td><td>Two free filters between crossed filters. Maximise the light.</td><td>Equal steps are best: 30° each gives 42.2%.</td></tr>
+      <tr><td><strong>4. Fewer is better</strong></td><td>Add as many filters as you like, but get at least 50% through with as <em>few</em> as you can.</td><td>\(\cos^{2N}(\pi/2N)\) grows with \(N\).</td></tr>
+      <tr><td><strong>5. Mystery filter</strong></td><td>A hidden filter sits before the detector. Send single photons through your test filter and work out its angle.</td><td>Single photons pass or not at random; only the fractions follow \(\cos^2\).</td></tr>
+      <tr><td><strong>6. Speed round</strong></td><td>60 seconds. Each puzzle has a fixed first and last filter at new angles; set the middle filter to hit the target.</td><td>Always measure the angle from the <em>previous</em> filter.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Stars: up to 3 per level, 18 in all. Your best result in each level is kept on this device. The score is 100 points per star, plus a bonus in levels 5 (unused photons) and 6 (puzzles solved).</p>
+  <details class="more"><summary>Show the solutions (spoilers)</summary><div>
+    <ol class="challenges">
+      <li><p><strong>Level 1.</strong> Put the filter at 45° (or 135°: then the light is \(\cos^2 135^\circ\cdot\cos^2 45^\circ\), also \(\tfrac14\)). The light is \(\cos^2 45^\circ\cdot\cos^2 45^\circ = \tfrac12\cdot\tfrac12 = 25\%\).</p></li>
+      <li><p><strong>Level 2.</strong> With the middle filter at \(\chi\), the light is \(\cos^2\chi\,\sin^2\chi = \tfrac14\sin^2 2\chi\). Solve \(\tfrac14\sin^2 2\chi = \) target. Both \(\chi\) and \(90^\circ-\chi\) work.</p></li>
+      <li><p><strong>Level 3.</strong> 30° and 60°: three steps of 30°, so \((\cos^2 30^\circ)^3 = (3/4)^3 = 42.2\%\).</p></li>
+      <li><p><strong>Level 4.</strong> Two filters give at most 42.2%, so you need three. With steps of 20°, 25°, 25°, 20° (filters at 20°, 45°, 70°) you get \(\cos^4 20^\circ\cos^4 25^\circ \approx 52.6\%\).</p></li>
+      <li><p><strong>Level 5.</strong> Test with your filter at, say, 0°. The passed fraction \(f\) gives \(|\mu - 0^\circ| = \arccos\sqrt f\), but not the sign. A second test at 45° tells the two choices apart. Even faster: turn your filter until almost nothing passes; then the hidden filter is 90° away.</p></li>
+      <li><p><strong>Level 6.</strong> The light is \(\cos^2(\chi-\chi_{\rm in})\,\cos^2(\chi_{\rm out}-\chi)\). Start at the first filter's angle and turn towards the last one.</p></li>
+    </ol>
+  </div></details>
+</section>
+
+<!-- ================= MALUS ================= -->
+<section class="section">
+  <h2 id="malus">The one rule: Malus’s law</h2>
+  <p>Light is a wave of electric field. For light of a single colour (<em>monochromatic</em> light, one angular frequency \(\omega\)) moving along \(z\), the field swings back and forth along one fixed line across the beam. That line is the <strong>polarisation</strong>. Light polarised along \(x\) has</p>
+  <div class="eq">\[ \vec E = E_0\,\hat x\cos(kz-\omega t), \qquad \text{and along } y: \quad \vec E = E_0\,\hat y\cos(kz-\omega t). \]</div>
+  <p>Here \(E_0\) is the size (amplitude) of the swing and \(k=\omega/c\) is the wave number. A <a href="glossary.html#polariser">polarising filter</a> (polariser, or Polaroid filter) has one special direction, its <em>axis</em>. It lets through only the part of the field along its axis and absorbs the rest. In the game, the axis is drawn as the lines across each filter disc, and all angles are measured from the \(x\)-axis (0° = horizontal, 90° = vertical).</p>
+
+  <h3>Where the \(\cos^2\) comes from</h3>
+  <ol class="steps">
+    <li><p>Light polarised at angle \(\theta\) has its field along the unit vector</p><div class="eq">\[ \hat e_\theta = \cos\theta\,\hat x + \sin\theta\,\hat y . \]</div></li>
+    <li><p>A filter with axis at angle \(\chi\) keeps only the part of the field along \(\hat e_\chi\). That part is the dot product:</p><div class="eq">\[ E_0\,\hat e_\chi\cdot\hat e_\theta = E_0(\cos\chi\cos\theta + \sin\chi\sin\theta) = E_0\cos(\theta-\chi). \]</div></li>
+    <li><p>The intensity (the brightness) goes as the field squared, so</p><div class="eq">\[ I_{\text{out}} = I_{\text{in}}\cos^2(\theta-\chi). \]</div></li>
+    <li><p>What comes out points along \(\hat e_\chi\): the light is now polarised along the filter’s axis, whatever it was before.</p></li>
+  </ol>
+  <p>Now send in light so weak that it arrives <strong>one photon at a time</strong>. A photon cannot be split: the detector clicks fully or not at all. So the only way the beam can lose a fraction \(1-\cos^2(\theta-\chi)\) of its brightness is that each photon passes <em>at random</em>, with that probability.</p>
+  <div class="result"><span class="eq-label">Key result (Malus’s law, one photon at a time)</span>\[ \boxed{\;P(\text{pass}) = \cos^2(\theta-\chi)\;} \qquad \text{and after passing, the photon is polarised at } \chi. \]</div>
+  <p>In quantum language: write the polarisation state as \(|\theta\rangle = \cos\theta\,|x\rangle + \sin\theta\,|y\rangle\). The filter asks “are you \(|\chi\rangle\)?”. The <a href="glossary.html#born-rule">Born rule</a> gives \(P = |\langle\chi|\theta\rangle|^2 = \cos^2(\theta-\chi)\), and a “yes” leaves the photon in \(|\chi\rangle\) (the <a href="glossary.html#state-update">state update</a> of a <a href="glossary.html#projective-measurement">measurement</a>, see <a href="measurement.html">1.6 Measurement</a>).</p>
+
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Angle between photon and filter, \(\theta-\chi\)</th><th>0°</th><th>30°</th><th>45°</th><th>60°</th><th>90°</th></tr></thead>
+    <tbody><tr><td>Chance to pass, \(\cos^2(\theta-\chi)\)</td><td>1</td><td>3/4</td><td>1/2</td><td>1/4</td><td>0</td></tr></tbody>
+  </table></div>
+
+  <h3>Unpolarised light from a lamp</h3>
+  <p>A lamp sends photons with random polarisation angles. The first filter then passes, on average,</p>
+  <div class="eq">\[ \overline{\cos^2(\theta-\chi)} = \frac{1}{\pi}\int_0^{\pi}\cos^2(\theta-\chi)\,d\theta = \frac12 . \]</div>
+  <p>So half of the lamp light gets through the first filter, and it is then polarised along that filter. That is why the game calls the light after the first fixed filter “100%”: everything after that is pure Malus’s law.</p>
+
+  <div class="plain warn"><p><strong>Careful.</strong> Three common slips: (1) using \(\cos\) instead of \(\cos^2\); (2) measuring each angle from the <em>first</em> filter instead of the <em>previous</em> one; (3) thinking 180° is “opposite”. A filter at 180° is the same as one at 0°. The direction that blocks everything is 90° away.</p></div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="C">
+      <p>Photons polarised at 20° meet a filter at 80°. What is the chance that one passes?</p>
+      <ol><li>\(\cos 60^\circ = 1/2\)</li><li>\(\cos^2 80^\circ \approx 0.03\)</li><li>\(\cos^2 60^\circ = 1/4\)</li><li>0, the filter blocks them</li></ol>
+      <div class="why"><p>Only the angle <em>between</em> photon and filter matters: \(80^\circ-20^\circ = 60^\circ\), and \(\cos^2 60^\circ = 1/4\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CROSSED ================= -->
+<section class="section">
+  <h2 id="crossed">Crossed filters, and the filter that brings light back</h2>
+  <p>Put an \(x\)-filter (0°) and then a \(y\)-filter (90°) in a row. These are <strong>crossed</strong> polarisers. The light leaving the \(x\)-filter has no \(y\)-part at all, and \(\cos^2 90^\circ = 0\): <strong>no light</strong> comes out.</p>
+  <p>Now slide an \(x'\)-filter, tilted at 45°, <em>between</em> them. Light comes out at the end! Adding a filter, which can only absorb light, has <em>increased</em> the light.</p>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 640 230" role="img" aria-label="Top: x-filter then y-filter, no light. Bottom: x-filter, 45 degree filter, y-filter, 25 percent of the light comes out.">
+      <g font-size="14">
+        <text x="10" y="22">Crossed filters</text>
+        <line class="accent" x1="20" y1="65" x2="300" y2="65" stroke-width="6" opacity="0.8"/>
+        <line class="stroke dash" x1="300" y1="65" x2="460" y2="65" stroke-width="2"/>
+        <g transform="translate(160,65)"><ellipse class="fill-soft stroke" rx="18" ry="34" stroke-width="2"/><g class="stroke" stroke-width="1.5"><line x1="-10" y1="-14" x2="10" y2="-14"/><line x1="-12" y1="-4" x2="12" y2="-4"/><line x1="-12" y1="6" x2="12" y2="6"/><line x1="-9" y1="16" x2="9" y2="16"/></g><text x="-14" y="54">0°</text></g>
+        <g transform="translate(300,65)"><ellipse class="fill-soft stroke" rx="18" ry="34" stroke-width="2"/><g class="stroke" stroke-width="1.5"><line x1="-8" y1="-26" x2="-8" y2="26"/><line x1="0" y1="-30" x2="0" y2="30"/><line x1="8" y1="-26" x2="8" y2="26"/></g><text x="-16" y="54">90°</text></g>
+        <text x="215" y="55" class="muted">100%</text>
+        <text x="380" y="58" class="muted">0%</text>
+        <text x="476" y="70">No light</text>
+
+        <g transform="translate(0,18)">
+        <text x="10" y="128">With a 45° filter in between</text>
+        <line class="accent" x1="20" y1="170" x2="160" y2="170" stroke-width="6" opacity="0.8"/>
+        <line class="accent" x1="160" y1="170" x2="300" y2="170" stroke-width="6" opacity="0.5"/>
+        <line class="accent" x1="300" y1="170" x2="440" y2="170" stroke-width="6" opacity="0.3"/>
+        <line class="accent" x1="440" y1="170" x2="560" y2="170" stroke-width="6" opacity="0.2"/>
+        <g transform="translate(160,170)"><ellipse class="fill-soft stroke" rx="16" ry="30" stroke-width="2"/><g class="stroke" stroke-width="1.5"><line x1="-10" y1="-10" x2="10" y2="-10"/><line x1="-11" y1="0" x2="11" y2="0"/><line x1="-10" y1="10" x2="10" y2="10"/></g></g>
+        <g transform="translate(300,170)"><ellipse class="fill-soft accent2" rx="16" ry="30" stroke-width="2"/><g class="accent2" stroke-width="1.5"><line x1="-10" y1="10" x2="10" y2="-10"/><line x1="-12" y1="0" x2="2" y2="-14"/><line x1="-2" y1="14" x2="12" y2="0"/></g></g>
+        <g transform="translate(440,170)"><ellipse class="fill-soft stroke" rx="16" ry="30" stroke-width="2"/><g class="stroke" stroke-width="1.5"><line x1="-7" y1="-22" x2="-7" y2="22"/><line x1="0" y1="-26" x2="0" y2="26"/><line x1="7" y1="-22" x2="7" y2="22"/></g></g>
+        <text x="210" y="160" class="muted">100%</text>
+        <text x="352" y="160" class="muted">50%</text>
+        <text x="490" y="160" class="muted">25%</text>
+        <text x="568" y="175">light!</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption>Sakurai’s Fig. 1.4 redrawn. Top: crossed filters let nothing through. Bottom: a 45° filter in between lets a quarter of the light through. Percentages are of the light leaving the first filter.</figcaption>
+  </figure>
+
+  <h3>Working it out, step by step</h3>
+  <ol class="steps">
+    <li><p>After the \(x\)-filter: intensity \(I_0\) (our 100%), field \(E_0\hat x\cos(kz-\omega t)\).</p></li>
+    <li><p>Write \(\hat x\) using the tilted axes \(\hat x' = \tfrac{1}{\sqrt2}(\hat x+\hat y)\) and \(\hat y' = \tfrac{1}{\sqrt2}(-\hat x+\hat y)\): \(\;\hat x = \tfrac{1}{\sqrt2}(\hat x' - \hat y')\). The 45° filter keeps the \(\hat x'\) part:</p><div class="eq">\[ \vec E = \frac{E_0}{\sqrt2}\,\hat x'\cos(kz-\omega t), \qquad I = I_0\cos^2 45^\circ = \frac{I_0}{2}. \]</div></li>
+    <li><p>Now write \(\hat x' = \tfrac{1}{\sqrt2}(\hat x + \hat y)\). This light <em>does</em> have a \(y\)-part. The \(y\)-filter keeps it:</p><div class="eq">\[ \vec E = \frac{E_0}{2}\,\hat y\cos(kz-\omega t), \qquad I = \frac{I_0}{2}\cos^2 45^\circ = \frac{I_0}{4}. \]</div></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result</span>\[ x\to y:\ 0\% \qquad\qquad x\to x'\,(45^\circ)\to y:\ \tfrac12\cdot\tfrac12 = 25\% \]</div>
+  <p>For a middle filter at a general angle \(\chi\), the light that gets out is</p>
+  <div class="eq">\[ T(\chi) = \cos^2\chi\,\cos^2(90^\circ-\chi) = \cos^2\chi\,\sin^2\chi = \tfrac14\sin^2 2\chi , \]</div>
+  <p>which is largest, \(\tfrac14\), at \(\chi = 45^\circ\) (or 135°). This is level 1 and level 2 of the game.</p>
+  <div class="plain"><p><strong>What it means.</strong> Once the \(x'\)-filter has selected \(x'\)-polarised light, it does not matter whether the light was \(x\)-polarised before. Selecting the \(x'\) beam <em>wipes out</em> all earlier information about the polarisation. The light after it is simply \(x'\)-light, and \(x'\)-light is an equal-weight <a href="glossary.html#superposition">superposition</a> (a mix with equal amplitudes) of \(x\)-light and \(y\)-light, so the \(y\)-filter passes half of it.</p></div>
+</section>
+
+<!-- ================= MANY ================= -->
+<section class="section">
+  <h2 id="many-filters">Many small steps: towards 100%</h2>
+  <p>If one filter in between gives 25%, what do more filters give? Place \(N\) filters after the \(x\)-filter at the angles</p>
+  <div class="eq">\[ \frac{90^\circ}{N},\ \frac{2\cdot 90^\circ}{N},\ \dots,\ 90^\circ , \]</div>
+  <p>so the last one is the \(y\)-filter and there are \(N-1\) filters between the crossed pair. Each step turns the polarisation by only \(\pi/2N\), and each step keeps \(\cos^2(\pi/2N)\):</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \boxed{\;T_N = \Bigl[\cos^2\!\Bigl(\frac{\pi}{2N}\Bigr)\Bigr]^{N} = \cos^{2N}\!\Bigl(\frac{\pi}{2N}\Bigr) \;\xrightarrow{\;N\to\infty\;}\; 1\;} \]</div>
+
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>\(N\) (steps)</th><th>1</th><th>2</th><th>3</th><th>4</th><th>6</th><th>10</th><th>100</th></tr></thead>
+    <tbody><tr><td>\(T_N\)</td><td>0</td><td>0.250</td><td>0.422</td><td>0.531</td><td>0.660</td><td>0.781</td><td>0.976</td></tr></tbody>
+  </table></div>
+
+  <details class="more"><summary>Show why \(T_N \to 1\)</summary><div>
+    <p>Take the logarithm and use \(\ln\cos x \approx -x^2/2\) for small \(x\):</p>
+    <div class="eq">\[ \begin{aligned} \ln T_N &= 2N\,\ln\cos\frac{\pi}{2N} \\ &\approx 2N\cdot\Bigl(-\frac12\Bigl(\frac{\pi}{2N}\Bigr)^2\Bigr) = -\frac{\pi^2}{4N}, \\ T_N &\approx e^{-\pi^2/4N} \approx 1-\frac{\pi^2}{4N}\ \to\ 1 . \end{aligned} \]</div>
+    <p>Each small step loses only about \((\pi/2N)^2\), which shrinks like \(1/N^2\). There are \(N\) steps, so the total loss shrinks like \(N\cdot 1/N^2 = 1/N\). For \(N=10\): \(e^{-\pi^2/40} = 0.781\), matching the table.</p>
+  </div></details>
+
+  <details class="more"><summary>Show why equal steps are best (levels 3 and 4)</summary><div>
+    <p>Say the steps are \(\delta_1,\dots,\delta_N\) with \(\sum_i\delta_i = 90^\circ\) and all between 0° and 90°. The light is \(\prod_i\cos^2\delta_i\), so</p>
+    <div class="eq">\[ \ln T = 2\sum_{i=1}^{N}\ln\cos\delta_i . \]</div>
+    <p>The function \(\ln\cos x\) is <em>concave</em> (it bends downwards: its second derivative is \(-1/\cos^2 x &lt; 0\)). For a concave function the average of the values is at most the value at the average (Jensen’s inequality):</p>
+    <div class="eq">\[ \frac1N\sum_i\ln\cos\delta_i \;\le\; \ln\cos\Bigl(\frac1N\sum_i\delta_i\Bigr) = \ln\cos\frac{90^\circ}{N}. \]</div>
+    <p>So \(T \le \cos^{2N}(90^\circ/N)\), with equality when all steps are equal. In the game angles snap to 5°, so when \(90^\circ/N\) is not a multiple of 5° (for example \(N=4\): 22.5°), the best you can do is steps that are as equal as possible.</p>
+  </div></details>
+
+  <div class="widget">
+    <div class="widget-head"><h3>The filter staircase</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="pz-n">\(N\)</label><input type="range" id="pz-n" min="1" max="30" step="1" value="2"><output id="pz-n-out" for="pz-n">2</output></div>
+        <canvas class="plot short" id="pz-stair-plot" aria-label="Plot of the transmitted fraction against the number of steps N"></canvas>
+        <p class="widget-note">Solid: \(\cos^{2N}(\pi/2N)\). Dashed: the estimate \(e^{-\pi^2/4N}\). The dot is your \(N\).</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Light that gets through</div>
+        <div class="big-number" id="pz-n-big">25.0%</div>
+        <div class="bar-bg"><div class="bar-fill" id="pz-n-bar" style="width:25%"></div></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Filters in between</span><b id="pz-n-mid">1</b></div>
+          <div class="stat"><span class="out-label">Step angle</span><b id="pz-n-step">45°</b></div>
+          <div class="stat"><span class="out-label">Kept per step</span><b id="pz-n-keep">0.500</b></div>
+        </div>
+        <p class="widget-note" id="pz-n-note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PHOTONS ================= -->
+<section class="section">
+  <h2 id="photons">One photon at a time</h2>
+  <p>Switch the game to <strong>Photons</strong> and fire a few. Each photon is a single dot. At every filter it either passes (and from then on is polarised along that filter) or it is absorbed (a small flash). You can never predict a single photon. But fire many and the fraction that arrives gets close to the Malus number.</p>
+  <ul>
+    <li>A photon that reaches the detector arrives <em>whole</em>. There is no “quarter of a photon”. The 25% is a <strong>probability</strong> for each photon, and a <strong>fraction</strong> for many photons.</li>
+    <li>For photons at the second filter of the 45° set-up, the chance to pass depends only on the angle to the 45° filter they just passed, not on the \(x\)-filter before it. Each filter “forgets” the past.</li>
+    <li>With \(n\) photons and true pass chance \(p\), the measured fraction \(\hat f = k/n\) wobbles around \(p\) by about \(\sqrt{p(1-p)/n}\). With 100 photons and \(p = \tfrac14\) that is about \(\pm 4\%\).</li>
+  </ul>
+  <h3>How to find a hidden filter (level 5)</h3>
+  <p>Photons leave your test filter polarised at \(\alpha\). The hidden filter at \(\mu\) passes them with chance \(\cos^2(\mu-\alpha)\). From the measured fraction \(\hat f\):</p>
+  <div class="eq">\[ |\mu-\alpha| \approx \arccos\sqrt{\hat f}\quad(\text{angles taken modulo } 180^\circ). \]</div>
+  <p>This gives the <em>size</em> of the angle but not its sign: \(\mu = \alpha+\delta\) and \(\mu = \alpha-\delta\) give the same fraction. A second test at a different \(\alpha\) (for example 45° further on) tells you which. A neat shortcut: turn your filter until <em>no</em> photons get through. Then your filter is crossed with the hidden one, so \(\mu = \alpha \pm 90^\circ\).</p>
+  <div class="plain"><p><strong>In short.</strong> A single photon answers only “yes” or “no”. To learn an angle you need many photons and at least two test settings. This is a first taste of <em>state tomography</em>: rebuilding an unknown state from many measurements.</p></div>
+</section>
+
+<!-- ================= SPIN ================= -->
+<section class="section">
+  <h2 id="spin">The same game with spin ½</h2>
+  <p>This is not just optics. The sequential Stern–Gerlach experiments (<a href="stern-gerlach.html">1.1</a>, and the game <a href="sg-lab-game.html">Stern–Gerlach Lab</a>) behave in exactly the same way:</p>
+  <div class="compare">
+    <div><h4>Spin (silver atoms)</h4><p>SG\(\hat z\), keep \(S_z+\) → SG\(\hat z\), keep \(S_z-\): <strong>nothing</strong>.</p><p>Put SG\(\hat x\) (keep \(S_x+\)) in between: \(S_z-\) atoms <strong>come back</strong>, 1/4 of the \(S_z+\) beam.</p></div>
+    <div><h4>Light (filters)</h4><p>\(x\)-filter → \(y\)-filter: <strong>no light</strong>.</p><p>Put the 45° \(x'\)-filter in between: light <strong>comes back</strong>, 1/4 of the light after the \(x\)-filter.</p></div>
+  </div>
+  <p>The lecture turns this into a dictionary:</p>
+  <div class="eq">\[ \begin{aligned} S_z\pm \text{ atoms} &\ \leftrightarrow\ x\text{-},\ y\text{-polarised light}, \\ S_x\pm \text{ atoms} &\ \leftrightarrow\ x'\text{-},\ y'\text{-polarised light}. \end{aligned} \]</div>
+  <p>Since \(\hat x' = \tfrac{1}{\sqrt2}\hat x + \tfrac{1}{\sqrt2}\hat y\) and \(\hat y' = -\tfrac{1}{\sqrt2}\hat x + \tfrac{1}{\sqrt2}\hat y\), the dictionary suggests (the “?” marks a guess, later confirmed):</p>
+  <div class="eq">\[ \begin{aligned} |S_x;+\rangle &\overset{?}{=} \tfrac{1}{\sqrt2}|S_z;+\rangle + \tfrac{1}{\sqrt2}|S_z;-\rangle, \\ |S_x;-\rangle &\overset{?}{=} -\tfrac{1}{\sqrt2}|S_z;+\rangle + \tfrac{1}{\sqrt2}|S_z;-\rangle. \end{aligned} \]</div>
+  <p>(Many books write \(|S_x;-\rangle\) with the opposite overall sign. An overall sign is a global <a href="glossary.html#phase">phase</a> and changes no probability.)</p>
+
+  <h3>Polarisation angle \(\chi\) ↔ Bloch angle \(2\chi\)</h3>
+  <p>Look at the angles. Two polarisations that can never pass each other’s filter (\(x\) and \(y\)) are <strong>90°</strong> apart. Two spin states that never pass each other’s SG channel (\(S_z+\) and \(S_z-\)) point in <strong>opposite</strong> directions, 180° apart. So every polariser angle doubles when we go to spin:</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ |\chi\rangle = \cos\chi\,|x\rangle + \sin\chi\,|y\rangle \ \leftrightarrow\ \cos\chi\,|S_z;+\rangle + \sin\chi\,|S_z;-\rangle = \text{spin up along a direction at angle } 2\chi \text{ from } z \text{ (in the } xz\text{-plane)} \]</div>
+  <p>The 45° \(x'\)-filter becomes a spin along \(x\) (90° from \(z\)): SG\(\hat x\). The probability rule matches too. For spin ½ the chance to find “up” along a direction at angle \(\Theta\) from the spin is \(\cos^2(\Theta/2)\) (see the <a href="glossary.html#bloch-sphere">Bloch sphere</a>). With \(\Theta = 2(\theta-\chi)\):</p>
+  <div class="eq">\[ \cos^2\frac{\Theta}{2} = \cos^2(\theta-\chi) \qquad\text{(Malus’s law again).} \]</div>
+  <p>So every level of this game is also a spin puzzle: a row of filters is a row of Stern–Gerlach magnets tilted in the \(xz\)-plane, each keeping only its “+” beam. A photon’s polarisation is a two-state system, a <a href="glossary.html#qubit">qubit</a>, just like a spin ½.</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Filter ↔ spin translator</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="pz-chi">\(\chi\)</label><input type="range" id="pz-chi" min="0" max="180" step="5" value="45"><output id="pz-chi-out" for="pz-chi">45°</output></div>
+        <div class="pz-spin-figs">
+          <svg class="fig" viewBox="0 0 160 170" role="img" aria-label="Filter axis at angle chi">
+            <circle cx="80" cy="80" r="62" class="fill-soft stroke" stroke-width="1.5"/>
+            <line class="stroke dash" x1="10" y1="80" x2="150" y2="80" stroke-width="1"/>
+            <line class="stroke dash" x1="80" y1="10" x2="80" y2="150" stroke-width="1"/>
+            <text x="148" y="94" font-size="12" class="muted">x</text><text x="86" y="18" font-size="12" class="muted">y</text>
+            <line id="pz-chi-axis" class="accent" x1="20" y1="80" x2="140" y2="80" stroke-width="3"/>
+            <circle id="pz-chi-tip1" cx="140" cy="80" r="4" class="fill-accent"/><circle id="pz-chi-tip2" cx="20" cy="80" r="4" class="fill-accent"/>
+            <text x="80" y="166" text-anchor="middle" font-size="12">filter axis at χ</text>
+          </svg>
+          <svg class="fig" viewBox="0 0 160 170" role="img" aria-label="Spin direction at angle 2 chi on the Bloch circle">
+            <circle cx="80" cy="80" r="62" class="fill-soft stroke" stroke-width="1.5"/>
+            <line class="stroke dash" x1="10" y1="80" x2="150" y2="80" stroke-width="1"/>
+            <line class="stroke dash" x1="80" y1="10" x2="80" y2="150" stroke-width="1"/>
+            <text x="148" y="94" font-size="12" class="muted">x</text><text x="86" y="18" font-size="12" class="muted">z</text>
+            <line id="pz-spin-vec" class="accent2" x1="80" y1="80" x2="80" y2="18" stroke-width="3"/>
+            <circle id="pz-spin-tip" cx="80" cy="18" r="5" class="fill-accent2"/>
+            <text x="80" y="166" text-anchor="middle" font-size="12">spin at 2χ from z</text>
+          </svg>
+        </div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Spin state</div>
+        <div id="pz-chi-ket" style="overflow-x:auto"></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Bloch angle 2χ</span><b id="pz-chi-2">90°</b></div>
+          <div class="stat"><span class="out-label">P(S<sub>z</sub>+) = cos²χ</span><b id="pz-chi-pz">0.500</b></div>
+          <div class="stat"><span class="out-label">P(S<sub>x</sub>+)</span><b id="pz-chi-px">1.000</b></div>
+        </div>
+        <p class="widget-note" id="pz-chi-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="plain"><p><strong>Beyond the game.</strong> Linear filters only reach spins in the \(xz\)-plane. To get \(S_y\pm\) you need <em>circular</em> polarisation, \(\hat x \pm i\hat y\), which brings in the complex number \(i\): \(|S_y;\pm\rangle = \tfrac{1}{\sqrt2}|S_z;+\rangle \pm \tfrac{i}{\sqrt2}|S_z;-\rangle\). This is why quantum states need a <em>complex</em> vector space. See <a href="polarization.html">1.2 Polarised light: an analogy</a> for the full story.</p></div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="D">
+      <p>A filter at \(\chi = 90^\circ\) (a \(y\)-filter) corresponds to which spin state?</p>
+      <ol><li>\(|S_x;+\rangle\)</li><li>\(|S_x;-\rangle\)</li><li>\(|S_z;+\rangle\)</li><li>\(|S_z;-\rangle\)</li></ol>
+      <div class="why"><p>The Bloch angle is \(2\chi = 180^\circ\) from \(z\): spin down along \(z\). In the formula, \(\cos 90^\circ|S_z;+\rangle + \sin 90^\circ|S_z;-\rangle = |S_z;-\rangle\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="The physics behind the game">
+    <div class="quiz-q" data-answer="B">
+      <p>Light leaves an \(x\)-filter and meets a \(y\)-filter. What fraction gets through, and why?</p>
+      <ol><li>1/2, because each filter halves the light</li><li>0, because \(x\)-polarised light has no \(y\)-part: \(\cos^2 90^\circ = 0\)</li><li>1/4, because of two 45° steps</li><li>1, because filters do not change polarised light</li></ol>
+      <div class="why"><p>Crossed polarisers block everything. The \(y\)-filter keeps only the \(y\)-part of the field, and there is none.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="18.75" data-tol="0.3">
+      <p>Between crossed \(x\)- and \(y\)-filters you place one filter at 30°. What percentage of the light leaving the \(x\)-filter reaches the end? (Give a number in %.)</p>
+      <div class="why"><p>\(\cos^2 30^\circ\cdot\cos^2 60^\circ = \tfrac34\cdot\tfrac14 = \tfrac{3}{16} = 18.75\%\). Note the second angle is \(90^\circ-30^\circ = 60^\circ\), measured from the previous filter.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>A photon has just passed a filter at 45°. Before that it passed an \(x\)-filter. What is its polarisation now?</p>
+      <ol><li>Still along \(x\), with a 45° “tag”</li><li>Halfway between, at 22.5°</li><li>45°: passing a filter leaves it polarised along that filter, whatever it was before</li><li>It has no polarisation any more</li></ol>
+      <div class="why"><p>Selection by the 45° filter wipes out the earlier information. This is why the \(y\)-filter after it can pass the photon.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="42.2" data-tol="0.3">
+      <p>You use \(N = 3\) equal steps from 0° to 90° (filters at 30°, 60°, 90° after the \(x\)-filter). What percentage gets through?</p>
+      <div class="why"><p>\(\cos^{6}(30^\circ) = (3/4)^3 = 27/64 \approx 42.2\%\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>What happens to \(T_N = \cos^{2N}(\pi/2N)\) as the number of equal steps \(N\) grows very large?</p>
+      <ol><li>It tends to 1: each step loses about \((\pi/2N)^2\), so the total loss is about \(\pi^2/4N \to 0\)</li><li>It tends to 0, because every filter absorbs some light</li><li>It stays at 1/4</li><li>It tends to 1/2, like unpolarised light</li></ol>
+      <div class="why"><p>\(\ln T_N \approx -\pi^2/4N \to 0\). Many tiny turns can rotate the polarisation by 90° with almost no loss.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>A single photon polarised at 0° meets a filter at 45°. Which statement is right?</p>
+      <ol><li>Half of the photon passes, with half the energy</li><li>It always passes, but tilted to 22.5°</li><li>It always gets absorbed</li><li>It passes whole with probability 1/2 (then polarised at 45°), or is absorbed</li></ol>
+      <div class="why"><p>Photons do not split. \(\cos^2 45^\circ = 1/2\) is a probability for one photon and becomes a fraction for many.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>In the link to spin ½, a filter at angle \(\chi\) matches a spin pointing at angle \(2\chi\) from \(z\). Why the factor 2?</p>
+      <ol><li>Because photons have spin 1</li><li>Because perpendicular polarisations (90° apart) never pass each other’s filter, like \(S_z+\) and \(S_z-\), which are 180° apart</li><li>Because light has both \(\vec E\) and \(\vec B\)</li><li>It is just a convention with no effect on probabilities</li></ol>
+      <div class="why"><p>“Never passes” means 90° for filters but opposite directions for spins. So angles double, and \(\cos^2(\Theta/2)\) for spin is exactly \(\cos^2(\theta-\chi)\) for light.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>In the mystery level your test filter is at 0° and 25% of the photons pass the hidden filter. Where can the hidden filter be?</p>
+      <ol><li>Only at 60°</li><li>Only at 75°</li><li>At 60° or 120°: you need a second test to decide</li><li>At 25°</li></ol>
+      <div class="why"><p>\(\cos^2\delta = 1/4\) gives \(\delta = 60^\circ\), but \(\cos^2\) cannot tell \(+60^\circ\) from \(-60^\circ\) (= 120°). Test again at another angle, for example 45°: \(\cos^2 15^\circ \approx 0.93\) for 60° versus \(\cos^2 75^\circ \approx 0.07\) for 120°.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>A photon polarised at \(\theta\) passes a filter at \(\chi\) with probability \(\cos^2(\theta-\chi)\), and then it is polarised at \(\chi\) (Malus’s law). Unpolarised light: \(1/2\) passes.</li>
+    <li>Crossed filters (90° apart) block everything. A 45° filter between them lets \(\tfrac12\cdot\tfrac12 = 25\%\) through, because each filter wipes out earlier information.</li>
+    <li>\(N\) equal steps from 0° to 90° pass \(\cos^{2N}(\pi/2N) \approx e^{-\pi^2/4N} \to 1\). Equal steps are the best choice.</li>
+    <li>Single photons pass or not at random; only fractions over many photons follow \(\cos^2\). Finding an unknown angle needs many photons and two test settings.</li>
+    <li>Spin ½ is the same maths: polarisation angle \(\chi\) ↔ Bloch angle \(2\chi\), \(x, y \leftrightarrow S_z\pm\), \(x', y' \leftrightarrow S_x\pm\). More games: <a href="minigames.html">all minigames</a>.</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

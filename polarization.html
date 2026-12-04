@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polarised light: an analogy · Quantum Wiki</title>
+<meta name="description" content="Polarising filters behave just like Stern–Gerlach magnets. This page uses that analogy to show why spin states are vectors, and why those vectors need complex numbers.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/polarization.js"></script>
+<style>
+  .fig .box { fill: var(--soft); stroke: var(--ink); stroke-width: 1.3; }
+  .fig .hatch { fill: var(--muted); opacity: .45; }
+  .fig .beam { stroke: var(--diagram); stroke-width: 3; fill: none; }
+  .fig .thin { stroke-width: 1; }
+  .fig text.b { font-weight: 700; }
+  .fig text.sm { font-size: 11.5px; }
+  .fig text.acc { fill: var(--accent); font-weight: 700; }
+  .fig text.acc2 { fill: var(--accent2); font-weight: 700; }
+  canvas.pz-cv { display: block; width: 100%; height: 200px; background: var(--paper); border: 1px solid var(--line); border-radius: 9px; }
+  canvas.pz-cv.sq { height: 260px; max-width: 320px; margin: 0 auto; }
+  .pz-filter { display: grid; grid-template-columns: 74px minmax(0, 1fr) 46px; gap: 8px; align-items: center; font-size: 14px; margin: 8px 0; }
+  .pz-filter input[type=range] { width: 100%; accent-color: var(--accent); }
+  .pz-filter output { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pz-filter label.on { display: flex; gap: 5px; align-items: center; font-weight: 650; }
+  .pz-track { position: relative; overflow: visible; }
+  .pz-mark { display: none; position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: var(--accent2); border-radius: 2px; }
+  .pz-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 4px; }
+  .pz-stats div { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 13px; color: var(--muted); }
+  .pz-stats b { display: block; color: var(--accent); font-size: 22px; font-variant-numeric: tabular-nums; }
+  .pz-sel { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 6px 8px; align-items: center; font-size: 14px; margin: 6px 0; }
+  .pz-sel select { width: 100%; min-width: 0; }
+  .pz-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 4px 0 10px; }
+  .pz-line-h { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-top: 6px; }
+  .pz-chip { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px; font-size: 13px; }
+  .pz-chip.sg { border-color: var(--accent); color: var(--accent); }
+  .pz-chip.lt { border-color: var(--accent2); color: var(--accent2); }
+  .pz-arrow { color: var(--muted); }
+  .pz-calc { overflow-x: auto; font-size: 14px; margin: 6px 0; }
+  .pz-calc > div { margin: 4px 0; }
+  .pz-math { overflow-x: auto; overflow-y: hidden; margin: 6px 0; font-size: 14px; }
+  .pz-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; border: 1px solid var(--line); font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .pz-badge.on { border-color: var(--good); color: var(--good); font-weight: 700; }
+  @media (max-width: 420px) { .pz-filter { grid-template-columns: 66px minmax(0, 1fr) 42px; } }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="polarization"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part I · Chapter 1.2</div>
+<h1>Polarised light: an analogy</h1>
+<p class="lead">Light passing through a chain of polarising filters behaves exactly like silver atoms passing through a chain of Stern–Gerlach magnets. Because we already describe light with vectors, the analogy tells us that spin states should be vectors too, and that these vectors must have <em>complex</em> numbers in them.</p>
+<div class="meta"><span>Level: beginner</span><span>About 30 minutes</span><span>4 interactive widgets</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Fundamental Concepts 2</em> (Sakurai, <em>Modern Quantum Mechanics</em>, §1.1, Figs. 1.3 and 1.4), building on <em>Fundamental Concepts 1</em>.</p>
+
+<section>
+  <h2 id="big-idea">The big idea</h2>
+  <p>On the <a href="stern-gerlach.html">Stern–Gerlach page</a> we met a puzzle. Keep only the \(S_z+\) atoms. Then keep only the \(S_x+\) atoms. Then measure \(S_z\) again: half of the atoms come out \(S_z-\), even though we threw every \(S_z-\) atom away at the start. Measuring \(S_x\) seems to wipe out what we knew about \(S_z\).</p>
+  <p>This sounds very strange. But something you can do with three pairs of sunglasses does the same thing. Light that passes a horizontal filter and then a vertical filter is completely blocked. Put a third filter at 45° <em>between</em> them, and light gets through again.</p>
+  <p>We understand light well: its polarisation is the direction of an arrow (the electric field), and arrows are <strong>vectors</strong>. So the plan of this page is:</p>
+  <ol>
+    <li>Look at polarised light and polarising filters.</li>
+    <li>See that filter experiments and Stern–Gerlach (SG) experiments match one-to-one.</li>
+    <li>Translate the vector maths of light into a guess for spin states, written as <a href="glossary.html#bra-ket">kets</a>.</li>
+    <li>Find that one more direction (\(S_y\)) forces the numbers in those vectors to be <strong>complex</strong>.</li>
+  </ol>
+  <div class="plain"><p><strong>In short.</strong> Light polarisation is a ready-made picture of spin. Filters play the role of SG magnets, polarisation directions play the role of spin states, and adding light waves plays the role of <a href="glossary.html#superposition">superposition</a>.</p></div>
+</section>
+
+<section class="section">
+  <h2 id="light">Polarised light and filters</h2>
+  <p>Light is an electromagnetic wave: an electric field \(\vec E\) and a magnetic field \(\vec B\) that wiggle back and forth, at right angles to each other and to the direction of travel. Take <strong>monochromatic</strong> light (light of one single frequency \(\omega\), so one colour) travelling along \(z\). The direction in which \(\vec E\) wiggles is called the <strong>polarisation</strong>.</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 600 230" role="img" aria-label="Snapshot of a linearly polarised wave: the electric field oscillates up and down along x, the magnetic field along y, and the wave moves along z">
+      <path class="stroke thin dash" d="M40 120H570"/>
+      <path class="stroke" d="M80 210V24"/>
+      <path class="stroke" d="M80 120L32 160"/>
+      <path class="fill-accent" d="M80 18l-5 10h10z" style="fill:var(--ink)"/>
+      <path d="M570 120l-10 -5v10z" style="fill:var(--ink)"/>
+      <text x="88" y="26">x</text><text x="560" y="140">z</text><text x="20" y="172">y</text>
+      <path class="accent" stroke-width="1.4" d="M100 120V83.6 M120 120V57.8 M140 120V50.2 M160 120V62.8 M180 120V92.1 M200 120V129.5 M220 120V164.2 M240 120V186.0 M260 120V188.5 M280 120V171.2 M300 120V138.9 M320 120V101.1 M340 120V68.8 M360 120V51.5 M380 120V54.0 M400 120V75.8 M420 120V110.5 M440 120V147.9 M460 120V177.2 M480 120V189.8 M500 120V182.2 M520 120V156.4"/>
+      <path class="accent" stroke-width="2.4" d="M80 120 L88 104.8 L96 90.4 L104 77.3 L112 66.3 L120 57.8 L128 52.3 L136 50.1 L144 51.1 L152 55.4 L160 62.8 L168 72.9 L176 85.3 L184 99.3 L192 114.3 L200 129.5 L208 144.3 L216 158 L224 169.8 L232 179.3 L240 186 L248 189.5 L256 189.7 L264 186.6 L272 180.3 L280 171.2 L288 159.6 L296 146.1 L304 131.4 L312 116.2 L320 101.1 L328 86.9 L336 74.4 L344 63.9 L352 56.2 L360 51.5 L368 50 L376 51.9 L384 57 L392 65.1 L400 75.8 L408 88.6 L416 103 L424 118.1 L432 133.3 L440 147.9 L448 161.1 L456 172.4 L464 181.2 L472 187.1 L480 189.8 L488 189.2 L496 185.3 L504 178.3 L512 168.5 L520 156.4 L528 142.5 L536 127.6 L540 120"/>
+      <path class="accent2" stroke-width="1.1" d="M100 120L88.6 129.6 M120 120L100.5 136.4 M140 120L118.1 138.4 M160 120L142 135.1 M180 120L171.2 127.4 M220 120L233.9 108.3 M240 120L260.7 102.6 M260 120L281.5 101.9 M280 120L296.1 106.5 M300 120L305.9 115 M320 120L314.1 125 M340 120L323.9 133.5 M360 120L338.5 138.1 M380 120L359.3 137.4 M400 120L386.1 131.7 M440 120L448.8 112.6 M460 120L478 104.9 M480 120L501.9 101.6 M500 120L519.5 103.6 M520 120L531.4 110.4"/>
+      <text class="acc" x="126" y="40">E (along x)</text>
+      <text class="acc2" x="330" y="160">B (along y)</text>
+      <g transform="translate(520 40)"><path class="accent" stroke-width="2" d="M0 30V2"/><path class="stroke" stroke-width="1.5" d="M0 30H30"/><path class="accent2" stroke-width="2" d="M0 30L-16 44"/><text class="sm" x="5" y="8">E</text><text class="sm" x="32" y="34">v</text><text class="sm" x="-30" y="50">B</text></g>
+    </svg>
+    <figcaption>A snapshot of \(x\)-polarised light moving along \(z\). The electric field (teal) wiggles along \(x\); the magnetic field (orange) wiggles along \(y\), in step with it. \(\vec E\), \(\vec B\) and the velocity \(\vec v\) are all at right angles.</figcaption>
+  </figure>
+  <p>For light polarised along \(x\) and along \(y\), the electric fields are</p>
+  <div class="eq">\[ \begin{aligned} x\text{-polarised:}&\quad \vec E = E_0\,\hat x\cos(kz-\omega t),\\ y\text{-polarised:}&\quad \vec E = E_0\,\hat y\cos(kz-\omega t). \end{aligned} \]</div>
+  <p>Here \(E_0\) is the amplitude (the biggest size of the field), \(k = \omega/c\) is the wave number and \(\omega\) the angular frequency. The two waves are the same except for the direction \(\hat x\) or \(\hat y\) in front.</p>
+
+  <h3>Polarising filters</h3>
+  <p>Light from a lamp is <strong>unpolarised</strong>: its polarisation changes direction at random, very quickly. A <strong>polariser</strong> (a Polaroid filter, like the film in sunglasses) has one special direction, its <em>axis</em>. It lets through only the part of \(\vec E\) along that axis and absorbs the rest. So light that comes out of an \(x\)-filter is \(x\)-polarised.</p>
+  <p>Now the key experiment (Sakurai Fig. 1.4a): send the light from an \(x\)-filter into a \(y\)-filter. The light has <em>no</em> \(y\)-part at all, so <strong>no light comes out</strong>. Two filters at 90° to each other are called <strong>crossed polarisers</strong>. (You can see this with two pairs of polarising sunglasses: turn one by 90° and the view goes dark.)</p>
+
+  <h3>How much gets through? Malus's law</h3>
+  <p>The slides only need "all" or "nothing", but the general rule is simple and very useful. Suppose the light is polarised along a unit vector \(\hat n\), and the filter axis is \(\hat a\), at angle \(\theta\) to \(\hat n\).</p>
+  <ol class="steps">
+    <li><p>The filter keeps only the part of the field along \(\hat a\). That part is the projection of the field onto \(\hat a\):</p>
+      <div class="eq">\[ E_0\,\hat n\cos(kz-\omega t)\ \longrightarrow\ E_0\,(\hat a\cdot\hat n)\,\hat a\cos(kz-\omega t) = E_0\cos\theta\;\hat a\cos(kz-\omega t). \]</div></li>
+    <li><p>The amplitude shrinks from \(E_0\) to \(E_0\cos\theta\), and the light is now polarised along \(\hat a\).</p></li>
+    <li><p>The intensity (brightness) of light is proportional to the amplitude squared, \(I\propto E_0^2\). So the intensity is multiplied by \(\cos^2\theta\):</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result · Malus's law</span>\[ I_{\text{out}} = I_{\text{in}}\cos^2\theta \]</div>
+  <ul>
+    <li>\(\theta = 0^\circ\): everything passes. \(\theta = 90^\circ\) (crossed): nothing passes.</li>
+    <li>Unpolarised light: \(\theta\) is random, and the average of \(\cos^2\theta\) over all angles is \(\tfrac12\). So any polariser lets through half of unpolarised light.</li>
+    <li>After the filter, the light "remembers" only the new direction \(\hat a\). Nothing about \(\hat n\) is left except the reduced brightness.</li>
+  </ul>
+  <div class="plain warn"><p><strong>Careful.</strong> The field shrinks by \(\cos\theta\) but the intensity by \(\cos^2\theta\). At \(45^\circ\) the field keeps \(1/\sqrt2\approx 71\%\), the intensity keeps \(1/2\).</p></div>
+</section>
+
+<section class="section">
+  <h2 id="three-filters">The three-filter surprise</h2>
+  <p>Now push the analogy further (Sakurai Fig. 1.4b). Put an \(x'\)-filter, with its axis at 45° (halfway between \(x\) and \(y\)), <em>between</em> the crossed \(x\)- and \(y\)-filters.</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 490 255" style="max-width:520px" role="img" aria-label="Top: x-filter then y-filter, no light comes out. Bottom: x-filter, 45 degree filter, y-filter, a quarter of the light comes out.">
+      <text class="b" x="10" y="22">(a) crossed filters</text>
+      <path class="beam" d="M10 70H110"/>
+      <rect class="box" x="110" y="40" width="60" height="60" rx="6"/>
+      <path class="accent" stroke-width="1.5" d="M118 52H162M118 62H162M118 72H162M118 82H162M118 92H162"/>
+      <text class="sm" x="116" y="118">x-filter</text>
+      <path class="beam" d="M170 70H260"/>
+      <text class="sm" x="196" y="62">100%</text>
+      <rect class="box" x="260" y="40" width="60" height="60" rx="6"/>
+      <path class="accent2" stroke-width="1.5" d="M272 48V92M282 48V92M292 48V92M302 48V92M312 48V92"/>
+      <text class="sm" x="266" y="118">y-filter</text>
+      <path class="stroke dash" d="M320 70H440"/>
+      <text class="b" x="330" y="60">No light (0%)</text>
+
+      <text class="b" x="10" y="150">(b) insert a 45° filter</text>
+      <path class="beam" d="M10 198H90"/>
+      <rect class="box" x="90" y="168" width="60" height="60" rx="6"/>
+      <path class="accent" stroke-width="1.5" d="M98 180H142M98 190H142M98 200H142M98 210H142M98 220H142"/>
+      <text class="sm" x="96" y="246">x-filter</text>
+      <path class="beam" d="M150 198H220"/>
+      <text class="sm" x="166" y="190">100%</text>
+      <rect class="box" x="220" y="168" width="60" height="60" rx="6"/>
+      <path class="stroke" stroke-width="1.5" d="M228 214L264 178M234 222L272 184M240 226L272 194M228 204L254 178M228 194L244 178"/>
+      <text class="sm" x="222" y="246">x′-filter 45°</text>
+      <path class="beam" d="M280 198H350" style="stroke-width:2.2"/>
+      <text class="sm" x="300" y="190">50%</text>
+      <rect class="box" x="350" y="168" width="60" height="60" rx="6"/>
+      <path class="accent2" stroke-width="1.5" d="M362 176V220M372 176V220M382 176V220M392 176V220M402 176V220"/>
+      <text class="sm" x="356" y="246">y-filter</text>
+      <path class="beam" d="M410 198H480" style="stroke-width:1.6"/>
+      <text class="b" x="416" y="188">25% out!</text>
+
+    </svg>
+    <figcaption>"100%" means: count the light leaving the \(x\)-filter as the full amount. Without the middle filter nothing gets out; with it, a quarter does.</figcaption>
+  </figure>
+  <p>This time <strong>light comes out of the \(y\)-filter</strong>, even though the light leaving the \(x\)-filter had <em>no</em> \(y\)-part at all. The numbers come from Malus's law, one filter at a time:</p>
+  <ol class="steps">
+    <li><p>After the \(x\)-filter: intensity \(I_0\) (the 100%), field \(E_0\,\hat x\cos(kz-\omega t)\).</p></li>
+    <li><p>After the \(x'\)-filter (45° from \(\hat x\)):</p><div class="eq">\[ \begin{aligned} \text{intensity: }& I_0\cos^2 45^\circ = \tfrac12 I_0,\\ \text{field: }& \tfrac{E_0}{\sqrt2}\,\hat x'\cos(kz-\omega t). \end{aligned} \]</div></li>
+    <li><p>After the \(y\)-filter (45° from \(\hat x'\)):</p><div class="eq">\[ \tfrac12 I_0\cos^2 45^\circ = \tfrac14 I_0 . \]</div></li>
+  </ol>
+  <p>So <strong>25%</strong> comes out with the middle filter, and <strong>0%</strong> without it. Adding a filter (something that only ever <em>removes</em> light) lets <em>more</em> light through!</p>
+  <div class="plain"><p><strong>The lesson (from the slides).</strong> Once the \(x'\)-filter selects \(x'\)-polarised light, it does not matter whether the light was \(x\)-polarised before or not. Selecting the \(x'\)-polarised beam <strong>destroys any previous information</strong> on the light's polarisation. Note how similar this is to the sequential SG experiment, where the SG\(\hat x\) magnet wipes out the \(S_z\) information.</p></div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-type="number" data-answer="0.25" data-tol="0.005">
+      <p>\(x\)-polarised light meets a filter whose axis is at \(60^\circ\) to \(x\). What fraction of the intensity gets through? (Give a decimal.)</p>
+      <div class="why"><p>Malus's law: \(\cos^2 60^\circ = (1/2)^2 = 0.25\).</p></div>
+    </div>
+  </div>
+
+  <h3>Many small steps</h3>
+  <p>Why stop at one middle filter? Place \(N\) filters after the \(x\)-filter, at angles \(\tfrac{90^\circ}{N}, \tfrac{2\cdot 90^\circ}{N}, \dots, 90^\circ\) (the last one is the \(y\)-filter). Each step turns the polarisation by only \(\tfrac{\pi}{2N}\) and keeps \(\cos^2\tfrac{\pi}{2N}\) of the light, so</p>
+  <div class="eq">\[ T(N) = \Big[\cos^2\!\Big(\frac{\pi}{2N}\Big)\Big]^{N} \;\xrightarrow{\;N\to\infty\;}\; 1 . \]</div>
+  <p>\(N = 2\) is the three-filter experiment (0.25). \(N = 3\) gives 0.42, \(N = 10\) gives 0.78. With many tiny steps you can turn the polarisation by 90° and lose almost nothing.</p>
+  <div class="widget">
+    <div class="widget-head"><h3>Turning light in N steps</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="pz-n">N</label><input type="range" id="pz-n" min="1" max="20" step="1" value="2"><output id="pz-nv" for="pz-n">2</output></div>
+        <div class="pz-stats"><div>Step size<b id="pz-nstep">45°</b></div><div>Light out, T(N)<b id="pz-nT">0.250</b></div></div>
+        <p class="widget-note" id="pz-nnote" aria-live="polite"></p>
+      </div>
+      <div class="widget-out"><canvas class="plot short" id="pz-nplot" aria-label="Plot of the transmitted fraction T(N) against the number of steps N"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="lab">Filter lab: intensities and single photons</h2>
+  <p>Build your own chain of up to three filters. The bars show the intensity after each filter (Malus's law). Then switch on the quantum view: light is made of <strong>photons</strong>, and a single photon cannot be "partly" absorbed. Each photon either passes a filter or is absorbed. It passes with <em>probability</em> \(\cos^2\theta\), and if it passes, its polarisation is now the filter's axis. Fire many photons and the fraction that gets through approaches Malus's number.</p>
+  <div class="widget">
+    <div class="widget-head"><h3>Polariser chain</h3><span>Interactive</span></div>
+    <canvas class="pz-cv" id="pz-chain-cv" style="margin-top:14px" aria-label="Light beam passing through up to three polarising filters; the beam gets thinner as it loses intensity"></canvas>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Light source</p>
+        <div class="seg" id="pz-src">
+          <button type="button" data-src="unpol" aria-pressed="true">Lamp (unpolarised)</button>
+          <button type="button" data-src="x" aria-pressed="false">x-polarised</button>
+        </div>
+        <p class="control-label">Filters (axis angle from x)</p>
+        <div class="pz-filter"><label class="on" for="pz-on1"><input type="checkbox" id="pz-on1" checked> F1</label><input type="range" id="pz-a1" min="0" max="180" step="5" value="0" aria-label="Filter 1 angle"><output id="pz-a1v" for="pz-a1">0°</output></div>
+        <div class="pz-filter"><label class="on" for="pz-on2"><input type="checkbox" id="pz-on2" checked> F2</label><input type="range" id="pz-a2" min="0" max="180" step="5" value="45" aria-label="Filter 2 angle"><output id="pz-a2v" for="pz-a2">45°</output></div>
+        <div class="pz-filter"><label class="on" for="pz-on3"><input type="checkbox" id="pz-on3" checked> F3</label><input type="range" id="pz-a3" min="0" max="180" step="5" value="90" aria-label="Filter 3 angle"><output id="pz-a3v" for="pz-a3">90°</output></div>
+        <p class="control-label">Presets</p>
+        <div class="btn-row">
+          <button type="button" class="btn" id="pz-p-crossed">Crossed (0°, 90°)</button>
+          <button type="button" class="btn" id="pz-p-insert">Insert 45°</button>
+          <button type="button" class="btn" id="pz-p-steps">x-light, 30°/60°/90°</button>
+        </div>
+        <p class="control-label">Photon mode</p>
+        <div class="btn-row">
+          <button type="button" class="btn" id="pz-fire1">Fire 1 photon</button>
+          <button type="button" class="btn primary" id="pz-fire1000">Fire 1000</button>
+          <button type="button" class="btn" id="pz-clear">Clear counts</button>
+        </div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <p class="control-label">Intensity after each filter (orange tick = photon count)</p>
+        <div id="pz-bars"></div>
+        <div class="pz-stats"><div>Light out (Malus)<b id="pz-final">12.5%</b></div><div>Photons out / sent<b id="pz-count">0 / 0</b></div></div>
+        <p class="widget-note" id="pz-note"></p>
+      </div>
+    </div>
+  </div>
+  <div class="plain"><p><strong>What to notice.</strong> Try "Crossed", then "Insert 45°". From the lamp, the first filter keeps ½, so the final answer is \(\tfrac12\cdot\tfrac12\cdot\tfrac12 = 12.5\%\) of the lamp light, which is 25% of the light after F1. In photon mode no single photon is ever split: each one simply passes or not, and only the <em>fractions</em> follow \(\cos^2\theta\). This is exactly how silver atoms behave in SG magnets.</p></div>
+  <p>Want a challenge? The <a href="polarizer-game.html">Polariser Puzzle</a> game asks you to get light through crossed filters with a limited number of extra filters.</p>
+</section>
+
+<section class="section">
+  <h2 id="dictionary" data-toc="SG ↔ light dictionary">Matching SG experiments with filter experiments</h2>
+  <p>Now put the SG pictures (Sakurai Fig. 1.3) next to the filter pictures (Fig. 1.4). Each SG experiment has a twin in the light world. The simplest pair first: an SG\(\hat z\) magnet that keeps \(S_z+\), followed by a second SG\(\hat z\), sends <em>all</em> the atoms out in the \(S_z+\) beam and none in \(S_z-\). That is like two \(x\)-filters in a row: \(x\)-light passes the second \(x\)-filter completely. What was selected stays selected. Now block the \(S_z+\) output of the second magnet instead, or turn the second filter to \(y\):</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 360 516" style="max-width:430px" role="img" aria-label="Four matching experiments. SGz keep plus then SGz keep minus gives nothing, like x-filter then y-filter. Inserting SGx keep plus brings Sz minus back, like inserting the 45 degree filter brings light back.">
+      <text class="b" x="10" y="18">Spin: nothing comes out</text>
+      <rect class="box" x="10" y="38" width="48" height="34" rx="5"/><text class="sm" x="17" y="60">Oven</text>
+      <path class="beam" d="M58 55H78"/>
+      <rect class="box" x="78" y="38" width="48" height="34" rx="5"/><text class="sm" x="86" y="60">SGẑ</text>
+      <path class="beam" d="M126 48H180"/><text class="sm acc" x="134" y="42">Sz+</text>
+      <path class="beam" d="M126 64L150 76"/><rect class="hatch" x="150" y="70" width="10" height="14"/>
+      <rect class="box" x="180" y="31" width="48" height="34" rx="5"/><text class="sm" x="188" y="53">SGẑ</text>
+      <path class="stroke dash" d="M228 40H262"/><rect class="hatch" x="228" y="34" width="10" height="12"/>
+      <path class="stroke dash" d="M228 58H262"/><text class="sm" x="266" y="62">no Sz−</text>
+
+      <text class="b" x="10" y="118">Light: no light</text>
+      <path class="beam" d="M10 155H60"/>
+      <rect class="box" x="60" y="135" width="40" height="40" rx="5"/><path class="accent" stroke-width="1.4" d="M65 145H95M65 155H95M65 165H95"/><text class="sm" x="76" y="190">x</text>
+      <path class="beam" d="M100 155H140"/>
+      <rect class="box" x="140" y="135" width="40" height="40" rx="5"/><path class="accent2" stroke-width="1.4" d="M150 140V170M160 140V170M170 140V170"/><text class="sm" x="156" y="190">y</text>
+      <path class="stroke dash" d="M180 155H215"/><text class="sm" x="220" y="160">none</text>
+      <g transform="translate(290 118)"><path class="stroke" d="M10 50H50M10 50V12M10 50L38 22M10 50L-14 26"/><text class="sm" x="52" y="54">x</text><text class="sm" x="14" y="12">y</text><text class="sm" x="38" y="18">x′</text><text class="sm" x="-26" y="24">y′</text></g>
+
+      <path class="stroke thin dash" d="M10 212H350"/>
+      <text class="muted" x="180" y="230" text-anchor="middle" style="font-size:12px">↕ same pattern ↕</text>
+
+      <text class="b" x="10" y="256">Spin: insert SGx̂, and Sz− comes back</text>
+      <rect class="box" x="10" y="278" width="44" height="34" rx="5"/><text class="sm" x="15" y="300">Oven</text>
+      <path class="beam" d="M54 295H70"/>
+      <rect class="box" x="70" y="278" width="44" height="34" rx="5"/><text class="sm" x="77" y="300">SGẑ</text>
+      <path class="beam" d="M114 288H150"/><text class="sm acc" x="118" y="282">Sz+</text>
+      <path class="beam" d="M114 304L130 314"/><rect class="hatch" x="130" y="308" width="9" height="13"/>
+      <rect class="box" x="150" y="271" width="44" height="34" rx="5"/><text class="sm" x="157" y="293">SGx̂</text>
+      <path class="beam" d="M194 281H230"/><text class="sm acc" x="198" y="275">Sx+</text>
+      <path class="beam" d="M194 297L210 307"/><rect class="hatch" x="210" y="301" width="9" height="13"/>
+      <rect class="box" x="230" y="264" width="44" height="34" rx="5"/><text class="sm" x="237" y="286">SGẑ</text>
+      <path class="stroke dash" d="M274 272H292"/><rect class="hatch" x="274" y="266" width="9" height="12"/>
+      <path class="beam" d="M274 290H298"/><text class="sm acc2" x="300" y="294">Sz− out!</text>
+
+      <text class="b" x="10" y="356">Light: insert x′, and light comes back</text>
+      <path class="beam" d="M10 392H40"/>
+      <rect class="box" x="40" y="372" width="40" height="40" rx="5"/><path class="accent" stroke-width="1.4" d="M45 382H75M45 392H75M45 402H75"/><text class="sm" x="56" y="427">x</text>
+      <path class="beam" d="M80 392H110"/>
+      <rect class="box" x="110" y="372" width="40" height="40" rx="5"/><path class="stroke" stroke-width="1.4" d="M116 407L142 381M118 397L134 381M124 407L142 389"/><text class="sm" x="124" y="427">x′</text>
+      <path class="beam" d="M150 392H180"/>
+      <rect class="box" x="180" y="372" width="40" height="40" rx="5"/><path class="accent2" stroke-width="1.4" d="M190 377V407M200 377V407M210 377V407"/><text class="sm" x="196" y="427">y</text>
+      <path class="beam" d="M220 392H250" style="stroke-width:1.6"/><text class="sm acc2" x="256" y="397">light!</text>
+
+      <text class="sm" x="10" y="458">Both bottom rows: ½ survives the middle device,</text>
+      <text class="sm" x="10" y="474">then ½ of that leaves the last one: ½ · ½ = ¼.</text>
+      <text class="sm muted" x="10" y="494">The last SGẑ, with its + output blocked,</text>
+      <text class="sm muted" x="10" y="510">acts as the y-filter.</text>
+    </svg>
+    <figcaption>Top: selecting \(S_z+\) then asking for \(S_z-\) gives nothing, just like \(x\)-filter then \(y\)-filter. Bottom: inserting SG\(\hat x\) (keep +) brings \(S_z-\) atoms back, just like inserting the 45° filter brings light back.</figcaption>
+  </figure>
+  <p>This similarity suggests a dictionary (the slides call it a <em>correspondence</em>):</p>
+  <div class="result"><span class="eq-label">The correspondence</span>\[ \begin{aligned} S_z\pm \text{ atoms} &\ \longleftrightarrow\ x\text{-},\ y\text{-polarised light}\\ S_x\pm \text{ atoms} &\ \longleftrightarrow\ x'\text{-},\ y'\text{-polarised light} \end{aligned} \]</div>
+  <p>Here \(x'\) and \(y'\) are the \(x\) and \(y\) axes turned by 45°: \(x'\) points at 45°, \(y'\) at 135°.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Stern–Gerlach (spin)</th><th>Polarised light</th></tr></thead>
+    <tbody>
+      <tr><td>Oven: atoms with random spins</td><td>Lamp: unpolarised light</td></tr>
+      <tr><td>SG\(\hat z\), keep the \(S_z+\) beam</td><td>\(x\)-filter (0°)</td></tr>
+      <tr><td>SG\(\hat z\), keep the \(S_z-\) beam</td><td>\(y\)-filter (90°)</td></tr>
+      <tr><td>SG\(\hat x\), keep the \(S_x+\) beam</td><td>\(x'\)-filter (45°)</td></tr>
+      <tr><td>SG\(\hat x\), keep the \(S_x-\) beam</td><td>\(y'\)-filter (135°)</td></tr>
+      <tr><td>SG\(\hat y\), keep \(S_y\pm\) (see <a href="#complex">below</a>)</td><td>circular polarisation (right / left)</td></tr>
+      <tr><td>Blocker on one output</td><td>The filter absorbs the other polarisation</td></tr>
+      <tr><td>\(S_z+\) then SG\(\hat z\) keep +: all pass</td><td>\(x\)-light on a second \(x\)-filter: all passes</td></tr>
+      <tr><td>\(S_z+\) then SG\(\hat z\) keep −: nothing</td><td>Crossed \(x\), \(y\) filters: no light</td></tr>
+      <tr><td>\(S_z+\) then SG\(\hat x\): 50% / 50%</td><td>\(x\)-light on a 45° filter: \(\cos^2 45^\circ = 50\%\)</td></tr>
+      <tr><td>SG\(\hat z\) → SG\(\hat x\) → SG\(\hat z\): \(S_z-\) returns</td><td>\(x\) → \(x'\) → \(y\): light returns</td></tr>
+    </tbody>
+  </table></div>
+  <h3>The numbers agree</h3>
+  <p>Quantitatively, for the light beams, an \(x'\)- or \(y'\)-polarised wave is a sum of an \(x\)-wave and a \(y\)-wave:</p>
+  <div class="eq">\[ \begin{aligned} E_0\,\hat x'\cos(kz-\omega t) &= E_0\Big(\tfrac{1}{\sqrt2}\hat x + \tfrac{1}{\sqrt2}\hat y\Big)\cos(kz-\omega t),\\ E_0\,\hat y'\cos(kz-\omega t) &= E_0\Big(-\tfrac{1}{\sqrt2}\hat x + \tfrac{1}{\sqrt2}\hat y\Big)\cos(kz-\omega t). \end{aligned} \]</div>
+  <p>So \(x'\)-light is an \(x\)-wave plus a \(y\)-wave of equal amplitude \(E_0/\sqrt2\), in step. \(y'\)-light is the same with the sign of the \(x\)-part flipped. A \(y\)-filter keeps the \(y\)-part, amplitude \(E_0/\sqrt2\), so intensity \(\tfrac12\). That is the "½" in each step above.</p>
+  <p>For the atoms, in Fig. 1.3(c): of the \(S_z+\) atoms entering SG\(\hat x\), ½ leave as \(S_x+\); of those, ½ leave the last SG\(\hat z\) as \(S_z+\) and ½ as \(S_z-\). Relative to the \(S_z+\) beam, that is 25% \(S_z+\) and 25% \(S_z-\): the same ¼ as the light.</p>
+
+  <details class="more"><summary>Why the "both labels" picture fails</summary><div>
+    <p>In Fig. 1.3(b) the \(S_z+\) beam splits into equal \(S_x+\) and \(S_x-\) parts. You might think: 50% of the atoms carry both labels "\(S_z+\) and \(S_x+\)", the other 50% carry "\(S_z+\) and \(S_x-\)". Fig. 1.3(c) kills this picture. After we keep the \(S_x+\) atoms, the \(S_z-\) component reappears, although we had blocked it completely. Measuring \(S_x\) destroys the earlier information about \(S_z\), exactly as the \(x'\)-filter destroys the earlier polarisation information.</p>
+  </div></details>
+
+  <div class="plain warn"><p><strong>Careful: angles are halved.</strong> In light, the two "opposite" polarisations \(x\) and \(y\) are 90° apart. In spin, \(S_z+\) and \(S_z-\) point in opposite directions, 180° apart. So a filter angle \(\theta\) matches a spin direction at angle \(2\theta\): the 45° \(x'\)-filter matches SG\(\hat x\), which is 90° from \(z\).</p></div>
+
+  <div class="widget">
+    <div class="widget-head"><h3>SG ↔ light translator</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Build a sequential SG experiment</p>
+        <div class="pz-sel"><label for="pz-d1">1st magnet</label><select id="pz-d1"></select></div>
+        <div class="pz-sel"><label for="pz-d2">2nd magnet</label><select id="pz-d2"></select></div>
+        <div class="pz-sel"><label for="pz-d3">Last magnet</label><select id="pz-d3"></select></div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="pz-dp-a">ẑ+ then ẑ−</button>
+          <button type="button" class="btn" id="pz-dp-c">ẑ+, x̂+, ẑ−</button>
+          <button type="button" class="btn" id="pz-dp-y">ẑ+, ŷ+, x̂−</button>
+        </div>
+        <p class="widget-note">Each magnet keeps one output and blocks the other. The probabilities use the kets found later on this page.</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="pz-line-h">Spin language</div><div class="pz-line" id="pz-dsg"></div>
+        <div class="pz-line-h">Light language</div><div class="pz-line" id="pz-dlt"></div>
+        <div class="pz-stats"><div>Atoms passing (after 1st)<b id="pz-dspin"></b></div><div>Light passing (after 1st)<b id="pz-dlight"></b></div></div>
+        <div class="pz-calc" id="pz-dcalc"></div>
+        <p class="widget-note" id="pz-dnote"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="C">
+      <p>In the light language, what matches "take the \(S_z+\) beam and send it into SG\(\hat x\), keeping only the \(S_x-\) output"?</p>
+      <ol>
+        <li>\(x\)-filter, then \(y\)-filter</li>
+        <li>\(x\)-filter, then \(x'\)-filter (45°)</li>
+        <li>\(x\)-filter, then \(y'\)-filter (135°)</li>
+        <li>\(y\)-filter, then \(x'\)-filter (45°)</li>
+      </ol>
+      <div class="why"><p>\(S_z+\leftrightarrow x\) and \(S_x-\leftrightarrow y'\). The angle between them is 135°, and \(\cos^2 135^\circ = \tfrac12\): the same 50% as the atoms.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="kets" data-toc="Spin states as vectors">Spin states as vectors: a first guess</h2>
+  <p>Write the turned unit vectors \(\hat x'\) and \(\hat y'\) (turned by 45° anticlockwise) in terms of the old ones:</p>
+  <div class="result"><span class="eq-label">Turned axes</span>\[ \begin{aligned} \hat x' &= \frac{1}{\sqrt2}\hat x + \frac{1}{\sqrt2}\hat y,\\ \hat y' &= -\frac{1}{\sqrt2}\hat x + \frac{1}{\sqrt2}\hat y \end{aligned} \]</div>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 520 200" role="img" aria-label="Axes x, y with x prime at 45 degrees and y prime at 135 degrees, each labelled with the matching spin ket">
+      <g transform="translate(130 160)">
+        <path class="stroke" d="M-110 0H120M0 20V-150"/>
+        <path class="accent" stroke-width="2.5" d="M0 0H100"/><path d="M100 0l-9 -5v10z" style="fill:var(--accent)"/>
+        <path class="accent2" stroke-width="2.5" d="M0 0V-100"/><path d="M0 -100l-5 9h10z" style="fill:var(--accent2)"/>
+        <path class="stroke" stroke-width="2.5" d="M0 0L71 -71"/><path d="M71 -71l-10 2 7 7z" style="fill:var(--ink)"/>
+        <path class="stroke" stroke-width="2.5" d="M0 0L-71 -71"/><path d="M-71 -71l3 10 7 -7z" style="fill:var(--ink)"/>
+        <text x="104" y="16">x̂</text><text x="6" y="-128">ŷ</text><text x="74" y="-76">x̂′</text><text x="-92" y="-76">ŷ′</text>
+      </g>
+      <g transform="translate(290 30)">
+        <text x="0" y="16">x̂  → |S<tspan baseline-shift="sub" font-size="10">z</tspan>;+⟩</text>
+        <text x="0" y="48">ŷ  → |S<tspan baseline-shift="sub" font-size="10">z</tspan>;−⟩</text>
+        <text x="0" y="80">x̂′ → |S<tspan baseline-shift="sub" font-size="10">x</tspan>;+⟩</text>
+        <text x="0" y="112">ŷ′ → |S<tspan baseline-shift="sub" font-size="10">x</tspan>;−⟩</text>
+        <text class="muted sm" x="0" y="144">(the dictionary, written as vectors)</text>
+      </g>
+    </svg>
+    <figcaption>The 45°-turned axes and the spin states they stand for.</figcaption>
+  </figure>
+  <p>So \(x'\)-polarised light is an <strong>equal-weight superposition</strong> (a sum in which both parts have the same size of coefficient) of \(x\)-polarised and \(y\)-polarised light. Because the triple-filter experiment and the sequential SG experiment match so well, it is natural to ask: can we represent a spin state as a vector in a 2-dimensional space?</p>
+  <p>To write spin states as vectors we use <strong>Dirac notation</strong>: a state is written as a <a href="glossary.html#bra-ket">ket</a> \(|\ \rangle\) with a label inside, such as \(|S_z;+\rangle\) for "spin up along \(z\)". Now translate, using the dictionary \(\hat x\to|S_z;+\rangle\), \(\hat y\to|S_z;-\rangle\), \(\hat x'\to|S_x;+\rangle\), \(\hat y'\to|S_x;-\rangle\). We are tempted to <strong>conjecture</strong> (make an educated guess):</p>
+  <div class="result"><span class="eq-label">First conjecture</span>\[ \begin{aligned} |S_x;+\rangle &\overset{?}{=} \frac{1}{\sqrt2}|S_z;+\rangle + \frac{1}{\sqrt2}|S_z;-\rangle,\\ |S_x;-\rangle &\overset{?}{=} -\frac{1}{\sqrt2}|S_z;+\rangle + \frac{1}{\sqrt2}|S_z;-\rangle. \end{aligned} \]</div>
+  <p>The "?" over the equals sign means: this is a guess based on the analogy. It still has to be checked.</p>
+
+  <h3>Does the guess fit the experiments?</h3>
+  <p>Treat \(|S_z;+\rangle\) and \(|S_z;-\rangle\) like \(\hat x\) and \(\hat y\): unit length and at right angles (\(\langle S_z;+|S_z;-\rangle = 0\)). And use the light rule "fraction = (overlap)²", which for spin is the <a href="glossary.html#born-rule">Born rule</a> (see <a href="measurement.html">Measurement</a>).</p>
+  <ul>
+    <li><strong>\(S_x+\) atoms into SG\(\hat z\):</strong> \(|\langle S_z;\pm|S_x;+\rangle|^2 = (1/\sqrt2)^2 = \tfrac12\). A 50/50 split, as observed. The same works the other way round (\(S_z+\) atoms into SG\(\hat x\)).</li>
+    <li><strong>\(S_x+\) atoms into a second SG\(\hat x\):</strong> \(\langle S_x;+|S_x;-\rangle = -\tfrac12 + \tfrac12 = 0\). No \(S_x-\) atoms, as observed, just like \(\hat x'\cdot\hat y' = 0\).</li>
+  </ul>
+  <div class="plain warn"><p><strong>A note on signs.</strong> Later (and in most books) the standard choice is \(|S_x;\pm\rangle = \tfrac{1}{\sqrt2}\big(|S_z;+\rangle \pm |S_z;-\rangle\big)\). Its \(|S_x;-\rangle\) is the slide's version times \(-1\). Multiplying a whole ket by \(-1\) (a <em>global</em> <a href="glossary.html#phase">phase</a>) changes no probability, so both describe the same physical state.</p></div>
+  <p>The proper rules for kets, bras and inner products are on the next page, <a href="kets.html">Kets, bras and state space</a>.</p>
+</section>
+
+<section class="section">
+  <h2 id="complex" data-toc="Why complex numbers?">The S<sub>y</sub> puzzle: why the numbers must be complex</h2>
+  <p>Space has a third direction. What about the \(S_y\pm\) states that come out of an SG\(\hat y\) magnet?</p>
+  <h3>What symmetry demands</h3>
+  <p>By symmetry, we expect two set-ups to behave the same:</p>
+  <ol>
+    <li>An \(S_z\pm\) beam travelling in the \(x\)-direction passes through an SG\(\hat y\) magnet.</li>
+    <li>An \(S_z\pm\) beam travelling in the \(y\)-direction passes through an SG\(\hat x\) magnet.</li>
+  </ol>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 400 200" style="max-width:520px" role="img" aria-label="Two set-ups seen from above, related by a 90 degree turn about z: a beam along x through SGy, and a beam along y through SGx">
+      <text class="b" x="6" y="18">Case 1 (top view)</text>
+      <path class="beam" d="M6 105H50"/><rect class="box" x="50" y="82" width="62" height="46" rx="6"/><text x="62" y="110">SGŷ</text><path class="beam" d="M112 105H150"/>
+      <text class="sm" x="6" y="72">beam along x</text>
+      <g transform="translate(150 170)"><path class="stroke" d="M0 0H24M0 0V-24"/><text class="sm" x="27" y="4">x</text><text class="sm" x="-4" y="-28">y</text></g>
+      <path class="stroke thin dash" d="M200 30V190"/>
+      <text class="b" x="216" y="18">Case 2</text>
+      <path class="beam" d="M280 195V150"/><rect class="box" x="249" y="104" width="62" height="46" rx="6"/><text x="261" y="132">SGx̂</text><path class="beam" d="M280 104V40"/>
+      <text class="sm" x="290" y="184">beam along y</text>
+      <g transform="translate(350 90)"><path class="stroke" d="M0 0H24M0 0V-24"/><text class="sm" x="27" y="4">x</text><text class="sm" x="-4" y="-28">y</text></g>
+    </svg>
+    <figcaption>Turn case 2 by −90° about \(z\) (clockwise, seen from above) and you get case 1. In Sakurai's set-up the atoms normally fly along \(y\), which fits SG\(\hat z\) and SG\(\hat x\). For SG\(\hat y\) the beam must fly along \(x\). The two cases differ only by this turn, so they must behave alike.</figcaption>
+  </figure>
+  <p>Experiments confirm: \(S_z\pm\) atoms split 50/50 in SG\(\hat y\), <em>and</em> \(S_x\pm\) atoms also split 50/50 in SG\(\hat y\). So the \(S_y\pm\) states should be linear combinations of \(|S_z;\pm\rangle\) that keep this symmetry: equal weights, but somehow different from the \(S_x\) states.</p>
+
+  <h3>A first try with real numbers fails</h3>
+  <p>Copying the \(S_x\) case (a turn about \(z\) does not touch the \(z\)-axis, so why not copy the \(|S_z;\pm\rangle\) coefficients?), one might write</p>
+  <div class="eq">\[ \begin{aligned} |S_y;-\rangle &\overset{?}{=} \tfrac{1}{\sqrt2}|S_z;+\rangle + \tfrac{1}{\sqrt2}|S_z;-\rangle,\\ |S_y;+\rangle &\overset{?}{=} -\tfrac{1}{\sqrt2}|S_z;+\rangle + \tfrac{1}{\sqrt2}|S_z;-\rangle . \end{aligned} \]</div>
+  <p>(The labels swap because turning by \(-90^\circ\) about \(z\) sends \(\hat x\to-\hat y\), so the "+" output of SG\(\hat x\) becomes the "−" output of SG\(\hat y\).) But these are <em>exactly</em> \(|S_x;+\rangle\) and \(|S_x;-\rangle\)! Then an \(S_x+\) beam sent into SG\(\hat y\) would come out 100% in one channel. In reality it splits 50/50. The guess is wrong.</p>
+  <details class="more" open><summary>Why no real vector can work</summary><div>
+    <ol class="steps">
+      <li><p>Let \(|v\rangle = a|S_z;+\rangle + b|S_z;-\rangle\) with <em>real</em> \(a, b\) and \(a^2+b^2 = 1\).</p></li>
+      <li><p>50/50 in SG\(\hat z\) means \(a^2 = b^2 = \tfrac12\), so \(a, b = \pm\tfrac{1}{\sqrt2}\). The only options are \(\pm\tfrac{1}{\sqrt2}(1, 1)\) and \(\pm\tfrac{1}{\sqrt2}(1, -1)\): the \(S_x\) states, up to sign.</p></li>
+      <li><p>But then \(|\langle S_x;+|v\rangle|^2\) is 0 or 1, never \(\tfrac12\). So no real \(|v\rangle\) splits 50/50 in <em>both</em> SG\(\hat z\) and SG\(\hat x\).</p></li>
+    </ol>
+    <p>In a flat real plane there is simply no room for a third pair of directions that is "45°" from both of the other two pairs.</p>
+  </div></details>
+
+  <h3>Light shows the way: circular polarisation</h3>
+  <p>Light has the same problem and the same answer. Start from the 45° wave and shift the <em>timing</em> of its \(y\)-part by a quarter period (a phase of \(\pi/2\)):</p>
+  <ol class="steps">
+    <li><p>Linear 45° light (both parts in step):</p><div class="eq">\[ E_0\,\hat x'\cos(kz-\omega t) = E_0\Big(\tfrac{1}{\sqrt2}\hat x+\tfrac{1}{\sqrt2}\hat y\Big)\cos(kz-\omega t). \]</div></li>
+    <li><p>Shift the phase of the \(y\)-part by \(\pi/2\):</p><div class="eq">\[ E_0\tfrac{1}{\sqrt2}\,\hat x\cos(kz-\omega t) + E_0\tfrac{1}{\sqrt2}\,\hat y\cos\!\Big(kz-\omega t+\tfrac{\pi}{2}\Big). \]</div><p>Both parts still have the same size, but when one is at its biggest the other is zero. The tip of \(\vec E\) now goes round in a circle: this is <strong>circularly polarised light</strong>.</p></li>
+    <li><p>Write it with complex numbers. A phase shift of \(\pi/2\) is a factor \(e^{i\pi/2} = i\):</p>
+      <div class="result"><span class="eq-label">Circular light in complex form</span>\[ E_0\tfrac{1}{\sqrt2}\,\hat x\cos(kz-\omega t) + E_0\tfrac{1}{\sqrt2}\,\hat y\cos\!\Big(kz-\omega t+\tfrac{\pi}{2}\Big) = \operatorname{Re}\Big[E_0\tfrac{1}{\sqrt2}\,e^{i(kz-\omega t)}\,(\hat x + i\hat y)\Big] \]</div>
+      <p>Check, with \(\phi = kz-\omega t\): \(\operatorname{Re}[e^{i\phi}(\hat x + i\hat y)] = \hat x\cos\phi - \hat y\sin\phi = \hat x\cos\phi + \hat y\cos(\phi+\tfrac{\pi}{2})\). ✓</p></li>
+  </ol>
+  <p>Circular light passes an \(x\)-filter 50%, a \(y\)-filter 50%, <em>and</em> a 45° filter 50%. That is exactly the behaviour we need for \(S_y\). So translate \(\hat x + i\hat y \to |S_z;+\rangle + i|S_z;-\rangle\) and \(\hat x - i\hat y\to|S_z;+\rangle - i|S_z;-\rangle\):</p>
+  <div class="result"><span class="eq-label">Key result · guess for S<sub>y</sub></span>\[ |S_y;\pm\rangle \overset{?}{=} \frac{1}{\sqrt2}|S_z;+\rangle \pm \frac{i}{\sqrt2}|S_z;-\rangle \]</div>
+  <p>The \(S_y\pm\) atoms correspond to the two circular polarisations (right and left; Sakurai calls the "+" one right circularly polarised, but books differ on which is "right"). This strongly suggests that <strong>a complex vector space is needed</strong> for quantum states.</p>
+
+  <h3>Checks</h3>
+  <p>When we take the bra (the "row" version of a ket), the coefficients are complex-conjugated: \(i\to -i\). With that rule:</p>
+  <div class="eq">\[ \begin{aligned} |\langle S_z;\pm|S_y;+\rangle|^2 &= \tfrac12 && \text{(circular light on an }x\text{- or }y\text{-filter: 50\%)}\\ \langle S_x;+|S_y;+\rangle &= \tfrac12(1+i),\quad \big|\tfrac12(1+i)\big|^2 = \tfrac{2}{4} = \tfrac12 && \text{(50/50 in SG}\hat x\text{)}\ \checkmark\\ \langle S_y;+|S_y;-\rangle &= \tfrac12 + \Big(-\tfrac{i}{\sqrt2}\Big)\Big(-\tfrac{i}{\sqrt2}\Big) = \tfrac12 - \tfrac12 = 0 && \text{(the two outputs are at right angles)}\ \checkmark \end{aligned} \]</div>
+  <details class="more"><summary>Where the hidden flaw in the real guess was (preview of rotations)</summary><div>
+    <p>The real guess assumed that turning the set-up about \(z\) leaves \(|S_z;\pm\rangle\) untouched. In fact (see <a href="spin-rotations.html">Rotating a spin ½</a>), a turn by angle \(\varphi\) about \(z\) multiplies them by different phases:</p>
+    <div class="eq">\[ |S_z;\pm\rangle \to e^{\mp i\varphi/2}|S_z;\pm\rangle . \]</div>
+    <p>That creates a <em>relative</em> phase \(e^{i\varphi}\) between the two coefficients, and \(e^{\pm i\pi/2} = \pm i\) for a quarter turn. Turning \(|S_x;+\rangle\) by \(+90^\circ\):</p>
+    <div class="eq">\[ \tfrac{1}{\sqrt2}\big(e^{-i\pi/4}|S_z;+\rangle + e^{i\pi/4}|S_z;-\rangle\big) = e^{-i\pi/4}\,\tfrac{1}{\sqrt2}\big(|S_z;+\rangle + i|S_z;-\rangle\big) = e^{-i\pi/4}|S_y;+\rangle, \]</div>
+    <p>which is \(|S_y;+\rangle\) up to a global phase. Turning by \(-90^\circ\) gives \(|S_y;-\rangle\). So the guess above is exactly right.</p>
+  </div></details>
+  <p>Further reading: experiments have shown that a version of quantum theory with only real numbers cannot match nature (<a href="https://physics.aps.org/articles/v15/7" rel="noopener">APS <em>Physics</em> 15, 7 (2022)</a>).</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Light ellipse ↔ spin state</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <canvas class="pz-cv sq" id="pz-ell-cv" aria-label="The tip of the electric field vector traces a line, an ellipse or a circle"></canvas>
+        <div class="btn-row" style="justify-content:center"><button type="button" class="btn primary" id="pz-play" aria-pressed="false">Play</button></div>
+        <div class="slider-row" style="grid-template-columns: 92px minmax(0,1fr) 48px"><label for="pz-chi">mix angle χ</label><input type="range" id="pz-chi" min="0" max="90" step="5" value="45"><output id="pz-chiv" for="pz-chi">45°</output></div>
+        <div class="slider-row" style="grid-template-columns: 92px minmax(0,1fr) 48px"><label for="pz-phi">phase φ</label><input type="range" id="pz-phi" min="-180" max="180" step="15" value="0"><output id="pz-phiv" for="pz-phi">0°</output></div>
+        <p class="widget-note">Amplitudes \(a=\cos\chi\) along \(x\) and \(b=\sin\chi\) along \(y\); φ is the phase lead of the \(y\)-part.</p>
+        <div class="btn-row">
+          <button type="button" class="btn" data-pz-preset="0,0">x (Sz+)</button>
+          <button type="button" class="btn" data-pz-preset="45,0">45° (Sx+)</button>
+          <button type="button" class="btn" data-pz-preset="45,180">135° (Sx−)</button>
+          <button type="button" class="btn" data-pz-preset="45,90">circular (Sy+)</button>
+          <button type="button" class="btn" data-pz-preset="45,-90">circular (Sy−)</button>
+        </div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <p class="control-label">Light</p>
+        <div class="pz-math" id="pz-efield"></div>
+        <p style="margin:4px 0 10px;font-size:14px">Shape: <b id="pz-shape"></b></p>
+        <p class="control-label">Matching spin state</p>
+        <div class="pz-math" id="pz-ket"></div>
+        <p class="control-label" style="margin-top:12px">Probability of the "+" output</p>
+        <div id="pz-probs"></div>
+        <span class="pz-badge" id="pz-badge"></span>
+        <p class="widget-note">Spin state \(a|S_z;+\rangle + b\,e^{i\varphi}|S_z;-\rangle\). \(P(S_z+) = a^2\), \(P(S_x+) = \tfrac12|a + b e^{i\varphi}|^2\), \(P(S_y+) = \tfrac12|a - i b e^{i\varphi}|^2\).</p>
+      </div>
+    </div>
+  </div>
+  <div class="plain"><p><strong>Try this.</strong> Set χ = 45° and move only φ. With real coefficients (φ = 0° or 180°) you get the \(S_x\) states: 50/50 in SG\(\hat z\) but 100/0 in SG\(\hat x\). Only at φ = ±90° (a factor \(\pm i\)) is it 50/50 in <em>both</em>, and the light is circular. The extra freedom of the phase φ is exactly what complex numbers add.</p></div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>Circularly polarised light hits an \(x\)-filter. What fraction of the intensity passes?</p>
+      <ol>
+        <li>0</li>
+        <li>\(\tfrac12\)</li>
+        <li>1</li>
+        <li>It changes with time, between 0 and 1</li>
+      </ol>
+      <div class="why"><p>The \(x\)-part has amplitude \(E_0/\sqrt2\), so the intensity is \(\tfrac12\). The phase shift of the \(y\)-part does not matter to an \(x\)-filter. In spin language: \(|\langle S_z;+|S_y;+\rangle|^2 = \tfrac12\).</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="next">Where this leads</h2>
+  <p>The analysis of the SG experiments has led us to a <strong>complex vector space</strong>, written \(\mathcal H\). For the spin of a silver atom it has <strong>2 dimensions</strong>, one for each possible value of \(S_z\): every spin state is \(a|S_z;+\rangle + b|S_z;-\rangle\) with complex \(a\), \(b\). For a quantity with a continuum of values, like position, the space will have infinitely many dimensions.</p>
+  <p>The guesses on this page (marked "?") will be confirmed once we have the proper machinery: <a href="kets.html">kets and bras</a>, then the spin operators on <a href="spin-half.html">Spin ½ operators</a>, and the rule for outcomes on <a href="measurement.html">Measurement</a>.</p>
+</section>
+
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="Polarised light and spin">
+    <div class="quiz-q" data-answer="D">
+      <p>An \(x\)-polarised beam hits a \(y\)-filter. What fraction of its intensity comes out?</p>
+      <ol><li>1</li><li>\(\tfrac12\)</li><li>\(\tfrac14\)</li><li>0</li></ol>
+      <div class="why"><p>The \(y\)-filter passes only the \(y\)-part of \(\vec E\), and \(x\)-polarised light has none. These are crossed polarisers.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>An \(x'\)-filter (45°) is put between the \(x\)-filter and the \(y\)-filter. What fraction of the light leaving the \(x\)-filter comes out of the \(y\)-filter?</p>
+      <ol><li>0</li><li>\(\tfrac14\)</li><li>\(\tfrac12\)</li><li>\(\tfrac{1}{\sqrt2}\)</li></ol>
+      <div class="why"><p>Each 45° step keeps \(\cos^2 45^\circ = \tfrac12\) of the intensity: \(\tfrac12\times\tfrac12 = \tfrac14\). (\(1/\sqrt2\) is the field amplitude after one step, not the intensity.)</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Which statement best captures the lesson of the three-filter experiment?</p>
+      <ol>
+        <li>The \(x'\)-filter makes new \(y\)-light because it emits light.</li>
+        <li>Selecting the \(x'\)-polarised beam destroys any previous information on the light's polarisation.</li>
+        <li>Light leaving the \(x\)-filter secretly carried a hidden \(y\)-part all along.</li>
+        <li>Polarisers only work on unpolarised light.</li>
+      </ol>
+      <div class="why"><p>Once the \(x'\)-filter selects \(x'\)-light, it no longer matters whether the light was \(x\)-polarised before. SG\(\hat x\) erases \(S_z\) information in the same way.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>In the SG ↔ light analogy, \(S_x\pm\) atoms correspond to:</p>
+      <ol><li>\(x\)- and \(y\)-polarised light</li><li>\(x'\)- and \(y'\)-polarised light (axes turned by 45°)</li><li>right and left circularly polarised light</li><li>unpolarised light</li></ol>
+      <div class="why"><p>\(S_z\pm\leftrightarrow x, y\); \(S_x\pm\leftrightarrow x', y'\); circular polarisation matches \(S_y\pm\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Using \(\hat y' = -\tfrac{1}{\sqrt2}\hat x + \tfrac{1}{\sqrt2}\hat y\) and the dictionary, the conjectured \(|S_x;-\rangle\) is:</p>
+      <ol>
+        <li>\(\tfrac{1}{\sqrt2}|S_z;+\rangle + \tfrac{1}{\sqrt2}|S_z;-\rangle\)</li>
+        <li>\(-\tfrac{1}{\sqrt2}|S_z;+\rangle + \tfrac{1}{\sqrt2}|S_z;-\rangle\)</li>
+        <li>\(\tfrac{1}{\sqrt2}|S_z;+\rangle + \tfrac{i}{\sqrt2}|S_z;-\rangle\)</li>
+        <li>\(|S_z;-\rangle\)</li>
+      </ol>
+      <div class="why"><p>Replace \(\hat x\to|S_z;+\rangle\) and \(\hat y\to|S_z;-\rangle\) in the formula for \(\hat y'\). (A is \(|S_x;+\rangle\); C is \(|S_y;+\rangle\).)</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>In SG\(\hat z\) → SG\(\hat x\) → SG\(\hat z\) (blocking \(S_z-\) after the first magnet and \(S_x-\) after the second), what fraction of the atoms that <em>enter the last</em> SG\(\hat z\) leave in the \(S_z-\) beam?</p>
+      <ol><li>0</li><li>\(\tfrac14\)</li><li>\(\tfrac12\)</li><li>1</li></ol>
+      <div class="why"><p>All atoms entering the last magnet are \(S_x+\), and \(|\langle S_z;-|S_x;+\rangle|^2 = (1/\sqrt2)^2 = \tfrac12\). (Counted from the \(S_z+\) beam entering SG\(\hat x\), it would be \(\tfrac14\).)</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Why can't the \(S_y\pm\) states be written with <em>real</em> coefficients in the \(|S_z;\pm\rangle\) basis?</p>
+      <ol>
+        <li>Because \(S_y\) cannot be measured with an SG magnet.</li>
+        <li>Because real equal-weight combinations of \(|S_z;\pm\rangle\) are (up to sign) just \(|S_x;\pm\rangle\), which would not split 50/50 in SG\(\hat x\).</li>
+        <li>Because the \(y\)-axis is at right angles to the beam.</li>
+        <li>Because real numbers cannot describe probabilities.</li>
+      </ol>
+      <div class="why"><p>A 50/50 split in SG\(\hat z\) forces both coefficients to have size \(1/\sqrt2\). With real numbers only the \(S_x\) states are left, so a relative factor \(\pm i\) is needed.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>The guess for the \(S_y\) states, inspired by circular polarisation, is:</p>
+      <ol>
+        <li>\(|S_y;\pm\rangle = \tfrac{1}{\sqrt2}|S_z;+\rangle \pm \tfrac{1}{\sqrt2}|S_z;-\rangle\)</li>
+        <li>\(|S_y;\pm\rangle = \tfrac12|S_z;+\rangle \pm \tfrac{i}{2}|S_z;-\rangle\)</li>
+        <li>\(|S_y;\pm\rangle = \tfrac{1}{\sqrt2}|S_z;+\rangle \pm \tfrac{i}{\sqrt2}|S_z;-\rangle\)</li>
+        <li>\(|S_y;\pm\rangle = \pm i|S_z;\pm\rangle\)</li>
+      </ol>
+      <div class="why"><p>Circular light \(\propto\hat x\pm i\hat y\) translates to \(|S_z;+\rangle \pm i|S_z;-\rangle\), normalised by \(1/\sqrt2\). Option B is not normalised: \(\tfrac14+\tfrac14 = \tfrac12\ne 1\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>Which expression equals the field \(E_0\tfrac{1}{\sqrt2}\hat x\cos(kz-\omega t) + E_0\tfrac{1}{\sqrt2}\hat y\cos(kz-\omega t+\tfrac{\pi}{2})\)?</p>
+      <ol>
+        <li>\(\operatorname{Re}\big[E_0\tfrac{1}{\sqrt2}e^{i(kz-\omega t)}(\hat x + i\hat y)\big]\)</li>
+        <li>\(\operatorname{Re}\big[E_0\tfrac{1}{\sqrt2}e^{i(kz-\omega t)}(\hat x + \hat y)\big]\)</li>
+        <li>\(\operatorname{Im}\big[E_0\tfrac{1}{\sqrt2}e^{i(kz-\omega t)}(\hat x - \hat y)\big]\)</li>
+        <li>\(E_0\hat x'\cos(kz-\omega t)\)</li>
+      </ol>
+      <div class="why"><p>\(\operatorname{Re}[e^{i\phi}\cdot i] = -\sin\phi = \cos(\phi+\tfrac{\pi}{2})\), so the factor \(i\) carries the 90° phase shift of the \(y\)-part. B and D are linear 45° light.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.5" data-tol="0.01">
+      <p>With \(|S_x;+\rangle = \tfrac{1}{\sqrt2}(|S_z;+\rangle+|S_z;-\rangle)\) and \(|S_y;+\rangle = \tfrac{1}{\sqrt2}(|S_z;+\rangle+i|S_z;-\rangle)\), compute \(|\langle S_x;+|S_y;+\rangle|^2\).</p>
+      <div class="why"><p>\(\langle S_x;+|S_y;+\rangle = \tfrac12(1\cdot 1 + 1\cdot i) = \tfrac12(1+i)\), and \(|1+i|^2/4 = 2/4 = 0.5\): exactly the 50/50 split required.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>The slide writes \(|S_x;-\rangle = -\tfrac{1}{\sqrt2}|S_z;+\rangle + \tfrac{1}{\sqrt2}|S_z;-\rangle\); many books write \(\tfrac{1}{\sqrt2}|S_z;+\rangle - \tfrac{1}{\sqrt2}|S_z;-\rangle\). Which is true?</p>
+      <ol>
+        <li>Only one can be right, since they predict different SG results.</li>
+        <li>They differ by an overall factor \(-1\) (a global phase), so they describe the same physical state.</li>
+        <li>The textbook version is not normalised.</li>
+        <li>The slide version is not orthogonal to \(|S_x;+\rangle\).</li>
+      </ol>
+      <div class="why"><p>Multiplying a ket by \(-1\) changes no probability \(|\langle\cdot|\cdot\rangle|^2\). Both are normalised and both are orthogonal to \(|S_x;+\rangle\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.211" data-tol="0.005">
+      <p>Lamp light (unpolarised) passes four filters at 0°, 30°, 60° and 90°. What fraction of the lamp's intensity comes out at the end? (Decimal, 3 digits.)</p>
+      <div class="why"><p>The first filter keeps \(\tfrac12\). Each of the next three steps is 30°, keeping \(\cos^2 30^\circ = \tfrac34\). Total: \(\tfrac12\cdot(\tfrac34)^3 = \tfrac{27}{128}\approx 0.211\). Try it in the filter lab with the "x-light, 30°/60°/90°" preset (that preset starts from \(x\)-light, so it shows 0.422 = 2 × 0.211).</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>Linearly polarised light: \(\vec E = E_0\hat x\cos(kz-\omega t)\) or \(E_0\hat y\cos(kz-\omega t)\). A polariser passes only the field part along its axis; crossed polarisers pass nothing.</li>
+    <li>Malus's law: \(I_{\text{out}} = I_{\text{in}}\cos^2\theta\); unpolarised light loses half. \(x\to x'\,(45^\circ)\to y\) passes \(\tfrac14\), although \(x\to y\) passes 0: selection destroys previous polarisation information.</li>
+    <li>Dictionary: \(S_z\pm\leftrightarrow x, y\) polarisation; \(S_x\pm\leftrightarrow x', y'\) (45°, 135°); \(S_y\pm\leftrightarrow\) circular polarisation. Filter angle \(\theta\) ↔ spin angle \(2\theta\).</li>
+    <li>From \(\hat x' = (\hat x+\hat y)/\sqrt2\), \(\hat y' = (-\hat x+\hat y)/\sqrt2\): the conjecture \(|S_x;\pm\rangle = \tfrac{1}{\sqrt2}(\pm|S_z;+\rangle + |S_z;-\rangle)\) (standard form \(\tfrac{1}{\sqrt2}(|S_z;+\rangle\pm|S_z;-\rangle)\), same up to a global phase).</li>
+    <li>No real vector splits 50/50 in both SG\(\hat z\) and SG\(\hat x\). Circular light \(\operatorname{Re}[E_0\tfrac{1}{\sqrt2}e^{i(kz-\omega t)}(\hat x+i\hat y)]\) suggests \(|S_y;\pm\rangle = \tfrac{1}{\sqrt2}|S_z;+\rangle \pm \tfrac{i}{\sqrt2}|S_z;-\rangle\).</li>
+    <li>So quantum states live in a <strong>complex</strong> vector space \(\mathcal H\), 2-dimensional for spin ½.</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

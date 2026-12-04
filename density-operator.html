@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mixed states and the density operator · Quantum Wiki</title>
+<meta name="description" content="Why one ket cannot describe a beam of randomly oriented spins, and how the density operator ρ handles pure and mixed ensembles: ensemble averages, the properties of ρ, purity and the Bloch ball.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/density-operator.js"></script>
+<style>
+  .do-ball { width: 100%; height: 300px; display: block; touch-action: pan-y; cursor: grab; }
+  .do-line { width: 100%; height: 70px; display: block; }
+  .do-comp { border: 1px solid var(--line); background: var(--paper); border-radius: 9px; padding: 8px 10px; margin: 0 0 10px; }
+  .do-comp-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; font-weight: 700; }
+  .do-comp-head select { flex: 1; min-width: 0; font-size: 14px; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  .do-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; }
+  .do-mat { overflow-x: auto; padding: 4px 0; min-height: 56px; }
+  .do-mat .katex { font-size: 0.95em; }
+  .do-mat .katex-display { margin: 0.4em 0; }
+  #do-mx-pre button, #do-ck-pre button { flex: 1 1 auto; white-space: nowrap; }
+  .do-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 13px; font-weight: 700; background: var(--accent-bg); color: var(--accent); }
+  .do-badge.mixed { background: var(--soft); color: var(--accent2); border: 1px solid var(--accent2); }
+  .do-badge.bad { background: var(--soft); color: var(--bad); border: 1px solid var(--bad); }
+  .do-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .do-two > div { background: var(--paper); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; min-width: 0; }
+  .do-two h4 { margin: 0 0 4px; font-size: 14px; color: var(--accent); }
+  .do-chal { list-style: none; padding: 0; margin: 8px 0 0; font-size: 14px; }
+  .do-chal li { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; border-top: 1px solid var(--line); }
+  .do-chal li b { flex: none; width: 20px; text-align: center; }
+  .do-chal li.done b { color: var(--good); }
+  .do-check-row { display: flex; gap: 8px; align-items: center; font-size: 14px; margin: 8px 0; }
+  @media (max-width: 520px) { .do-two { grid-template-columns: 1fr; } }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="density-operator"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part III · Chapter 3.3</div>
+<h1>Mixed states and the density operator</h1>
+<p class="lead">So far every particle in a beam was described by the same ket. A beam straight out of a hot oven is not like that: its spins point every which way. This page builds the tool that describes such beams, the <a href="glossary.html#density-matrix">density operator</a> \(\rho\), and shows how to compute averages, which rules every \(\rho\) obeys, and how one number, the purity, tells pure from mixed.</p>
+<div class="meta"><span>Level: beginner → intermediate</span><span>About 40 minutes</span><span>5 interactive widgets</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Theory of Angular Momentum 2</em> (slides 16–18) and <em>Theory of Angular Momentum 3</em> (Sakurai, <em>Modern Quantum Mechanics</em>, §3.4). The Bloch-ball section is a preview of the start of <em>Theory of Angular Momentum 4</em>.</p>
+
+<!-- ============ 1. Why one ket is not enough ============ -->
+<section>
+  <h2 id="big-idea">Why one ket is not enough</h2>
+  <p>Everything in this course so far quietly assumed one thing: we have many copies of a system, all prepared in the same way. More exactly, <em>every</em> member of the collection (the <a href="glossary.html#ensemble">ensemble</a>) is described by the <em>same</em> ket \(|\psi\rangle\).</p>
+  <p>A beam that has passed a Stern–Gerlach filter is like that. In the picture below, the magnet SG\(\hat z\) splits the beam and the lower part is blocked. Every atom that gets through has its spin pointing up along \(z\): all of them are in \(|{\uparrow_z}\rangle\).</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 620 200" role="img" aria-label="An oven sends a beam into a Stern–Gerlach magnet along z. The upper beam, spin up, passes; the lower beam, spin down, is blocked.">
+      <rect x="10" y="70" width="90" height="60" rx="8" class="stroke fill-soft" stroke-width="1.6"/>
+      <text x="55" y="105" text-anchor="middle">Oven</text>
+      <line x1="100" y1="100" x2="230" y2="100" class="accent" stroke-width="3"/>
+      <text x="165" y="86" text-anchor="middle" class="muted">|ψ⟩ ?</text>
+      <rect x="230" y="60" width="110" height="80" rx="8" class="stroke fill-bg" stroke-width="1.6"/>
+      <text x="285" y="105" text-anchor="middle">SG ẑ</text>
+      <path d="M340 92 L470 45 L600 45" class="accent" stroke-width="3"/>
+      <text x="540" y="34" text-anchor="middle">|↑z⟩  (Sz+ comp.)</text>
+      <path d="M340 108 L450 150" class="accent2" stroke-width="3"/>
+      <rect x="450" y="135" width="16" height="40" class="fill-accent2" opacity="0.8"/>
+      <text x="540" y="160" text-anchor="middle" class="muted">|↓z⟩  blocked</text>
+    </svg>
+    <figcaption>The atoms coming out of the oven have random spins. After the filter, every atom that passes is in \(|{\uparrow_z}\rangle\). Which ket describes the beam <em>before</em> the magnet?</figcaption>
+  </figure>
+  <p>The silver atoms coming straight out of the hot oven are different. They have not been through any filter, and their spins point in <em>random</em> directions. Can a single ket describe them?</p>
+
+  <h3>Every ket points somewhere</h3>
+  <p>The most general spin-½ ket we know is</p>
+  <div class="eq">\[ |\psi\rangle = c_0|0\rangle + c_1|1\rangle, \qquad |c_0|^2 + |c_1|^2 = 1, \]</div>
+  <p>with \(|0\rangle = |{\uparrow_z}\rangle\) and \(|1\rangle = |{\downarrow_z}\rangle\). On the <a href="spin-rotations.html">previous page</a> we found the ket for "spin up along the direction \(\hat n\)" with polar angle \(\theta\) and azimuth \(\phi\):</p>
+  <div class="eq">\[ |{\uparrow_{\hat n}}\rangle = \cos\tfrac{\theta}{2}\,e^{-i\phi/2}\,|0\rangle + \sin\tfrac{\theta}{2}\,e^{i\phi/2}\,|1\rangle . \]</div>
+  <p>Now divide the two coefficients:</p>
+  <div class="eq">\[ \frac{c_0}{c_1} = \frac{\cos\frac{\theta}{2}}{\sin\frac{\theta}{2}\,e^{i\phi}} = \cot\frac{\theta}{2}\,e^{-i\phi}. \]</div>
+  <p>Any complex number can be written as \(\cot\frac{\theta}{2}\,e^{-i\phi}\) for some \(\theta\in[0,\pi]\) and \(\phi\in[0,2\pi)\). So <strong>every</strong> ket \(c_0|0\rangle + c_1|1\rangle\) is "spin up along some definite direction \(\hat n\)". A ket always has a preferred direction. A beam of randomly pointing spins has none. So no single ket can describe the oven beam.</p>
+  <details class="more"><summary>Worked example: which way does \(\tfrac{1}{\sqrt2}(|0\rangle + i|1\rangle)\) point?</summary><div>
+    <p>Here \(c_0/c_1 = 1/i = -i\). We need \(\cot\frac{\theta}{2}e^{-i\phi} = -i = e^{-i\pi/2}\). So \(\cot\frac{\theta}{2} = 1\), giving \(\theta = \pi/2\), and \(\phi = \pi/2\). The direction \((\sin\theta\cos\phi, \sin\theta\sin\phi, \cos\theta) = (0,1,0)\): this ket is spin up along \(+y\).</p>
+  </div></details>
+
+  <h3>The new ingredient: probability weights</h3>
+  <p>To describe the oven beam we need something new: a <strong>fractional population</strong>, also called a <strong>probability weight</strong> \(w\). It says what fraction of the atoms is in which state. A completely random beam can be described as half the atoms spin-up and half spin-down along any axis \(\hat n\):</p>
+  <div class="eq">\[ w_{\hat n} = 50\% = w_{-\hat n}. \]</div>
+  <div class="plain"><p><strong>In short.</strong> A ket describes a beam in which every atom is in the same state. To describe a beam in which different atoms are in different states, we must say <em>which</em> states appear and <em>how often</em>. That "how often" is the weight \(w\).</p></div>
+</section>
+
+<!-- ============ 2. Pure vs mixed ============ -->
+<section class="section">
+  <h2 id="pure-vs-mixed">Polarised and unpolarised beams</h2>
+  <p>Saying "50% up, 50% down" tells us nothing about any <a href="glossary.html#phase">relative phase</a> between up and down. In this description there is no phase to give: each atom is counted as either up or down, and the two groups do not interfere. Such a beam is called an <a href="glossary.html#incoherent-mixture">incoherent mixture</a> of spin-up and spin-down.</p>
+  <dl class="definition-list">
+    <dt>Completely random ensemble (unpolarised beam)</dt>
+    <dd>No preferred direction at all; every Stern–Gerlach measurement, along any axis, gives 50/50. The oven beam is the standard example.</dd>
+    <dt>Pure ensemble (polarised beam)</dt>
+    <dd>Every member is described by the same ket. The beam after a selective SG filter is an example: one ket, \(|{\uparrow_z}\rangle\), describes all of it.</dd>
+  </dl>
+
+  <h3>Mixture is not superposition</h3>
+  <p>This is the most important point of the whole page, so let us be careful. Compare two beams:</p>
+  <div class="compare">
+    <div><h4>Superposition (pure)</h4><p>Every atom is in \(\tfrac{1}{\sqrt2}\big(|{\uparrow_{\hat n}}\rangle + |{\downarrow_{\hat n}}\rangle\big)\). This is one ket with a fixed relative phase, and it equals \(|{\uparrow_{\hat m}}\rangle\) for some other axis \(\hat m\).</p></div>
+    <div><h4>50/50 mixture</h4><p>Half the atoms are in \(|{\uparrow_{\hat n}}\rangle\), the other half in \(|{\downarrow_{\hat n}}\rangle\). No phase between them.</p></div>
+  </div>
+  <p>Measured along \(\hat n\), both beams give 50% up and 50% down. They look the same. But measured along \(\hat m\), the superposition gives "up" <em>every</em> time, while the mixture still gives 50/50.</p>
+  <p>With numbers: take \(\hat n = \hat z\) and \(\hat m = \hat x\). The superposition is \(|+\rangle = |{\uparrow_x}\rangle\).</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Beam</th><th>\(P(S_z = \pm\tfrac{\hbar}{2})\)</th><th>\(P(S_x = \pm\tfrac{\hbar}{2})\)</th><th>Average spin</th></tr></thead>
+    <tbody>
+      <tr><td>Pure \(|{\uparrow_x}\rangle\)</td><td>\(\tfrac12,\ \tfrac12\)</td><td>\(1,\ 0\)</td><td>\(\tfrac{\hbar}{2}\hat x\), length \(\tfrac{\hbar}{2}\)</td></tr>
+      <tr><td>50% \(|{\uparrow_z}\rangle\) + 50% \(|{\downarrow_z}\rangle\)</td><td>\(\tfrac12,\ \tfrac12\)</td><td>\(\tfrac12\cdot\tfrac12 + \tfrac12\cdot\tfrac12 = \tfrac12\) each</td><td>\(0\)</td></tr>
+    </tbody>
+  </table></div>
+  <p>The mixture gives 50/50 along <em>every</em> axis. That is exactly "unpolarised".</p>
+
+  <div class="widget" id="do-sm">
+    <div class="widget-head"><h3>Superposition or mixture?</h3><span>Interactive · Stern–Gerlach analyser</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Superposition \(\tfrac{1}{\sqrt2}\big(|{\uparrow_z}\rangle + e^{i\varphi}|{\downarrow_z}\rangle\big)\): relative phase</p>
+        <div class="slider-row"><label for="do-sm-ph">\(\varphi\)</label><input type="range" id="do-sm-ph" min="0" max="360" step="1" value="0"><output id="do-sm-ph-o">0°</output></div>
+        <p class="control-label">Analyser direction</p>
+        <div class="seg" id="do-sm-axis" role="group" aria-label="Analyser direction presets">
+          <button type="button" data-t="0" data-p="0" aria-pressed="true">z</button><button type="button" data-t="90" data-p="0" aria-pressed="false">x</button><button type="button" data-t="90" data-p="90" aria-pressed="false">y</button>
+        </div>
+        <div class="slider-row"><label for="do-sm-t">\(\theta_a\)</label><input type="range" id="do-sm-t" min="0" max="180" step="1" value="0"><output id="do-sm-t-o">0°</output></div>
+        <div class="slider-row"><label for="do-sm-p">\(\phi_a\)</label><input type="range" id="do-sm-p" min="0" max="360" step="1" value="0"><output id="do-sm-p-o">0°</output></div>
+        <div class="btn-row"><button type="button" class="btn primary" id="do-sm-fire">Send 200 atoms of each</button><button type="button" class="btn" id="do-sm-clear">Clear counts</button></div>
+        <p class="widget-note">Rule used: \(P(\text{up along } \hat a) = \tfrac12(1 + \mathbf r\cdot\hat a)\), where \(\mathbf r\) is the beam's average spin direction (see the <a href="#bloch-ball">Bloch ball</a> below).</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="do-two">
+          <div><h4>Superposition</h4><div id="do-sm-sup"></div></div>
+          <div><h4>50/50 mixture</h4><div id="do-sm-mix"></div></div>
+        </div>
+        <p class="widget-note" id="do-sm-note"></p>
+      </div>
+    </div>
+  </div>
+  <h3>Things to try</h3>
+  <ul>
+    <li>With the analyser along <strong>z</strong>, both beams give 50/50, whatever the phase. An \(S_z\) measurement cannot tell them apart.</li>
+    <li>Press <strong>x</strong>. With \(\varphi = 0\) the superposition always gives up, the mixture still 50/50.</li>
+    <li>Move \(\varphi\) to 90°: now the superposition is \(|{\uparrow_y}\rangle\), and the <strong>y</strong> analyser gives up every time. The mixture never changes.</li>
+  </ul>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="C">
+      <p>Which statement about the beam of silver atoms coming straight out of the oven is correct?</p>
+      <ol>
+        <li>It is a pure ensemble described by \(\tfrac{1}{\sqrt2}(|0\rangle + |1\rangle)\).</li>
+        <li>It is polarised along \(z\).</li>
+        <li>It is an unpolarised, completely random ensemble, and no single ket describes it.</li>
+        <li>It is described by \(|0\rangle\) with probability 1.</li>
+      </ol>
+      <div class="why"><p>Every ket is spin up along some definite direction, so no ket can describe randomly oriented spins. Option A is a ket too: it is \(|{\uparrow_x}\rangle\), a beam polarised along \(x\). We need weights, for example \(w_{\hat n} = 50\% = w_{-\hat n}\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. Mixed ensembles ============ -->
+<section class="section">
+  <h2 id="mixed">Mixed ensembles</h2>
+  <p>A pure ensemble and a completely random ensemble are the two <em>extremes</em>. Most real beams sit in between: some fraction of the atoms is in one ket \(|\psi\rangle\), another fraction in another ket \(|\varphi\rangle\), and so on. Such a beam is called <strong>partially polarised</strong>, and the general case is called a <a href="glossary.html#mixed-state">mixed ensemble</a>.</p>
+  <p>Picture several pure sub-beams poured together into one. Sub-beam \(i\) contains only atoms in the ket \(|\psi_i\rangle\), and it makes up the fraction \(w_i\) of the whole beam.</p>
+  <div class="result"><span class="eq-label">Definition · mixed ensemble</span>
+    \[ \big\{(|\psi_i\rangle,\ w_i)\big\}_i \quad\text{with}\quad 0 \le w_i \le 1, \]
+    \[ \sum_i w_i = 1 . \]
+  </div>
+  <p>Each \(w_i\) is the <strong>relative population</strong>: the probability that an atom picked at random belongs to sub-beam \(i\). A <strong>pure ensemble</strong> is the special case in which one weight is 1 and all the others are 0.</p>
+
+  <h3>Three features to remember</h3>
+  <ol class="steps">
+    <li><p><strong>Weights are probabilities, not amplitudes.</strong> A weight \(w_i\) is an ordinary, "I don't know which" probability. It never multiplies a ket inside a sum like \(c_0|0\rangle + c_1|1\rangle\). There is no phase attached to it, and different sub-beams do not interfere.</p></li>
+    <li><p><strong>The kets need not be orthogonal.</strong> The sub-beams can overlap: for example \(|{\uparrow_z}\rangle\) and \(|{\downarrow_x}\rangle\) have \(|\langle{\uparrow_z}|{\downarrow_x}\rangle|^2 = \tfrac12\).</p></li>
+    <li><p><strong>The number of kets need not equal the dimension \(d\).</strong> A spin ½ lives in a 2-dimensional space, but you can mix 3, 5 or 100 different kets.</p></li>
+  </ol>
+  <h3>The lecture's example</h3>
+  <p>A mixed ensemble with</p>
+  <div class="eq">\[ 30\%\ |{\downarrow_x}\rangle, \qquad 50\%\ |{\uparrow_z}\rangle, \qquad 20\%\ |{\uparrow_y}\rangle . \]</div>
+  <p>It shows both features at once: there are 3 kets while \(d = 2\), and no two of them are orthogonal. In the \(S_z\) basis the kets are</p>
+  <div class="eq">\[ |{\uparrow_z}\rangle \doteq \begin{pmatrix}1\\0\end{pmatrix}, \qquad |{\downarrow_x}\rangle \doteq \tfrac{1}{\sqrt2}\begin{pmatrix}1\\-1\end{pmatrix}, \]
+  \[ |{\uparrow_y}\rangle \doteq \tfrac{1}{\sqrt2}\begin{pmatrix}1\\ i\end{pmatrix}. \]</div>
+  <p>We will use this example all the way through the page.</p>
+  <p>To handle pure and mixed ensembles with one piece of mathematics we use the <strong>density matrix formalism</strong> (密度矩陣), pioneered by John von Neumann in 1927.</p>
+
+  <div class="widget" id="do-pp">
+    <div class="widget-head"><h3>Partially polarised beam</h3><span>Interactive · \(\hbar = 1\) for the averages</span></div>
+    <div class="widget-grid">
+      <div>
+        <p>Mix a fraction \(P\) of atoms from a filtered beam (all \(|{\uparrow_z}\rangle\)) with a fraction \(1 - P\) of atoms straight from the oven.</p>
+        <div class="slider-row"><label for="do-pp-P">\(P\)</label><input type="range" id="do-pp-P" min="0" max="1" step="0.01" value="0.6"><output id="do-pp-P-o">0.60</output></div>
+        <p class="widget-note">\(P = 1\): fully polarised (pure). \(P = 0\): unpolarised (completely random). In between: partially polarised.</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Density matrix (defined in the next sections)</div>
+        <div class="do-mat" id="do-pp-rho"></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">\(P(S_z = +\tfrac{\hbar}{2})\)</span><b id="do-pp-up">0.80</b></div>
+          <div class="stat"><span class="out-label">\([S_z]\) in units of \(\hbar\)</span><b id="do-pp-sz">0.30</b></div>
+          <div class="stat"><span class="out-label">Purity</span><b id="do-pp-pur">0.68</b></div>
+        </div>
+        <p><span class="do-badge" id="do-pp-badge">partially polarised</span></p>
+        <p class="widget-note" id="do-pp-note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. Ensemble average ============ -->
+<section class="section">
+  <h2 id="ensemble-average">The ensemble average</h2>
+  <p>Suppose we measure an observable \(A\) on every atom of a mixed ensemble and average the results. What do we get? Write \(A\) through its eigenkets \(|j\rangle\) and eigenvalues \(\lambda_j\) (its spectral decomposition, see <a href="measurement.html">Measurement</a>):</p>
+  <div class="eq">\[ A = \sum_j \lambda_j\, |j\rangle\langle j| . \]</div>
+  <p>Two layers of chance are at work:</p>
+  <ol>
+    <li>A randomly picked atom is in \(|\psi_i\rangle\) with probability \(w_i\). This is a classical "we don't know" probability.</li>
+    <li>Given that it is in \(|\psi_i\rangle\), quantum mechanics gives the outcome \(\lambda_j\) with probability \(|\langle\psi_i|j\rangle|^2\) (the <a href="glossary.html#born-rule">Born rule</a>).</li>
+  </ol>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 620 270" role="img" aria-label="Probability tree: the ensemble splits into three sub-beams with weights 0.3, 0.5 and 0.2; each splits into spin up and spin down outcomes.">
+      <circle cx="40" cy="135" r="8" class="fill-accent"/>
+      <text x="40" y="165" text-anchor="middle" class="muted">atom</text>
+      <line x1="48" y1="135" x2="220" y2="50" class="accent" stroke-width="2"/>
+      <line x1="48" y1="135" x2="220" y2="135" class="accent" stroke-width="2"/>
+      <line x1="48" y1="135" x2="220" y2="220" class="accent" stroke-width="2"/>
+      <text x="120" y="78" text-anchor="middle">w = 0.3</text>
+      <text x="135" y="128" text-anchor="middle">w = 0.5</text>
+      <text x="120" y="200" text-anchor="middle">w = 0.2</text>
+      <rect x="220" y="35" width="70" height="30" rx="6" class="stroke fill-bg"/><text x="255" y="55" text-anchor="middle">|↓x⟩</text>
+      <rect x="220" y="120" width="70" height="30" rx="6" class="stroke fill-bg"/><text x="255" y="140" text-anchor="middle">|↑z⟩</text>
+      <rect x="220" y="205" width="70" height="30" rx="6" class="stroke fill-bg"/><text x="255" y="225" text-anchor="middle">|↑y⟩</text>
+      <g class="accent2" stroke-width="1.6">
+        <line x1="290" y1="50" x2="400" y2="25"/><line x1="290" y1="50" x2="400" y2="75"/>
+        <line x1="290" y1="135" x2="400" y2="110"/><line x1="290" y1="135" x2="400" y2="160"/>
+        <line x1="290" y1="220" x2="400" y2="195"/><line x1="290" y1="220" x2="400" y2="245"/>
+      </g>
+      <text x="345" y="30" text-anchor="middle" class="muted">½</text><text x="345" y="76" text-anchor="middle" class="muted">½</text>
+      <text x="345" y="115" text-anchor="middle" class="muted">1</text><text x="345" y="161" text-anchor="middle" class="muted">0</text>
+      <text x="345" y="200" text-anchor="middle" class="muted">½</text><text x="345" y="246" text-anchor="middle" class="muted">½</text>
+      <text x="408" y="29">+ħ/2 : 0.15</text><text x="408" y="79">−ħ/2 : 0.15</text>
+      <text x="408" y="114">+ħ/2 : 0.50</text><text x="408" y="164">−ħ/2 : 0</text>
+      <text x="408" y="199">+ħ/2 : 0.10</text><text x="408" y="249">−ħ/2 : 0.10</text>
+      <text x="130" y="262" text-anchor="middle" class="muted">layer 1: wᵢ</text>
+      <text x="345" y="262" text-anchor="middle" class="muted">layer 2: |⟨ψᵢ|j⟩|²</text>
+    </svg>
+    <figcaption>Measuring \(S_z\) on the 30/50/20 ensemble. First branch: which sub-beam (probability \(w_i\)). Second branch: which outcome, given the sub-beam (probability \(|\langle\psi_i|j\rangle|^2\)). Each leaf is the product of the two.</figcaption>
+  </figure>
+  <p>The <a href="glossary.html#ensemble-average">ensemble average</a>, written \([A]\), combines both layers: the usual expectation value in each sub-beam, weighted by the size of that sub-beam.</p>
+  <div class="result"><span class="eq-label">Definition · ensemble average</span>
+    \[ \begin{aligned} [A] &amp;\equiv \sum_i w_i\,\langle\psi_i|A|\psi_i\rangle \\ &amp;= \sum_{i,j} \underbrace{w_i}_{\text{layer 1}}\ \underbrace{|\langle\psi_i|j\rangle|^2}_{\text{layer 2}}\ \lambda_j \end{aligned} \]
+  </div>
+  <p>Layer 1, \(w_i\), is the probability that an atom belongs to sub-beam \(i\). Layer 2, \(|\langle\psi_i|j\rangle|^2\), is the probability of the outcome \(\lambda_j\) <em>given</em> that the atom is in \(|\psi_i\rangle\).</p>
+  <p>The second form comes from putting the spectral decomposition into each expectation value: \(\langle\psi_i|A|\psi_i\rangle = \sum_j \lambda_j\langle\psi_i|j\rangle\langle j|\psi_i\rangle = \sum_j\lambda_j|\langle\psi_i|j\rangle|^2\). So \([A]\) is simply "outcome × total probability of that outcome", summed.</p>
+
+  <h3>Example: \([S_z]\) for the 30/50/20 ensemble</h3>
+  <p>The three expectation values are \(\langle{\downarrow_x}|S_z|{\downarrow_x}\rangle = 0\), \(\langle{\uparrow_z}|S_z|{\uparrow_z}\rangle = \tfrac{\hbar}{2}\), \(\langle{\uparrow_y}|S_z|{\uparrow_y}\rangle = 0\). So</p>
+  <div class="eq">\[ [S_z] = 0.3\cdot 0 + 0.5\cdot\tfrac{\hbar}{2} + 0.2\cdot 0 = 0.25\,\hbar . \]</div>
+  <p>Check with the tree: \(P(+\tfrac{\hbar}{2}) = 0.3\cdot\tfrac12 + 0.5\cdot 1 + 0.2\cdot\tfrac12 = 0.75\) and \(P(-\tfrac{\hbar}{2}) = 0.25\), so \([S_z] = 0.75\cdot\tfrac{\hbar}{2} - 0.25\cdot\tfrac{\hbar}{2} = 0.25\,\hbar\). ✓</p>
+  <div class="plain warn"><p><strong>Careful.</strong> The weights \(w_i\) multiply <em>expectation values</em> (or probabilities), never amplitudes. Nothing like \(\sqrt{w_1}|\psi_1\rangle + \sqrt{w_2}|\psi_2\rangle\) appears. There is no interference between different sub-beams: that is what "incoherent" means.</p></div>
+
+  <h3>Pulling the ensemble apart from the observable</h3>
+  <p>Now a small trick that leads straight to the density operator. Take any orthonormal bases \(\{|b\rangle\}\) and \(\{|b'\rangle\}\).</p>
+  <ol class="steps">
+    <li><p>Insert the identity \(\mathbb I = \sum_b |b\rangle\langle b|\) on the left of \(A\) and \(\mathbb I = \sum_{b'}|b'\rangle\langle b'|\) on its right:</p>
+      <div class="eq">\[ [A] = \sum_i w_i \sum_{b,b'} \langle\psi_i|b\rangle\,\langle b|A|b'\rangle\,\langle b'|\psi_i\rangle . \]</div></li>
+    <li><p>The three factors are just complex numbers, so we may reorder them and move the sum over \(i\) inside:</p>
+      <div class="eq">\[ [A] = \sum_{b,b'} \Big(\sum_i w_i\,\langle b'|\psi_i\rangle\langle\psi_i|b\rangle\Big)\,\langle b|A|b'\rangle . \]</div></li>
+    <li><p>The bracket is a matrix element of one operator:</p>
+      <div class="eq">\[ \begin{aligned} &amp;\sum_i w_i\,\langle b'|\psi_i\rangle\langle\psi_i|b\rangle \\ &amp;\quad = \langle b'|\Big(\sum_i w_i\,|\psi_i\rangle\langle\psi_i|\Big)|b\rangle . \end{aligned} \]</div></li>
+    <li><p>Use completeness \(\sum_b |b\rangle\langle b| = \mathbb I\) once more to remove the sum over \(b\):</p>
+      <div class="eq">\[ [A] = \sum_{b'} \langle b'|\Big(\sum_i w_i\,|\psi_i\rangle\langle\psi_i|\Big)\,A\,|b'\rangle . \]</div></li>
+  </ol>
+  <p>Look at the bracket: \(\sum_i w_i|\psi_i\rangle\langle\psi_i|\) contains <em>everything about the ensemble</em> and <em>nothing about \(A\)</em>. Note that we never needed the \(|\psi_i\rangle\) to be orthogonal.</p>
+</section>
+
+<!-- ============ 5. Density operator ============ -->
+<section class="section">
+  <h2 id="density-operator">The density operator</h2>
+  <p>The operator that appeared in the last step gets a name.</p>
+  <div class="result"><span class="eq-label">Key result · density operator</span>
+    \[ \boxed{\ \rho \equiv \sum_i w_i\,|\psi_i\rangle\langle\psi_i|\ } \]
+    \[ 0\le w_i \le 1, \qquad \sum_i w_i = 1 . \]
+  </div>
+  <p>It is a weighted sum of <a href="projectors.html">projectors</a>, one for each sub-beam. Its matrix in an orthonormal basis \(\{|j\rangle\}\) is the <a href="glossary.html#density-matrix">density matrix</a>:</p>
+  <div class="eq">\[ \rho_{jk} \equiv \langle j|\rho|k\rangle = \sum_i w_i\,\langle j|\psi_i\rangle\langle\psi_i|k\rangle . \]</div>
+  <p>(Here \(i\) labels the sub-beams and \(j,k\) label the basis kets; do not mix them up.) The last line of the derivation above is now a <a href="glossary.html#trace">trace</a>:</p>
+  <div class="result"><span class="eq-label">Key result · averages from ρ</span>
+    \[ [A] = \sum_{b'}\langle b'|\rho\,A|b'\rangle = \operatorname{tr}(\rho A) . \]
+  </div>
+  <p>The trace is the same in every orthonormal basis (\(\operatorname{tr}(U^\dagger X U) = \operatorname{tr}X\)), so you may compute \(\operatorname{tr}(\rho A)\) in whatever basis is easiest.</p>
+  <p>A useful special case: take \(A\)'s own projector \(|j\rangle\langle j|\). The probability of the outcome \(\lambda_j\) is</p>
+  <div class="eq">\[ \begin{aligned} \Pr(\lambda_j) &amp;= \sum_i w_i\,|\langle\psi_i|j\rangle|^2 \\ &amp;= \langle j|\rho|j\rangle = \operatorname{tr}\big(\rho\,|j\rangle\langle j|\big), \end{aligned} \]</div>
+  <p>a diagonal element of the density matrix in the eigenbasis of \(A\).</p>
+  <div class="plain"><p><strong>In short.</strong> \(\rho\) holds <em>all</em> the physically relevant information about the ensemble. Once you know \(\rho\), every average and every probability follows. Two ensembles with the same \(\rho\) give the same statistics for every possible measurement, even if they were prepared differently.</p></div>
+
+  <h3>Three worked examples (spin ½, \(S_z\) basis, \(S_k = \tfrac{\hbar}{2}\sigma_k\))</h3>
+  <p><strong>Example 1: the 30/50/20 mixture.</strong> The three projectors are</p>
+  <div class="eq">\[ |{\uparrow_z}\rangle\langle{\uparrow_z}| = \begin{pmatrix}1&amp;0\\0&amp;0\end{pmatrix}, \]
+  \[ |{\downarrow_x}\rangle\langle{\downarrow_x}| = \tfrac12\begin{pmatrix}1&amp;-1\\-1&amp;1\end{pmatrix}, \]
+  \[ |{\uparrow_y}\rangle\langle{\uparrow_y}| = \tfrac12\begin{pmatrix}1&amp;-i\\ i&amp;1\end{pmatrix}. \]</div>
+  <div class="eq">\[ \begin{aligned} \rho &amp;= 0.3\cdot\tfrac12\begin{pmatrix}1&amp;-1\\-1&amp;1\end{pmatrix} + 0.5\begin{pmatrix}1&amp;0\\0&amp;0\end{pmatrix} \\[2pt] &amp;\quad + 0.2\cdot\tfrac12\begin{pmatrix}1&amp;-i\\ i&amp;1\end{pmatrix} \\[4pt] &amp;= \begin{pmatrix}0.75 &amp; -0.15-0.1i\\ -0.15+0.1i &amp; 0.25\end{pmatrix}. \end{aligned} \]</div>
+  <p>Checks: the off-diagonal entries are complex conjugates of each other, and the trace is \(0.75 + 0.25 = 1\). The averages:</p>
+  <div class="eq">\[ \begin{aligned} [S_z] &amp;= \operatorname{tr}(\rho S_z) = \tfrac{\hbar}{2}(0.75 - 0.25) = 0.25\,\hbar, \\ [S_x] &amp;= \hbar\,\operatorname{Re}\rho_{12} = -0.15\,\hbar, \\ [S_y] &amp;= -\hbar\,\operatorname{Im}\rho_{12} = 0.10\,\hbar . \end{aligned} \]</div>
+  <p>They agree with direct weighting: only \(|{\downarrow_x}\rangle\) has \(S_x\) on average, \([S_x] = 0.3\cdot(-\tfrac{\hbar}{2}) = -0.15\hbar\), and only \(|{\uparrow_y}\rangle\) has \(S_y\), \([S_y] = 0.2\cdot\tfrac{\hbar}{2} = 0.1\hbar\).</p>
+  <p><strong>Example 2: the completely random ensemble</strong>, 50% \(|{\uparrow_z}\rangle\) + 50% \(|{\downarrow_z}\rangle\):</p>
+  <div class="eq">\[ \rho = \tfrac12\begin{pmatrix}1&amp;0\\0&amp;0\end{pmatrix} + \tfrac12\begin{pmatrix}0&amp;0\\0&amp;1\end{pmatrix} = \tfrac12\,\mathbb I, \]
+  \[ [S_x] = [S_y] = [S_z] = 0 . \]</div>
+  <p><strong>Example 3: the pure ensemble</strong> \(|{\uparrow_x}\rangle = \tfrac{1}{\sqrt2}\big(|{\uparrow_z}\rangle + |{\downarrow_z}\rangle\big)\):</p>
+  <div class="eq">\[ \rho = |{\uparrow_x}\rangle\langle{\uparrow_x}| = \tfrac12\begin{pmatrix}1&amp;1\\1&amp;1\end{pmatrix}, \qquad [S_x] = \tfrac{\hbar}{2} . \]</div>
+  <h3>Superposition vs mixture, seen in \(\rho\)</h3>
+  <p>Examples 2 and 3 have the same diagonal, \(\tfrac12\) and \(\tfrac12\). That is why an \(S_z\) measurement cannot tell them apart. They differ only in the off-diagonal entries, often called <strong>coherences</strong>: \(\tfrac12\) for the superposition, \(0\) for the mixture. The coherences carry the relative-phase information, and an \(S_x\) measurement reads them out (\([S_x] = \hbar/2\) versus \(0\)).</p>
+  <details class="more"><summary>The trace really does not care about the basis</summary><div>
+    <p>For Example 2 and \(A = S_x\): in the \(S_z\) basis, \(\operatorname{tr}(\rho S_x) = \tfrac12\operatorname{tr}(S_x) = 0\). In the \(S_x\) basis, \(\rho\) is still \(\tfrac12\mathbb I\) (the identity looks the same in every basis) and \(S_x = \operatorname{diag}(\tfrac{\hbar}{2}, -\tfrac{\hbar}{2})\), so again \(\operatorname{tr}(\rho S_x) = \tfrac12(\tfrac{\hbar}{2} - \tfrac{\hbar}{2}) = 0\).</p>
+  </div></details>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>The formula \([A] = \operatorname{tr}(\rho A)\): which statement is true?</p>
+      <ol>
+        <li>It must be evaluated in the eigenbasis of \(A\).</li>
+        <li>It can be evaluated in any orthonormal basis.</li>
+        <li>It must be evaluated in the eigenbasis of \(\rho\).</li>
+        <li>It holds only for pure ensembles.</li>
+      </ol>
+      <div class="why"><p>The trace is basis independent, so any orthonormal basis gives the same number. The formula holds for pure and mixed ensembles alike: a pure ensemble is just the case of one weight equal to 1.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. Properties ============ -->
+<section class="section">
+  <h2 id="properties">Three properties every ρ has</h2>
+  <p>However the ensemble was made, its density operator \(\rho = \sum_i w_i|\psi_i\rangle\langle\psi_i|\) obeys three rules.</p>
+  <dl class="definition-list">
+    <dt>1. Self-adjoint: \(\rho^\dagger = \rho\)</dt>
+    <dd><a href="glossary.html#hermitian">Hermitian</a> (equal to its own conjugate transpose). Proof: \(\rho^\dagger = \sum_i w_i^*\,(|\psi_i\rangle\langle\psi_i|)^\dagger = \sum_i w_i|\psi_i\rangle\langle\psi_i| = \rho\), because each \(w_i\) is real and each projector is Hermitian.</dd>
+    <dt>2. Positive semidefinite: \(\rho \succeq 0\)</dt>
+    <dd><a href="glossary.html#positive-semidefinite">Positive semidefinite</a> means \(\langle\varphi|\rho|\varphi\rangle \ge 0\) for every ket \(|\varphi\rangle\); equivalently, all eigenvalues of \(\rho\) are \(\ge 0\).</dd>
+    <dt>3. Unit trace: \(\operatorname{tr}\rho = 1\)</dt>
+    <dd>Also called "normalised": the probabilities of all outcomes add up to 1.</dd>
+  </dl>
+  <ol class="steps">
+    <li><p><strong>Proof of positivity.</strong> Take any ket \(|\varphi\rangle\) and put in the definition of \(\rho\):</p>
+      <div class="eq">\[ \begin{aligned} \langle\varphi|\rho|\varphi\rangle &amp;= \sum_i w_i\,\langle\varphi|\psi_i\rangle\langle\psi_i|\varphi\rangle \\ &amp;= \sum_i \underbrace{w_i}_{\ge 0}\ \underbrace{|\langle\varphi|\psi_i\rangle|^2}_{\ge 0} \ \ge 0 . \end{aligned} \]</div>
+      <p>If \(|\varphi\rangle\) is an eigenket of \(\rho\) with eigenvalue \(p\), the left side is \(p\), so every eigenvalue is \(\ge 0\).</p></li>
+    <li><p><strong>Proof of unit trace.</strong> The trace is linear, and \(\operatorname{tr}(|\psi\rangle\langle\psi|) = \langle\psi|\psi\rangle\):</p>
+      <div class="eq">\[ \begin{aligned} \operatorname{tr}\rho &amp;= \sum_i w_i\,\operatorname{tr}\big(|\psi_i\rangle\langle\psi_i|\big) \\ &amp;= \sum_i w_i\,\underbrace{\langle\psi_i|\psi_i\rangle}_{1} = \sum_i w_i = 1 . \end{aligned} \]</div></li>
+  </ol>
+  <div class="plain warn"><p><strong>Careful.</strong> \(\rho \succeq 0\) is about the <em>eigenvalues</em>, not the entries. The off-diagonal entries can be negative or complex (Example 1 has \(-0.15 - 0.1i\)). And "Hermitian with trace 1" is not enough: \(\begin{pmatrix}0.5&amp;0.6\\0.6&amp;0.5\end{pmatrix}\) is both, but its eigenvalues are \(0.5 \pm 0.6\), i.e. \(1.1\) and \(-0.1\). It is not a density matrix.</p></div>
+
+  <h3>Only three numbers for a spin ½</h3>
+  <p>How many real numbers does it take to fix a spin-½ density matrix? Count them, as in the lecture:</p>
+  <div class="eq">\[ \begin{aligned} &amp;\begin{pmatrix} a &amp; b\\ c &amp; d\end{pmatrix} \ \xrightarrow{\ \text{Hermitian}\ }\ \begin{pmatrix} a &amp; b\\ b^* &amp; d\end{pmatrix} \\[4pt] &amp;\qquad \xrightarrow{\ \operatorname{tr}\rho = 1\ }\ \begin{pmatrix} a &amp; b\\ b^* &amp; 1-a\end{pmatrix} \end{aligned} \]</div>
+  <ul>
+    <li>A general complex \(2\times2\) matrix has 4 complex entries: <strong>8</strong> real numbers.</li>
+    <li>Hermitian forces \(c = b^*\) and \(a, d\) real: <strong>4</strong> left (\(a, d, \operatorname{Re}b, \operatorname{Im}b\)).</li>
+    <li>Unit trace forces \(d = 1 - a\): <strong>3</strong> left (\(a, \operatorname{Re}b, \operatorname{Im}b\)).</li>
+    <li>Positivity gives <em>inequalities</em>, not equations, so it does not lower the count.</li>
+  </ul>
+  <p>A natural choice for the three numbers is the three average spin components \([S_x], [S_y], [S_z]\).</p>
+  <details class="more"><summary>Show how \(\rho\) is built from \([S_x],[S_y],[S_z]\)</summary><div>
+    <p>With \(S_k = \tfrac{\hbar}{2}\sigma_k\) and \(\rho = \begin{pmatrix} a &amp; b\\ b^* &amp; 1-a\end{pmatrix}\):</p>
+    <div class="eq">\[ \begin{aligned} [S_z] &amp;= \tfrac{\hbar}{2}\big(a - (1-a)\big) = \tfrac{\hbar}{2}(2a - 1), \\ [S_x] &amp;= \tfrac{\hbar}{2}(b + b^*) = \hbar\,\operatorname{Re}b, \\ [S_y] &amp;= \tfrac{\hbar}{2}\,i\,(b - b^*) = -\hbar\,\operatorname{Im}b . \end{aligned} \]</div>
+    <p>Turn these around: \(a = \tfrac12 + [S_z]/\hbar\) and \(b = ([S_x] - i[S_y])/\hbar\). So</p>
+    <div class="eq">\[ \rho = \tfrac12\,\mathbb I + \tfrac{1}{\hbar}\big([S_x]\sigma_x + [S_y]\sigma_y + [S_z]\sigma_z\big), \]
+    \[ \rho = \begin{pmatrix} \tfrac12 + \tfrac{[S_z]}{\hbar} &amp; \tfrac{[S_x] - i[S_y]}{\hbar}\\[4pt] \tfrac{[S_x] + i[S_y]}{\hbar} &amp; \tfrac12 - \tfrac{[S_z]}{\hbar}\end{pmatrix}. \]</div>
+    <p>Measuring the three average spin components fixes \(\rho\) completely.</p>
+    <p><strong>Positivity in these variables.</strong> For a Hermitian \(2\times2\) matrix with trace 1, both eigenvalues are \(\ge 0\) exactly when \(\det\rho \ge 0\), i.e. \(a(1-a) \ge |b|^2\). In spin language this is</p>
+    <div class="eq">\[ [S_x]^2 + [S_y]^2 + [S_z]^2 \le \big(\tfrac{\hbar}{2}\big)^2 . \]</div>
+    <p>The average spin can never be longer than \(\hbar/2\).</p>
+  </div></details>
+
+  <div class="widget" id="do-ck">
+    <div class="widget-head"><h3>Is it a density matrix?</h3><span>Interactive · \(\rho = \begin{pmatrix}a &amp; b\\ c &amp; d\end{pmatrix}\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Presets</p>
+        <div class="seg" id="do-ck-pre" role="group" aria-label="Preset matrices">
+          <button type="button" data-k="ex1" aria-pressed="true">30/50/20</button><button type="button" data-k="neg" aria-pressed="false">0.5 / 0.6</button><button type="button" data-k="nh" aria-pressed="false">not Hermitian</button><button type="button" data-k="tr" aria-pressed="false">trace 1.2</button>
+        </div>
+        <div class="slider-row"><label for="do-ck-a">\(a\)</label><input type="range" id="do-ck-a" min="-0.3" max="1.3" step="0.01" value="0.75"><output id="do-ck-a-o"></output></div>
+        <div class="slider-row"><label for="do-ck-d">\(d\)</label><input type="range" id="do-ck-d" min="-0.3" max="1.3" step="0.01" value="0.25"><output id="do-ck-d-o"></output></div>
+        <div class="slider-row"><label for="do-ck-br">\(\operatorname{Re}b\)</label><input type="range" id="do-ck-br" min="-0.8" max="0.8" step="0.01" value="-0.15"><output id="do-ck-br-o"></output></div>
+        <div class="slider-row"><label for="do-ck-bi">\(\operatorname{Im}b\)</label><input type="range" id="do-ck-bi" min="-0.8" max="0.8" step="0.01" value="-0.1"><output id="do-ck-bi-o"></output></div>
+        <div class="slider-row"><label for="do-ck-cr">\(\operatorname{Re}c\)</label><input type="range" id="do-ck-cr" min="-0.8" max="0.8" step="0.01" value="-0.15"><output id="do-ck-cr-o"></output></div>
+        <div class="slider-row"><label for="do-ck-ci">\(\operatorname{Im}c\)</label><input type="range" id="do-ck-ci" min="-0.8" max="0.8" step="0.01" value="0.1"><output id="do-ck-ci-o"></output></div>
+        <div class="btn-row"><button type="button" class="btn" id="do-ck-herm">Make Hermitian (c = b*)</button><button type="button" class="btn" id="do-ck-norm">Fix trace (d = 1 − a)</button></div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="do-mat" id="do-ck-mat"></div>
+        <div class="checks">
+          <div class="check"><span>Hermitian \(\rho^\dagger = \rho\)</span><b id="do-ck-h"></b></div>
+          <div class="check"><span>Unit trace</span><b id="do-ck-t"></b></div>
+          <div class="check"><span>Eigenvalues \(\ge 0\)</span><b id="do-ck-p"></b></div>
+        </div>
+        <div class="out-label" style="margin-top:10px">Eigenvalues on a number line (the shaded part is forbidden)</div>
+        <canvas class="do-line" id="do-ck-line" aria-label="Number line with the eigenvalues of the matrix"></canvas>
+        <p><span class="do-badge" id="do-ck-badge"></span></p>
+        <p class="widget-note" id="do-ck-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <h3>One ρ, many recipes</h3>
+  <p>Here is a surprise. The way a mixed ensemble \(\{(|\psi_i\rangle, w_i)\}\) is put together can be quite involved, and <strong>the same \(\rho\) comes from many different recipes</strong>. This is called the non-unique decomposition of a mixed state into pure ones. For example, 50/50 of the \(z\) pair (first line) and 50/50 of the \(x\) pair \(|{\uparrow_x}\rangle, |{\downarrow_x}\rangle\) (second line) both give \(\rho = \tfrac12\mathbb I\):</p>
+  <div class="eq">\[ \begin{aligned} \tfrac12|{\uparrow_z}\rangle\langle{\uparrow_z}| + \tfrac12|{\downarrow_z}\rangle\langle{\downarrow_z}| &amp;= \tfrac12\mathbb I, \\ \tfrac14\begin{pmatrix}1&amp;1\\1&amp;1\end{pmatrix} + \tfrac14\begin{pmatrix}1&amp;-1\\-1&amp;1\end{pmatrix} &amp;= \tfrac12\mathbb I, \end{aligned} \]</div>
+  <p>and so do 50/50 of \(|{\uparrow_y}\rangle, |{\downarrow_y}\rangle\), or \(\tfrac13\) each of three spin states pointing 120° apart in a plane. Likewise, the 30/50/20 mixture has the same \(\rho\) as a mixture of just <em>two</em> orthogonal kets, the eigenkets of \(\rho\), with weights about 0.808 and 0.192 (see <a href="#purity">purity</a>).</p>
+  <div class="plain"><p><strong>Why this matters.</strong> Since \(\rho\) contains all measurable information, no experiment on the ensemble can reveal which recipe was used. The recipe is a story about how the beam was <em>made</em>, not a fact you can measure afterwards. You will try this in the <a href="#mixer">ensemble mixer</a>.</p></div>
+</section>
+
+<!-- ============ 7. Purity ============ -->
+<section class="section">
+  <h2 id="purity">Purity: pure or mixed?</h2>
+  <p>A pure ensemble puts all the weight on one ket: \(w_i = 1\) for one \(|\psi_i\rangle\) and \(w_j = 0\) for all \(j \ne i\). Then</p>
+  <div class="eq">\[ \rho = |\psi_i\rangle\langle\psi_i| , \qquad \rho^2 = |\psi_i\rangle\underbrace{\langle\psi_i|\psi_i\rangle}_{1}\langle\psi_i| = \rho . \]</div>
+  <p>So for a pure ensemble \(\rho\) is a <strong>rank-one projector</strong>:</p>
+  <div class="eq">\[ \rho^2 = \rho \iff \rho(\rho - \mathbb I) = \mathbf 0, \qquad \operatorname{tr}\rho = 1 . \]</div>
+  <details class="more"><summary>Why "rank one"? The trace does it</summary><div>
+    <p>If \(\rho^2 = \rho\), every eigenvalue \(p\) obeys \(p^2 = p\), so \(p\) is 0 or 1. The trace is the sum of the eigenvalues, so \(\operatorname{tr}\rho = 1\) means exactly one eigenvalue is 1 and all the others are 0. Then \(\rho = |\varphi_1\rangle\langle\varphi_1|\): a projector onto a single direction (its <a href="glossary.html#rank">rank</a> is 1), i.e. a pure state.</p>
+  </div></details>
+  <p>To test any \(\rho\), use one number.</p>
+  <div class="result"><span class="eq-label">Key result · purity</span>
+    \[ \operatorname{tr}(\rho^2) = 1 \iff \rho \text{ is pure (a pure state)}, \]
+    \[ \operatorname{tr}(\rho^2) &lt; 1 \iff \rho \text{ is mixed (a mixed state)}. \]
+  </div>
+  <p>This is where the names <a href="glossary.html#pure-state">pure state</a> and <a href="glossary.html#mixed-state">mixed state</a> come from. The number \(\operatorname{tr}(\rho^2)\) is called the <a href="glossary.html#purity">purity</a>.</p>
+  <h3>Proof, using the eigenkets of ρ</h3>
+  <ol class="steps">
+    <li><p>Because \(\rho\) is Hermitian, it can be diagonalised by orthonormal eigenkets \(\{|\varphi_i\rangle\}\). Positivity and unit trace give</p>
+      <div class="eq">\[ \rho = \sum_i p_i\,|\varphi_i\rangle\langle\varphi_i|, \]
+      \[ p_i \ge 0, \qquad \sum_i p_i = 1 . \]</div></li>
+    <li><p>Square it. Because \(\langle\varphi_i|\varphi_k\rangle = \delta_{ik}\), only the matching terms survive:</p>
+      <div class="eq">\[ \begin{aligned} \rho^2 &amp;= \sum_{i,k} p_i p_k\,|\varphi_i\rangle\langle\varphi_i|\varphi_k\rangle\langle\varphi_k| \\ &amp;= \sum_i p_i^2\,|\varphi_i\rangle\langle\varphi_i| . \end{aligned} \]</div></li>
+    <li><p>Take the trace. Since \(0 \le p_i \le 1\), each \(p_i^2 \le p_i\):</p>
+      <div class="eq">\[ \operatorname{tr}(\rho^2) = \sum_i p_i^2 \ \le\ \sum_i p_i = 1 . \]</div></li>
+    <li><p>Equality needs \(p_i^2 = p_i\) for every \(i\), i.e. each \(p_i\) is 0 or 1, i.e. exactly one \(p_i = 1\): a pure state. For any genuine mixture at least two \(p_i\) lie strictly between 0 and 1, and then \(\operatorname{tr}(\rho^2) &lt; 1\).</p></li>
+  </ol>
+  <details class="more"><summary>How low can the purity go? (a step beyond the slides)</summary><div>
+    <p>By the Cauchy–Schwarz inequality, \(1 = \big(\sum_{i=1}^d p_i\big)^2 \le d\sum_i p_i^2\). So</p>
+    <div class="eq">\[ \frac1d \le \operatorname{tr}(\rho^2) \le 1, \]</div>
+    <p>with the lowest value for the completely random ensemble \(\rho = \mathbb I/d\), where all \(p_i = 1/d\). For spin ½ (\(d = 2\)) the purity lies between \(\tfrac12\) and 1; for spin 1 (\(d = 3\)) the completely random state \(\mathbb I/3\) has purity \(\tfrac13\).</p>
+  </div></details>
+  <h3>Examples</h3>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>\(\rho\)</th><th>Purity \(\operatorname{tr}\rho^2\)</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>\(|{\uparrow_x}\rangle\langle{\uparrow_x}| = \tfrac12\begin{pmatrix}1&amp;1\\1&amp;1\end{pmatrix}\)</td><td>\(\rho^2 = \tfrac14\begin{pmatrix}2&amp;2\\2&amp;2\end{pmatrix} = \rho\), so 1</td><td>pure (a superposition is still pure!)</td></tr>
+      <tr><td>\(\tfrac12\mathbb I\)</td><td>\(\tfrac14 + \tfrac14 = \tfrac12\)</td><td>completely random (lowest for \(d=2\))</td></tr>
+      <tr><td>\(\operatorname{diag}(0.7,\,0.3)\)</td><td>\(0.49 + 0.09 = 0.58\)</td><td>mixed</td></tr>
+      <tr><td>30/50/20 mixture</td><td>\(0.75^2 + 0.25^2 + 2(0.15^2 + 0.1^2) = 0.69\)</td><td>mixed; eigenvalues \(\tfrac12(1\pm\sqrt{0.38}) \approx 0.808,\ 0.192\)</td></tr>
+    </tbody>
+  </table></div>
+  <p>For any Hermitian matrix, \(\operatorname{tr}\rho^2 = \sum_{j,k}\rho_{jk}\rho_{kj} = \sum_{j,k}|\rho_{jk}|^2\), the sum of the squared sizes of all entries. That is how the 0.69 above was found. Check with the eigenvalues: \(0.808^2 + 0.192^2 \approx 0.690\). ✓</p>
+  <div class="plain warn"><p><strong>Careful.</strong> The purity is <em>not</em> \(\sum_i w_i^2\) unless the kets are orthogonal. For 30/50/20, \(\sum_i w_i^2 = 0.09 + 0.25 + 0.04 = 0.38\), which is even below the minimum \(\tfrac12\)! The overlaps add the rest:
+  \(\operatorname{tr}(\rho^2) = \sum_{i,k} w_i w_k\,|\langle\psi_i|\psi_k\rangle|^2 = 0.38 + 2\cdot\tfrac12(0.3\cdot0.5 + 0.3\cdot0.2 + 0.5\cdot0.2) = 0.38 + 0.31 = 0.69\), since every pair here overlaps with \(|\langle\psi_i|\psi_k\rangle|^2 = \tfrac12\).</p></div>
+  <div class="plain warn"><p><strong>Careful.</strong> "Superposition" and "mixed" are different things. \(|{\uparrow_x}\rangle\) is a superposition in the \(S_z\) basis, yet it is a <em>pure</em> state with purity 1.</p></div>
+
+  <div class="widget" id="do-pu">
+    <div class="widget-head"><h3>Purity meter</h3><span>Interactive · eigenvalues of \(\rho\) in \(d\) dimensions</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Dimension \(d\)</p>
+        <div class="seg" id="do-pu-d" role="group" aria-label="Dimension">
+          <button type="button" data-d="2" aria-pressed="true">2</button><button type="button" data-d="3" aria-pressed="false">3</button><button type="button" data-d="4" aria-pressed="false">4</button><button type="button" data-d="5" aria-pressed="false">5</button>
+        </div>
+        <p class="control-label">Eigenvalue sizes (rescaled so they add up to 1)</p>
+        <div id="do-pu-sliders"></div>
+        <div class="btn-row"><button type="button" class="btn" id="do-pu-pure">Pure</button><button type="button" class="btn" id="do-pu-rand">Completely random</button></div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Eigenvalues \(p_i\) (bars) and their squares \(p_i^2\) (numbers)</div>
+        <div id="do-pu-bars"></div>
+        <div class="out-label">Purity \(\operatorname{tr}\rho^2 = \sum_i p_i^2\)</div>
+        <div class="big-number" id="do-pu-val">1.000</div>
+        <canvas class="do-line" id="do-pu-line" aria-label="Purity on a scale from 1/d to 1"></canvas>
+        <p><span class="do-badge" id="do-pu-badge">pure</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="D">
+      <p>For a \(d\)-dimensional system, what is the smallest possible purity \(\operatorname{tr}(\rho^2)\), and which state has it?</p>
+      <ol>
+        <li>0, for \(\rho = 0\)</li>
+        <li>\(\tfrac12\) for every \(d\), for any mixed state</li>
+        <li>\(1/d^2\), for \(\rho = \mathbb I/d^2\)</li>
+        <li>\(1/d\), for the completely random state \(\rho = \mathbb I/d\)</li>
+      </ol>
+      <div class="why"><p>With eigenvalues \(p_i\), \(\operatorname{tr}\rho^2 = \sum p_i^2 \ge 1/d\), with equality when all \(p_i = 1/d\). The matrices \(0\) and \(\mathbb I/d^2\) do not have unit trace, so they are not density matrices at all.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. Bloch ball ============ -->
+<section class="section">
+  <h2 id="bloch-ball">A picture for spin ½: the Bloch ball</h2>
+  <p><span class="pill warm">Preview</span> The lecture slides return to this at the start of the next lecture; here it turns the "3 real numbers" into a picture. Pure qubit states and the <a href="glossary.html#bloch-sphere">Bloch sphere</a> are covered in <a href="qubit-projectors.html">Qubit projectors and the Bloch sphere</a>.</p>
+  <p>Why this form? Any Hermitian \(2\times2\) matrix has four real numbers, and can be written as a real combination of \(\mathbb I\) and the three <a href="spin-half.html">Pauli matrices</a> \(\sigma_x, \sigma_y, \sigma_z\). The Pauli matrices have trace 0, so \(\operatorname{tr}\rho = 1\) fixes the coefficient of \(\mathbb I\) to \(\tfrac12\). Three real numbers \((r_x, r_y, r_z)\) are left.</p>
+  <p>Put them into one arrow, the <a href="glossary.html#bloch-vector">Bloch vector</a> \(\mathbf r\). Comparing with the fold-out above shows that \(\mathbf r = \tfrac{2}{\hbar}\big([S_x],[S_y],[S_z]\big)\): the Bloch vector is the average spin, measured in units of \(\hbar/2\). The formula becomes</p>
+  <div class="result"><span class="eq-label">Key result · Bloch form of ρ</span>
+    \[ \rho = \tfrac12\big(\mathbb I + \mathbf r\cdot\boldsymbol\sigma\big) = \frac12\begin{pmatrix} 1 + r_z &amp; r_x - i r_y\\ r_x + i r_y &amp; 1 - r_z\end{pmatrix}, \]
+    \[ \mathbf r = \operatorname{tr}(\rho\,\boldsymbol\sigma), \qquad |\mathbf r| \le 1 . \]
+  </div>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 560 300" role="img" aria-label="The Bloch ball: pure states on the surface, mixed states inside, the completely random state at the centre.">
+      <circle cx="170" cy="150" r="120" class="stroke fill-bg" stroke-width="1.6"/>
+      <ellipse cx="170" cy="150" rx="120" ry="34" class="stroke dash" stroke-width="1"/>
+      <line x1="170" y1="20" x2="170" y2="280" class="stroke dash" stroke-width="0.8" opacity="0.6"/>
+      <text x="176" y="24">z</text>
+      <circle cx="170" cy="150" r="5" class="fill-accent"/>
+      <line x1="170" y1="150" x2="255" y2="65" class="accent" stroke-width="3"/>
+      <circle cx="255" cy="65" r="6" class="fill-accent"/>
+      <line x1="170" y1="150" x2="120" y2="100" class="accent2" stroke-width="3"/>
+      <circle cx="120" cy="100" r="6" class="fill-accent2"/>
+      <text x="325" y="60">● on the surface: |r| = 1</text>
+      <text x="345" y="80" class="muted">pure state, purity 1</text>
+      <text x="325" y="130">● inside: |r| &lt; 1</text>
+      <text x="345" y="150" class="muted">mixed state</text>
+      <text x="325" y="200">● centre: r = 0</text>
+      <text x="345" y="220" class="muted">ρ = ½ I, completely random</text>
+      <line x1="262" y1="62" x2="318" y2="57" class="stroke" stroke-width="0.8" opacity="0.5"/>
+      <line x1="127" y1="98" x2="318" y2="126" class="stroke" stroke-width="0.8" opacity="0.5"/>
+      <line x1="176" y1="152" x2="318" y2="196" class="stroke" stroke-width="0.8" opacity="0.5"/>
+    </svg>
+    <figcaption>Every spin-½ density matrix is a point in a solid ball of radius 1. The length \(|\mathbf r|\) says how polarised the beam is.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>Eigenvalues</strong> of \(\rho\) are \(\tfrac12(1 \pm |\mathbf r|)\). Both are \(\ge 0\) exactly when \(|\mathbf r| \le 1\): that is positivity, now as a picture. So there is a one-to-one match between spin-½ density matrices and the points on and inside the unit ball.</li>
+    <li><strong>Purity</strong> is \(\operatorname{tr}\rho^2 = \tfrac12\big(1 + |\mathbf r|^2\big)\): 1 on the surface, \(\tfrac12\) at the centre.</li>
+    <li>A <strong>pure state</strong> \(|{\uparrow_{\hat n}}\rangle\) has \(\mathbf r = \hat n = (\sin\theta\cos\phi, \sin\theta\sin\phi, \cos\theta)\), a point on the surface.</li>
+    <li>A <strong>mixture</strong> has the weighted average of its components' Bloch vectors, because \(\rho\) is linear in the projectors: \(\mathbf r = \sum_i w_i\,\mathbf r_i\). For 30/50/20: \(\mathbf r = 0.3(-1,0,0) + 0.5(0,0,1) + 0.2(0,1,0) = (-0.3,\ 0.2,\ 0.5)\), so \(|\mathbf r|^2 = 0.38\) and the purity is \(\tfrac12(1.38) = 0.69\). ✓</li>
+    <li><strong>Non-uniqueness becomes geometry:</strong> any set of points on or in the ball whose weighted "centre of mass" is \(\mathbf r\) is a valid recipe for the same \(\rho\).</li>
+  </ul>
+  <p>Want to practise placing pure states first? Try the <a href="bloch-sphere-game.html">Bloch Sphere Explorer</a> or <a href="guess-state-game.html">Guess the Qubit</a>.</p>
+</section>
+
+<!-- ============ 9. Mixer ============ -->
+<section class="section">
+  <h2 id="mixer">Try it: the ensemble mixer</h2>
+  <p>Pour up to three pure sub-beams together. Pick each ket and its weight; the weights are rescaled so they add up to 1. You see \(\rho\), its eigenvalues, the purity, the averages \([S_k]\), and the Bloch ball with each ingredient (coloured dots) and the mixture (the arrow). Drag the ball sideways to turn it.</p>
+  <div class="widget" id="do-mx">
+    <div class="widget-head"><h3>Ensemble mixer</h3><span>Interactive · spin ½, \(S_z\) basis, averages in units of \(\hbar\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Recipes</p>
+        <div class="seg" id="do-mx-pre" role="group" aria-label="Preset recipes">
+          <button type="button" data-k="slide" aria-pressed="true">30/50/20</button><button type="button" data-k="eig" aria-pressed="false">Its eigenkets</button><button type="button" data-k="zz" aria-pressed="false">½ z-pair</button><button type="button" data-k="xx" aria-pressed="false">½ x-pair</button><button type="button" data-k="tri" aria-pressed="false">3 at 120°</button><button type="button" data-k="pure" aria-pressed="false">Pure ↑x</button>
+        </div>
+        <div id="do-mx-comps"></div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <canvas class="do-ball" id="do-mx-ball" aria-label="Bloch ball with the components and the mixture's Bloch vector"></canvas>
+        <div class="out-label">Density matrix</div>
+        <div class="do-mat" id="do-mx-rho"></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">\([S_x]/\hbar\)</span><b id="do-mx-sx"></b></div>
+          <div class="stat"><span class="out-label">\([S_y]/\hbar\)</span><b id="do-mx-sy"></b></div>
+          <div class="stat"><span class="out-label">\([S_z]/\hbar\)</span><b id="do-mx-sz"></b></div>
+          <div class="stat"><span class="out-label">Eigenvalues</span><b id="do-mx-eig"></b></div>
+          <div class="stat"><span class="out-label">\(|\mathbf r|\)</span><b id="do-mx-r"></b></div>
+          <div class="stat"><span class="out-label">Purity</span><b id="do-mx-pur"></b></div>
+        </div>
+        <p><span class="do-badge" id="do-mx-badge"></span></p>
+        <p class="widget-note" id="do-mx-note"></p>
+        <div class="out-label" style="margin-top:12px">Challenges (checked as you play)</div>
+        <ul class="do-chal" id="do-mx-chal"></ul>
+      </div>
+    </div>
+  </div>
+  <h3>Things to try</h3>
+  <ul>
+    <li>Click <strong>30/50/20</strong> and then <strong>Its eigenkets</strong>. Two very different recipes, exactly the same \(\rho\), averages and purity.</li>
+    <li>Click <strong>½ z-pair</strong>, <strong>½ x-pair</strong> and <strong>3 at 120°</strong>: three recipes for \(\tfrac12\mathbb I\). The arrow shrinks to a dot at the centre.</li>
+    <li>Mix a ket with itself (choose the same ket twice): nothing changes, the state stays pure.</li>
+    <li>Mix two kets and watch: orthogonal kets (opposite points) lower the purity the fastest.</li>
+  </ul>
+</section>
+
+<!-- ============ Quiz ============ -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="Mixed states and the density operator">
+    <div class="quiz-q" data-answer="C">
+      <p>A beam is 50% \(|{\uparrow_z}\rangle\) and 50% \(|{\downarrow_z}\rangle\). Its density matrix in the \(S_z\) basis is:</p>
+      <ol>
+        <li>\(\tfrac12\begin{pmatrix}1&amp;1\\1&amp;1\end{pmatrix}\)</li>
+        <li>\(\begin{pmatrix}1&amp;0\\0&amp;0\end{pmatrix}\)</li>
+        <li>\(\tfrac12\begin{pmatrix}1&amp;0\\0&amp;1\end{pmatrix}\)</li>
+        <li>\(\tfrac12\begin{pmatrix}1&amp;-1\\-1&amp;1\end{pmatrix}\)</li>
+      </ol>
+      <div class="why"><p>\(\rho = \tfrac12|{\uparrow_z}\rangle\langle{\uparrow_z}| + \tfrac12|{\downarrow_z}\rangle\langle{\downarrow_z}| = \tfrac12\mathbb I\), the completely random ensemble. Option A is the pure state \(|{\uparrow_x}\rangle\), which has off-diagonal coherences; D is \(|{\downarrow_x}\rangle\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>Which of these is <em>not</em> a property of every density operator?</p>
+      <ol>
+        <li>\(\rho^2 = \rho\)</li>
+        <li>\(\rho^\dagger = \rho\)</li>
+        <li>All eigenvalues of \(\rho\) are \(\ge 0\)</li>
+        <li>\(\operatorname{tr}\rho = 1\)</li>
+      </ol>
+      <div class="why"><p>\(\rho^2 = \rho\) holds only for pure ensembles (rank-one projectors). Hermiticity, positivity and unit trace hold for every density operator.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>In a mixture \(\{(|\psi_i\rangle, w_i)\}_i\), which statement is correct?</p>
+      <ol>
+        <li>The kets must be pairwise orthogonal.</li>
+        <li>The number of kets must equal the dimension \(d\).</li>
+        <li>The weights may be negative as long as they add up to 1.</li>
+        <li>The kets need not be orthogonal, and their number need not equal \(d\).</li>
+      </ol>
+      <div class="why"><p>The lecture example 30% \(|{\downarrow_x}\rangle\), 50% \(|{\uparrow_z}\rangle\), 20% \(|{\uparrow_y}\rangle\) uses 3 non-orthogonal kets in \(d = 2\). The weights must obey \(0 \le w_i \le 1\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.25" data-tol="0.005">
+      <p>For the mixture 30% \(|{\downarrow_x}\rangle\), 50% \(|{\uparrow_z}\rangle\), 20% \(|{\uparrow_y}\rangle\), what is \([S_z]\)? Give the number in units of \(\hbar\).</p>
+      <div class="why"><p>\(\langle S_z\rangle\) is 0 in \(|{\downarrow_x}\rangle\) and in \(|{\uparrow_y}\rangle\), and \(\hbar/2\) in \(|{\uparrow_z}\rangle\). So \([S_z] = 0.5\cdot\tfrac{\hbar}{2} = 0.25\,\hbar\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>How many independent real numbers fix a spin-½ density matrix?</p>
+      <ol>
+        <li>2</li>
+        <li>3</li>
+        <li>4</li>
+        <li>8</li>
+      </ol>
+      <div class="why"><p>A complex \(2\times2\) matrix has 8 real numbers; Hermiticity leaves 4 (\(a, d, \operatorname{Re}b, \operatorname{Im}b\)); unit trace leaves 3, for example \([S_x], [S_y], [S_z]\). Positivity only adds inequalities.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>In \([A] = \sum_{i,j} w_i\,|\langle\psi_i|j\rangle|^2\,\lambda_j\), what does the factor \(|\langle\psi_i|j\rangle|^2\) mean?</p>
+      <ol>
+        <li>The probability of finding \(|\psi_i\rangle\) in the ensemble</li>
+        <li>The fraction of the ensemble in the eigenket \(|j\rangle\)</li>
+        <li>The probability of the outcome \(\lambda_j\), given that the state is \(|\psi_i\rangle\)</li>
+        <li>An eigenvalue of \(\rho\)</li>
+      </ol>
+      <div class="why"><p>\(w_i\) is the classical probability of the sub-beam; \(|\langle\psi_i|j\rangle|^2\) is the quantum (Born-rule) probability of \(\lambda_j\) for a member in \(|\psi_i\rangle\). Their product is the joint probability.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Compare the pure state \(\tfrac{1}{\sqrt2}(|{\uparrow_z}\rangle + |{\downarrow_z}\rangle)\) with the 50/50 mixture of \(|{\uparrow_z}\rangle\) and \(|{\downarrow_z}\rangle\). Which measurement tells them apart?</p>
+      <ol>
+        <li>Measuring \(S_z\): the averages are \(\hbar/2\) and 0</li>
+        <li>Measuring \(S_x\): the averages are \(\hbar/2\) and 0</li>
+        <li>Measuring \(S_z\): the outcome probabilities differ</li>
+        <li>No measurement can tell them apart</li>
+      </ol>
+      <div class="why"><p>Both give 50/50 for \(S_z\) (same diagonal). The superposition is \(|{\uparrow_x}\rangle\), so \([S_x] = \hbar/2\); the mixture is \(\tfrac12\mathbb I\), so \([S_x] = 0\). They differ in the off-diagonal entries.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>Is \(M = \begin{pmatrix}0.5&amp;0.6\\0.6&amp;0.5\end{pmatrix}\) a valid density matrix?</p>
+      <ol>
+        <li>Yes: it is Hermitian with unit trace.</li>
+        <li>No: it is not Hermitian.</li>
+        <li>No: its trace is not 1.</li>
+        <li>No: it has a negative eigenvalue.</li>
+      </ol>
+      <div class="why"><p>Its eigenvalues are \(0.5 \pm 0.6\), i.e. \(1.1\) and \(-0.1\). Hermitian and unit trace are not enough; \(\rho\) must also be positive semidefinite. (In Bloch language, \(\mathbf r = (1.2, 0, 0)\) lies outside the ball.)</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>Which pair of ensembles has the same density operator, so that no measurement can tell them apart?</p>
+      <ol>
+        <li>50% \(|{\uparrow_z}\rangle\) + 50% \(|{\downarrow_z}\rangle\), and 50% \(|{\uparrow_x}\rangle\) + 50% \(|{\downarrow_x}\rangle\)</li>
+        <li>100% \(|{\uparrow_z}\rangle\), and 100% \(|{\uparrow_x}\rangle\)</li>
+        <li>50% \(|{\uparrow_z}\rangle\) + 50% \(|{\uparrow_x}\rangle\), and 50% \(|{\downarrow_z}\rangle\) + 50% \(|{\downarrow_x}\rangle\)</li>
+        <li>100% \(|{\uparrow_y}\rangle\), and 50% \(|{\uparrow_y}\rangle\) + 50% \(|{\downarrow_y}\rangle\)</li>
+      </ol>
+      <div class="why"><p>Both equal \(\tfrac12\mathbb I\): the non-unique decomposition of a mixed state. In C the Bloch vectors are \((0.5, 0, 0.5)\) and \((-0.5, 0, -0.5)\), opposite; in D one is pure and one is completely random.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.69" data-tol="0.005">
+      <p>What is the purity \(\operatorname{tr}(\rho^2)\) of the 30% \(|{\downarrow_x}\rangle\), 50% \(|{\uparrow_z}\rangle\), 20% \(|{\uparrow_y}\rangle\) mixture? (Hint: \(\rho = \begin{pmatrix}0.75 &amp; -0.15-0.1i\\ -0.15+0.1i &amp; 0.25\end{pmatrix}\).)</p>
+      <div class="why"><p>\(\operatorname{tr}\rho^2 = \sum_{jk}|\rho_{jk}|^2 = 0.75^2 + 0.25^2 + 2(0.15^2 + 0.1^2) = 0.5625 + 0.0625 + 0.065 = 0.69\). The trap answer \(\sum_i w_i^2 = 0.38\) is wrong because the kets are not orthogonal.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Given \(\rho\), the probability of getting the eigenvalue \(\lambda_j\) (eigenket \(|j\rangle\)) when measuring \(A\) is:</p>
+      <ol>
+        <li>\(\lambda_j\,\langle j|\rho|j\rangle\)</li>
+        <li>\(\langle j|\rho|j\rangle\)</li>
+        <li>\(\lambda_j\operatorname{tr}\rho\)</li>
+        <li>\(|\langle j|\rho|j\rangle|^2\)</li>
+      </ol>
+      <div class="why"><p>\(\Pr(\lambda_j) = \sum_i w_i|\langle\psi_i|j\rangle|^2 = \langle j|\rho|j\rangle = \operatorname{tr}(\rho|j\rangle\langle j|)\). Option A is that outcome's contribution to \([A]\), not a probability.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.79" data-tol="0.005">
+      <p>A beam has 70% of its atoms in \(|{\uparrow_z}\rangle\) and 30% in \(|{\uparrow_x}\rangle\). What is its purity? (Use the Bloch vector.)</p>
+      <div class="why"><p>\(\mathbf r = 0.7(0,0,1) + 0.3(1,0,0) = (0.3, 0, 0.7)\), so \(|\mathbf r|^2 = 0.09 + 0.49 = 0.58\) and \(\operatorname{tr}\rho^2 = \tfrac12(1 + 0.58) = 0.79\). It lies strictly between \(\tfrac12\) and 1: a partially polarised beam.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Summary ============ -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>Every spin-½ ket points along some direction (\(c_0/c_1 = \cot\frac{\theta}{2}e^{-i\phi}\)), so no ket describes an unpolarised beam. We need weights \(w_i\).</li>
+    <li>A mixed ensemble is \(\{(|\psi_i\rangle, w_i)\}\) with \(0\le w_i\le1\), \(\sum_i w_i = 1\). The kets need not be orthogonal, and their number need not equal \(d\). Pure and completely random ensembles are the two extremes.</li>
+    <li>A mixture is not a superposition: weights carry no phase, and sub-beams do not interfere.</li>
+    <li>Ensemble average: \([A] = \sum_i w_i\langle\psi_i|A|\psi_i\rangle = \sum_{i,j} w_i|\langle\psi_i|j\rangle|^2\lambda_j = \operatorname{tr}(\rho A)\), in any basis.</li>
+    <li>Density operator: \(\rho = \sum_i w_i|\psi_i\rangle\langle\psi_i|\); it holds all measurable information, and many recipes give the same \(\rho\).</li>
+    <li>Every \(\rho\) is Hermitian, positive semidefinite and has unit trace. For spin ½ that leaves 3 real numbers, e.g. \([S_x],[S_y],[S_z]\).</li>
+    <li>Purity \(\operatorname{tr}\rho^2 = \sum_i p_i^2\): equal to 1 for pure states (\(\rho^2 = \rho\), rank one), below 1 for mixed states, at least \(1/d\) (\(\tfrac12\) for spin ½, at \(\rho = \tfrac12\mathbb I\)).</li>
+    <li>Bloch ball: \(\rho = \tfrac12(\mathbb I + \mathbf r\cdot\boldsymbol\sigma)\), \(|\mathbf r| \le 1\), eigenvalues \(\tfrac12(1\pm|\mathbf r|)\), purity \(\tfrac12(1+|\mathbf r|^2)\), and a mixture's \(\mathbf r\) is the weighted average \(\sum_i w_i\mathbf r_i\).</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

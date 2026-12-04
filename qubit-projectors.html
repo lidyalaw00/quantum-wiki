@@ -12,6 +12,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
 <script defer src="assets/qubit-builder.js"></script>
 <style id="course-navigation-style">
 .course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
@@ -32,8 +33,8 @@
 <aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
 
 <main id="main">
-<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span>›</span><span>Topics</span><span>›</span><span>Qubit projectors</span></nav>
-<div class="eyebrow">Topic 2 · Qubits</div>
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part I · Deep dive after Chapter 1.7</div>
 <h1>Qubit Projectors and the Bloch Sphere</h1>
 <p class="lead">For a single qubit, every rank-one projector has the same simple form. It is fixed by one arrow of length 1, which points to a spot on the Bloch sphere. Here is why, in four short steps.</p>
 <div class="meta"><span>Level: beginner to intermediate</span><span>About 10 minutes</span><span>Builds on <a href="projectors.html">Projectors</a></span></div>
@@ -61,7 +62,7 @@
 <!-- ============ Tools ============ -->
 <section class="section">
   <h2 id="tools">Tools: the Pauli matrices</h2>
-  <p>We need four \(2\times 2\) matrices: the identity \(I\) and the three <a href="glossary.html#pauli">Pauli matrices</a>.</p>
+  <p>We need four \(2\times 2\) matrices: the identity \(I\) and the three <a href="glossary.html#pauli">Pauli matrices</a>. They are the spin-½ operators of <a href="spin-half.html#pauli">Chapter 1.7</a> without the factor \(\hbar/2\): \(S_j = \tfrac{\hbar}{2}\sigma_j\).</p>
   <div class="eq">\[ I = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}, \quad \sigma_x = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \quad \sigma_y = \begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}, \quad \sigma_z = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix} \]</div>
   <h3>Three facts we will use</h3>
   <div class="table-wrap"><table class="data">
@@ -103,7 +104,7 @@
     <span class="eq-label">After Step 2</span>
     \[ \Pi_i = \frac{I + \mathbf r_i\cdot\boldsymbol\sigma}{2}, \qquad \text{where} \quad \mathbf r_i\cdot\boldsymbol\sigma = r_{i,x}\,\sigma_x + r_{i,y}\,\sigma_y + r_{i,z}\,\sigma_z. \]
   </div>
-  <p class="smalltext">The dot “·” works just like the dot product of two 3D vectors: multiply the matching parts, then add them up.</p>
+  <p class="smalltext">The dot “·” works just like the dot product of two 3D vectors: multiply the matching parts, then add them up. Up to the factor \(\hbar/2\), \(\mathbf r\cdot\boldsymbol\sigma\) is the spin along the direction \(\mathbf r\) (see <a href="spin-half.html#any-direction">Chapter 1.7</a>).</p>
 </section>
 
 <!-- ============ Step 3 ============ -->
@@ -121,7 +122,7 @@
       <li><strong>The same matrix twice</strong>, like \(r_x^2\,\sigma_x^2\). Since every \(\sigma_j^2 = I\), these add up to \((r_x^2 + r_y^2 + r_z^2)\,I\).</li>
       <li><strong>Two different matrices</strong>, like \(r_x r_y\,(\sigma_x\sigma_y + \sigma_y\sigma_x)\). Swapping flips the sign, so each such pair adds up to zero.</li>
     </ul>
-    \[ (\mathbf r\cdot\boldsymbol\sigma)^2 = \underbrace{\sum_{j} r_j^2\,\sigma_j^2}_{=\;|\mathbf r|^2 I} \;+\; \underbrace{\sum_{j<k} r_j r_k\,\bigl(\sigma_j\sigma_k + \sigma_k\sigma_j\bigr)}_{=\;0} \;=\; |\mathbf r|^2\, I . \]
+    \[ (\mathbf r\cdot\boldsymbol\sigma)^2 = \underbrace{\sum_{j} r_j^2\,\sigma_j^2}_{=\;|\mathbf r|^2 I} \;+\; \underbrace{\sum_{j&lt;k} r_j r_k\,\bigl(\sigma_j\sigma_k + \sigma_k\sigma_j\bigr)}_{=\;0} \;=\; |\mathbf r|^2\, I . \]
   </div></details>
   <p>Now put \(\Pi_i^2\) and \(\Pi_i\) side by side, both with \(\tfrac14\) in front:</p>
   <div class="eq">\[ \underbrace{\frac{1}{4}\Bigl(\bigl(1 + |\mathbf r_i|^2\bigr)\, I + 2\,\mathbf r_i\cdot\boldsymbol\sigma\Bigr)}_{\Pi_i^2} \;=\; \underbrace{\frac{1}{4}\Bigl(2\, I + 2\,\mathbf r_i\cdot\boldsymbol\sigma\Bigr)}_{\Pi_i} \]</div>
@@ -160,12 +161,12 @@
     \[ \mathbf r = \bigl(\sin\theta\cos\varphi,\ \ \sin\theta\sin\varphi,\ \ \cos\theta\bigr) \]
     \[ |\psi\rangle\langle\psi| = \frac{I + \mathbf r\cdot\boldsymbol\sigma}{2} = \frac{1}{2}\begin{pmatrix} 1 + r_z & r_x - i\,r_y \\ r_x + i\,r_y & 1 - r_z \end{pmatrix} \]
   </div>
-  <p>Play with this in the <a href="bloch-sphere-game.html">Bloch Sphere Explorer</a>. The arrow you move there is exactly \(\mathbf r\).</p>
+  <p>Play with this in the <a href="bloch-sphere-game.html">Bloch Sphere Explorer</a>. The arrow you move there is exactly \(\mathbf r\). This state is the “spin up” state along the direction \(\mathbf r\), and turning the spin with a rotation operator turns this arrow in ordinary 3D space; see <a href="spin-rotations.html">Chapter 3.2 Rotating a spin ½</a>.</p>
 
   <h3>Projectors are pure states</h3>
   <p>A rank-one projector can always be written as \(\Pi = |\psi\rangle\langle\psi|\) for some state \(|\psi\rangle\). That is exactly the <a href="glossary.html#density-matrix">density matrix</a> \(\rho = |\psi\rangle\langle\psi|\) of a <strong>pure state</strong>, which is a state we know completely.</p>
   <div class="plain"><p><strong>In short.</strong> Any rank-one qubit projector is also a pure qubit density matrix. The same formula and the same unit arrow describe both.</p></div>
-  <p>States with some randomness in them (<strong>mixed states</strong>) also have the form \(\tfrac12(I + \mathbf r\cdot\boldsymbol\sigma)\), but with a shorter arrow, \(|\mathbf r| &lt; 1\). They sit <em>inside</em> the ball, and they are not projectors. You can see this in the builder below.</p>
+  <p>States with some randomness in them (<strong>mixed states</strong>) also have the form \(\tfrac12(I + \mathbf r\cdot\boldsymbol\sigma)\), but with a shorter arrow, \(|\mathbf r| &lt; 1\). They sit <em>inside</em> the ball, and they are not projectors. You can see this in the builder below, and read the full story in <a href="density-operator.html#bloch-ball">Chapter 3.3 Mixed states and the density operator</a>.</p>
 
   <h3>Opposite points make a measurement</h3>
   <p>The projectors for \(\mathbf r\) and for the opposite arrow \(-\mathbf r\) add up to the identity:</p>
@@ -208,6 +209,60 @@
   </div>
 </section>
 
+<!-- ============ Quiz ============ -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <p>Test yourself on the four steps and the Bloch picture. Each answer comes with a short explanation.</p>
+  <div class="quiz" data-title="Qubit projectors quiz">
+    <div class="quiz-q" data-answer="B">
+      <p>In Step 2, why must the number in front of \(I\) be \(\tfrac12\)?</p>
+      <ol><li>Because \(\Pi^2 = \Pi\), and squaring the \(I\) term gives \(\alpha^2 = \alpha\)</li><li>Because \(\operatorname{Tr}\Pi = 1\), and only the \(I\) term has a nonzero trace</li><li>Because the Pauli matrices square to \(I\), so \(\alpha\) is halved</li><li>Because \(\Pi\) is Hermitian, so \(\alpha\) must be real and positive</li></ol>
+      <div class="why"><p>\(\operatorname{Tr}(\Pi) = 1 + 0 = 1\) and \(\operatorname{Tr}(\alpha I + \dots) = 2\alpha\), so \(\alpha = \tfrac12\). The rule \(\Pi^2 = \Pi\) is used later, in Step 3.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>What is \((\mathbf r\cdot\boldsymbol\sigma)^2\) for a real 3D vector \(\mathbf r\)?</p>
+      <ol><li>\(\mathbf r\cdot\boldsymbol\sigma\)</li><li>\(0\)</li><li>\(|\mathbf r|^2\, I\)</li><li>\((r_x + r_y + r_z)^2\, I\)</li></ol>
+      <div class="why"><p>Squares give \(r_j^2\sigma_j^2 = r_j^2 I\); mixed terms cancel because \(\sigma_j\sigma_k = -\sigma_k\sigma_j\) for \(j \ne k\). This is the Pauli identity used in Step 3.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="1" data-tol="0.001">
+      <p>For \(\tfrac12(I + \mathbf r\cdot\boldsymbol\sigma)\) to be a projector (\(\Pi^2 = \Pi\)), what must the length \(|\mathbf r|\) be?</p>
+      <div class="why"><p>Comparing the \(I\) parts of \(\Pi^2\) and \(\Pi\) gives \(1 + |\mathbf r|^2 = 2\), so \(|\mathbf r| = 1\): the tip is on the surface of the Bloch sphere.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>Which Bloch vector belongs to the projector \(|{-}\rangle\langle{-}|\), with \(|{-}\rangle = \tfrac{1}{\sqrt2}(|0\rangle - |1\rangle)\)?</p>
+      <ol><li>\((0, 0, -1)\)</li><li>\((0, -1, 0)\)</li><li>\((1, 0, 0)\)</li><li>\((-1, 0, 0)\)</li></ol>
+      <div class="why"><p>\(|{-}\rangle\langle{-}| = \tfrac12\begin{pmatrix}1 &amp; -1\\ -1 &amp; 1\end{pmatrix} = \tfrac12(I - \sigma_x)\), so \(\mathbf r = (-1, 0, 0)\): the \(-x\) point on the equator.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>Which projector has \(-\tfrac{i}{2}\) in its top-right corner?</p>
+      <ol><li>\(|{+i}\rangle\langle{+i}|\)</li><li>\(|{+}\rangle\langle{+}|\)</li><li>\(|0\rangle\langle 0|\)</li><li>\(|1\rangle\langle 1|\)</li></ol>
+      <div class="why"><p>The top-right entry of \(\tfrac12(I + \mathbf r\cdot\boldsymbol\sigma)\) is \(\tfrac12(r_x - i r_y)\). For \(\mathbf r = (0, 1, 0)\) this is \(-\tfrac{i}{2}\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.9" data-tol="0.005">
+      <p>A qubit has Bloch vector \(\mathbf r = (0.6, 0, 0.8)\). What is the top-left entry of \(\tfrac12(I + \mathbf r\cdot\boldsymbol\sigma)\)? (This is also the chance of the result 0 in the \(|0\rangle/|1\rangle\) measurement.)</p>
+      <div class="why"><p>Top-left entry \(= \tfrac12(1 + r_z) = \tfrac12(1 + 0.8) = 0.9\). Check: \(|\mathbf r|^2 = 0.36 + 0.64 = 1\), so this is a pure state.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.5" data-tol="0.005">
+      <p>The qubit is in \(|0\rangle\) (Bloch vector \(\mathbf s = (0,0,1)\)). What is the chance of the outcome with Bloch vector \(\mathbf r = (1, 0, 0)\)?</p>
+      <div class="why"><p>\(p = \tfrac12(1 + \mathbf r\cdot\mathbf s) = \tfrac12(1 + 0) = 0.5\). Arrows at right angles always give a 50/50 result.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.25" data-tol="0.005">
+      <p>The qubit has Bloch vector \(\mathbf s = (\sin 120^\circ, 0, \cos 120^\circ)\), an arrow \(120^\circ\) away from the north pole. What is the chance of the outcome \(|0\rangle\) (\(\mathbf r = (0,0,1)\))?</p>
+      <div class="why"><p>\(\mathbf r\cdot\mathbf s = \cos 120^\circ = -0.5\), so \(p = \tfrac12(1 - 0.5) = 0.25\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Take \(\rho = \tfrac12(I + \mathbf r\cdot\boldsymbol\sigma)\) with \(|\mathbf r| = 0.5\). Which is true?</p>
+      <ol><li>It is a rank-one projector</li><li>Its eigenvalues are \(0.75\) and \(0.25\), so it is a mixed state, not a projector</li><li>Its trace is \(0.5\)</li><li>It is not a valid state at all</li></ol>
+      <div class="why"><p>The eigenvalues of \(\tfrac12(I + \mathbf r\cdot\boldsymbol\sigma)\) are \(\tfrac12(1 \pm |\mathbf r|)\). With \(|\mathbf r| = 0.5\) that gives \(0.75\) and \(0.25\): not only 0 and 1, so not a projector. The trace is still 1, so it is a fine (mixed) state inside the ball.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>What do \(\tfrac12(I + \mathbf r\cdot\boldsymbol\sigma)\) and \(\tfrac12(I - \mathbf r\cdot\boldsymbol\sigma)\) add up to, and what does that mean?</p>
+      <ol><li>\(0\): they cancel</li><li>\(\mathbf r\cdot\boldsymbol\sigma\): they form the spin along \(\mathbf r\)</li><li>\(I\): opposite points form a complete yes/no measurement</li><li>\(2I\): they double count</li></ol>
+      <div class="why"><p>The \(\boldsymbol\sigma\) parts cancel and \(\tfrac12 I + \tfrac12 I = I\). Two opposite points on the sphere are the two outcomes of one measurement, like \(|0\rangle\) and \(|1\rangle\).</p></div>
+    </div>
+  </div>
+</section>
+
 <!-- ============ Summary ============ -->
 <section class="section">
   <h2 id="summary">Summary</h2>
@@ -231,10 +286,7 @@
   </ol>
 </section>
 
-<nav class="next-prev" aria-label="Next and previous pages">
-  <a href="projectors.html"><small>← Previous</small>Projectors</a>
-  <a class="next" href="bloch-sphere-game.html"><small>Next →</small>Play: Bloch Sphere Explorer</a>
-</nav>
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
 <footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
 </main>
 

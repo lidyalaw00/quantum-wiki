@@ -1,0 +1,3709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Quantum Circuit Challenge</title>
+
+  <!-- MathJax -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [
+          ["\\(", "\\)"],
+          ["$", "$"]
+        ]
+      },
+      chtml: {
+        scale: 1
+      }
+    };
+  </script>
+
+  <script
+    async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
+  ></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+
+      color: #e9faff;
+      background: transparent;
+
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      overflow-x: hidden;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    #quantum-app {
+      width: 100%;
+      min-height: 900px;
+
+      display: flex;
+      flex-direction: column;
+
+      background:
+        radial-gradient(
+          circle at 50% 25%,
+          rgba(37, 149, 197, 0.14),
+          transparent 47%
+        );
+    }
+
+    /* =====================================================
+       LARGE DESKTOP VISUAL AREA
+    ===================================================== */
+
+    #visual-stage {
+      position: relative;
+
+      width: 100%;
+      height: 430px;
+      min-height: 430px;
+
+      overflow: hidden;
+    }
+
+    #quantum-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .challenge-header {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+
+      width: min(1100px, calc(100% - 40px));
+
+      transform: translateX(-50%);
+
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .challenge-type {
+      color: rgba(220, 245, 255, 0.63);
+
+      font-size: 14px;
+      font-weight: bold;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    #challenge-mode {
+      color: #7eeaff;
+    }
+
+    .challenge-instruction {
+      margin-top: 8px;
+
+      color: rgba(235, 249, 255, 0.88);
+      font-size: 17px;
+    }
+
+    #target-equation {
+      min-height: 58px;
+      margin-top: 8px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      color: #ff83e2;
+
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(25px, 2.2vw, 35px);
+
+      text-shadow:
+        0 0 19px
+        rgba(255, 79, 216, 0.34);
+    }
+
+    #target-description {
+      margin-top: 4px;
+
+      color: rgba(220, 245, 255, 0.6);
+      font-size: 14px;
+    }
+
+    #challenge-status {
+      margin-top: 7px;
+
+      color: #7eeaff;
+      font-size: 15px;
+    }
+
+    /* =====================================================
+       DESKTOP CONTROL PANEL
+    ===================================================== */
+
+    .control-panel {
+      width: min(1180px, calc(100% - 34px));
+      margin: 0 auto 24px;
+      padding: 4px 10px 18px;
+    }
+
+    .information-grid {
+      display: grid;
+      grid-template-columns:
+        1.3fr 1.1fr 0.55fr;
+
+      gap: 12px;
+    }
+
+    .information-card {
+      min-width: 0;
+      padding: 13px 15px;
+
+      text-align: center;
+
+      background:
+        rgba(7, 31, 47, 0.31);
+
+      border:
+        1px solid
+        rgba(85, 231, 255, 0.18);
+
+      border-radius: 11px;
+    }
+
+    .information-label {
+      color: rgba(220, 245, 255, 0.5);
+
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .information-value {
+      margin-top: 7px;
+
+      color: #7eeaff;
+
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      font-variant-numeric: tabular-nums;
+
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    #fidelity-value {
+      color: #ff83e2;
+      font-size: 27px;
+      font-weight: bold;
+    }
+
+    /* =====================================================
+       SECTIONS
+    ===================================================== */
+
+    .panel-section {
+      margin-top: 15px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      gap: 12px;
+
+      color: rgba(225, 247, 255, 0.72);
+      font-size: 13px;
+    }
+
+    .section-secondary {
+      color: rgba(220, 245, 255, 0.44);
+      font-size: 11px;
+    }
+
+    /* =====================================================
+       CIRCUIT STRIP
+    ===================================================== */
+
+    #circuit-strip {
+      min-height: 62px;
+      margin-top: 7px;
+      padding: 9px 13px;
+
+      display: flex;
+      align-items: center;
+
+      gap: 9px;
+
+      overflow-x: auto;
+
+      background:
+        linear-gradient(
+          90deg,
+          rgba(85, 231, 255, 0.047),
+          rgba(255, 114, 223, 0.047)
+        );
+
+      border:
+        1px solid
+        rgba(85, 231, 255, 0.18);
+
+      border-radius: 11px;
+
+      scrollbar-width: thin;
+      scrollbar-color:
+        rgba(85, 231, 255, 0.5)
+        transparent;
+    }
+
+    .circuit-input {
+      flex: 0 0 auto;
+
+      color: rgba(235, 250, 255, 0.92);
+
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 21px;
+    }
+
+    .circuit-wire {
+      width: 26px;
+      height: 2px;
+
+      flex: 0 0 auto;
+
+      background:
+        rgba(126, 234, 255, 0.57);
+    }
+
+    .circuit-gate {
+      min-width: 44px;
+      height: 44px;
+      padding: 0 8px;
+
+      flex: 0 0 auto;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+
+      color: #061521;
+      background: #7eeaff;
+
+      border-radius: 8px;
+
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      font-weight: bold;
+
+      box-shadow:
+        0 0 14px
+        rgba(85, 231, 255, 0.24);
+    }
+
+    .circuit-gate.phase {
+      color: #fff4fc;
+      background: #d761c0;
+
+      box-shadow:
+        0 0 14px
+        rgba(255, 114, 223, 0.25);
+    }
+
+    .circuit-gate.entangling {
+      color: #fff;
+
+      background:
+        linear-gradient(
+          135deg,
+          #806cff,
+          #d45ec4
+        );
+    }
+
+    .gate-qubit-label {
+      margin-top: 2px;
+
+      font-family: Arial, sans-serif;
+      font-size: 8px;
+      font-weight: normal;
+      opacity: 0.74;
+    }
+
+    .empty-circuit {
+      color: rgba(220, 245, 255, 0.39);
+      font-size: 12px;
+    }
+
+    /* =====================================================
+       QUBIT SELECTOR
+    ===================================================== */
+
+    .gate-control-layout {
+      margin-top: 9px;
+
+      display: grid;
+      grid-template-columns:
+        220px 1fr;
+
+      gap: 12px;
+    }
+
+    .qubit-selector {
+      padding: 10px;
+
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+
+      gap: 8px;
+
+      background:
+        rgba(7, 31, 47, 0.22);
+
+      border:
+        1px solid
+        rgba(85, 231, 255, 0.14);
+
+      border-radius: 10px;
+    }
+
+    .selector-label {
+      color: rgba(220, 245, 255, 0.58);
+
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .selector-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+
+      gap: 7px;
+    }
+
+    .qubit-button {
+      padding: 10px 12px;
+
+      color: rgba(230, 248, 255, 0.72);
+      background: transparent;
+
+      border:
+        1px solid
+        rgba(85, 231, 255, 0.3);
+
+      border-radius: 8px;
+
+      cursor: pointer;
+
+      transition:
+        color 150ms ease,
+        background 150ms ease,
+        border-color 150ms ease;
+    }
+
+    .qubit-button.active {
+      color: #061521;
+      background: #7eeaff;
+      border-color: #7eeaff;
+    }
+
+    /* =====================================================
+       GATES
+    ===================================================== */
+
+    .gate-grid {
+      display: grid;
+      grid-template-columns:
+        repeat(8, minmax(0, 1fr));
+
+      gap: 8px;
+    }
+
+    .gate-button {
+      min-height: 64px;
+      padding: 7px 5px;
+
+      color: #e9fbff;
+      background:
+        rgba(85, 231, 255, 0.045);
+
+      border:
+        1px solid
+        rgba(85, 231, 255, 0.46);
+
+      border-radius: 9px;
+
+      cursor: pointer;
+
+      transition:
+        background 150ms ease,
+        border-color 150ms ease,
+        transform 150ms ease;
+    }
+
+    .gate-button:hover {
+      background:
+        rgba(85, 231, 255, 0.13);
+
+      border-color: #7eeaff;
+    }
+
+    .gate-button:active {
+      transform: translateY(1px);
+    }
+
+    .gate-symbol {
+      display: block;
+
+      color: #7eeaff;
+
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 25px;
+      font-weight: bold;
+    }
+
+    .gate-button.phase .gate-symbol {
+      color: #ff83e2;
+    }
+
+    .gate-button.cnot {
+      border-color:
+        rgba(173, 123, 255, 0.68);
+    }
+
+    .gate-button.cnot .gate-symbol {
+      color: #b99aff;
+      font-size: 17px;
+    }
+
+    .gate-description {
+      display: block;
+      margin-top: 3px;
+
+      color: rgba(220, 245, 255, 0.44);
+      font-size: 9px;
+    }
+
+    /* =====================================================
+       MEASUREMENT RESULTS
+    ===================================================== */
+
+    .measurement-grid {
+      margin-top: 8px;
+
+      display: grid;
+      grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+      gap: 9px;
+    }
+
+    .result-box {
+      position: relative;
+
+      min-height: 65px;
+      padding: 10px 12px;
+
+      overflow: hidden;
+
+      background:
+        rgba(8, 35, 51, 0.24);
+
+      border:
+        1px solid
+        rgba(85, 231, 255, 0.15);
+
+      border-radius: 9px;
+    }
+
+    .result-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+
+      width: 0%;
+
+      background:
+        linear-gradient(
+          90deg,
+          rgba(85, 231, 255, 0.21),
+          rgba(85, 231, 255, 0.035)
+        );
+
+      transition: width 260ms ease;
+    }
+
+    .result-box:last-child .result-fill {
+      background:
+        linear-gradient(
+          90deg,
+          rgba(255, 114, 223, 0.21),
+          rgba(255, 114, 223, 0.035)
+        );
+    }
+
+    .result-content {
+      position: relative;
+      z-index: 1;
+
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      gap: 8px;
+    }
+
+    .result-state {
+      color: #edfaff;
+
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20px;
+    }
+
+    .result-statistics {
+      text-align: right;
+    }
+
+    .result-frequency {
+      color: #7eeaff;
+
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-count {
+      margin-top: 3px;
+
+      color: rgba(220, 245, 255, 0.43);
+      font-size: 9px;
+    }
+
+    /* =====================================================
+       ACTION BUTTONS
+    ===================================================== */
+
+    .action-row {
+      margin-top: 15px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+
+      gap: 9px;
+    }
+
+    .action-button {
+      padding: 10px 16px;
+
+      color: #e9fbff;
+      background: transparent;
+
+      border:
+        1px solid
+        rgba(85, 231, 255, 0.42);
+
+      border-radius: 8px;
+
+      cursor: pointer;
+
+      transition:
+        background 150ms ease,
+        border-color 150ms ease,
+        transform 150ms ease;
+    }
+
+    .action-button:hover {
+      background:
+        rgba(85, 231, 255, 0.1);
+
+      border-color: #7eeaff;
+    }
+
+    .action-button:active {
+      transform: translateY(1px);
+    }
+
+    .action-button.primary {
+      color: #061521;
+      background: #55e7ff;
+      border-color: #55e7ff;
+    }
+
+    .action-button.solution {
+      color: #fff4fd;
+
+      border-color:
+        rgba(255, 114, 223, 0.65);
+    }
+
+    .action-button.solution:hover {
+      background:
+        rgba(255, 114, 223, 0.11);
+
+      border-color: #ff83e2;
+    }
+
+    .bottom-note {
+      margin-top: 11px;
+
+      color: rgba(220, 245, 255, 0.44);
+
+      font-size: 11px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    /* =====================================================
+       TABLET / MOBILE
+    ===================================================== */
+
+    @media (max-width: 1000px) {
+      .gate-control-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .qubit-selector {
+        flex-direction: row;
+        align-items: center;
+      }
+
+      .selector-buttons {
+        width: 220px;
+      }
+
+      .gate-grid {
+        grid-template-columns:
+          repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 700px) {
+      #quantum-app {
+        min-height: 100vh;
+      }
+
+      #visual-stage {
+        height: 470px;
+        min-height: 470px;
+      }
+
+      .information-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .measurement-grid {
+        grid-template-columns:
+          repeat(2, minmax(0, 1fr));
+      }
+
+      #target-equation {
+        font-size: 20px;
+      }
+    }
+
+    /* Display fix (Quantum Wiki): on narrow screens the Bloch
+       spheres are drawn below the wires, so the stage is taller. */
+    @media (max-width: 749px) {
+      #visual-stage {
+        height: 620px;
+        min-height: 620px;
+      }
+    }
+
+    @media (max-width: 450px) {
+      .gate-grid {
+        grid-template-columns:
+          repeat(2, minmax(0, 1fr));
+      }
+
+      .measurement-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .qubit-selector {
+        flex-direction: column;
+      }
+    }
+      /* The games are designed for a dark background */
+    :root { color-scheme: dark; }
+    html, body {
+      background: radial-gradient(ellipse at 30% 0%, #0c3340 0%, #06151c 65%) fixed #06151c;
+    }
+  </style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+
+<body><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+  <div id="quantum-app">
+
+    <div id="visual-stage">
+
+      <canvas
+        id="quantum-canvas"
+        aria-label="Interactive quantum circuit challenge"
+      ></canvas>
+
+      <div class="challenge-header">
+
+        <div class="challenge-type">
+          Quantum Circuit Challenge ·
+          <span id="challenge-mode">
+            Single Qubit
+          </span>
+        </div>
+
+        <div class="challenge-instruction">
+          Use the quantum gates to prepare
+        </div>
+
+        <div id="target-equation">
+          \( |1\rangle\otimes|0\rangle \)
+        </div>
+
+        <div id="target-description">
+          Flip the first qubit from zero to one.
+        </div>
+
+        <div id="challenge-status">
+          Choose a gate to begin
+        </div>
+
+      </div>
+    </div>
+
+    <div class="control-panel">
+
+      <div class="information-grid">
+
+        <div class="information-card">
+          <div class="information-label">
+            Current state
+          </div>
+
+          <div
+            id="current-state"
+            class="information-value"
+          >
+            \( |00\rangle \)
+          </div>
+        </div>
+
+        <div class="information-card">
+          <div class="information-label">
+            Theoretical probabilities
+          </div>
+
+          <div
+            id="theoretical-probabilities"
+            class="information-value"
+          >
+            \( P(00)=1 \)
+          </div>
+        </div>
+
+        <div class="information-card">
+          <div class="information-label">
+            Fidelity
+          </div>
+
+          <div
+            id="fidelity-value"
+            class="information-value"
+          >
+            0.000
+          </div>
+        </div>
+
+      </div>
+
+      <div class="panel-section">
+
+        <div class="section-header">
+          <span>Your circuit</span>
+
+          <span
+            id="gate-count"
+            class="section-secondary"
+          >
+            0 gates
+          </span>
+        </div>
+
+        <div id="circuit-strip"></div>
+
+      </div>
+
+      <div class="panel-section">
+
+        <div class="section-header">
+          <span>Quantum gate controls</span>
+
+          <span class="section-secondary">
+            Select \(q_0\) or \(q_1\) before applying a single-qubit gate
+          </span>
+        </div>
+
+        <div class="gate-control-layout">
+
+          <div class="qubit-selector">
+
+            <div class="selector-label">
+              Apply next gate to
+            </div>
+
+            <div class="selector-buttons">
+
+              <button
+                id="select-q0"
+                class="qubit-button active"
+              >
+                \(q_0\)
+              </button>
+
+              <button
+                id="select-q1"
+                class="qubit-button"
+              >
+                \(q_1\)
+              </button>
+
+            </div>
+
+          </div>
+
+          <div class="gate-grid">
+
+            <button
+              class="gate-button"
+              data-gate="X"
+            >
+              <span class="gate-symbol">X</span>
+              <span class="gate-description">Bit flip</span>
+            </button>
+
+            <button
+              class="gate-button"
+              data-gate="H"
+            >
+              <span class="gate-symbol">H</span>
+              <span class="gate-description">Superposition</span>
+            </button>
+
+            <button
+              class="gate-button phase"
+              data-gate="Z"
+            >
+              <span class="gate-symbol">Z</span>
+              <span class="gate-description">Phase flip</span>
+            </button>
+
+            <button
+              class="gate-button phase"
+              data-gate="S"
+            >
+              <span class="gate-symbol">S</span>
+              <span class="gate-description">Phase \(+\pi/2\)</span>
+            </button>
+
+            <button
+              class="gate-button phase"
+              data-gate="SDG"
+            >
+              <span class="gate-symbol">S†</span>
+              <span class="gate-description">Phase \(-\pi/2\)</span>
+            </button>
+
+            <button
+              class="gate-button phase"
+              data-gate="T"
+            >
+              <span class="gate-symbol">T</span>
+              <span class="gate-description">Phase \(+\pi/4\)</span>
+            </button>
+
+            <button
+              class="gate-button phase"
+              data-gate="TDG"
+            >
+              <span class="gate-symbol">T†</span>
+              <span class="gate-description">Phase \(-\pi/4\)</span>
+            </button>
+
+            <button
+              id="cnot-button"
+              class="gate-button cnot"
+            >
+              <span class="gate-symbol">CNOT</span>
+              <span class="gate-description">
+                \(q_0\rightarrow q_1\)
+              </span>
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="panel-section">
+
+        <div class="section-header">
+          <span>Computational-basis measurement</span>
+
+          <span
+            id="shot-count"
+            class="section-secondary"
+          >
+            0 shots
+          </span>
+        </div>
+
+        <div class="measurement-grid">
+
+          <div class="result-box">
+            <div
+              id="fill-00"
+              class="result-fill"
+            ></div>
+
+            <div class="result-content">
+              <span class="result-state">
+                \(|00\rangle\)
+              </span>
+
+              <div class="result-statistics">
+                <div
+                  id="frequency-00"
+                  class="result-frequency"
+                >
+                  100.0%
+                </div>
+
+                <div
+                  id="count-00"
+                  class="result-count"
+                >
+                  0 detections
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-box">
+            <div
+              id="fill-01"
+              class="result-fill"
+            ></div>
+
+            <div class="result-content">
+              <span class="result-state">
+                \(|01\rangle\)
+              </span>
+
+              <div class="result-statistics">
+                <div
+                  id="frequency-01"
+                  class="result-frequency"
+                >
+                  0.0%
+                </div>
+
+                <div
+                  id="count-01"
+                  class="result-count"
+                >
+                  0 detections
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-box">
+            <div
+              id="fill-10"
+              class="result-fill"
+            ></div>
+
+            <div class="result-content">
+              <span class="result-state">
+                \(|10\rangle\)
+              </span>
+
+              <div class="result-statistics">
+                <div
+                  id="frequency-10"
+                  class="result-frequency"
+                >
+                  0.0%
+                </div>
+
+                <div
+                  id="count-10"
+                  class="result-count"
+                >
+                  0 detections
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-box">
+            <div
+              id="fill-11"
+              class="result-fill"
+            ></div>
+
+            <div class="result-content">
+              <span class="result-state">
+                \(|11\rangle\)
+              </span>
+
+              <div class="result-statistics">
+                <div
+                  id="frequency-11"
+                  class="result-frequency"
+                >
+                  0.0%
+                </div>
+
+                <div
+                  id="count-11"
+                  class="result-count"
+                >
+                  0 detections
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="action-row">
+
+        <button
+          id="measure-button"
+          class="action-button primary"
+        >
+          Measure 100 shots
+        </button>
+
+        <button
+          id="undo-button"
+          class="action-button"
+        >
+          Undo
+        </button>
+
+        <button
+          id="reset-button"
+          class="action-button"
+        >
+          Reset
+        </button>
+
+        <button
+          id="new-target-button"
+          class="action-button"
+        >
+          New challenge
+        </button>
+
+        <button
+          id="solution-button"
+          class="action-button solution"
+        >
+          Show solution
+        </button>
+
+      </div>
+
+      <div class="bottom-note">
+        During a single-qubit challenge, the cyan Bloch sphere shows
+        the current state of \(q_0\), while the magenta sphere shows
+        the target. Bell-state challenges use the complete two-wire
+        circuit and display an entanglement indicator.
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================
+       COMPLEX NUMBERS
+    ===================================================== */
+
+    function complex(re = 0, im = 0) {
+      return { re, im };
+    }
+
+    function add(a, b) {
+      return complex(
+        a.re + b.re,
+        a.im + b.im
+      );
+    }
+
+    function multiply(a, b) {
+      return complex(
+        a.re * b.re - a.im * b.im,
+        a.re * b.im + a.im * b.re
+      );
+    }
+
+    function conjugate(a) {
+      return complex(
+        a.re,
+        -a.im
+      );
+    }
+
+    function magnitudeSquared(a) {
+      return (
+        a.re * a.re +
+        a.im * a.im
+      );
+    }
+
+    const inverseSqrtTwo =
+      1 / Math.sqrt(2);
+
+    /* =====================================================
+       GATES
+    ===================================================== */
+
+    const gates = {
+      X: [
+        [complex(0), complex(1)],
+        [complex(1), complex(0)]
+      ],
+
+      H: [
+        [
+          complex(inverseSqrtTwo),
+          complex(inverseSqrtTwo)
+        ],
+        [
+          complex(inverseSqrtTwo),
+          complex(-inverseSqrtTwo)
+        ]
+      ],
+
+      Z: [
+        [complex(1), complex(0)],
+        [complex(0), complex(-1)]
+      ],
+
+      S: [
+        [complex(1), complex(0)],
+        [complex(0), complex(0, 1)]
+      ],
+
+      SDG: [
+        [complex(1), complex(0)],
+        [complex(0), complex(0, -1)]
+      ],
+
+      T: [
+        [complex(1), complex(0)],
+        [
+          complex(0),
+          complex(
+            Math.cos(Math.PI / 4),
+            Math.sin(Math.PI / 4)
+          )
+        ]
+      ],
+
+      TDG: [
+        [complex(1), complex(0)],
+        [
+          complex(0),
+          complex(
+            Math.cos(-Math.PI / 4),
+            Math.sin(-Math.PI / 4)
+          )
+        ]
+      ]
+    };
+
+    const phaseGateNames = [
+      "Z",
+      "S",
+      "SDG",
+      "T",
+      "TDG"
+    ];
+
+    /* Basis ordering:
+       0 = |00>
+       1 = |01>
+       2 = |10>
+       3 = |11>
+    */
+
+    function initialState() {
+      return [
+        complex(1),
+        complex(0),
+        complex(0),
+        complex(0)
+      ];
+    }
+
+    function applySingleGate(
+      inputState,
+      matrix,
+      qubit
+    ) {
+      const output = [
+        complex(0),
+        complex(0),
+        complex(0),
+        complex(0)
+      ];
+
+      const mask =
+        qubit === 0 ? 2 : 1;
+
+      for (
+        let outputIndex = 0;
+        outputIndex < 4;
+        outputIndex++
+      ) {
+        const outputBit =
+          (outputIndex & mask)
+            ? 1
+            : 0;
+
+        const inputZero =
+          outputIndex & ~mask;
+
+        const inputOne =
+          inputZero | mask;
+
+        output[outputIndex] = add(
+          multiply(
+            matrix[outputBit][0],
+            inputState[inputZero]
+          ),
+          multiply(
+            matrix[outputBit][1],
+            inputState[inputOne]
+          )
+        );
+      }
+
+      return output;
+    }
+
+    function applyCnot(inputState) {
+      const output = [
+        complex(0),
+        complex(0),
+        complex(0),
+        complex(0)
+      ];
+
+      for (
+        let index = 0;
+        index < 4;
+        index++
+      ) {
+        const q0 =
+          (index >> 1) & 1;
+
+        const q1 =
+          index & 1;
+
+        const newQ1 =
+          q1 ^ q0;
+
+        const outputIndex =
+          (q0 << 1) | newQ1;
+
+        output[outputIndex] =
+          inputState[index];
+      }
+
+      return output;
+    }
+
+    function stateFromCircuit(circuit) {
+      let result =
+        initialState();
+
+      for (const operation of circuit) {
+        if (
+          operation.gate === "CNOT"
+        ) {
+          result =
+            applyCnot(result);
+        } else {
+          result =
+            applySingleGate(
+              result,
+              gates[operation.gate],
+              operation.qubit
+            );
+        }
+      }
+
+      return result;
+    }
+
+    /* =====================================================
+       CHALLENGES
+    ===================================================== */
+
+    const challenges = [
+      {
+        mode: "Single Qubit",
+
+        equation:
+          "\\( |1\\rangle\\otimes|0\\rangle \\)",
+
+        description:
+          "Flip q₀ from |0⟩ to |1⟩.",
+
+        solution: [
+          {
+            gate: "X",
+            qubit: 0
+          }
+        ]
+      },
+
+      {
+        mode: "Single Qubit",
+
+        equation:
+          "\\( \\frac{|0\\rangle+|1\\rangle}{\\sqrt{2}}\\otimes|0\\rangle \\)",
+
+        description:
+          "Prepare an equal positive superposition on q₀.",
+
+        solution: [
+          {
+            gate: "H",
+            qubit: 0
+          }
+        ]
+      },
+
+      {
+        mode: "Single Qubit",
+
+        equation:
+          "\\( \\frac{|0\\rangle-|1\\rangle}{\\sqrt{2}}\\otimes|0\\rangle \\)",
+
+        description:
+          "Prepare an equal superposition with relative phase π.",
+
+        solution: [
+          {
+            gate: "H",
+            qubit: 0
+          },
+          {
+            gate: "Z",
+            qubit: 0
+          }
+        ]
+      },
+
+      {
+        mode: "Single Qubit",
+
+        equation:
+          "\\( \\frac{|0\\rangle+i|1\\rangle}{\\sqrt{2}}\\otimes|0\\rangle \\)",
+
+        description:
+          "Prepare a relative phase of +π/2.",
+
+        solution: [
+          {
+            gate: "H",
+            qubit: 0
+          },
+          {
+            gate: "S",
+            qubit: 0
+          }
+        ]
+      },
+
+      {
+        mode: "Single Qubit",
+
+        equation:
+          "\\( \\frac{|0\\rangle-i|1\\rangle}{\\sqrt{2}}\\otimes|0\\rangle \\)",
+
+        description:
+          "Prepare a relative phase of −π/2.",
+
+        solution: [
+          {
+            gate: "H",
+            qubit: 0
+          },
+          {
+            gate: "SDG",
+            qubit: 0
+          }
+        ]
+      },
+
+      {
+        mode: "Single Qubit",
+
+        equation:
+          "\\( \\frac{|0\\rangle+e^{i\\pi/4}|1\\rangle}{\\sqrt{2}}\\otimes|0\\rangle \\)",
+
+        description:
+          "Prepare a relative phase of +π/4.",
+
+        solution: [
+          {
+            gate: "H",
+            qubit: 0
+          },
+          {
+            gate: "T",
+            qubit: 0
+          }
+        ]
+      },
+
+      {
+        mode: "Single Qubit",
+
+        equation:
+          "\\( \\frac{|0\\rangle+e^{-i\\pi/4}|1\\rangle}{\\sqrt{2}}\\otimes|0\\rangle \\)",
+
+        description:
+          "Prepare a relative phase of −π/4.",
+
+        solution: [
+          {
+            gate: "H",
+            qubit: 0
+          },
+          {
+            gate: "TDG",
+            qubit: 0
+          }
+        ]
+      },
+
+      {
+        mode: "Single Qubit",
+
+        equation:
+          "\\( \\left(\\cos\\frac{\\pi}{8}|0\\rangle-i\\sin\\frac{\\pi}{8}|1\\rangle\\right)\\otimes|0\\rangle \\)",
+
+        description:
+          "Prepare an unequal superposition with a complex phase.",
+
+        solution: [
+          {
+            gate: "H",
+            qubit: 0
+          },
+          {
+            gate: "T",
+            qubit: 0
+          },
+          {
+            gate: "H",
+            qubit: 0
+          }
+        ]
+      },
+
+      {
+        mode: "Bell State",
+
+        equation:
+          "\\( |\\Phi^+\\rangle=\\frac{|00\\rangle+|11\\rangle}{\\sqrt{2}} \\)",
+
+        description:
+          "Create perfectly correlated outcomes with positive phase.",
+
+        solution: [
+          {
+            gate: "H",
+            qubit: 0
+          },
+          {
+            gate: "CNOT"
+          }
+        ]
+      },
+
+      {
+        mode: "Bell State",
+
+        equation:
+          "\\( |\\Phi^-\\rangle=\\frac{|00\\rangle-|11\\rangle}{\\sqrt{2}} \\)",
+
+        description:
+          "Create perfectly correlated outcomes with negative phase.",
+
+        solution: [
+          {
+            gate: "H",
+            qubit: 0
+          },
+          {
+            gate: "CNOT"
+          },
+          {
+            gate: "Z",
+            qubit: 0
+          }
+        ]
+      },
+
+      {
+        mode: "Bell State",
+
+        equation:
+          "\\( |\\Psi^+\\rangle=\\frac{|01\\rangle+|10\\rangle}{\\sqrt{2}} \\)",
+
+        description:
+          "Create perfectly anticorrelated outcomes with positive phase.",
+
+        solution: [
+          {
+            gate: "X",
+            qubit: 1
+          },
+          {
+            gate: "H",
+            qubit: 0
+          },
+          {
+            gate: "CNOT"
+          }
+        ]
+      },
+
+      {
+        mode: "Bell State",
+
+        equation:
+          "\\( |\\Psi^-\\rangle=\\frac{|01\\rangle-|10\\rangle}{\\sqrt{2}} \\)",
+
+        description:
+          "Prepare the two-qubit singlet state.",
+
+        solution: [
+          {
+            gate: "X",
+            qubit: 1
+          },
+          {
+            gate: "H",
+            qubit: 0
+          },
+          {
+            gate: "CNOT"
+          },
+          {
+            gate: "Z",
+            qubit: 0
+          }
+        ]
+      }
+    ];
+
+    for (
+      const challenge of challenges
+    ) {
+      challenge.state =
+        stateFromCircuit(
+          challenge.solution
+        );
+    }
+
+    let challengeIndex = 0;
+    let selectedQubit = 0;
+
+    let circuit = [];
+    let currentState =
+      initialState();
+
+    let measurementCounts =
+      [0, 0, 0, 0];
+
+    let animationProgress = 0;
+    let animationActive = false;
+    let successPulse = 0;
+
+    /* =====================================================
+       DOM
+    ===================================================== */
+
+    const challengeModeElement =
+      document.getElementById(
+        "challenge-mode"
+      );
+
+    const targetEquationElement =
+      document.getElementById(
+        "target-equation"
+      );
+
+    const targetDescriptionElement =
+      document.getElementById(
+        "target-description"
+      );
+
+    const challengeStatusElement =
+      document.getElementById(
+        "challenge-status"
+      );
+
+    const currentStateElement =
+      document.getElementById(
+        "current-state"
+      );
+
+    const probabilityElement =
+      document.getElementById(
+        "theoretical-probabilities"
+      );
+
+    const fidelityElement =
+      document.getElementById(
+        "fidelity-value"
+      );
+
+    const circuitStrip =
+      document.getElementById(
+        "circuit-strip"
+      );
+
+    const gateCountElement =
+      document.getElementById(
+        "gate-count"
+      );
+
+    const q0Button =
+      document.getElementById(
+        "select-q0"
+      );
+
+    const q1Button =
+      document.getElementById(
+        "select-q1"
+      );
+
+    const canvas =
+      document.getElementById(
+        "quantum-canvas"
+      );
+
+    const context =
+      canvas.getContext("2d");
+
+    /* =====================================================
+       QUANTUM CALCULATIONS
+    ===================================================== */
+
+    function calculateProbabilities(
+      state
+    ) {
+      return state.map(
+        amplitude =>
+          magnitudeSquared(amplitude)
+      );
+    }
+
+    function calculateFidelity(
+      stateA,
+      stateB
+    ) {
+      let overlap =
+        complex(0);
+
+      for (
+        let index = 0;
+        index < 4;
+        index++
+      ) {
+        overlap = add(
+          overlap,
+          multiply(
+            conjugate(
+              stateA[index]
+            ),
+            stateB[index]
+          )
+        );
+      }
+
+      return Math.min(
+        1,
+        Math.max(
+          0,
+          magnitudeSquared(overlap)
+        )
+      );
+    }
+
+    function reducedBlochVector(
+      state,
+      qubit
+    ) {
+      let populationZero = 0;
+      let populationOne = 0;
+      let coherence =
+        complex(0);
+
+      if (qubit === 0) {
+        populationZero =
+          magnitudeSquared(state[0]) +
+          magnitudeSquared(state[1]);
+
+        populationOne =
+          magnitudeSquared(state[2]) +
+          magnitudeSquared(state[3]);
+
+        coherence = add(
+          multiply(
+            conjugate(state[0]),
+            state[2]
+          ),
+          multiply(
+            conjugate(state[1]),
+            state[3]
+          )
+        );
+      } else {
+        populationZero =
+          magnitudeSquared(state[0]) +
+          magnitudeSquared(state[2]);
+
+        populationOne =
+          magnitudeSquared(state[1]) +
+          magnitudeSquared(state[3]);
+
+        coherence = add(
+          multiply(
+            conjugate(state[0]),
+            state[1]
+          ),
+          multiply(
+            conjugate(state[2]),
+            state[3]
+          )
+        );
+      }
+
+      return {
+        x: 2 * coherence.re,
+        y: 2 * coherence.im,
+        z:
+          populationZero -
+          populationOne
+      };
+    }
+
+    function isEntangledState(state) {
+      const first =
+        multiply(
+          state[0],
+          state[3]
+        );
+
+      const second =
+        multiply(
+          state[1],
+          state[2]
+        );
+
+      const determinant =
+        add(
+          first,
+          complex(
+            -second.re,
+            -second.im
+          )
+        );
+
+      return (
+        magnitudeSquared(
+          determinant
+        ) > 0.000001
+      );
+    }
+
+    /* =====================================================
+       STATE FORMATTING
+    ===================================================== */
+
+    function formatNumber(value) {
+      if (
+        Math.abs(value) < 0.0001
+      ) {
+        return "0";
+      }
+
+      if (
+        Math.abs(value - 1) <
+        0.0001
+      ) {
+        return "1";
+      }
+
+      if (
+        Math.abs(value + 1) <
+        0.0001
+      ) {
+        return "-1";
+      }
+
+      return value.toFixed(3);
+    }
+
+    function formatAmplitude(
+      amplitude
+    ) {
+      const re =
+        Math.abs(amplitude.re) <
+        0.0001
+          ? 0
+          : amplitude.re;
+
+      const im =
+        Math.abs(amplitude.im) <
+        0.0001
+          ? 0
+          : amplitude.im;
+
+      if (im === 0) {
+        return formatNumber(re);
+      }
+
+      if (re === 0) {
+        if (
+          Math.abs(im - 1) <
+          0.0001
+        ) {
+          return "i";
+        }
+
+        if (
+          Math.abs(im + 1) <
+          0.0001
+        ) {
+          return "-i";
+        }
+
+        return (
+          `${formatNumber(im)}i`
+        );
+      }
+
+      const sign =
+        im >= 0 ? "+" : "-";
+
+      /* Display fix (Quantum Wiki): brackets around a complex
+         amplitude so it reads (a+bi)|00> rather than a+bi|00>. */
+      return (
+        "(" +
+        `${formatNumber(re)}` +
+        `${sign}` +
+        `${formatNumber(
+          Math.abs(im)
+        )}i` +
+        ")"
+      );
+    }
+
+    function stateToLatex(state) {
+      const labels = [
+        "00",
+        "01",
+        "10",
+        "11"
+      ];
+
+      const terms = [];
+
+      for (
+        let index = 0;
+        index < 4;
+        index++
+      ) {
+        if (
+          magnitudeSquared(
+            state[index]
+          ) < 0.000001
+        ) {
+          continue;
+        }
+
+        terms.push(
+          `${formatAmplitude(
+            state[index]
+          )}|${labels[index]}\\rangle`
+        );
+      }
+
+      return (
+        "\\(" +
+        terms
+          .join(" + ")
+          .replace(/\+ -/g, "- ") +
+        "\\)"
+      );
+    }
+
+    function probabilitiesToLatex(
+      probabilities
+    ) {
+      const labels = [
+        "00",
+        "01",
+        "10",
+        "11"
+      ];
+
+      const terms =
+        labels.map(
+          (label, index) =>
+            `P(${label})=` +
+            probabilities[
+              index
+            ].toFixed(2)
+        );
+
+      return (
+        "\\(" +
+        terms.join("\\quad ") +
+        "\\)"
+      );
+    }
+
+    function typesetMath() {
+      if (
+        window.MathJax &&
+        window.MathJax.typesetPromise
+      ) {
+        window.MathJax
+          .typesetPromise()
+          .catch(() => {});
+      }
+    }
+
+    function displayGateName(
+      gateName
+    ) {
+      if (
+        gateName === "SDG"
+      ) {
+        return "S†";
+      }
+
+      if (
+        gateName === "TDG"
+      ) {
+        return "T†";
+      }
+
+      return gateName;
+    }
+
+    /* =====================================================
+       USER ACTIONS
+    ===================================================== */
+
+    function clearMeasurements() {
+      measurementCounts =
+        [0, 0, 0, 0];
+    }
+
+    function rebuildState() {
+      currentState =
+        stateFromCircuit(circuit);
+    }
+
+    function startAnimation() {
+      animationProgress = 0;
+      animationActive = true;
+    }
+
+    function addSingleGate(
+      gateName
+    ) {
+      circuit.push({
+        gate: gateName,
+        qubit: selectedQubit
+      });
+
+      rebuildState();
+      clearMeasurements();
+      startAnimation();
+      updateInterface();
+    }
+
+    function addCnot() {
+      circuit.push({
+        gate: "CNOT"
+      });
+
+      rebuildState();
+      clearMeasurements();
+      startAnimation();
+      updateInterface();
+    }
+
+    function undo() {
+      if (
+        circuit.length === 0
+      ) {
+        return;
+      }
+
+      circuit.pop();
+
+      rebuildState();
+      clearMeasurements();
+      startAnimation();
+      updateInterface();
+    }
+
+    function reset() {
+      circuit = [];
+
+      rebuildState();
+      clearMeasurements();
+      startAnimation();
+      updateInterface();
+    }
+
+    function newChallenge() {
+      let nextIndex =
+        challengeIndex;
+
+      while (
+        nextIndex ===
+        challengeIndex
+      ) {
+        nextIndex =
+          Math.floor(
+            Math.random() *
+            challenges.length
+          );
+      }
+
+      challengeIndex =
+        nextIndex;
+
+      selectedQubit = 0;
+
+      updateQubitSelector();
+      reset();
+    }
+
+    function showSolution() {
+      circuit =
+        challenges[
+          challengeIndex
+        ].solution.map(
+          operation => ({
+            ...operation
+          })
+        );
+
+      rebuildState();
+      clearMeasurements();
+      startAnimation();
+      updateInterface();
+    }
+
+    function measure(
+      numberOfShots
+    ) {
+      const probabilities =
+        calculateProbabilities(
+          currentState
+        );
+
+      for (
+        let shot = 0;
+        shot < numberOfShots;
+        shot++
+      ) {
+        const random =
+          Math.random();
+
+        let cumulative = 0;
+
+        for (
+          let outcome = 0;
+          outcome < 4;
+          outcome++
+        ) {
+          cumulative +=
+            probabilities[outcome];
+
+          if (
+            random < cumulative
+          ) {
+            measurementCounts[
+              outcome
+            ]++;
+
+            break;
+          }
+        }
+      }
+
+      updateMeasurementDisplay();
+    }
+
+    function selectQubit(qubit) {
+      selectedQubit = qubit;
+      updateQubitSelector();
+    }
+
+    function updateQubitSelector() {
+      q0Button.classList.toggle(
+        "active",
+        selectedQubit === 0
+      );
+
+      q1Button.classList.toggle(
+        "active",
+        selectedQubit === 1
+      );
+    }
+
+    /* =====================================================
+       INTERFACE
+    ===================================================== */
+
+    function updateInterface() {
+      const challenge =
+        challenges[
+          challengeIndex
+        ];
+
+      const probabilities =
+        calculateProbabilities(
+          currentState
+        );
+
+      const fidelity =
+        calculateFidelity(
+          currentState,
+          challenge.state
+        );
+
+      challengeModeElement.textContent =
+        challenge.mode;
+
+      targetEquationElement.innerHTML =
+        challenge.equation;
+
+      targetDescriptionElement.textContent =
+        challenge.description;
+
+      currentStateElement.innerHTML =
+        stateToLatex(
+          currentState
+        );
+
+      probabilityElement.innerHTML =
+        probabilitiesToLatex(
+          probabilities
+        );
+
+      fidelityElement.textContent =
+        fidelity.toFixed(3);
+
+      if (
+        fidelity > 0.9999
+      ) {
+        challengeStatusElement.textContent =
+          "Challenge solved — perfect fidelity!";
+
+        challengeStatusElement.style.color =
+          "#76ffbf";
+
+        fidelityElement.style.color =
+          "#76ffbf";
+
+        successPulse = 1;
+      } else if (
+        fidelity > 0.9
+      ) {
+        challengeStatusElement.textContent =
+          "Almost perfect — the states are very close";
+
+        challengeStatusElement.style.color =
+          "#7eeaff";
+
+        fidelityElement.style.color =
+          "#ff83e2";
+      } else if (
+        fidelity > 0.65
+      ) {
+        challengeStatusElement.textContent =
+          "Getting closer — try another gate";
+
+        challengeStatusElement.style.color =
+          "#7eeaff";
+
+        fidelityElement.style.color =
+          "#ff83e2";
+      } else {
+        challengeStatusElement.textContent =
+          challenge.mode ===
+          "Bell State"
+            ? "Create a superposition, then entangle the qubits"
+            : "Use the Bloch spheres to align the current and target states";
+
+        challengeStatusElement.style.color =
+          "#7eeaff";
+
+        fidelityElement.style.color =
+          "#ff83e2";
+      }
+
+      updateCircuitStrip();
+      updateMeasurementDisplay();
+      typesetMath();
+    }
+
+    function updateCircuitStrip() {
+      circuitStrip.innerHTML = "";
+
+      const input =
+        document.createElement(
+          "span"
+        );
+
+      input.className =
+        "circuit-input";
+
+      input.textContent =
+        "|00⟩";
+
+      circuitStrip.appendChild(
+        input
+      );
+
+      if (
+        circuit.length === 0
+      ) {
+        const wire =
+          document.createElement(
+            "span"
+          );
+
+        wire.className =
+          "circuit-wire";
+
+        const empty =
+          document.createElement(
+            "span"
+          );
+
+        empty.className =
+          "empty-circuit";
+
+        empty.textContent =
+          "Choose a gate below";
+
+        circuitStrip.appendChild(
+          wire
+        );
+
+        circuitStrip.appendChild(
+          empty
+        );
+      } else {
+        for (
+          const operation of circuit
+        ) {
+          const wire =
+            document.createElement(
+              "span"
+            );
+
+          wire.className =
+            "circuit-wire";
+
+          const gate =
+            document.createElement(
+              "span"
+            );
+
+          gate.className =
+            "circuit-gate";
+
+          if (
+            phaseGateNames.includes(
+              operation.gate
+            )
+          ) {
+            gate.classList.add(
+              "phase"
+            );
+          }
+
+          if (
+            operation.gate ===
+            "CNOT"
+          ) {
+            gate.classList.add(
+              "entangling"
+            );
+          }
+
+          const gateName =
+            document.createElement(
+              "span"
+            );
+
+          gateName.textContent =
+            displayGateName(
+              operation.gate
+            );
+
+          const qubitLabel =
+            document.createElement(
+              "span"
+            );
+
+          qubitLabel.className =
+            "gate-qubit-label";
+
+          qubitLabel.textContent =
+            operation.gate ===
+            "CNOT"
+              ? "q₀ → q₁"
+              : `on q${operation.qubit}`;
+
+          gate.appendChild(
+            gateName
+          );
+
+          gate.appendChild(
+            qubitLabel
+          );
+
+          circuitStrip.appendChild(
+            wire
+          );
+
+          circuitStrip.appendChild(
+            gate
+          );
+        }
+      }
+
+      gateCountElement.textContent =
+        `${circuit.length} ` +
+        (
+          circuit.length === 1
+            ? "gate"
+            : "gates"
+        );
+
+      requestAnimationFrame(
+        () => {
+          circuitStrip.scrollLeft =
+            circuitStrip.scrollWidth;
+        }
+      );
+    }
+
+    function updateMeasurementDisplay() {
+      const theoretical =
+        calculateProbabilities(
+          currentState
+        );
+
+      const total =
+        measurementCounts.reduce(
+          (sum, count) =>
+            sum + count,
+          0
+        );
+
+      const labels = [
+        "00",
+        "01",
+        "10",
+        "11"
+      ];
+
+      labels.forEach(
+        (label, index) => {
+          const frequency =
+            total > 0
+              ? measurementCounts[
+                  index
+                ] / total
+              : theoretical[
+                  index
+                ];
+
+          document
+            .getElementById(
+              `fill-${label}`
+            )
+            .style.width =
+              `${frequency * 100}%`;
+
+          document
+            .getElementById(
+              `frequency-${label}`
+            )
+            .textContent =
+              `${(
+                frequency * 100
+              ).toFixed(1)}%`;
+
+          document
+            .getElementById(
+              `count-${label}`
+            )
+            .textContent =
+              `${measurementCounts[
+                index
+              ].toLocaleString()} detections`;
+        }
+      );
+
+      document
+        .getElementById(
+          "shot-count"
+        )
+        .textContent =
+          `${total.toLocaleString()} shots`;
+    }
+
+    /* =====================================================
+       CANVAS SETUP
+    ===================================================== */
+
+    let canvasWidth = 1;
+    let canvasHeight = 1;
+    let pixelRatio = 1;
+
+    function resizeCanvas() {
+      const bounds =
+        canvas.getBoundingClientRect();
+
+      pixelRatio =
+        Math.min(
+          window.devicePixelRatio ||
+          1,
+          2
+        );
+
+      canvasWidth =
+        Math.max(
+          1,
+          bounds.width
+        );
+
+      canvasHeight =
+        Math.max(
+          1,
+          bounds.height
+        );
+
+      canvas.width =
+        Math.round(
+          canvasWidth *
+          pixelRatio
+        );
+
+      canvas.height =
+        Math.round(
+          canvasHeight *
+          pixelRatio
+        );
+
+      context.setTransform(
+        pixelRatio,
+        0,
+        0,
+        pixelRatio,
+        0,
+        0
+      );
+    }
+
+    function drawParticles(time) {
+      for (
+        let index = 0;
+        index < 27;
+        index++
+      ) {
+        const x =
+          (
+            index * 127 +
+            time *
+            (
+              0.004 +
+              index * 0.00008
+            )
+          ) %
+          (canvasWidth + 50) -
+          25;
+
+        const y =
+          45 +
+          (
+            index * 61
+          ) %
+          Math.max(
+            100,
+            canvasHeight - 50
+          );
+
+        const opacity =
+          0.04 +
+          (
+            index % 4
+          ) * 0.022;
+
+        context.fillStyle =
+          `rgba(126,234,255,${opacity})`;
+
+        context.beginPath();
+
+        context.arc(
+          x,
+          y,
+          1 +
+          index % 2,
+          0,
+          Math.PI * 2
+        );
+
+        context.fill();
+      }
+    }
+
+    /* =====================================================
+       BLOCH SPHERE
+    ===================================================== */
+
+    function drawBlochSphere(
+      centerX,
+      centerY,
+      radius,
+      blochVector,
+      arrowColor,
+      label
+    ) {
+      context.save();
+
+      const sphereGradient =
+        context.createRadialGradient(
+          centerX -
+          radius * 0.28,
+          centerY -
+          radius * 0.32,
+          radius * 0.08,
+          centerX,
+          centerY,
+          radius
+        );
+
+      sphereGradient.addColorStop(
+        0,
+        "rgba(126,234,255,0.1)"
+      );
+
+      sphereGradient.addColorStop(
+        0.7,
+        "rgba(39,105,135,0.04)"
+      );
+
+      sphereGradient.addColorStop(
+        1,
+        "rgba(5,25,38,0.02)"
+      );
+
+      context.fillStyle =
+        sphereGradient;
+
+      context.beginPath();
+
+      context.arc(
+        centerX,
+        centerY,
+        radius,
+        0,
+        Math.PI * 2
+      );
+
+      context.fill();
+
+      context.strokeStyle =
+        "rgba(126,234,255,0.43)";
+
+      context.lineWidth = 1.5;
+
+      context.beginPath();
+
+      context.arc(
+        centerX,
+        centerY,
+        radius,
+        0,
+        Math.PI * 2
+      );
+
+      context.stroke();
+
+      context.strokeStyle =
+        "rgba(126,234,255,0.25)";
+
+      context.lineWidth = 1;
+
+      context.beginPath();
+
+      context.ellipse(
+        centerX,
+        centerY,
+        radius,
+        radius * 0.28,
+        0,
+        0,
+        Math.PI * 2
+      );
+
+      context.stroke();
+
+      context.beginPath();
+
+      context.ellipse(
+        centerX,
+        centerY,
+        radius * 0.3,
+        radius,
+        0,
+        0,
+        Math.PI * 2
+      );
+
+      context.stroke();
+
+      context.strokeStyle =
+        "rgba(220,245,255,0.25)";
+
+      context.beginPath();
+
+      context.moveTo(
+        centerX,
+        centerY -
+        radius - 10
+      );
+
+      context.lineTo(
+        centerX,
+        centerY +
+        radius + 10
+      );
+
+      context.stroke();
+
+      context.beginPath();
+
+      context.moveTo(
+        centerX -
+        radius - 8,
+        centerY
+      );
+
+      context.lineTo(
+        centerX +
+        radius + 8,
+        centerY
+      );
+
+      context.stroke();
+
+      const projectedX =
+        blochVector.x +
+        0.38 *
+        blochVector.y;
+
+      const projectedY =
+        -blochVector.z +
+        0.24 *
+        blochVector.y;
+
+      const vectorLength =
+        Math.sqrt(
+          blochVector.x *
+          blochVector.x +
+          blochVector.y *
+          blochVector.y +
+          blochVector.z *
+          blochVector.z
+        );
+
+      const arrowEndX =
+        centerX +
+        projectedX *
+        radius *
+        0.78;
+
+      const arrowEndY =
+        centerY +
+        projectedY *
+        radius *
+        0.78;
+
+      if (
+        vectorLength > 0.001
+      ) {
+        context.strokeStyle =
+          arrowColor;
+
+        context.lineWidth = 3;
+
+        context.shadowColor =
+          arrowColor;
+
+        context.shadowBlur = 15;
+
+        context.beginPath();
+
+        context.moveTo(
+          centerX,
+          centerY
+        );
+
+        context.lineTo(
+          arrowEndX,
+          arrowEndY
+        );
+
+        context.stroke();
+
+        context.fillStyle =
+          arrowColor;
+
+        context.beginPath();
+
+        context.arc(
+          arrowEndX,
+          arrowEndY,
+          5,
+          0,
+          Math.PI * 2
+        );
+
+        context.fill();
+
+        context.shadowBlur = 0;
+      }
+
+      context.fillStyle =
+        "rgba(230,248,255,0.72)";
+
+      context.font =
+        "14px Georgia, serif";
+
+      context.textAlign =
+        "center";
+
+      context.fillText(
+        "|0⟩",
+        centerX,
+        centerY -
+        radius - 15
+      );
+
+      context.fillText(
+        "|1⟩",
+        centerX,
+        centerY +
+        radius + 24
+      );
+
+      context.fillText(
+        "+X",
+        centerX +
+        radius + 23,
+        centerY + 5
+      );
+
+      context.fillText(
+        "−X",
+        centerX -
+        radius - 23,
+        centerY + 5
+      );
+
+      context.fillStyle =
+        arrowColor;
+
+      context.font =
+        "bold 12px Arial, sans-serif";
+
+      context.fillText(
+        label,
+        centerX,
+        centerY +
+        radius + 48
+      );
+
+      context.restore();
+    }
+
+    /* =====================================================
+       CIRCUIT DRAWING
+    ===================================================== */
+
+    function drawCanvasGate(
+      x,
+      y,
+      gateName
+    ) {
+      const isPhase =
+        phaseGateNames.includes(
+          gateName
+        );
+
+      context.save();
+
+      context.shadowColor =
+        isPhase
+          ? "rgba(255,114,223,0.58)"
+          : "rgba(85,231,255,0.58)";
+
+      context.shadowBlur = 14;
+
+      context.fillStyle =
+        isPhase
+          ? "#d761c0"
+          : "#7eeaff";
+
+      context.beginPath();
+
+      context.roundRect(
+        x - 23,
+        y - 23,
+        46,
+        46,
+        9
+      );
+
+      context.fill();
+      context.restore();
+
+      context.fillStyle =
+        isPhase
+          ? "#fff4fc"
+          : "#061521";
+
+      context.font =
+        "bold 19px Georgia, serif";
+
+      context.textAlign =
+        "center";
+
+      context.textBaseline =
+        "middle";
+
+      context.fillText(
+        displayGateName(
+          gateName
+        ),
+        x,
+        y + 1
+      );
+
+      context.textBaseline =
+        "alphabetic";
+    }
+
+    function drawCnot(
+      x,
+      controlY,
+      targetY
+    ) {
+      context.save();
+
+      context.strokeStyle =
+        "#b99aff";
+
+      context.fillStyle =
+        "#b99aff";
+
+      context.lineWidth = 3;
+      context.shadowColor =
+        "rgba(173,123,255,0.68)";
+
+      context.shadowBlur = 13;
+
+      context.beginPath();
+      context.moveTo(
+        x,
+        controlY
+      );
+      context.lineTo(
+        x,
+        targetY
+      );
+      context.stroke();
+
+      context.beginPath();
+      context.arc(
+        x,
+        controlY,
+        6,
+        0,
+        Math.PI * 2
+      );
+      context.fill();
+
+      context.beginPath();
+      context.arc(
+        x,
+        targetY,
+        16,
+        0,
+        Math.PI * 2
+      );
+      context.stroke();
+
+      context.beginPath();
+      context.moveTo(
+        x - 11,
+        targetY
+      );
+      context.lineTo(
+        x + 11,
+        targetY
+      );
+      context.stroke();
+
+      context.beginPath();
+      context.moveTo(
+        x,
+        targetY - 11
+      );
+      context.lineTo(
+        x,
+        targetY + 11
+      );
+      context.stroke();
+
+      context.restore();
+    }
+
+    function drawQubitParticle(
+      x,
+      y,
+      color
+    ) {
+      const gradient =
+        context.createRadialGradient(
+          x,
+          y,
+          0,
+          x,
+          y,
+          22
+        );
+
+      gradient.addColorStop(
+        0,
+        color
+      );
+
+      gradient.addColorStop(
+        0.25,
+        color
+      );
+
+      gradient.addColorStop(
+        1,
+        "rgba(0,0,0,0)"
+      );
+
+      context.fillStyle =
+        gradient;
+
+      context.beginPath();
+
+      context.arc(
+        x,
+        y,
+        22,
+        0,
+        Math.PI * 2
+      );
+
+      context.fill();
+
+      context.fillStyle =
+        "#ffffff";
+
+      context.beginPath();
+
+      context.arc(
+        x,
+        y,
+        4,
+        0,
+        Math.PI * 2
+      );
+
+      context.fill();
+    }
+
+    function drawCircuit(time) {
+      const challenge =
+        challenges[
+          challengeIndex
+        ];
+
+      const singleQubit =
+        challenge.mode ===
+        "Single Qubit";
+
+      const compact =
+        canvasWidth < 750;
+
+      const left =
+        compact
+          ? 75
+          : canvasWidth * 0.09;
+
+      /* Display fix (Quantum Wiki): on narrow screens the wires
+         use the full width and the spheres go below them, so the
+         gates and the two spheres no longer overlap. */
+      const right =
+        singleQubit
+          ? (
+              compact
+                ? canvasWidth - 30
+                : canvasWidth *
+                  0.49
+            )
+          : (
+              compact
+                ? canvasWidth - 55
+                : canvasWidth *
+                  0.91
+            );
+
+      const q0Y =
+        compact
+          ? (singleQubit ? 300 : 370)
+          : canvasHeight * 0.64;
+
+      const q1Y =
+        q0Y + 82;
+
+      /* Labels */
+
+      context.fillStyle =
+        "rgba(235,250,255,0.92)";
+
+      context.font =
+        "bold 18px Georgia, serif";
+
+      context.textAlign =
+        "right";
+
+      context.fillText(
+        "q₀  |0⟩",
+        left - 13,
+        q0Y + 6
+      );
+
+      context.fillText(
+        "q₁  |0⟩",
+        left - 13,
+        q1Y + 6
+      );
+
+      /* Wires */
+
+      const wireGradient =
+        context.createLinearGradient(
+          left,
+          0,
+          right,
+          0
+        );
+
+      wireGradient.addColorStop(
+        0,
+        "rgba(85,231,255,0.38)"
+      );
+
+      wireGradient.addColorStop(
+        0.6,
+        "rgba(126,234,255,0.92)"
+      );
+
+      wireGradient.addColorStop(
+        1,
+        "rgba(255,114,223,0.58)"
+      );
+
+      context.strokeStyle =
+        wireGradient;
+
+      context.lineWidth = 2;
+
+      context.beginPath();
+      context.moveTo(
+        left,
+        q0Y
+      );
+      context.lineTo(
+        right,
+        q0Y
+      );
+      context.stroke();
+
+      context.beginPath();
+      context.moveTo(
+        left,
+        q1Y
+      );
+      context.lineTo(
+        right,
+        q1Y
+      );
+      context.stroke();
+
+      /* Gates */
+
+      const firstGateX =
+        compact
+          ? left + 40
+          : left + 65;
+
+      /* Display fix (Quantum Wiki): on narrow screens show only
+         as many gates as fit without overlapping (the strip
+         "Your circuit" below still lists every gate). */
+      const roomForGates =
+        right - firstGateX -
+        (compact && !singleQubit ? 70 : 23);
+
+      const maximumVisible =
+        compact
+          ? Math.max(
+              1,
+              Math.min(
+                singleQubit ? 5 : 8,
+                1 + Math.floor(roomForGates / 52)
+              )
+            )
+          : (singleQubit ? 5 : 8);
+
+      const visibleOperations =
+        circuit.slice(
+          -maximumVisible
+        );
+
+      const availableWidth =
+        right -
+        left -
+        70;
+
+      const spacing =
+        compact
+          ? Math.min(
+              singleQubit ? 68 : 84,
+              roomForGates /
+              Math.max(
+                visibleOperations.length - 1,
+                1
+              )
+            )
+          : Math.min(
+              singleQubit ? 68 : 84,
+              availableWidth /
+              Math.max(
+                visibleOperations.length,
+                1
+              )
+            );
+
+      visibleOperations.forEach(
+        (
+          operation,
+          index
+        ) => {
+          const x =
+            firstGateX +
+            index *
+            spacing;
+
+          if (
+            operation.gate ===
+            "CNOT"
+          ) {
+            drawCnot(
+              x,
+              q0Y,
+              q1Y
+            );
+          } else {
+            drawCanvasGate(
+              x,
+              operation.qubit === 0
+                ? q0Y
+                : q1Y,
+              operation.gate
+            );
+          }
+        }
+      );
+
+      /* Animation */
+
+      if (
+        animationActive
+      ) {
+        animationProgress +=
+          0.017;
+
+        if (
+          animationProgress >= 1
+        ) {
+          animationProgress = 1;
+          animationActive = false;
+        }
+      }
+
+      const progress =
+        animationActive
+          ? animationProgress
+          : (
+              0.5 +
+              0.5 *
+              Math.sin(
+                time * 0.001
+              )
+            );
+
+      const particleX =
+        left +
+        (
+          right - left
+        ) *
+        progress;
+
+      drawQubitParticle(
+        particleX,
+        q0Y,
+        "#7eeaff"
+      );
+
+      drawQubitParticle(
+        particleX,
+        q1Y,
+        "#ff83e2"
+      );
+
+      /* Single-qubit Bloch spheres */
+
+      if (singleQubit) {
+        const currentBloch =
+          reducedBlochVector(
+            currentState,
+            0
+          );
+
+        const targetBloch =
+          reducedBlochVector(
+            challenge.state,
+            0
+          );
+
+        /* Display fix (Quantum Wiki): the spheres share the free
+           space evenly and are sized so that the two spheres, their
+           ±X labels and the fidelity text do not overlap. */
+        const regionStart =
+          compact
+            ? 0
+            : right + 30;
+
+        const regionEnd =
+          compact
+            ? canvasWidth
+            : canvasWidth - 15;
+
+        const slot =
+          (regionEnd - regionStart) / 2;
+
+        const radius =
+          Math.max(
+            30,
+            Math.min(
+              compact ? 56 : 70,
+              (slot - 72) / 2
+            )
+          );
+
+        const currentSphereX =
+          regionStart + slot * 0.5;
+
+        const targetSphereX =
+          regionStart + slot * 1.5;
+
+        const sphereY =
+          compact
+            ? q1Y + radius + 45
+            : q0Y + 28;
+
+        drawBlochSphere(
+          currentSphereX,
+          sphereY,
+          radius,
+          currentBloch,
+          "#7eeaff",
+          "CURRENT q₀"
+        );
+
+        drawBlochSphere(
+          targetSphereX,
+          sphereY,
+          radius,
+          targetBloch,
+          "#ff83e2",
+          "TARGET"
+        );
+
+        const fidelity =
+          calculateFidelity(
+            currentState,
+            challenge.state
+          );
+
+        context.save();
+
+        context.strokeStyle =
+          fidelity > 0.9999
+            ? "rgba(118,255,191,0.85)"
+            : "rgba(220,245,255,0.2)";
+
+        context.lineWidth =
+          fidelity > 0.9999
+            ? 3
+            : 1.3;
+
+        if (
+          fidelity <= 0.9999
+        ) {
+          context.setLineDash(
+            [6, 7]
+          );
+        }
+
+        /* Display fix (Quantum Wiki): the link line starts after
+           the ±X labels, and is left out when there is no room. */
+        if (
+          targetSphereX - currentSphereX -
+          2 * radius - 72 > 8
+        ) {
+          context.beginPath();
+
+          context.moveTo(
+            currentSphereX +
+            radius + 36,
+            sphereY
+          );
+
+          context.lineTo(
+            targetSphereX -
+            radius - 36,
+            sphereY
+          );
+
+          context.stroke();
+        }
+
+        context.setLineDash([]);
+
+        context.fillStyle =
+          fidelity > 0.9999
+            ? "#76ffbf"
+            : "rgba(220,245,255,0.62)";
+
+        context.font =
+          "bold 12px Arial, sans-serif";
+
+        context.textAlign =
+          "center";
+
+        context.fillText(
+          `F = ${fidelity.toFixed(3)}`,
+          (
+            currentSphereX +
+            targetSphereX
+          ) / 2,
+          sphereY - 13
+        );
+
+        context.restore();
+      }
+
+      /* Bell-state entanglement */
+
+      if (
+        !singleQubit &&
+        isEntangledState(
+          currentState
+        )
+      ) {
+        const indicatorX =
+          right - 45;
+
+        context.save();
+
+        context.strokeStyle =
+          "rgba(185,137,255,0.8)";
+
+        context.lineWidth = 3;
+
+        context.setLineDash(
+          [6, 6]
+        );
+
+        context.beginPath();
+
+        context.moveTo(
+          indicatorX,
+          q0Y
+        );
+
+        context.bezierCurveTo(
+          indicatorX + 38,
+          q0Y + 18,
+          indicatorX + 38,
+          q1Y - 18,
+          indicatorX,
+          q1Y
+        );
+
+        context.stroke();
+
+        context.setLineDash([]);
+
+        context.fillStyle =
+          "#b99aff";
+
+        context.font =
+          "bold 12px Arial, sans-serif";
+
+        context.textAlign =
+          "center";
+
+        context.fillText(
+          "ENTANGLED",
+          indicatorX + 53,
+          (
+            q0Y +
+            q1Y
+          ) / 2 + 4
+        );
+
+        context.restore();
+      }
+
+      /* Success pulse */
+
+      if (
+        successPulse > 0.001
+      ) {
+        successPulse *= 0.96;
+
+        context.strokeStyle =
+          `rgba(118,255,191,${successPulse})`;
+
+        context.lineWidth = 3;
+
+        context.beginPath();
+
+        context.arc(
+          right,
+          (
+            q0Y +
+            q1Y
+          ) / 2,
+          25 +
+          60 *
+          (
+            1 -
+            successPulse
+          ),
+          0,
+          Math.PI * 2
+        );
+
+        context.stroke();
+      }
+    }
+
+    function draw(time) {
+      context.clearRect(
+        0,
+        0,
+        canvasWidth,
+        canvasHeight
+      );
+
+      drawParticles(time);
+      drawCircuit(time);
+
+      requestAnimationFrame(
+        draw
+      );
+    }
+
+    /* =====================================================
+       EVENTS
+    ===================================================== */
+
+    document
+      .querySelectorAll(
+        ".gate-button[data-gate]"
+      )
+      .forEach(
+        button => {
+          button.addEventListener(
+            "click",
+            () => {
+              addSingleGate(
+                button.dataset.gate
+              );
+            }
+          );
+        }
+      );
+
+    document
+      .getElementById(
+        "cnot-button"
+      )
+      .addEventListener(
+        "click",
+        addCnot
+      );
+
+    q0Button.addEventListener(
+      "click",
+      () => selectQubit(0)
+    );
+
+    q1Button.addEventListener(
+      "click",
+      () => selectQubit(1)
+    );
+
+    document
+      .getElementById(
+        "measure-button"
+      )
+      .addEventListener(
+        "click",
+        () => measure(100)
+      );
+
+    document
+      .getElementById(
+        "undo-button"
+      )
+      .addEventListener(
+        "click",
+        undo
+      );
+
+    document
+      .getElementById(
+        "reset-button"
+      )
+      .addEventListener(
+        "click",
+        reset
+      );
+
+    document
+      .getElementById(
+        "new-target-button"
+      )
+      .addEventListener(
+        "click",
+        newChallenge
+      );
+
+    document
+      .getElementById(
+        "solution-button"
+      )
+      .addEventListener(
+        "click",
+        showSolution
+      );
+
+    window.addEventListener(
+      "resize",
+      resizeCanvas
+    );
+
+    /* =====================================================
+       START
+    ===================================================== */
+
+    resizeCanvas();
+    rebuildState();
+    updateQubitSelector();
+    updateInterface();
+
+    requestAnimationFrame(
+      draw
+    );
+  </script>
+<footer class="course-license-footer"><span>Third-party minigames retain their original terms</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer><script>if(window.self!==window.top){document.querySelector(".course-home-header").hidden=true;document.querySelector(".course-home-header").style.setProperty("display","none","important");document.querySelector(".course-license-footer").style.setProperty("display","none","important");}else{document.documentElement.style.overflow="auto";document.body.style.overflow="auto";}</script></body>
+</html>

@@ -12,6 +12,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
 <style id="course-navigation-style">
 .course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
 .course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
@@ -31,7 +32,7 @@
 <aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
 
 <main id="main">
-<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span>›</span><a href="minigames.html">Minigames</a><span>›</span><span>BB84 Secret Key Game</span></nav>
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
 <div class="eyebrow">Minigame 2 · Beginner to intermediate</div>
 <h1>BB84 Secret Key Game</h1>
 <p class="lead">Alice wants to share a secret key with Bob. Eve wants to steal it. With quantum states, any spying leaves marks that Alice and Bob can see. Run the experiment and find out when a safe key is possible.</p>
@@ -161,20 +162,65 @@
   </ol>
 </section>
 
+<!-- ============ Quiz ============ -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <p>Check what you learned from the game. Each answer comes with a short explanation.</p>
+  <div class="quiz" data-title="BB84 quiz">
+    <div class="quiz-q" data-answer="B">
+      <p>Alice sends \(|+\rangle\) and Bob measures in the Z basis (\(|0\rangle/|1\rangle\)). What does Bob get?</p>
+      <ol><li>Always 0</li><li>0 or 1, each with chance \(\tfrac12\)</li><li>Always 1</li><li>Nothing: the photon is lost</li></ol>
+      <div class="why"><p>\(|\langle 0|+\rangle|^2 = |\langle 1|+\rangle|^2 = \tfrac12\). The state \(|+\rangle\) sits on the equator of the Bloch sphere, so the Z measurement is a fair coin.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.5" data-tol="0.01">
+      <p>Alice and Bob each pick Z or X at random. What fraction of the rounds do they keep after sifting? (Give a decimal.)</p>
+      <div class="why"><p>They agree with chance \(\tfrac12\cdot\tfrac12 + \tfrac12\cdot\tfrac12 = \tfrac12\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>During sifting, what do Alice and Bob say in public?</p>
+      <ol><li>Which basis they used for each photon, but not the bits</li><li>All their bits</li><li>Only the bits where they used the Z basis</li><li>Nothing; they never talk</li></ol>
+      <div class="why"><p>Announcing the bases is safe: by then the photons are already measured. The bits themselves stay secret (apart from a small sample used to estimate errors, which is thrown away).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.25" data-tol="0.005">
+      <p>Eve does intercept-and-resend on every photon (\(e = 1\)) and there is no noise. What is the QBER? (Give a decimal.)</p>
+      <div class="why"><p>Eve picks the wrong basis half the time, and then Bob is wrong half the time: \(Q = \tfrac12\cdot\tfrac12 = 0.25\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.05" data-tol="0.003">
+      <p>Eve intercepts 20% of the photons (\(e = 0.2\)) and there is no noise. What is the QBER?</p>
+      <div class="why"><p>\(Q \approx e/4 = 0.2/4 = 0.05\), i.e. 5%. From the table, a 5% QBER still allows a key rate of about 0.43.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Why can Eve not just read the photons without leaving a trace?</p>
+      <ol><li>Because photons travel too fast for Eve to catch and measure them</li><li>Because Alice encrypts each photon with a key before sending it</li><li>Because measuring in the wrong basis gives a random result and changes the state</li><li>Because Bob always measures in the same basis as Alice</li></ol>
+      <div class="why"><p>This is the measurement rule: after the outcome, the state becomes the matching eigenstate of the measured basis. If that basis was wrong, the photon Eve sends on is in the wrong basis, and Bob sees errors.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>Why can no state have a sure result in <em>both</em> the Z and the X basis?</p>
+      <ol><li>Because a photon can only carry one polarisation at a time</li><li>Because the Z and X bases have different numbers of states</li><li>Because the Z and X results would always have to be equal</li><li>Because \(\sigma_z\) and \(\sigma_x\) do not commute and share no eigenstate</li></ol>
+      <div class="why"><p>Incompatible observables cannot both be sharp. For example, \(|0\rangle\) has a sure Z result but a 50/50 X result. The uncertainty relation puts this in numbers; BB84 turns it into a security check.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Above roughly what QBER can Alice and Bob not make a safe key in the ideal model \(r = 1 - 2h_2(Q)\)?</p>
+      <ol><li>About 1%</li><li>About 11%</li><li>About 25%</li><li>About 50%</li></ol>
+      <div class="why"><p>The key rate \(1 - 2h_2(Q)\) reaches 0 at \(Q \approx 11\%\). A full intercept-and-resend attack (25%) is far above that.</p></div>
+    </div>
+  </div>
+</section>
+
 <section class="section">
   <h2 id="related">Related pages</h2>
   <ul>
     <li><a href="projectors.html#measurement">Projectors in a measurement</a>: the rule behind Bob's results.</li>
     <li><a href="qubit-projectors.html#step4">Qubit projectors, Step 4</a>: why opposite points on the Bloch sphere form one measurement.</li>
     <li><a href="bloch-sphere-game.html">Bloch Sphere Explorer</a>: see where \(|0\rangle, |1\rangle, |+\rangle, |-\rangle\) sit.</li>
+    <li><a href="measurement.html">1.6 Measurement</a>: why measuring in the wrong basis changes the photon.</li>
+    <li><a href="polarization.html">1.2 Polarised light</a>: real BB84 uses photon polarisation; Z is horizontal/vertical and X is the two diagonals.</li>
+    <li><a href="uncertainty.html">1.9 Variance and uncertainty</a>: why no state can be sharp in both bases at once.</li>
     <li>C. H. Bennett and G. Brassard, “Quantum cryptography: public key distribution and coin tossing” (1984): the original BB84 paper.</li>
   </ul>
 </section>
 
-<nav class="next-prev" aria-label="Next and previous pages">
-  <a href="bloch-sphere-game.html"><small>← Previous</small>Bloch Sphere Explorer</a>
-  <a class="next" href="glossary.html"><small>Next →</small>Glossary</a>
-</nav>
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
 <footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
 </main>
 

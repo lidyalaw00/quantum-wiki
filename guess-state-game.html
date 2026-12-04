@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guess the Qubit · Quantum Wiki</title>
+<meta name="description" content="A state-tomography game: spend a limited number of copies of a hidden qubit on X, Y and Z measurements, estimate the three averages, and place your guess on the Bloch sphere. Scored by fidelity.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/guess-state-game.js"></script>
+<style>
+.gq-game { position: relative; }
+.gq-game [hidden] { display: none !important; }
+.gq-levels { flex-wrap: wrap; }
+.gq-levels button { min-width: 0; padding: 6px 4px; line-height: 1.2; }
+.gq-levels button small { display: block; font-size: 11px; color: var(--accent2); letter-spacing: 1px; font-weight: 400; min-height: 13px; }
+.gq-brief { background: var(--soft); border-radius: 9px; padding: 10px 14px; margin: 12px 0; }
+.gq-brief p { margin: 4px 0 0; font-size: 15px; }
+.gq-brief b { font-size: 16px; }
+.gq-copies { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.gq-copies .big-number { margin: 0; }
+.gq-mbtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+.gq-mbtns .btn { padding: 10px 4px; font-size: 15px; }
+.gq-log { display: flex; flex-wrap: wrap; gap: 3px; min-height: 26px; margin: 6px 0 10px; padding: 4px; background: var(--soft); border-radius: 8px; }
+.gq-chip { font: 600 11px/1 var(--mono); padding: 4px 4px; border-radius: 4px; background: var(--paper); border: 1px solid var(--line); color: var(--accent); }
+.gq-chip.minus { color: var(--accent2); }
+.gq-chip.new { animation: gq-pop .45s ease-out; }
+@keyframes gq-pop { from { transform: scale(1.6); background: var(--accent-bg); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .gq-chip.new { animation: none; } }
+.gq-tally { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.gq-tally th, .gq-tally td { border-bottom: 1px solid var(--line); padding: 3px 4px; text-align: right; }
+.gq-tally th:first-child, .gq-tally td:first-child { text-align: left; }
+#gq-avg { height: 190px; margin-top: 8px; }
+#gq-bloch { height: 270px; touch-action: pan-y; cursor: grab; }
+.gq-views { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.gq-views figure { margin: 0; }
+.gq-views canvas { display: block; width: 100%; aspect-ratio: 1 / 1; touch-action: none; cursor: crosshair; }
+.gq-views figcaption { font-size: 12px; color: var(--muted); text-align: center; margin-top: 3px; }
+canvas.stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gq-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); margin: 4px 0; }
+.gq-legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+.gq-overlay { position: absolute; inset: 0; z-index: 5; display: flex; align-items: flex-start; justify-content: center; padding: 60px 12px 12px; border-radius: 12px; background: color-mix(in srgb, var(--bg) 80%, transparent); }
+.gq-card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; max-width: 460px; width: 100%; text-align: center; box-shadow: var(--shadow); }
+.gq-card h3 { margin: 0 0 4px; }
+.gq-card p { font-size: 15px; margin: 8px 0; }
+.gq-big-stars { font-size: 40px; color: var(--accent2); letter-spacing: 6px; line-height: 1.2; }
+.gq-big-stars span { display: inline-block; animation: gq-star .5s ease-out both; }
+.gq-big-stars span:nth-child(2) { animation-delay: .15s; } .gq-big-stars span:nth-child(3) { animation-delay: .3s; }
+@keyframes gq-star { from { transform: scale(0) rotate(-90deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .gq-big-stars span { animation: none; } }
+.gq-card .btn-row { justify-content: center; }
+.gq-card .gq-tally { margin: 8px 0; }
+.gq-ket { overflow-x: auto; font-size: 14px; }
+#gq-cv-plot { height: 260px; }
+.fig .gq-p { fill: var(--accent); }
+.fig .gq-m { fill: var(--accent2); }
+@media (max-width: 780px) { #gq-bloch { height: 240px; } .gq-overlay { padding-top: 24px; } }
+#gq-gvec { font-size: 17px; white-space: nowrap; }
+@media (max-width: 560px) {
+  .gq-levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .gq-levels button { font-size: 13px; }
+  .gq-tally { font-size: 12px; }
+}
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="guess-state-game"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Minigame · Part I</div>
+<h1>Guess the Qubit</h1>
+<p class="lead">A qubit is hidden in a box, and you get a limited number of identical copies of it. Each copy can be measured once, along X, Y or Z, and all it tells you is “+1” or “−1”. From these coin-flip-like results you must work out where the hidden state points on the Bloch sphere. This is <strong>quantum state tomography</strong>, and it is how real labs check the states they make.</p>
+<ul class="learn" aria-label="What you will learn"><li>Born’s rule for X, Y, Z</li><li>Expectation values</li><li>Error bars shrink like \(1/\sqrt N\)</li><li>Why one copy is not enough</li><li>Fidelity</li><li>Mixed states (bonus)</li></ul>
+<div class="meta"><span>Level: beginner → intermediate</span><span>About 25 minutes</span><span>Game · 6 levels + bonus</span><span>Quiz</span></div>
+<p class="source-note">Uses the lecture slides <em>Fundamental Concepts 5, 6 and 9</em> (Born’s rule, POVMs, expectation values, variance) and <em>Theory of Angular Momentum 3</em> (mixed ensembles and the density operator); Sakurai, <em>Modern Quantum Mechanics</em>, §1.4 and §3.4. Background pages: <a href="measurement.html">1.6 Measurement</a>, <a href="uncertainty.html">1.9 Variance and uncertainty</a>, <a href="qubit-projectors.html">Qubit projectors and the Bloch sphere</a> and <a href="density-operator.html">3.3 Mixed states</a>.</p>
+
+<!-- ================= PLAY ================= -->
+<section>
+  <h2 id="play">Play</h2>
+  <p><strong>How to play.</strong> (1) Spend your copies: press <em>Measure X</em>, <em>Measure Y</em> or <em>Measure Z</em>. Each press uses up one copy (or a batch) and shows the result, +1 or −1. (2) Watch the three averages settle down; the bars show them with rough error bars. (3) Point your guess: use the sliders, or click in the two small views (looking down from the top, and from the side). (4) Press <em>Lock in guess</em>. The hidden state is revealed, and you score by how close you were.</p>
+
+  <div class="widget gq-game" id="gq-game">
+    <div class="widget-head"><h3>Guess the Qubit</h3><span id="gq-total">Stars 0 / 21 · Score 0</span></div>
+    <div class="seg gq-levels" id="gq-levels" role="group" aria-label="Choose a level" style="margin-top:14px"></div>
+    <div class="gq-brief"><b id="gq-lvl-name">Level 1</b><p id="gq-lvl-goal"></p></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">1 · Measure copies</p>
+        <div class="gq-copies"><div class="big-number" id="gq-left">240</div><span class="out-label" id="gq-left-label">copies left</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="gq-left-bar" style="width:100%"></div></div>
+        <p class="control-label" style="margin-top:10px">Copies per press</p>
+        <div class="seg" id="gq-batch" role="group" aria-label="Copies used per press">
+          <button type="button" data-n="1" aria-pressed="true">1</button><button type="button" data-n="5" aria-pressed="false">5</button><button type="button" data-n="10" aria-pressed="false">10</button><button type="button" data-n="25" aria-pressed="false">25</button>
+        </div>
+        <div class="gq-mbtns">
+          <button type="button" class="btn primary" id="gq-mx" data-axis="0">Measure X</button>
+          <button type="button" class="btn primary" id="gq-my" data-axis="1">Measure Y</button>
+          <button type="button" class="btn primary" id="gq-mz" data-axis="2">Measure Z</button>
+        </div>
+        <p class="widget-note" style="margin-top:0">Keys: <span class="kbd">X</span> <span class="kbd">Y</span> <span class="kbd">Z</span> measure, <span class="kbd">Enter</span> locks in (when the game box has focus).</p>
+        <div class="out-label">Latest results (newest first)</div>
+        <div class="gq-log" id="gq-log" aria-label="Latest measurement results"></div>
+        <table class="gq-tally" aria-label="Measurement tally">
+          <thead><tr><th>Axis</th><th>Copies</th><th>+1</th><th>−1</th><th>Average ± 1/√n</th></tr></thead>
+          <tbody id="gq-tally"></tbody>
+        </table>
+        <canvas id="gq-avg" class="stage" role="img" aria-label="Bar chart of the measured averages of sigma x, sigma y and sigma z with error bars"></canvas>
+        <div class="gq-legend"><span><i style="background:var(--muted)"></i>your average ± 1/√n</span><span><i style="background:var(--accent)"></i>your guess</span><span id="gq-true-key" hidden><i style="background:var(--accent2)"></i>true value</span></div>
+      </div>
+      <div class="widget-out">
+        <p class="control-label">2 · Place your guess</p>
+        <canvas id="gq-bloch" class="stage" tabindex="0" role="img" aria-label="Bloch sphere showing your guess arrow. Drag sideways to turn the view."></canvas>
+        <div class="gq-legend"><span><i style="background:var(--accent)"></i>your guess</span><span><i style="background:var(--muted)"></i>point from your averages</span><span id="gq-true-key2" hidden><i style="background:var(--accent2)"></i>hidden state</span></div>
+        <div class="gq-views">
+          <figure><canvas id="gq-top" class="stage" tabindex="0" role="img" aria-label="Top view, looking down the z axis. Click to set the direction. Arrow keys left and right turn phi."></canvas><figcaption>From the top (sets \(\varphi\))</figcaption></figure>
+          <figure><canvas id="gq-side" class="stage" tabindex="0" role="img" aria-label="Side view through the z axis. Click to set the tilt. Arrow keys up and down change theta."></canvas><figcaption>From the side (sets \(\theta\))</figcaption></figure>
+        </div>
+        <div class="slider-row"><label for="gq-th">\(\theta\)</label><input type="range" id="gq-th" min="0" max="180" step="1" value="90"><output id="gq-th-out" for="gq-th">90°</output></div>
+        <div class="slider-row"><label for="gq-ph">\(\varphi\)</label><input type="range" id="gq-ph" min="0" max="359" step="1" value="0"><output id="gq-ph-out" for="gq-ph">0°</output></div>
+        <div class="slider-row" id="gq-len-row" hidden><label for="gq-len">length</label><input type="range" id="gq-len" min="0" max="1" step="0.01" value="1"><output id="gq-len-out" for="gq-len">1.00</output></div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="gq-aim">Aim at my averages</button>
+          <button type="button" class="btn primary" id="gq-lock">Lock in guess</button>
+          <button type="button" class="btn" id="gq-new">New hidden state</button>
+        </div>
+        <p class="widget-note" id="gq-msg" aria-live="polite"></p>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Your guess vector</span><b id="gq-gvec">(1.00, 0.00, 0.00)</b></div>
+          <div class="stat"><span class="out-label">Fidelity</span><b id="gq-fid">?</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="gq-overlay" id="gq-overlay" hidden>
+      <div class="gq-card" role="dialog" aria-modal="false" aria-labelledby="gq-ov-title">
+        <h3 id="gq-ov-title">Level complete</h3>
+        <div class="gq-big-stars" id="gq-ov-stars" aria-label="stars"></div>
+        <p id="gq-ov-score"></p>
+        <table class="gq-tally"><thead><tr><th></th><th>\(\langle\sigma_x\rangle\)</th><th>\(\langle\sigma_y\rangle\)</th><th>\(\langle\sigma_z\rangle\)</th></tr></thead><tbody id="gq-ov-table"></tbody></table>
+        <div class="gq-ket" id="gq-ov-ket"></div>
+        <p id="gq-ov-why"></p>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="gq-ov-next">Next level</button>
+          <button type="button" class="btn" id="gq-ov-retry">Play again</button>
+          <button type="button" class="btn" id="gq-ov-close">Look at the board</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="smalltext">Your best result in each level is kept in this browser only. <button type="button" class="linkbtn" id="gq-reset-all">Reset all progress</button></p>
+</section>
+
+<!-- ================= LEVELS ================= -->
+<section class="section">
+  <h2 id="levels" data-toc="Levels and scoring">The levels and how scoring works</h2>
+  <p>Every level hides a new random <a href="glossary.html#pure-state">pure state</a> (any point on the sphere is equally likely). The only thing that changes is how many copies you get. Fewer copies means noisier averages, so the star targets get lower too.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Level</th><th>Copies</th><th>★</th><th>★★</th><th>★★★</th><th>Typical result with an even split</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1. Warm-up</strong></td><td>240</td><td>0.980</td><td>0.990</td><td>0.995</td><td>about 0.995</td></tr>
+      <tr><td><strong>2. Getting thrifty</strong></td><td>120</td><td>0.960</td><td>0.980</td><td>0.990</td><td>about 0.990</td></tr>
+      <tr><td><strong>3. Tight budget</strong></td><td>60</td><td>0.940</td><td>0.970</td><td>0.985</td><td>about 0.98</td></tr>
+      <tr><td><strong>4. Thirty shots</strong></td><td>30</td><td>0.900</td><td>0.950</td><td>0.975</td><td>about 0.96</td></tr>
+      <tr><td><strong>5. A dozen copies</strong></td><td>12</td><td>0.800</td><td>0.900</td><td>0.950</td><td>about 0.91</td></tr>
+      <tr><td><strong>6. Three copies only</strong></td><td>3</td><td>0.550</td><td>0.750</td><td>0.900</td><td>about 0.79</td></tr>
+      <tr><td><strong>Bonus. Mixed-up beam</strong></td><td>300</td><td>0.970</td><td>0.985</td><td>0.993</td><td>about 0.99 (if you also set the length)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Your score in a round is the <strong>fidelity</strong> \(F\) between your guess and the hidden state (explained <a href="#fidelity">below</a>): 1 means a perfect hit, 0.5 means you were 90° off, 0 means you pointed exactly the wrong way. Points are \(1000\times F\), and the header adds up your best points from each level. The “typical” column comes from simulating thousands of games with the copies split evenly between X, Y and Z and the guess aimed at the averages.</p>
+  <div class="plain"><p><strong>Luck matters, and that is the physics.</strong> Even a perfect player sometimes gets a bad run of +1s and −1s. With fewer copies the luck is bigger. If you miss a star, press <em>Play again</em>: it is a new hidden state and new random results.</p></div>
+  <details class="more"><summary>Tips (mild spoilers)</summary><div>
+    <ul>
+      <li>Split your copies roughly evenly between X, Y and Z. With only these three measurements, that is very hard to beat for a random state.</li>
+      <li>The button <em>Aim at my averages</em> turns your three averages into a direction. That is exactly the recipe of the <a href="#rebuild">rebuild section</a>. You may still nudge it if you think one average is unlucky.</li>
+      <li>With 3 copies, one per axis is the only sensible plan: each result just tells you which half of the sphere the state is more likely in.</li>
+      <li>In the bonus level, the hidden state is <em>mixed</em>: its arrow is shorter than 1. Set the length slider to the length of your average vector.</li>
+    </ul>
+  </div></details>
+</section>
+
+<!-- ================= ONE COPY ================= -->
+<section class="section">
+  <h2 id="one-copy">Why one copy is not enough</h2>
+  <p>Suppose a friend hands you a single qubit in some state \(|\psi\rangle\) and asks: “Which state is it?” You cannot answer. Here is why, in four steps.</p>
+  <ol class="steps">
+    <li><p><strong>A measurement gives only one of two answers.</strong> Measuring the spin along an axis gives +1 or −1 (in units of \(\hbar/2\)). That is one bit. But a <a href="glossary.html#qubit">qubit</a> state needs two real numbers (the angles \(\theta,\varphi\)) to describe, and each of them can take any value.</p></li>
+    <li><p><strong>The answer is random.</strong> By <a href="glossary.html#born-rule">Born’s rule</a> (next section), outcome +1 along the axis \(\hat{\mathbf n}\) has probability \(\tfrac12(1+\hat{\mathbf n}\cdot\mathbf r)\). Every state except the one pointing exactly the other way can give +1. So a single “+1” rules out just one point of the sphere.</p></li>
+    <li><p><strong>The measurement changes the state.</strong> After the result \(m\), the <a href="glossary.html#state-update">state-update rule</a> replaces \(|\psi\rangle\) by the eigenstate \(|\psi_m\rangle\) that belongs to the result (up to an overall phase, which changes nothing physical). The original state is gone.</p></li>
+    <li><p><strong>Measuring again does not help.</strong> Measure the same axis again and you get the same result with certainty (\(\mathrm{Prob}(\ell|\psi_m) = |\langle\psi_\ell|\psi_m\rangle|^2 = 0\) for \(\ell\ne m\)). Measure another axis and you learn about the <em>new</em> state \(|\psi_m\rangle\), not the old one.</p></li>
+  </ol>
+  <p>You also cannot first make photocopies of the unknown qubit: a famous result, the <em>no-cloning theorem</em>, says no device can copy an unknown quantum state. (It is not on our slides, but it explains why the game gives you copies instead of letting you make them.)</p>
+  <div class="plain"><p><strong>In short.</strong> Probabilities only show up in many runs. The lecture says it this way: to make sense of a probability, consider a great number of <em>identically prepared</em> systems, all described by the same \(|\psi\rangle\). Such a collection is a <strong>pure ensemble</strong>. The relative frequency of outcome \(m\) then approaches the Born probability:</p></div>
+  <div class="result"><span class="eq-label">Frequencies become probabilities</span>\[ \frac{N_m}{N}\;\xrightarrow{\;N\to\infty\;}\;\langle\psi|\mathbf E_m|\psi\rangle \]</div>
+  <p>Here \(N\) is the number of copies measured and \(N_m\) the number that gave outcome \(m\). In the game you never reach \(N=\infty\), so your frequencies are only close to the probabilities. How close is the topic of the <a href="#error-bars">error-bar section</a>.</p>
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="C">
+      <p>You measure one copy along Z and get +1. What do you now know for sure about the hidden state?</p>
+      <ol>
+        <li>It is \(|0\rangle\).</li>
+        <li>It lies in the upper half of the Bloch sphere.</li>
+        <li>Only that it is not exactly \(|1\rangle\).</li>
+        <li>Nothing at all, not even that.</li>
+      </ol>
+      <div class="why"><p>\(\mathrm{Prob}(+1) = \tfrac12(1+r_z)\) is zero only for \(r_z=-1\), the state \(|1\rangle\). Every other state, even one just above the south pole, can give +1. (It makes the upper half <em>more likely</em>, but nothing is sure.)</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BORN ================= -->
+<section class="section">
+  <h2 id="born" data-toc="Born’s rule for X, Y, Z">What one measurement does: Born’s rule for X, Y and Z</h2>
+  <p>Write the hidden pure state in the usual Bloch form (up to a harmless overall phase):</p>
+  <div class="eq">\[ \begin{gathered} |\psi\rangle = \cos\tfrac{\theta}{2}\,|0\rangle + e^{i\varphi}\sin\tfrac{\theta}{2}\,|1\rangle, \\ \mathbf r = (\sin\theta\cos\varphi,\ \sin\theta\sin\varphi,\ \cos\theta). \end{gathered} \]</div>
+  <p>The unit arrow \(\mathbf r\) is the <a href="glossary.html#bloch-vector">Bloch vector</a>: it is where the state sits on the <a href="glossary.html#bloch-sphere">Bloch sphere</a>. Your job in the game is to find \(\mathbf r\).</p>
+
+  <h3>The general rule</h3>
+  <p>A measurement is described by measurement operators \(\{\mathbf M_m\}\), one per outcome \(m\). The lecture’s measurement axiom says:</p>
+  <div class="eq">\[ \begin{gathered} \mathrm{Prob}(m|\psi) = \langle\psi|\mathbf M_m^\dagger\mathbf M_m|\psi\rangle = \langle\psi|\mathbf E_m|\psi\rangle, \\ |\psi_{\text{after}}\rangle = \frac{\mathbf M_m|\psi\rangle}{\sqrt{\mathrm{Prob}(m|\psi)}}. \end{gathered} \]</div>
+  <p>The operators \(\mathbf E_m = \mathbf M_m^\dagger\mathbf M_m\) form a <strong>POVM</strong>: each is <em>positive semidefinite</em> (\(\langle\phi|\mathbf E_m|\phi\rangle\ge 0\) for every ket, so no probability is negative) and together they add up to the identity, \(\sum_m\mathbf E_m = \mathbb I\) (so the probabilities add up to 1). Measuring X, Y or Z is the simplest kind, a <a href="glossary.html#projective-measurement">projective measurement</a>: \(\mathbf M_\pm = \mathbf E_\pm = |\pm\hat{\mathbf n}\rangle\langle\pm\hat{\mathbf n}|\), the <a href="glossary.html#projector">projectors</a> onto the two eigenstates of the <a href="glossary.html#pauli">Pauli matrix</a> along that axis. Then Born’s rule becomes a squared overlap:</p>
+  <div class="eq">\[ \mathrm{Prob}(\pm|\psi) = |\langle\pm\hat{\mathbf n}|\psi\rangle|^2 . \]</div>
+
+  <h3>Working it out for the three axes</h3>
+  <p>The eigenstates are \(|0\rangle, |1\rangle\) for Z, \(|\pm\rangle = \tfrac1{\sqrt2}(|0\rangle\pm|1\rangle)\) for X, and \(|\pm i\rangle = \tfrac1{\sqrt2}(|0\rangle\pm i|1\rangle)\) for Y. Write \(c=\cos\tfrac\theta2\), \(s=\sin\tfrac\theta2\).</p>
+  <ol class="steps">
+    <li><p><strong>Z axis.</strong> The overlap with \(|0\rangle\) is just the first component:</p>
+      <div class="eq">\[ \begin{aligned} \mathrm{Prob}(+|\psi) &= |\langle 0|\psi\rangle|^2 = \cos^2\tfrac\theta2 \\ &= \tfrac12(1+\cos\theta) = \tfrac12(1+r_z). \end{aligned} \]</div></li>
+    <li><p><strong>X axis.</strong> \(\langle +|\psi\rangle = \tfrac1{\sqrt2}(c + e^{i\varphi}s)\), so</p>
+      <div class="eq">\[ \begin{aligned} \mathrm{Prob}(+|\psi) &= \tfrac12\,|c+e^{i\varphi}s|^2 = \tfrac12\big(c^2+s^2+2cs\cos\varphi\big) \\ &= \tfrac12\big(1+\sin\theta\cos\varphi\big) = \tfrac12(1+r_x). \end{aligned} \]</div></li>
+    <li><p><strong>Y axis.</strong> The bra \(\langle +i|\) has the conjugated components \(\tfrac1{\sqrt2}(1,\,-i)\), so \(\langle +i|\psi\rangle = \tfrac1{\sqrt2}(c - i e^{i\varphi}s)\) and</p>
+      <div class="eq">\[ \begin{aligned} \mathrm{Prob}(+|\psi) &= \tfrac12\big(c^2+s^2+2cs\,\mathrm{Re}(-ie^{i\varphi})\big) \\ &= \tfrac12\big(1+2cs\sin\varphi\big) = \tfrac12\big(1+\sin\theta\sin\varphi\big) = \tfrac12(1+r_y). \end{aligned} \]</div></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result</span>\[ \boxed{\ \mathrm{Prob}(\pm1 \text{ along axis } k) = \tfrac12\,(1 \pm r_k),\qquad k = x,y,z\ } \]</div>
+  <p>This is the rule the game uses for every copy you spend: it draws a random number and returns +1 with probability \(\tfrac12(1+r_k)\). Each axis is sensitive to just <em>one</em> component of \(\mathbf r\). That is why you need all three: Z alone tells you \(\cos\theta\) but nothing about \(\varphi\), since all states on the same circle of latitude give the same Z statistics.</p>
+  <details class="more"><summary>The game’s random axis choice is itself a POVM</summary><div>
+    <p>If you picked the axis at random, X, Y or Z with probability \(\tfrac13\) each, the whole procedure is one measurement with six outcomes. Its POVM elements are</p>
+    <div class="eq">\[ \begin{gathered} \Big\{\tfrac13|\pm\rangle\langle\pm|,\ \tfrac13|\pm i\rangle\langle\pm i|,\ \tfrac13|0\rangle\langle 0|,\ \tfrac13|1\rangle\langle 1|\Big\}, \\ \sum_m \mathbf E_m = \tfrac13\mathbb I + \tfrac13\mathbb I + \tfrac13\mathbb I = \mathbb I. \end{gathered} \]</div>
+    <p>Each element is positive semidefinite, and they add up to the identity, so it is a valid POVM with more outcomes (6) than the dimension (2). This is the same idea as the lecture’s “flip a coin, then measure \(S_z\) or \(S_x\)” example, which uses weights \(\tfrac12\).</p>
+  </div></details>
+</section>
+
+<!-- ================= AVERAGES ================= -->
+<section class="section">
+  <h2 id="averages" data-toc="Expectation values">From many results to an average: expectation values</h2>
+  <p>A single result is +1 or −1. The useful number is the <strong>average</strong> over many copies. Quantum mechanics predicts it with the <em>expectation value</em>.</p>
+  <h3>The expectation value is a weighted average</h3>
+  <p>Any observable can be written through its eigenvalues and projectors (its spectral decomposition), \(\mathbf A = \sum_i\lambda_i|i\rangle\langle i|\). Then</p>
+  <div class="eq">\[ \begin{aligned} \langle\mathbf A\rangle_{|\psi\rangle} \equiv \langle\psi|\mathbf A|\psi\rangle &= \sum_i\lambda_i\,\langle\psi|i\rangle\langle i|\psi\rangle = \sum_i\lambda_i\,|\langle i|\psi\rangle|^2 \\ &= \sum_i\lambda_i\,\mathrm{Prob}(i|\psi). \end{aligned} \]</div>
+  <p>So \(\langle\mathbf A\rangle\) is “each possible result times its probability, added up”: the average measured value. Because the probabilities are \(\ge0\) and add up to 1, the average always lies between the smallest and the largest eigenvalue: \(\lambda_{\min}\le\langle\mathbf A\rangle\le\lambda_{\max}\).</p>
+  <h3>For the Pauli matrices</h3>
+  <p>Each Pauli matrix has eigenvalues +1 and −1, so \(\sigma_k = \mathbf\Pi_+ - \mathbf\Pi_-\) and</p>
+  <div class="eq">\[ \langle\sigma_k\rangle = (+1)\cdot\tfrac12(1+r_k) + (-1)\cdot\tfrac12(1-r_k) = r_k . \]</div>
+  <div class="result"><span class="eq-label">Key result</span>\[ \boxed{\ \big(\langle\sigma_x\rangle,\ \langle\sigma_y\rangle,\ \langle\sigma_z\rangle\big) = (r_x,\ r_y,\ r_z) = \mathbf r\ } \]</div>
+  <p>The three averages <em>are</em> the three components of the Bloch vector. Geometrically, \(\langle\sigma_k\rangle\) is the shadow of the arrow \(\mathbf r\) on the \(k\) axis. For the spin itself, \(\mathbf S_k = \tfrac\hbar2\sigma_k\), so \(\langle\mathbf S_k\rangle = \tfrac\hbar2 r_k\).</p>
+  <details class="more"><summary>Show the same result straight from the matrices</summary><div>
+    <p>With \(|\psi\rangle\doteq(c,\ e^{i\varphi}s)^T\) and \(\sigma_z\doteq\mathrm{diag}(1,-1)\), \(\sigma_x\doteq\begin{pmatrix}0&1\\1&0\end{pmatrix}\), \(\sigma_y\doteq\begin{pmatrix}0&-i\\ i&0\end{pmatrix}\):</p>
+    <div class="eq">\[ \begin{aligned} \langle\sigma_z\rangle &= c^2 - s^2 = \cos\theta, \\ \langle\sigma_x\rangle &= c\,(e^{i\varphi}s) + (e^{-i\varphi}s)\,c = 2cs\cos\varphi = \sin\theta\cos\varphi, \\ \langle\sigma_y\rangle &= c\,(-i e^{i\varphi}s) + (e^{-i\varphi}s)(i c) = 2cs\sin\varphi = \sin\theta\sin\varphi . \end{aligned} \]</div>
+  </div></details>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 520 250" role="img" aria-label="A Bloch sphere with an arrow r. Dashed lines drop from the tip of r to the x, y and z axes; the feet of these lines are the three expectation values.">
+      <circle cx="150" cy="128" r="100" class="stroke" fill="none" stroke-width="1.5"/>
+      <ellipse cx="150" cy="128" rx="100" ry="30" class="stroke dash" fill="none" stroke-width="1"/>
+      <line x1="150" y1="128" x2="150" y2="18" class="stroke" stroke-width="1.2"/>
+      <line x1="150" y1="128" x2="262" y2="128" class="stroke" stroke-width="1.2"/>
+      <line x1="150" y1="128" x2="78" y2="157" class="stroke" stroke-width="1.2"/>
+      <text x="155" y="20">z</text><text x="266" y="132">y</text><text x="64" y="170">x</text>
+      <line x1="150" y1="128" x2="181" y2="64.6" stroke="var(--accent)" stroke-width="3"/>
+      <circle cx="181" cy="64.6" r="5" class="fill-accent"/>
+      <text x="188" y="58" fill="var(--accent)">r</text>
+      <line x1="181" y1="64.6" x2="150" y2="64.6" class="dash" stroke="var(--accent2)" stroke-width="1.5"/>
+      <circle cx="150" cy="64.6" r="4" class="fill-accent2"/>
+      <line x1="181" y1="64.6" x2="181" y2="137.6" class="dash" stroke="var(--accent2)" stroke-width="1.5" opacity=".55"/>
+      <line x1="181" y1="137.6" x2="205" y2="128" class="dash" stroke="var(--accent2)" stroke-width="1.5" opacity=".55"/>
+      <line x1="181" y1="137.6" x2="126" y2="137.6" class="dash" stroke="var(--accent2)" stroke-width="1.5" opacity=".55"/>
+      <circle cx="205" cy="128" r="4" class="fill-accent2"/>
+      <circle cx="126" cy="137.6" r="4" class="fill-accent2"/>
+      <text x="96" y="62" class="muted" font-size="13">⟨σz⟩</text>
+      <text x="200" y="118" class="muted" font-size="13">⟨σy⟩</text>
+      <text x="92" y="124" class="muted" font-size="13">⟨σx⟩</text>
+      <text x="300" y="60">Each measurement axis sees</text>
+      <text x="300" y="80">only the shadow of r</text>
+      <text x="300" y="100">on that axis:</text>
+      <text x="300" y="130" fill="var(--accent2)">⟨σk⟩ = rk</text>
+      <text x="300" y="160" class="muted" font-size="13">Measure all three axes and</text>
+      <text x="300" y="178" class="muted" font-size="13">put the shadows back together</text>
+      <text x="300" y="196" class="muted" font-size="13">to rebuild the arrow.</text>
+    </svg>
+    <figcaption>The expectation values are the shadows of the Bloch vector on the three axes. The dashed guide lines run parallel to the axes, so each dot marks one component of \(\mathbf r\). (In this drawing the x axis points out of the page, towards you.)</figcaption>
+  </figure>
+  <h3>Estimating the average from your data</h3>
+  <p>With \(N_+\) results +1 and \(N_-\) results −1 out of \(n = N_+ + N_-\) copies, your estimate (the number in the game’s table) is the sample mean</p>
+  <div class="eq">\[ \begin{aligned} \bar\sigma_k &= \frac{(+1)N_+ + (-1)N_-}{n} = \frac{N_+ - N_-}{n} \\ &\xrightarrow{\;n\to\infty\;}\; \langle\sigma_k\rangle = r_k . \end{aligned} \]</div>
+  <div class="plain warn"><p><strong>Careful: eigenvalue ≠ expectation value.</strong> Every single result is +1 or −1 (an eigenvalue). The average can be any number between −1 and +1, for example 0 for the state \(|+\rangle\) measured along Z. No single copy ever gives “0.4”.</p></div>
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-type="number" data-answer="0.4" data-tol="0.001">
+      <p>You measure 50 copies along Y and get +1 thirty-five times and −1 fifteen times. What is your estimate of \(\langle\sigma_y\rangle\)?</p>
+      <div class="why"><p>\(\bar\sigma_y = (35-15)/50 = 20/50 = 0.4\). (Equivalently, the + fraction is 0.7, and \(0.7 = \tfrac12(1+r_y)\) gives \(r_y = 0.4\).)</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ERROR BARS ================= -->
+<section class="section">
+  <h2 id="error-bars" data-toc="The 1/√N error">How wrong can an average be? The \(1/\sqrt N\) error</h2>
+  <p>Your averages wobble because each copy is random. The size of the wobble is set by the <strong>variance</strong> (spread) of a single result, and it shrinks as you use more copies.</p>
+  <h3>Spread of one result</h3>
+  <p>The variance of an observable in a state is \(\langle(\Delta\mathbf A)^2\rangle = \langle\mathbf A^2\rangle - \langle\mathbf A\rangle^2\) (mean of the square minus square of the mean), where \(\Delta\mathbf A = \mathbf A - \langle\mathbf A\rangle\mathbb I\). For a Pauli matrix \(\sigma_k^2 = \mathbb I\), so \(\langle\sigma_k^2\rangle = 1\) and</p>
+  <div class="eq">\[ \langle(\Delta\sigma_k)^2\rangle = 1 - \langle\sigma_k\rangle^2 = 1 - r_k^2 . \]</div>
+  <p>If the arrow points along the axis (\(r_k=\pm1\)), the variance is 0: every copy gives the same answer (the observable is “sharp”; the state is an eigenstate). If the arrow is at right angles to the axis (\(r_k=0\)), the variance is 1, the largest possible: a fair coin.</p>
+  <h3>Spread of the average of \(n\) copies</h3>
+  <ol class="steps">
+    <li><p>The copies are independent, so the variances of their sum add up: \(\mathrm{Var}(x_1+\dots+x_n) = n\,(1-r_k^2)\).</p></li>
+    <li><p>Dividing the sum by \(n\) divides the variance by \(n^2\):</p>
+      <div class="eq">\[ \mathrm{Var}(\bar\sigma_k) = \frac{n(1-r_k^2)}{n^2} = \frac{1-r_k^2}{n}. \]</div></li>
+    <li><p>The typical error is the square root of that (the standard deviation of the average, often called the <em>standard error</em>):</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result</span>\[ \boxed{\ \text{error of }\bar\sigma_k \approx \sqrt{\frac{1-r_k^2}{n}}\ \le\ \frac{1}{\sqrt n}\ } \]</div>
+  <p>The game draws the simple upper bound \(\pm1/\sqrt n\) as the error bar, so its bars are never too small. For a true error of \(\sqrt{(1-r_k^2)/n}\), the true value lies inside one such error bar about two times in three, and almost always inside two; the wider \(1/\sqrt n\) bars catch it even more often.</p>
+  <div class="plain"><p><strong>The square-root law.</strong> To halve the error you need <em>four</em> times as many copies. 25 copies give about ±0.2; 100 give ±0.1; 400 give ±0.05. That is why each level’s star targets drop as the budget shrinks.</p></div>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Watch an average settle</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Known state (here we tell you the answer)</p>
+        <div class="seg" id="gq-cv-state" role="group" aria-label="State to measure">
+          <button type="button" data-s="0" aria-pressed="false">\(|0\rangle\)</button><button type="button" data-s="1" aria-pressed="false">\(|+\rangle\)</button><button type="button" data-s="2" aria-pressed="true">tilted</button>
+        </div>
+        <p class="widget-note" id="gq-cv-state-note"></p>
+        <p class="control-label">Axis</p>
+        <div class="seg" id="gq-cv-axis" role="group" aria-label="Measurement axis">
+          <button type="button" data-a="0" aria-pressed="false">X</button><button type="button" data-a="1" aria-pressed="false">Y</button><button type="button" data-a="2" aria-pressed="true">Z</button>
+        </div>
+        <p class="control-label" style="margin-top:12px">Measure more copies</p>
+        <div class="btn-row">
+          <button type="button" class="btn" id="gq-cv-1">+1</button>
+          <button type="button" class="btn" id="gq-cv-10">+10</button>
+          <button type="button" class="btn" id="gq-cv-100">+100</button>
+          <button type="button" class="btn" id="gq-cv-1000">+1000</button>
+          <button type="button" class="btn" id="gq-cv-reset">Reset</button>
+        </div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <canvas class="plot" id="gq-cv-plot" role="img" aria-label="Running average against number of copies, with the true value and a funnel of plus or minus one over root n"></canvas>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Copies \(n\)</span><b id="gq-cv-n">0</b></div>
+          <div class="stat"><span class="out-label">Average so far</span><b id="gq-cv-mean">–</b></div>
+          <div class="stat"><span class="out-label">True \(\langle\sigma\rangle\)</span><b id="gq-cv-true">0.50</b></div>
+          <div class="stat"><span class="out-label">Error \(\sqrt{(1-r^2)/n}\)</span><b id="gq-cv-err">–</b></div>
+        </div>
+        <p class="widget-note" id="gq-cv-note">Press a button to start measuring.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>You can never make all three sharp</h3>
+  <p>Add the three variances for a pure state (\(|\mathbf r| = 1\)):</p>
+  <div class="eq">\[ \sum_{k}\langle(\Delta\sigma_k)^2\rangle = 3 - (r_x^2+r_y^2+r_z^2) = 3 - 1 = 2 . \]</div>
+  <p>The total “fuzziness” is fixed. At most one axis can be sharp, and then the other two are pure coin flips. This is the qubit version of the <a href="uncertainty.html">uncertainty relation</a>. Since \([\sigma_x,\sigma_y] = 2i\sigma_z\), the Robertson relation \(\langle(\Delta\mathbf A)^2\rangle\langle(\Delta\mathbf B)^2\rangle \ge \tfrac14|\langle[\mathbf A,\mathbf B]\rangle|^2\) gives</p>
+  <div class="eq">\[ \langle(\Delta\sigma_x)^2\rangle\,\langle(\Delta\sigma_y)^2\rangle \;\ge\; \tfrac14\,|\langle 2i\sigma_z\rangle|^2 = \langle\sigma_z\rangle^2 . \]</div>
+  <p>Check with \(|0\rangle\): both variances are 1 and \(\langle\sigma_z\rangle^2 = 1\), so the bound is met exactly. In the game this is good news: whatever the hidden state, at least two of your three axes are noisy, and that noise is exactly what carries the information about the direction.</p>
+</section>
+
+<!-- ================= REBUILD ================= -->
+<section class="section">
+  <h2 id="rebuild">Putting the arrow back together</h2>
+  <p>You now have three numbers \((\bar\sigma_x,\bar\sigma_y,\bar\sigma_z)\), each close to a component of \(\mathbf r\). The lecture’s density-matrix slides say the same thing from another angle: a spin-½ density matrix has only <strong>3 independent real parameters</strong>, and they can be taken to be the three spin averages. Writing it out,</p>
+  <div class="eq">\[ \begin{aligned} \rho &= \tfrac12\big(\mathbb I + \langle\sigma_x\rangle\sigma_x + \langle\sigma_y\rangle\sigma_y + \langle\sigma_z\rangle\sigma_z\big) \\ &\doteq \frac12\begin{pmatrix} 1+\langle\sigma_z\rangle & \langle\sigma_x\rangle - i\langle\sigma_y\rangle \\ \langle\sigma_x\rangle + i\langle\sigma_y\rangle & 1-\langle\sigma_z\rangle \end{pmatrix}. \end{aligned} \]</div>
+  <details class="more"><summary>Why three numbers are enough (the counting from the slides)</summary><div>
+    <ol class="steps">
+      <li><p>A general complex \(2\times2\) matrix \(\begin{pmatrix}a&b\\c&d\end{pmatrix}\) has 8 real numbers.</p></li>
+      <li><p>Hermitian (\(\rho^\dagger=\rho\)) forces \(c=b^*\) and \(a,d\) real: 4 real numbers left (\(a, d, \mathrm{Re}\,b, \mathrm{Im}\,b\)).</p></li>
+      <li><p>Unit trace (\(\operatorname{Tr}\rho = 1\)) forces \(d = 1-a\): 3 left. Positivity only gives inequalities, so it does not lower the count.</p></li>
+      <li><p>With \(\mathbf S_k = \tfrac\hbar2\sigma_k\): \([\mathbf S_z] = \tfrac\hbar2(2a-1)\), \([\mathbf S_x] = \hbar\,\mathrm{Re}\,b\), \([\mathbf S_y] = -\hbar\,\mathrm{Im}\,b\). So \(a = \tfrac12 + [\mathbf S_z]/\hbar\) and \(b = ([\mathbf S_x]-i[\mathbf S_y])/\hbar\): the three averages fix \(\rho\) completely.</p></li>
+    </ol>
+  </div></details>
+  <h3>The recipe the game’s “Aim” button uses</h3>
+  <ol class="steps">
+    <li><p>Form the data vector \(\bar{\mathbf r} = (\bar\sigma_x,\bar\sigma_y,\bar\sigma_z)\).</p></li>
+    <li><p>Because of noise its length is usually not exactly 1. It can even be longer than 1, which no real state allows (\(|\mathbf r|\le 1\)). For a pure-state guess, keep only its direction: \(\hat{\mathbf g} = \bar{\mathbf r}/|\bar{\mathbf r}|\).</p></li>
+    <li><p>Read off the angles: \(\theta = \arccos \hat g_z\) and \(\varphi = \operatorname{atan2}(\hat g_y, \hat g_x)\).</p></li>
+  </ol>
+  <div class="plain warn"><p><strong>Common mistake.</strong> Do not set \(\theta\) from \(\bar\sigma_z\) alone and \(\varphi\) from \(\bar\sigma_x,\bar\sigma_y\) alone when the vector is far from length 1. If \(\bar\sigma_z\) came out as 1.02 by bad luck, \(\arccos(1.02)\) does not even exist. Normalising the whole vector first spreads the noise sensibly over all three numbers.</p></div>
+</section>
+
+<!-- ================= FIDELITY ================= -->
+<section class="section">
+  <h2 id="fidelity">How the score works: fidelity</h2>
+  <p>How close is your guess \(|\psi_g\rangle\) to the hidden \(|\psi\rangle\)? The natural measure is the <strong>fidelity</strong>: the probability that the hidden state would pass a test “is it \(|\psi_g\rangle\)?”, that is, the Born probability of the outcome \(|\psi_g\rangle\langle\psi_g|\):</p>
+  <div class="eq">\[ F = |\langle\psi_g|\psi\rangle|^2 = \langle\psi|\big(|\psi_g\rangle\langle\psi_g|\big)|\psi\rangle . \]</div>
+  <h3>Fidelity from the two arrows</h3>
+  <ol class="steps">
+    <li><p>Write both states as density matrices, \(\rho = \tfrac12(\mathbb I + \mathbf r\cdot\boldsymbol\sigma)\) and \(\rho_g = \tfrac12(\mathbb I + \mathbf g\cdot\boldsymbol\sigma)\). For pure states, \(|\langle\psi_g|\psi\rangle|^2 = \operatorname{Tr}(\rho_g\rho)\) (use \(\operatorname{Tr}(|\psi\rangle\langle\varphi|) = \langle\varphi|\psi\rangle\)).</p></li>
+    <li><p>Multiply out and use \(\operatorname{Tr}\mathbb I = 2\), \(\operatorname{Tr}\sigma_j = 0\), \(\operatorname{Tr}(\sigma_j\sigma_k) = 2\delta_{jk}\):</p>
+      <div class="eq">\[ \begin{aligned} \operatorname{Tr}(\rho_g\rho) &= \tfrac14\Big(\operatorname{Tr}\mathbb I + \sum_{j,k} g_j r_k\operatorname{Tr}(\sigma_j\sigma_k)\Big) \\ &= \tfrac14\big(2 + 2\,\mathbf g\cdot\mathbf r\big). \end{aligned} \]</div></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result: the game’s score</span>\[ \boxed{\ F = \frac{1 + \mathbf r_{\text{true}}\cdot\mathbf r_{\text{guess}}}{2} = \cos^2\frac{\Delta}{2}\ } \]</div>
+  <p>Here \(\Delta\) is the angle between the two arrows. Note the half angle: states that are orthogonal (\(F=0\)) sit at <em>opposite</em> points of the sphere, 180° apart, not 90°.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Angle off \(\Delta\)</th><th>0°</th><th>10°</th><th>20°</th><th>30°</th><th>60°</th><th>90°</th><th>180°</th></tr></thead>
+    <tbody><tr><td>Fidelity \(F\)</td><td>1</td><td>0.992</td><td>0.970</td><td>0.933</td><td>0.75</td><td>0.5</td><td>0</td></tr></tbody>
+  </table></div>
+  <h3>How good can you expect to be?</h3>
+  <p>For a small miss, \(F = \cos^2\tfrac\Delta2 \approx 1 - \tfrac{\Delta^2}{4}\). The angle error comes from the noise in your averages, which shrinks like \(1/n\) in variance. Splitting \(N\) copies evenly (\(N/3\) per axis) gives on average</p>
+  <div class="eq">\[ \begin{aligned} 1 - F &\approx\; \frac{3}{4N}\,\big(1 + r_x^4 + r_y^4 + r_z^4\big) \\ &\approx\; \frac{1.2}{N}\quad\text{(averaged over all states)}. \end{aligned} \]</div>
+  <details class="more"><summary>Show where this comes from</summary><div>
+    <p>Each average has variance \((1-r_k^2)/(N/3)\). Only the part of the error <em>across</em> the arrow tilts it; the part <em>along</em> the arrow just changes its length, which normalising removes. The total variance is \(\tfrac3N\sum_k(1-r_k^2) = \tfrac{6}{N}\); the part along \(\mathbf r\) is \(\tfrac3N\sum_k r_k^2(1-r_k^2) = \tfrac3N(1-\sum_k r_k^4)\). So the squared tilt is about \(\Delta^2 \approx \tfrac3N(1+\sum_k r_k^4)\), and \(1-F\approx\Delta^2/4\). The sum \(\sum_k r_k^4\) is between \(\tfrac13\) (arrow along a diagonal like \((1,1,1)/\sqrt3\)) and 1 (arrow along an axis), so \(1-F\) is between \(1/N\) and \(1.5/N\). Averaged over the sphere \(\sum_k r_k^4 = \tfrac35\), giving \(1.2/N\). Our simulations of thousands of games agree.</p>
+  </div></details>
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>The hidden state is \(|0\rangle\) and you guess \(|+\rangle\). What is your fidelity?</p>
+      <ol>
+        <li>0</li>
+        <li>0.5</li>
+        <li>0.707</li>
+        <li>1</li>
+      </ol>
+      <div class="why"><p>\(\mathbf r = (0,0,1)\), \(\mathbf g = (1,0,0)\), so \(\mathbf r\cdot\mathbf g = 0\) and \(F = \tfrac12\). Check directly: \(|\langle +|0\rangle|^2 = (1/\sqrt2)^2 = \tfrac12\). The arrows are 90° apart, not 180°, so the states are not orthogonal.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MIXED ================= -->
+<section class="section">
+  <h2 id="mixed">Bonus level: a mixed-up beam</h2>
+  <p>In the bonus level the box does not hold one pure state. The source makes, say, 70% of its qubits in one state and 30% in another, at random, and does not tell you which is which. This is a <strong>mixed ensemble</strong> \(\{(|\psi_i\rangle, w_i)\}\) with weights \(0\le w_i\le1\), \(\sum_i w_i = 1\). It is described by the <a href="glossary.html#density-matrix">density operator</a></p>
+  <div class="eq">\[ \rho = \sum_i w_i\,|\psi_i\rangle\langle\psi_i| . \]</div>
+  <h3>Ensemble averages</h3>
+  <p>Two layers of chance are at work: which pure state a copy came from (probability \(w_i\)), and the quantum outcome for that state. The average you measure is the <em>ensemble average</em></p>
+  <div class="eq">\[ [\mathbf A] = \sum_i w_i\,\langle\psi_i|\mathbf A|\psi_i\rangle = \operatorname{Tr}(\rho\,\mathbf A). \]</div>
+  <p>For the Pauli matrices this means the Bloch vector of the mixture is the weighted average of the pieces, \(\mathbf r = \sum_i w_i\mathbf r_i\), and so \(|\mathbf r| &lt; 1\) unless all pieces point the same way. The arrow is <em>shorter</em>: the state sits inside the sphere (the Bloch ball). The same game still works, because Born’s rule for a mixture is \(\mathrm{Prob}(\pm\text{ along }k) = \operatorname{Tr}(\rho\,\mathbf\Pi_\pm) = \tfrac12(1\pm r_k)\), and \(\rho = \tfrac12(\mathbb I + \mathbf r\cdot\boldsymbol\sigma)\) needs the same three numbers.</p>
+  <h3>Purity: how mixed is it?</h3>
+  <p>The <strong>purity</strong> \(\operatorname{Tr}(\rho^2)\) is 1 for a <a href="glossary.html#pure-state">pure state</a> and less than 1 for a <a href="glossary.html#mixed-state">mixed state</a>. For a qubit,</p>
+  <div class="eq">\[ \begin{aligned} \operatorname{Tr}(\rho^2) &= \tfrac14\operatorname{Tr}\big((\mathbb I+\mathbf r\cdot\boldsymbol\sigma)^2\big) \\ &= \tfrac14\big(2 + 2|\mathbf r|^2\big) = \frac{1+|\mathbf r|^2}{2}, \end{aligned} \]</div>
+  <p>between \(\tfrac12\) (the completely random state, \(\mathbf r = 0\), \(\rho = \tfrac12\mathbb I\)) and 1. The eigenvalues of \(\rho\) are \(\tfrac12(1\pm|\mathbf r|)\), both \(\ge 0\) exactly when \(|\mathbf r|\le1\).</p>
+  <h3>Scoring a mixed guess</h3>
+  <p>In the bonus level you set a direction and a <em>length</em>. The game scores with the standard fidelity between two density matrices (Uhlmann’s fidelity, \(F = \big(\operatorname{Tr}\sqrt{\sqrt\rho\,\sigma\sqrt\rho}\big)^2\); this goes a little beyond the slides). For one qubit it has a simple closed form:</p>
+  <div class="eq">\[ \begin{aligned} F(\rho,\rho_g) &= \operatorname{Tr}(\rho\rho_g) + 2\sqrt{\det\rho\,\det\rho_g} \\ &= \frac12\Big(1 + \mathbf r\cdot\mathbf g + \sqrt{(1-|\mathbf r|^2)(1-|\mathbf g|^2)}\Big). \end{aligned} \]</div>
+  <p>If either state is pure, the square root vanishes and you get back \(\tfrac12(1+\mathbf r\cdot\mathbf g)\). A full-length guess (\(|\mathbf g| = 1\)) in exactly the right direction scores only \(F = \tfrac12(1+|\mathbf r|)\). The bonus states have \(|\mathbf r|\) between 0.3 and 0.8, so that is between 0.65 and 0.9 (about 0.82 on average) and gets no stars: the length matters!</p>
+  <div class="plain"><p><strong>You can never find the recipe.</strong> After the reveal, the game shows the recipe it used, for example “70% of one state, 30% of another”. But many different recipes give the same \(\rho\) (the lecture calls this the <em>non-unique decomposition</em>): 50% \(|0\rangle\) + 50% \(|1\rangle\) and 50% \(|+\rangle\) + 50% \(|-\rangle\) are both \(\tfrac12\mathbb I\). Since \(\rho\) holds all the physically available information, no amount of measuring can tell such recipes apart. The best any tomography can do is find \(\rho\).</p></div>
+  <p>Play more with mixtures on <a href="density-operator.html">3.3 Mixed states and the density operator</a>, and explore the sphere itself in the <a href="bloch-sphere-game.html">Bloch Sphere Explorer</a>. More games: <a href="minigames.html">all minigames</a>.</p>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="The physics behind the game">
+    <div class="quiz-q" data-answer="D">
+      <p>Why can you not find an unknown qubit state from a single copy?</p>
+      <ol>
+        <li>Because the Bloch vector is not real.</li>
+        <li>Because the Z measurement is not allowed on one copy.</li>
+        <li>Because the state has three parameters and one result gives three bits.</li>
+        <li>Because one measurement gives one random ±1 and then the state has collapsed, so measuring it again only repeats or scrambles that result.</li>
+      </ol>
+      <div class="why"><p>One copy yields one random bit. The state-update rule then replaces the state by an eigenstate, so further measurements on that copy tell you about the new state, not the old one. You need many identically prepared copies.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.75" data-tol="0.005">
+      <p>A qubit has Bloch angles \(\theta = 60^\circ\) and \(\varphi = 0\). What is the probability of the result +1 when it is measured along Z?</p>
+      <div class="why"><p>\(\mathrm{Prob}(+) = \tfrac12(1+r_z) = \tfrac12(1+\cos 60^\circ) = \tfrac12\cdot 1.5 = 0.75\). Equivalently \(\cos^2 30^\circ = 0.75\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Same state as the last question (\(\theta = 60^\circ\), \(\varphi=0\)). What is \(\langle\sigma_x\rangle\)?</p>
+      <ol>
+        <li>0</li>
+        <li>0.5</li>
+        <li>\(\sqrt3/2\approx 0.866\)</li>
+        <li>+1 or −1, depending on the copy</li>
+      </ol>
+      <div class="why"><p>\(\langle\sigma_x\rangle = r_x = \sin\theta\cos\varphi = \sin 60^\circ = 0.866\). Option D mixes up single results (eigenvalues) with the expectation value (the average).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="400" data-tol="1">
+      <p>With 100 copies on one axis your error bar is about ±0.1. How many copies on that axis do you need for about ±0.05?</p>
+      <div class="why"><p>The error goes like \(1/\sqrt n\). Halving it needs \(n\) four times larger: \(4\times100 = 400\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>The hidden state is \(|0\rangle\). Which axis gives you results with zero spread?</p>
+      <ol>
+        <li>Z: every copy gives +1, because \(\langle(\Delta\sigma_z)^2\rangle = 1 - 1^2 = 0\).</li>
+        <li>X: because \(\langle\sigma_x\rangle = 0\).</li>
+        <li>All three axes.</li>
+        <li>None: quantum results always have spread.</li>
+      </ol>
+      <div class="why"><p>\(|0\rangle\) is an eigenstate of \(\sigma_z\), so Z is sharp. Along X and Y the variance is \(1-0^2 = 1\), the maximum. A zero average (B) does not mean zero spread.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Your guess is 60° away from the hidden pure state. What is the fidelity?</p>
+      <ol>
+        <li>0.5</li>
+        <li>0.75</li>
+        <li>0.866</li>
+        <li>0.25</li>
+      </ol>
+      <div class="why"><p>\(F = \tfrac12(1+\cos 60^\circ) = \tfrac12(1.5) = 0.75\), which equals \(\cos^2 30^\circ\), with the half angle.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>You only ever measure Z, with a huge number of copies. What can you learn?</p>
+      <ol>
+        <li>The whole state.</li>
+        <li>Only \(\varphi\).</li>
+        <li>Only \(\cos\theta\): all states on the same circle of latitude give the same Z statistics.</li>
+        <li>Nothing, since Z results are random.</li>
+      </ol>
+      <div class="why"><p>\(\mathrm{Prob}(\pm) = \tfrac12(1\pm\cos\theta)\) does not depend on \(\varphi\). You need X and Y as well to fix the direction around the z axis.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.625" data-tol="0.005">
+      <p>In the bonus level your averages come out as \((\bar\sigma_x,\bar\sigma_y,\bar\sigma_z) = (0.3,\ 0,\ 0.4)\). Taking these as exact, what is the purity \(\operatorname{Tr}(\rho^2)\)?</p>
+      <div class="why"><p>\(|\mathbf r|^2 = 0.09 + 0.16 = 0.25\), so \(\operatorname{Tr}\rho^2 = \tfrac12(1+0.25) = 0.625\). It is less than 1: a mixed state, with arrow length 0.5.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SUMMARY ================= -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>One copy gives one random ±1 and then collapses, so an unknown state can only be found from many identically prepared copies (a pure ensemble): \(N_m/N\to\langle\psi|\mathbf E_m|\psi\rangle\).</li>
+    <li>Born’s rule for a qubit: \(\mathrm{Prob}(\pm1\text{ along }k) = \tfrac12(1\pm r_k)\).</li>
+    <li>The expectation values are the Bloch vector: \((\langle\sigma_x\rangle,\langle\sigma_y\rangle,\langle\sigma_z\rangle) = \mathbf r\). Single results are eigenvalues (±1); the average can be anything in \([-1,1]\).</li>
+    <li>The variance of one result is \(1-r_k^2\); the error of an average of \(n\) copies is \(\sqrt{(1-r_k^2)/n}\le 1/\sqrt n\). Four times the copies, half the error.</li>
+    <li>Rebuild the state as \(\rho = \tfrac12(\mathbb I + \bar{\mathbf r}\cdot\boldsymbol\sigma)\); for a pure guess, normalise \(\bar{\mathbf r}\).</li>
+    <li>Score: fidelity \(F = |\langle\psi_g|\psi\rangle|^2 = \tfrac12(1+\mathbf r\cdot\mathbf g) = \cos^2(\Delta/2)\); with \(N\) copies split evenly, \(1-F\approx 1.2/N\).</li>
+    <li>Mixed states have \(|\mathbf r|&lt;1\), purity \(\tfrac12(1+|\mathbf r|^2)\), and many recipes for the same \(\rho\); tomography can find \(\rho\) but never the recipe.</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

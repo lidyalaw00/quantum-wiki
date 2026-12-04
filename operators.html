@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Operators and observables · Quantum Wiki</title>
+<meta name="description" content="Operators turn kets into kets, and the things we measure are self-adjoint operators. Linear operators, the adjoint, products, outer products and eigenkets in plain words, with interactive 2×2 playgrounds.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/operators.js"></script>
+<style>
+  .op-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 200px; max-width: 100%; margin: 0 0 12px; }
+  .op-grid2 input, .op-ket input { width: 100%; min-width: 0; font-family: var(--mono); font-size: 13px; }
+  .op-ket { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; width: 100px; margin: 0 0 12px; }
+  .op-inputs { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+  #op-mpre button, #eig-pre button, #op-kpre button { white-space: nowrap; flex: 1 1 auto; }
+  .op-inputs > div { min-width: 0; }
+  .op-lab { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+  .op-tex { position: relative; overflow-x: auto; overflow-y: hidden; margin: 2px 0 10px; min-height: 1.6em; }
+  .op-tex .katex { font-size: 1em; }
+  input[aria-invalid="true"] { border-color: var(--bad); }
+  canvas.op-canvas { display: block; width: 100%; height: 190px; background: var(--paper); border: 1px solid var(--line); border-radius: 9px; margin: 6px 0 4px; }
+  canvas.op-canvas.square { height: 300px; }
+  .op-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+  .op-legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; background: var(--accent); }
+  .op-legend i.two { background: var(--accent2); }
+  .op-legend i.three { background: var(--diagram); }
+  .op-legend i.ink { background: var(--ink); }
+  .op-legend i.mut { background: var(--muted); }
+  .dg-expr { position: relative; min-height: 64px; display: flex; align-items: center; justify-content: center; font-size: 1.25em; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin: 0 0 6px; overflow-x: auto; }
+  .dg-opts .btn { flex: 1 1 auto; }
+  .dg-opts .btn.is-right { border-color: var(--good); color: var(--good); background: color-mix(in srgb, var(--good) 12%, var(--bg)); }
+  .dg-opts .btn.is-wrong { border-color: var(--bad); color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--bg)); }
+  .widget-note.op-no { color: var(--bad); font-weight: 600; }
+  .check .val { font-family: var(--mono); font-size: 12.5px; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+  .bc-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 16px 0 6px; }
+  .bc-panels > div { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px; min-width: 0; text-align: center; }
+  .bc-panels h4 { margin: 0 0 4px; font-size: 14px; color: var(--accent); }
+  .bc-panels p { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+  .bc-panels svg { width: 100%; height: auto; display: block; }
+  .op-selects { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 10px; align-items: center; margin: 0 0 12px; font-size: 14px; }
+  .op-selects select { width: 100%; min-width: 0; }
+  .widget-note.op-yes { color: var(--good); font-weight: 600; }
+  #op-hv { margin: 0 0 10px; }
+  .op-gram td:last-child { min-width: 11em; }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="operators"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part I · Chapter 1.4</div>
+<h1>Operators and observables</h1>
+<p class="lead">An operator is a machine that turns one ket into another ket. The things we can measure (energy, momentum, a spin component) are a special kind of operator, called <em>self-adjoint</em>. This page builds the whole toolkit step by step: linear operators, the adjoint (“dagger”), products, outer products and eigenkets.</p>
+<div class="meta"><span>Level: beginner → intermediate</span><span>About 45 minutes</span><span>5 widgets + a mini-game</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Fundamental Concepts 3</em>, slides 7–13 (Sakurai, <em>Modern Quantum Mechanics</em>, §1.2–1.3). The first half of that lecture (kets, bras, inner products) is on the page <a href="kets.html">Kets, bras and state space</a>.</p>
+
+<!-- ============ 1. Big idea ============ -->
+<section>
+  <h2 id="big-idea">The big idea: what we measure</h2>
+  <p>In <a href="kets.html">Chapter 1.3</a> we answered “what is a state?”. A state is a ket \(|\psi\rangle\), and it holds everything we can know about the system (Axiom #1). The next question is: how do we describe the things we <em>measure</em>? Position, momentum, energy and the spin along \(z\) are all examples. They are called <strong><a href="glossary.html#observable">observables</a></strong>.</p>
+  <p>Quantum mechanics describes every observable by an <strong><a href="glossary.html#operator">operator</a></strong>: a rule that takes in a ket and gives back a new ket. Think of a machine with an input slot and an output slot.</p>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 480 130" role="img" aria-label="A ket goes into a box labelled A and a new ket comes out">
+      <text x="30" y="62" style="font-size:22px">|ψ⟩</text>
+      <path class="stroke" d="M78 55 H160" stroke-width="2"/><path class="stroke" d="M150 49 L162 55 L150 61" stroke-width="2"/>
+      <rect class="fill-bg accent" x="168" y="22" width="130" height="66" rx="12" stroke-width="2"/>
+      <text x="233" y="64" text-anchor="middle" style="font-size:26px; font-weight:700">A</text>
+      <path class="stroke" d="M300 55 H382" stroke-width="2"/><path class="stroke" d="M372 49 L384 55 L372 61" stroke-width="2"/>
+      <text x="392" y="62" style="font-size:22px">A|ψ⟩</text>
+      <text class="muted" x="52" y="112" text-anchor="middle">ket in</text>
+      <text class="muted" x="233" y="112" text-anchor="middle">operator</text>
+      <text class="muted" x="420" y="112" text-anchor="middle">new ket out</text>
+    </svg>
+    <figcaption>An operator \(\mathbf A\) takes a ket and returns a ket. We write it on the left: \(\mathbf A|\psi\rangle\).</figcaption>
+  </figure>
+
+  <div class="result"><span class="eq-label">Axiom #2 · Observables</span>
+    <p>An <strong>observable</strong> is a property of a physical system (for example, momentum) that can, in principle, be measured. In quantum mechanics, an observable is a <strong>self-adjoint operator</strong>.</p>
+  </div>
+
+  <p>This is the second of the five <em>axioms</em> (basic rules we accept without proof) that the course builds quantum mechanics on:</p>
+  <ol>
+    <li><strong>States</strong>: a state is a ray (a ket, up to a number in front) in a Hilbert space (the space of all kets) (<a href="kets.html">Chapter 1.3</a>).</li>
+    <li><strong>Observables</strong>: an observable is a self-adjoint operator (this page).</li>
+    <li><strong>Measurement</strong>: what a measurement gives, and with what chance (<a href="measurement.html">Chapter 1.6</a>).</li>
+    <li><strong>Dynamics</strong>: how states change in time (<a href="time-evolution.html">Chapter 2.1</a>).</li>
+    <li><strong>Composite systems</strong>: how to describe a system made of several parts (later in the course).</li>
+  </ol>
+  <p>To understand the words “self-adjoint operator” we need a few tools. We build them in this order:</p>
+  <div class="chain"><span>Linear operator</span><span class="arrow">→</span><span>Adjoint \(\mathbf A^\dagger\)</span><span class="arrow">→</span><span>Self-adjoint</span><span class="arrow">→</span><span>Products</span><span class="arrow">→</span><span>Outer products</span><span class="arrow">→</span><span>Eigenkets</span></div>
+  <div class="plain"><p><strong>In short.</strong> States are kets. Measurable quantities are operators that act on kets. Not every operator is allowed to be an observable: it must be <em>self-adjoint</em>, which we define below.</p></div>
+  <p class="smalltext">Notation: on this page <strong>bold capital letters</strong> such as \(\mathbf A, \mathbf X, \mathbf Y\) are operators, and plain letters such as \(a, b, c, \lambda\) are (complex) numbers. This follows the lecture slides.</p>
+</section>
+
+<!-- ============ 2. Linear operators ============ -->
+<section class="section">
+  <h2 id="linear">Linear operators</h2>
+  <p>An operator acts on a ket <strong>from the left</strong>. The result is again a ket, which we may also write as \(|\mathbf A\psi\rangle\):</p>
+  <div class="eq">\[ \mathbf A\cdot\big(|\psi\rangle\big) = \mathbf A|\psi\rangle = |\mathbf A\psi\rangle \]</div>
+  <p>A <strong>linear operator</strong> is a linear map from kets to kets. “Linear” means it acts on each piece of a <a href="glossary.html#superposition">superposition</a> separately, and numbers in front just come along for the ride:</p>
+  <div class="result"><span class="eq-label">Linear operator</span>\[ \begin{gathered} \mathbf A\big(a|\psi\rangle + b|\varphi\rangle\big) = a\,\mathbf A|\psi\rangle + b\,\mathbf A|\varphi\rangle \\[4pt] \mathbf X\Big(\sum_i c_i|i\rangle\Big) = \sum_i c_i\,\mathbf X|i\rangle \end{gathered} \]</div>
+
+  <p>Observables are not the only operators. We will also use other operators, written \(\mathbf X, \mathbf Y\) and so on, that map kets to kets. Like observables, they act on kets from the left. Here are the basic definitions.</p>
+  <dl class="definition-list">
+    <dt>Equal operators</dt>
+    <dd>\(\mathbf X = \mathbf Y\) if they do the same thing to <em>every</em> ket: \(\mathbf X|\psi\rangle = \mathbf Y|\psi\rangle\) for all \(|\psi\rangle\in\mathcal H\).</dd>
+    <dt>Null operator</dt>
+    <dd>\(\mathbf X\) is the null operator if \(\mathbf X|\psi\rangle = 0\) for all \(|\psi\rangle\). The “0” here is the null ket (the zero vector).</dd>
+    <dt>Identity operator</dt>
+    <dd>\(\mathbf 1|\psi\rangle = |\psi\rangle\) for every ket: it changes nothing (see <a href="glossary.html#identity">identity</a>).</dd>
+    <dt>Sum of operators</dt>
+    <dd>\((\mathbf X + \mathbf Y)|\psi\rangle = \mathbf X|\psi\rangle + \mathbf Y|\psi\rangle\). You may only add operators that take the same kind of ket in and give the same kind of ket out.</dd>
+  </dl>
+  <div class="eq">\[ \begin{aligned} \mathbf X = \mathbf Y \quad &\iff\quad \mathbf X|\psi\rangle = \mathbf Y|\psi\rangle \ \text{ for all } |\psi\rangle\in\mathcal H \\[4pt] \text{null operator:}\quad &\mathbf X|\psi\rangle = 0 \ \text{ for all } |\psi\rangle\in\mathcal H \\[4pt] \text{addition:}\quad &\mathbf X + \mathbf Y = \mathbf Y + \mathbf X, \qquad \mathbf X + (\mathbf Y + \mathbf Z) = (\mathbf X + \mathbf Y) + \mathbf Z \end{aligned} \]</div>
+  <p>Addition of operators is <em>commutative</em> (order does not matter) and <em>associative</em> (grouping does not matter), just like adding numbers.</p>
+  <div class="plain"><p><strong>Handy shortcut.</strong> For linear operators you do not have to test every ket. If \(\mathbf X\) and \(\mathbf Y\) agree on every ket of a <a href="glossary.html#basis">basis</a>, then by linearity they agree on every combination of those kets, so \(\mathbf X = \mathbf Y\).</p></div>
+  <div class="plain warn"><p><strong>The one exception.</strong> Every operator in this course is linear except one: the <em>time-reversal</em> operator \(\Theta\). It is <em>anti-linear</em>: it complex-conjugates numbers, \(\Theta\big(c|\psi\rangle\big) = c^*\,\Theta|\psi\rangle\). It appears much later in the course.</p></div>
+
+  <h3>Operators as matrices</h3>
+  <p>In a system with two basis states, such as a spin ½, a ket is a column of two complex numbers and an operator is a \(2\times2\) matrix. Acting with the operator is just “matrix times column”. (The sign \(\doteq\) means “is represented by”.)</p>
+  <div class="eq">\[ |\psi\rangle \doteq \begin{pmatrix} c_1 \\ c_2 \end{pmatrix}, \qquad \mathbf X|\psi\rangle \doteq \begin{pmatrix} X_{11} & X_{12} \\ X_{21} & X_{22} \end{pmatrix}\begin{pmatrix} c_1 \\ c_2 \end{pmatrix} = \begin{pmatrix} X_{11}c_1 + X_{12}c_2 \\ X_{21}c_1 + X_{22}c_2 \end{pmatrix} \]</div>
+  <p>Matrix multiplication is automatically linear, so every matrix is a linear operator. <strong>Example.</strong> The spin operator \(\mathbf S_x\) acting on spin-up along \(z\):</p>
+  <div class="eq">\[ \mathbf S_x|S_z;+\rangle \doteq \frac{\hbar}{2}\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \frac{\hbar}{2}\begin{pmatrix} 0 \\ 1 \end{pmatrix} \doteq \frac{\hbar}{2}\,|S_z;-\rangle \]</div>
+  <p>The output points in a completely different direction from the input. Where the numbers \(X_{ij}\) come from (they are \(\langle i|\mathbf X|j\rangle\)) is explained in <a href="eigenkets.html">Chapter 1.5</a>.</p>
+  <div class="plain warn"><p><strong>Common mistake.</strong> \(\mathbf X|\psi\rangle\) is a <em>ket</em>, not a number. An operator is not a number either: it is a whole rule, one output ket for every input ket.</p></div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>Two operators \(\mathbf X\) and \(\mathbf Y\) on a spin-½ system give the same result on \(|S_z;+\rangle\) and on \(|S_z;-\rangle\). What can you conclude?</p>
+      <ol>
+        <li>Nothing yet: they could still differ on other kets such as \(|S_x;+\rangle\).</li>
+        <li>\(\mathbf X = \mathbf Y\), because every ket is a combination of these two and both operators are linear.</li>
+        <li>\(\mathbf X = \mathbf Y\) only if both operators are self-adjoint.</li>
+        <li>\(\mathbf X - \mathbf Y\) is the identity operator.</li>
+      </ol>
+      <div class="why"><p>Any ket is \(c_1|S_z;+\rangle + c_2|S_z;-\rangle\). By linearity \(\mathbf X\) sends it to \(c_1\mathbf X|S_z;+\rangle + c_2\mathbf X|S_z;-\rangle\), and \(\mathbf Y\) gives the same thing. So they agree on every ket, which is the definition of \(\mathbf X = \mathbf Y\). (In fact \(\mathbf X - \mathbf Y\) is the <em>null</em> operator, not the identity.)</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. The adjoint ============ -->
+<section class="section">
+  <h2 id="adjoint">The adjoint (dagger)</h2>
+  <p>Look at the number \(\langle\varphi|\mathbf A\psi\rangle\): the operator acts on the ket on the right. Can we move it so that it acts on the left-hand ket \(|\varphi\rangle\) instead? Yes, but it has to change into a partner operator. That partner is called the <strong><a href="glossary.html#adjoint">adjoint</a></strong> of \(\mathbf A\), written \(\mathbf A^\dagger\) and read “A dagger”.</p>
+  <div class="result"><span class="eq-label">Definition of the adjoint</span>\[ \langle\varphi|\mathbf A|\psi\rangle = \langle\varphi|\mathbf A\psi\rangle = \langle\mathbf A^\dagger\varphi|\psi\rangle \qquad \text{for all } |\psi\rangle, |\varphi\rangle \]</div>
+  <p>In words: <em>moving an operator from the ket side of a bracket to the bra side turns it into its adjoint.</em> For a <em>bounded</em> operator (one that never stretches a ket of length 1 by more than some fixed amount, which is true for every matrix) this rule fixes \(\mathbf A^\dagger\) uniquely. The lecture keeps coming back to this one formula; almost every result on this page follows from it.</p>
+  <p class="smalltext">A small print detail from the slide: if an operator cannot act on every ket (this only happens in infinite dimensions, see the <a href="#momentum">momentum example</a>), the rule is required for every \(|\psi\rangle\) in the domain of \(\mathbf A\) and every \(|\varphi\rangle\) in the domain of \(\mathbf A^\dagger\). The <em>domain</em> is the set of kets an operator may act on.</p>
+
+  <h3>In matrix language: flip and conjugate</h3>
+  <p>For matrices, the adjoint is the <a href="glossary.html#dagger">conjugate transpose</a>. Here is why. Take orthonormal basis kets \(|i\rangle, |j\rangle\), so that the matrix entries are \(A_{ij} = \langle i|\mathbf A|j\rangle\).</p>
+  <ol class="steps">
+    <li><p>Use the definition with \(|\varphi\rangle = |i\rangle\) and \(|\psi\rangle = |j\rangle\):</p><div class="eq">\[ A_{ij} = \langle i|\mathbf A|j\rangle = \langle\mathbf A^\dagger i\,|\,j\rangle \]</div></li>
+    <li><p>Swap the two slots of the inner product. This costs a complex conjugate (skew symmetry, \(\langle u|v\rangle = \langle v|u\rangle^*\)):</p><div class="eq">\[ \langle\mathbf A^\dagger i\,|\,j\rangle = \langle j\,|\,\mathbf A^\dagger i\rangle^* = \big(\langle j|\mathbf A^\dagger|i\rangle\big)^* = \big((A^\dagger)_{ji}\big)^* \]</div></li>
+    <li><p>So \(A_{ij} = (A^\dagger)_{ji}^*\). Conjugate both sides and rename the indices:</p><div class="eq">\[ (A^\dagger)_{ij} = A_{ji}^{*} \]</div></li>
+  </ol>
+  <div class="result"><span class="eq-label">Matrix of the adjoint</span>\[ A^\dagger = \big(A^{T}\big)^{*}: \quad \text{flip the matrix across its diagonal, then complex-conjugate every entry.} \]</div>
+  <p><strong>Examples.</strong></p>
+  <div class="eq">\[ \begin{pmatrix} 1 & 2i \\ 3 & 4-i \end{pmatrix}^{\dagger} = \begin{pmatrix} 1 & 3 \\ -2i & 4+i \end{pmatrix}, \qquad \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}^{\dagger} = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix} \]</div>
+  <p>The same recipe turns a ket into its bra: the conjugate transpose of the column \(\begin{pmatrix} c_1 \\ c_2\end{pmatrix}\) is the row \((c_1^*,\ c_2^*)\), which is \(\langle\psi|\). That is no accident; see the next section.</p>
+
+  <h3>Daggering twice</h3>
+  <p>Taking the adjoint twice brings you back to where you started. On the slides this is left as an exercise:</p>
+  <div class="eq">\[ (\mathbf X^\dagger)^\dagger = \mathbf X \]</div>
+  <p>For matrices it is obvious: flipping twice and conjugating twice undoes everything. Here is the general proof, which uses only the definition.</p>
+  <details class="more"><summary>Show the proof of \((\mathbf X^\dagger)^\dagger = \mathbf X\)</summary><div>
+    <ol class="steps">
+      <li><p>Apply the definition of the adjoint to the operator \(\mathbf X^\dagger\) (its adjoint is \((\mathbf X^\dagger)^\dagger\)):</p><div class="eq">\[ \langle\varphi|\mathbf X^\dagger\psi\rangle = \langle(\mathbf X^\dagger)^\dagger\varphi\,|\,\psi\rangle \]</div></li>
+      <li><p>Work out the same number another way: swap the slots (skew symmetry), then use the definition of \(\mathbf X^\dagger\), then swap back:</p><div class="eq">\[ \langle\varphi|\mathbf X^\dagger\psi\rangle = \langle\mathbf X^\dagger\psi\,|\,\varphi\rangle^* = \langle\psi|\mathbf X\varphi\rangle^* = \langle\mathbf X\varphi\,|\,\psi\rangle \]</div></li>
+      <li><p>The two results are equal for every \(|\psi\rangle\). Subtract them:</p><div class="eq">\[ \big\langle(\mathbf X^\dagger)^\dagger\varphi - \mathbf X\varphi\,\big|\,\psi\big\rangle = 0 \quad\text{for all } |\psi\rangle \]</div></li>
+      <li><p>Choose \(|\psi\rangle = (\mathbf X^\dagger)^\dagger|\varphi\rangle - \mathbf X|\varphi\rangle\) itself. Then its length squared is 0. By the positive-definite metric (only the null ket has length 0) this ket is the null ket. So \((\mathbf X^\dagger)^\dagger|\varphi\rangle = \mathbf X|\varphi\rangle\) for every \(|\varphi\rangle\), which means \((\mathbf X^\dagger)^\dagger = \mathbf X\).</p></li>
+    </ol>
+  </div></details>
+  <p class="smalltext">Two more rules follow from the definition in the same way (easy to check with matrices): \((\mathbf X + \mathbf Y)^\dagger = \mathbf X^\dagger + \mathbf Y^\dagger\) and \((c\,\mathbf X)^\dagger = c^*\,\mathbf X^\dagger\).</p>
+</section>
+
+<!-- ============ 4. Acting on bras ============ -->
+<section class="section">
+  <h2 id="bras">Operators acting on bras</h2>
+  <p>An operator acts on a ket from the left. It can also act on a <em>bra</em>, and then it always acts <strong>from the right</strong>. The result is another bra:</p>
+  <div class="eq">\[ \big(\langle\psi|\big)\cdot\mathbf X = \langle\psi|\mathbf X \quad(\text{a bra}), \qquad \mathbf X\cdot\big(|\psi\rangle\big) = \mathbf X|\psi\rangle \quad(\text{a ket}) \]</div>
+  <p>With matrices this is “row times matrix”, which gives a new row.</p>
+
+  <h3>The trap: which bra belongs to \(\mathbf X|\psi\rangle\)?</h3>
+  <p>Every ket has a partner bra (the <em>dual correspondence</em>, DC for short, from <a href="kets.html">Chapter 1.3</a>). So the ket \(\mathbf X|\psi\rangle\) has a partner bra too. It is tempting to guess that the partner is \(\langle\psi|\mathbf X\). <strong>In general that is wrong.</strong> The partner carries the adjoint:</p>
+  <div class="result"><span class="eq-label">Duality rule</span>\[ \mathbf X|\psi\rangle \;\overset{\text{DC}}{\longleftrightarrow}\; \langle\psi|\mathbf X^\dagger \]</div>
+  <p>Here is the derivation from the lecture (written with \(|\varphi\rangle\)).</p>
+  <ol class="steps">
+    <li><p>Start from the definition of the adjoint, which holds for every \(|\psi\rangle\):</p><div class="eq">\[ \langle\varphi|\mathbf X|\psi\rangle = \langle\mathbf X^\dagger\varphi\,|\,\psi\rangle \]</div></li>
+    <li><p>Both sides are a bra eating the same ket \(|\psi\rangle\). Since they agree for every ket, the bras themselves are equal:</p><div class="eq">\[ \langle\varphi|\mathbf X = \langle\mathbf X^\dagger\varphi| \]</div></li>
+    <li><p>By the dual correspondence, the bra \(\langle\mathbf X^\dagger\varphi|\) is the partner of the ket \(|\mathbf X^\dagger\varphi\rangle = \mathbf X^\dagger|\varphi\rangle\):</p><div class="eq">\[ \langle\varphi|\mathbf X = \langle\mathbf X^\dagger\varphi| \;\overset{\text{DC}}{\longleftrightarrow}\; |\mathbf X^\dagger\varphi\rangle = \mathbf X^\dagger|\varphi\rangle \]</div></li>
+    <li><p>So \(\langle\varphi|\mathbf X\) is the partner of \(\mathbf X^\dagger|\varphi\rangle\). Now replace \(\mathbf X\) by \(\mathbf X^\dagger\) and use \((\mathbf X^\dagger)^\dagger = \mathbf X\): \(\langle\psi|\mathbf X^\dagger\) is the partner of \(\mathbf X|\psi\rangle\). Done.</p></li>
+  </ol>
+  <p><strong>Example.</strong> Take \(\mathbf X \doteq \begin{pmatrix} 0 & 1 \\ 0 & 0\end{pmatrix}\) and \(|\psi\rangle \doteq \begin{pmatrix} 0 \\ 1\end{pmatrix}\).</p>
+  <div class="eq">\[ \begin{aligned} \mathbf X|\psi\rangle &\doteq \begin{pmatrix} 1 \\ 0 \end{pmatrix}, \quad\text{so its bra is } (1,\ 0) \\[4pt] \langle\psi|\mathbf X &\doteq (0,\ 1)\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix} = (0,\ 0) \qquad \text{wrong partner} \\[4pt] \langle\psi|\mathbf X^\dagger &\doteq (0,\ 1)\begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix} = (1,\ 0) \qquad \text{the right partner} \end{aligned} \]</div>
+  <p>If \(\mathbf X\) is self-adjoint (\(\mathbf X^\dagger = \mathbf X\)), then \(\mathbf X|\psi\rangle\) and \(\langle\psi|\mathbf X\) <em>are</em> partners. That is one reason self-adjoint operators are so convenient.</p>
+
+  <h3>A dictionary: from the ket side to the bra side</h3>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Ket side</th><th>Partner on the bra side</th><th>What happened</th></tr></thead>
+    <tbody>
+      <tr><td>\(|\alpha\rangle\)</td><td>\(\langle\alpha|\)</td><td>ket becomes bra</td></tr>
+      <tr><td>\(c\,|\alpha\rangle\)</td><td>\(c^*\langle\alpha|\)</td><td>numbers get conjugated</td></tr>
+      <tr><td>\(c_\alpha|\alpha\rangle + c_\beta|\beta\rangle\)</td><td>\(c_\alpha^*\langle\alpha| + c_\beta^*\langle\beta|\)</td><td>term by term</td></tr>
+      <tr><td>\(\mathbf X|\psi\rangle\)</td><td>\(\langle\psi|\mathbf X^\dagger\)</td><td>operator gets a dagger and moves to the right</td></tr>
+      <tr><td>\(\mathbf X\mathbf Y|\psi\rangle\)</td><td>\(\langle\psi|\mathbf Y^\dagger\mathbf X^\dagger\)</td><td>order reversed (see <a href="#adjoint-product">below</a>)</td></tr>
+      <tr><td>\(|\beta\rangle\langle\alpha|\psi\rangle\)</td><td>\(\langle\psi|\alpha\rangle\langle\beta|\)</td><td>see <a href="#associative">outer products</a></td></tr>
+    </tbody>
+  </table></div>
+  <div class="plain"><p><strong>Rule of thumb.</strong> To cross from the ket side to the bra side, <em>reverse the order</em> of everything and <em>dagger every piece</em>: numbers get conjugated, kets become bras, operators get a \(\dagger\).</p></div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="C">
+      <p>For which operators is \(\langle\psi|\mathbf X\) the bra partner of \(\mathbf X|\psi\rangle\) for every ket \(|\psi\rangle\)?</p>
+      <ol>
+        <li>For every linear operator.</li>
+        <li>Only for the null operator.</li>
+        <li>For self-adjoint operators, \(\mathbf X = \mathbf X^\dagger\).</li>
+        <li>For no operator at all.</li>
+      </ol>
+      <div class="why"><p>The partner of \(\mathbf X|\psi\rangle\) is always \(\langle\psi|\mathbf X^\dagger\). This equals \(\langle\psi|\mathbf X\) for every \(|\psi\rangle\) exactly when \(\mathbf X^\dagger = \mathbf X\). The example with \(\begin{pmatrix} 0 & 1 \\ 0 & 0\end{pmatrix}\) above shows it fails for other operators.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. Self-adjoint vs Hermitian ============ -->
+<section class="section">
+  <h2 id="hermitian">Self-adjoint and Hermitian</h2>
+  <p>An operator is <strong><a href="glossary.html#self-adjoint">self-adjoint</a></strong> when it is its own adjoint, \(\mathbf A = \mathbf A^\dagger\). Then \(\mathbf A\) may act on either side of a bracket and nothing changes:</p>
+  <div class="result"><span class="eq-label">Self-adjoint</span>\[ \mathbf A = \mathbf A^\dagger \ \text{ and } \ \mathrm{Dom}(\mathbf A) = \mathrm{Dom}(\mathbf A^\dagger): \qquad \langle\varphi|\mathbf A|\psi\rangle = \langle\mathbf A\varphi|\psi\rangle = \langle\psi|\mathbf A\varphi\rangle^* \]</div>
+  <p>The last step is just skew symmetry of the inner product. What is \(\mathrm{Dom}\)? The <strong><a href="glossary.html#domain">domain</a></strong> of an operator is the set of kets it is allowed to act on.</p>
+  <ul>
+    <li>A matrix can act on <em>every</em> column, so in a finite-dimensional space the domain is always the whole space. Nothing to worry about.</li>
+    <li>In an infinite-dimensional space of wave functions it is different. For example, \(d/dx\) cannot act on a function that has a jump, and for some functions the result is not a proper wave function any more. So we must say which functions the operator acts on, and that choice is part of the operator.</li>
+  </ul>
+  <p>Because of domains, the lecture separates two ideas that physicists often mix up:</p>
+  <div class="compare">
+    <div><h4>Hermitian (also called symmetric)</h4><p>\(\langle\varphi|\mathbf A|\psi\rangle = \langle\mathbf A\varphi|\psi\rangle\) for all kets in the domain of \(\mathbf A\), with \(\mathrm{Dom}(\mathbf A)\subseteq\mathrm{Dom}(\mathbf A^\dagger)\).</p><p>The adjoint may accept <em>more</em> kets than \(\mathbf A\) does.</p></div>
+    <div><h4>Self-adjoint</h4><p>Hermitian <strong>and</strong> \(\mathrm{Dom}(\mathbf A) = \mathrm{Dom}(\mathbf A^\dagger)\).</p><p>The stronger condition. Axiom #2 asks for this one.</p></div>
+  </div>
+  <p>In finite dimensions both conditions mean exactly the same thing: <strong>the matrix equals its own conjugate transpose</strong>, \(A_{ij} = A_{ji}^*\). So</p>
+  <ul>
+    <li>the diagonal entries are real (\(A_{ii} = A_{ii}^*\)), and</li>
+    <li>each entry is the complex conjugate of its mirror image across the diagonal.</li>
+  </ul>
+  <p><strong>Examples.</strong> The three spin operators of a spin ½ are self-adjoint (see <a href="glossary.html#pauli">Pauli matrices</a>):</p>
+  <div class="eq">\[ \mathbf S_x \doteq \frac{\hbar}{2}\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \qquad \mathbf S_y \doteq \frac{\hbar}{2}\begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}, \qquad \mathbf S_z \doteq \frac{\hbar}{2}\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix} \]</div>
+  <p>Check \(\mathbf S_y\): flipping gives \(\begin{pmatrix} 0 & i \\ -i & 0\end{pmatrix}\), and conjugating gives back \(\begin{pmatrix} 0 & -i \\ i & 0\end{pmatrix}\). The \(i\) in the corner is fine, because its mirror partner is \(-i = i^*\). <strong>Not</strong> self-adjoint: \(\begin{pmatrix} 0 & 1 \\ 0 & 0\end{pmatrix}\), whose adjoint is \(\begin{pmatrix} 0 & 0 \\ 1 & 0\end{pmatrix}\); and \(\begin{pmatrix} 1 & i \\ i & 1\end{pmatrix}\), whose adjoint is \(\begin{pmatrix} 1 & -i \\ -i & 1\end{pmatrix}\).</p>
+  <div class="plain"><p><strong>Why must observables be self-adjoint?</strong> A measurement gives a real number. Self-adjoint operators have only real eigenvalues, and they have enough eigenkets to build a whole basis (the <em>spectral theorem</em>). We prove the finite-dimensional version in <a href="eigenkets.html">Chapter 1.5</a>. Being merely Hermitian is not enough in infinite dimensions, as the momentum example below shows.</p></div>
+  <p class="smalltext">Many books (and many physicists) say “Hermitian” when they mean self-adjoint. In finite dimensions that is harmless. This course keeps the two words apart so the momentum example makes sense.</p>
+</section>
+
+<!-- ============ 6. Playground ============ -->
+<section class="section">
+  <h2 id="playground" data-toc="Try it: operator playground">Try it: the 2×2 operator playground</h2>
+  <p>Type any \(2\times2\) matrix \(\mathbf X\) and a ket \(|\psi\rangle\). Complex numbers such as <code>1+2i</code>, <code>-i</code>, <code>0.5</code> or <code>(1+i)/sqrt(2)</code> are fine. The tool shows \(\mathbf X|\psi\rangle\), its adjoint, a Hermitian test, and checks the duality rule \(\mathbf X|\psi\rangle \leftrightarrow \langle\psi|\mathbf X^\dagger\).</p>
+  <div class="widget">
+    <div class="widget-head"><h3>Operator playground</h3><span>Interactive · a ket is two complex numbers</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Pick a matrix (spin matrices in units of \(\hbar/2\))</p>
+        <div class="seg" id="op-mpre" role="group" aria-label="Matrix presets">
+          <button type="button" data-m="sx" aria-pressed="false">σx</button><button type="button" data-m="sy" aria-pressed="false">σy</button><button type="button" data-m="sz" aria-pressed="false">σz</button><button type="button" data-m="up" aria-pressed="true">[0 1; 0 0]</button><button type="button" data-m="mix" aria-pressed="false">[1 2i; 3 4−i]</button>
+        </div>
+        <div class="op-inputs">
+          <div>
+            <span class="op-lab">Matrix \(\mathbf X\)</span>
+            <div class="op-grid2">
+              <input type="text" id="op-m11" aria-label="X row 1 column 1" value="0"><input type="text" id="op-m12" aria-label="X row 1 column 2" value="1">
+              <input type="text" id="op-m21" aria-label="X row 2 column 1" value="0"><input type="text" id="op-m22" aria-label="X row 2 column 2" value="0">
+            </div>
+          </div>
+          <div>
+            <span class="op-lab">Ket \(|\psi\rangle\)</span>
+            <div class="op-ket">
+              <input type="text" id="op-k1" aria-label="psi component 1" value="0">
+              <input type="text" id="op-k2" aria-label="psi component 2" value="1">
+            </div>
+          </div>
+        </div>
+        <p class="control-label">Pick a ket</p>
+        <div class="seg" id="op-kpre" role="group" aria-label="Ket presets">
+          <button type="button" data-k="zp" aria-pressed="false">|+z⟩</button><button type="button" data-k="zm" aria-pressed="true">|−z⟩</button><button type="button" data-k="xp" aria-pressed="false">|+x⟩</button><button type="button" data-k="yp" aria-pressed="false">|+y⟩</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="op-dag" aria-pressed="false">Show X†</button>
+          <button type="button" class="btn primary" id="op-herm">Is it Hermitian?</button>
+          <button type="button" class="btn" id="op-make">Make it Hermitian</button>
+        </div>
+        <p class="widget-note">“Make it Hermitian” replaces \(\mathbf X\) by \(\tfrac12(\mathbf X + \mathbf X^\dagger)\), which always equals its own adjoint.</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">The operator</div>
+        <div class="op-tex" id="op-mat"></div>
+        <p class="widget-note" id="op-hv" hidden></p>
+        <div class="out-label">Acting on the ket</div>
+        <div class="op-tex" id="op-act"></div>
+        <canvas class="op-canvas" id="op-canvas" aria-label="Two complex planes showing the components of psi and of X psi"></canvas>
+        <div class="op-legend"><span><i class="two"></i>component of \(|\psi\rangle\)</span><span><i></i>component of \(\mathbf X|\psi\rangle\)</span></div>
+        <div class="out-label" style="margin-top:10px">Duality test: which bra is the partner of \(\mathbf X|\psi\rangle\)?</div>
+        <div class="checks">
+          <div class="check"><span>bra of \(\mathbf X|\psi\rangle\)</span><span class="val" id="op-b0"></span></div>
+          <div class="check"><span>\(\langle\psi|\mathbf X^\dagger\)</span><span class="val" id="op-b1"></span></div>
+          <div class="check"><span>\(\langle\psi|\mathbf X\)</span><span class="val" id="op-b2"></span></div>
+        </div>
+        <p class="widget-note" id="op-msg"></p>
+      </div>
+    </div>
+  </div>
+  <p>Things to try: with \(\sigma_x\) or \(\sigma_y\), all three bras agree. With \([0\ 1;\ 0\ 0]\) the bra \(\langle\psi|\mathbf X\) is wrong, but \(\langle\psi|\mathbf X^\dagger\) is always right. Press “Make it Hermitian” and watch the wrong one become right.</p>
+</section>
+
+<!-- ============ 7. Momentum ============ -->
+<section class="section">
+  <h2 id="momentum" data-toc="Example: momentum">Example: the momentum operator and its domain</h2>
+  <p>Here is the example from the lecture where “Hermitian” and “self-adjoint” really differ. Do not worry if wave functions are new; they are treated properly in <a href="wave-functions.html">Chapter 1.12</a>. The idea is simple.</p>
+  <ul>
+    <li>Our “kets” are now functions \(f(x)\) on an interval \(a \le x \le b\).</li>
+    <li>The inner product is an integral instead of a sum: \(\langle f|g\rangle = \int_a^b f^*(x)\,g(x)\,\mathrm dx\).</li>
+    <li>The allowed functions are the <em>square-integrable</em> ones (their total “length squared” is finite):</li>
+  </ul>
+  <div class="eq">\[ L^2[a,b] := \Big\{ h(x) \ \Big|\ \int_a^b |h(x)|^2\,\mathrm dx \lt \infty \Big\} \]</div>
+  <p>The momentum operator is \(\mathbf A = \mathbf p = -i\hbar\,\dfrac{\mathrm d}{\mathrm dx}\). To find its adjoint we move it from \(g\) to \(f\) inside the integral. The tool for that is <em>integration by parts</em>, \(\int_a^b u\,v'\,\mathrm dx = [u\,v]_a^b - \int_a^b u'\,v\,\mathrm dx\).</p>
+  <ol class="steps">
+    <li><p>Write the bracket as an integral, for arbitrary \(f, g \in L^2[a,b]\):</p><div class="eq">\[ \begin{aligned} \langle f|\mathbf A g\rangle &= \int_a^b f^*(x)\,\big[\mathbf A g(x)\big]\,\mathrm dx \\ &= \int_a^b f^*(x)\Big[-i\hbar\frac{\mathrm d}{\mathrm dx}g(x)\Big]\mathrm dx \end{aligned} \]</div></li>
+    <li><p>Integrate by parts with \(u = f^*\) and \(v = g\). The derivative jumps from \(g\) to \(f^*\), and a <strong>boundary term</strong> appears:</p><div class="eq">\[ \begin{aligned} \langle f|\mathbf A g\rangle = {} & \Big[-i\hbar\, f^*(x)\,g(x)\Big]_a^b \\ & + \int_a^b \Big[i\hbar\frac{\mathrm d}{\mathrm dx}f^*(x)\Big]\,g(x)\,\mathrm dx \end{aligned} \]</div></li>
+    <li><p>Notice that \(i\hbar\,(f^*)' = \big(-i\hbar\, f'\big)^*\). So the integral is \(\langle\mathbf A^\dagger f|g\rangle\) with \(\mathbf A^\dagger f = -i\hbar f'\), the same formula as \(\mathbf A\):</p><div class="eq">\[ \begin{aligned} \langle f|\mathbf A g\rangle = {} & \Big[-i\hbar\, f^*(x)\,g(x)\Big]_a^b \\ & + \underbrace{\int_a^b \big[\mathbf A^\dagger f(x)\big]^*\,g(x)\,\mathrm dx}_{\langle\mathbf A^\dagger f|g\rangle} \end{aligned} \]</div></li>
+    <li><p>The adjoint rule \(\langle f|\mathbf A g\rangle = \langle\mathbf A^\dagger f|g\rangle\) needs the boundary term to vanish:</p><div class="eq">\[ \begin{aligned} \Big[-i\hbar\, f^*(x)\,g(x)\Big]_a^b &= -i\hbar\big[f^*(b)\,g(b) - f^*(a)\,g(a)\big] \\ &= 0 \end{aligned} \]</div></li>
+    <li><p>To make \(\mathbf A\) Hermitian we may <strong>choose</strong> its domain with the boundary condition (b.c.) \(g(a) = g(b) = 0\):</p><div class="eq">\[ \mathrm{Dom}(\mathbf A) = \big\{ g(x) \ \big|\ \mathbf A g(x) \in L^2[a,b],\ g(a) = g(b) = 0 \big\} \]</div><p>Then the boundary term is zero for <em>every</em> \(f\), whatever \(f\) does at the ends.</p></li>
+    <li><p>So the adjoint needs no boundary condition at all. Its domain is bigger:</p><div class="eq">\[ \Longrightarrow\quad \mathrm{Dom}(\mathbf A^\dagger) = \big\{ f(x) \ \big|\ \mathbf A^\dagger f(x) \in L^2[a,b] \big\} \neq \mathrm{Dom}(\mathbf A) \]</div><p>Conclusion: with this choice \(\mathbf p\) is <strong>Hermitian but not self-adjoint</strong>.</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">N.B.</span><p>\(\mathrm{Dom}(\mathbf A^\dagger)\) depends on \(\mathrm{Dom}(\mathbf A)\), and so on the choice of boundary conditions. The same formula \(-i\hbar\,\mathrm d/\mathrm dx\) can be “only Hermitian” or “self-adjoint” depending on the b.c.</p></div>
+
+  <div class="bc-panels" role="group" aria-label="Three kinds of boundary condition">
+    <div>
+      <h4>No rule</h4>
+      <svg class="fig" viewBox="0 0 200 110" role="img" aria-label="A function with arbitrary values at both ends"><path class="stroke" d="M20 80 H180" stroke-width="1.2"/><path class="stroke" d="M20 74 V86 M180 74 V86" stroke-width="1.2"/><path class="accent" d="M20 40 C60 10, 110 95, 180 30" stroke-width="2.4"/><circle class="fill-accent2" cx="20" cy="40" r="4"/><circle class="fill-accent2" cx="180" cy="30" r="4"/><text x="16" y="102">a</text><text x="176" y="102">b</text></svg>
+      <p>Ends are free. The boundary term usually survives: \(\mathbf p\) is not even Hermitian.</p>
+    </div>
+    <div>
+      <h4>\(g(a) = g(b) = 0\)</h4>
+      <svg class="fig" viewBox="0 0 200 110" role="img" aria-label="A function pinned to zero at both ends"><path class="stroke" d="M20 80 H180" stroke-width="1.2"/><path class="stroke" d="M20 74 V86 M180 74 V86" stroke-width="1.2"/><path class="accent" d="M20 80 C55 0, 140 0, 180 80" stroke-width="2.4"/><circle class="fill-accent2" cx="20" cy="80" r="4"/><circle class="fill-accent2" cx="180" cy="80" r="4"/><text x="16" y="102">a</text><text x="176" y="102">b</text></svg>
+      <p>Pinned to zero. Hermitian, but \(\mathbf p^\dagger\) accepts more functions: <em>not</em> self-adjoint.</p>
+    </div>
+    <div>
+      <h4>\(g(a) = g(b)\)</h4>
+      <svg class="fig" viewBox="0 0 200 110" role="img" aria-label="A function with equal values at both ends"><path class="stroke" d="M20 80 H180" stroke-width="1.2"/><path class="stroke" d="M20 74 V86 M180 74 V86" stroke-width="1.2"/><path class="stroke dash" d="M20 45 H180" stroke-width="1"/><path class="accent" d="M20 45 C60 0, 120 100, 180 45" stroke-width="2.4"/><circle class="fill-accent2" cx="20" cy="45" r="4"/><circle class="fill-accent2" cx="180" cy="45" r="4"/><text x="16" y="102">a</text><text x="176" y="102">b</text></svg>
+      <p>Periodic: same value at both ends. Then \(\mathrm{Dom}(\mathbf p^\dagger) = \mathrm{Dom}(\mathbf p)\): self-adjoint.</p>
+    </div>
+  </div>
+
+  <h3>The periodic choice is self-adjoint</h3>
+  <p>Choose instead \(\mathrm{Dom}(\mathbf A) = \{g \mid \mathbf A g\in L^2,\ g(a) = g(b)\}\). Then the boundary term becomes</p>
+  <div class="eq">\[ \begin{aligned} & -i\hbar\big[f^*(b)\,g(b) - f^*(a)\,g(a)\big] \\ &\quad = -i\hbar\, g(a)\big[f^*(b) - f^*(a)\big] \quad (\text{using } g(b) = g(a)) \end{aligned} \]</div>
+  <p>This vanishes for all allowed \(g\) exactly when \(f(a) = f(b)\). So the adjoint needs the <em>same</em> rule: \(\mathrm{Dom}(\mathbf A^\dagger) = \mathrm{Dom}(\mathbf A)\), and \(\mathbf p\) is self-adjoint. Its eigenfunctions are \(e^{ikx}\) with \(k = 2\pi n/(b-a)\), \(n = 0, \pm1, \pm2, \dots\) The “twisted” rule \(g(b) = e^{i\theta}g(a)\) with a fixed \(\theta\) works the same way.</p>
+
+  <h3>A numerical check without any rule</h3>
+  <p>Take \(f(x) = x\) and \(g(x) = 1\) on \([0,1]\), with no boundary condition. Then \(\langle f|\mathbf p g\rangle = 0\), because \(g' = 0\). But \(\langle\mathbf p f|g\rangle = \int_0^1 (-i\hbar)^*\cdot 1\,\mathrm dx = i\hbar\). The difference is \(-i\hbar\), which is exactly the boundary term \([-i\hbar f^* g]_0^1 = -i\hbar(1 - 0)\). So without a boundary condition \(\mathbf p\) is not even Hermitian.</p>
+
+  <div class="plain"><p><strong>In plain words.</strong> Think of the boundary term as a leak at the two ends of the interval. Moving \(\mathbf p\) across the bracket only works if nothing leaks out. A boundary condition plugs the leak. Pinning \(g\) to zero plugs it all by itself, so \(f\) is left completely free and \(\mathbf p^\dagger\) ends up accepting more functions than \(\mathbf p\). The periodic rule plugs it in a balanced way: whatever leaves at \(b\) comes back in at \(a\), and both \(\mathbf p\) and \(\mathbf p^\dagger\) need the same rule.</p></div>
+  <div class="plain warn"><p><strong>Why it matters.</strong> With \(g(a) = g(b) = 0\), \(\mathbf p\) has <em>no eigenfunctions at all</em>. The only solutions of \(-i\hbar g' = \lambda g\) are \(g = c\,e^{i\lambda x/\hbar}\), and these never vanish at the ends unless \(c = 0\). A quantity you can measure must have a full set of possible results with their eigenstates, so Axiom #2 demands self-adjoint, not merely Hermitian.</p></div>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Boundary-term lab</h3><span>Interactive · interval [0, 1], units with \(\hbar = 1\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="op-selects">
+          <label for="bt-f">\(f(x)\)</label>
+          <select id="bt-f"></select>
+          <label for="bt-g">\(g(x)\)</label>
+          <select id="bt-g"></select>
+        </div>
+        <canvas class="plot short" id="bt-plot" aria-label="Plot of f and g on the interval from 0 to 1"></canvas>
+        <div class="op-legend"><span><i></i>Re \(f\)</span><span><i class="two"></i>Re \(g\)</span><span><i class="three"></i>Im parts (dashed)</span></div>
+        <p class="widget-note">The tool computes both integrals numerically and the boundary term \([-i f^* g]_0^1\).</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">\(\langle f|\mathbf p g\rangle\)</span><b id="bt-l">0</b></div>
+          <div class="stat"><span class="out-label">\(\langle\mathbf p f|g\rangle\)</span><b id="bt-r">0</b></div>
+          <div class="stat"><span class="out-label">boundary term</span><b id="bt-b">0</b></div>
+        </div>
+        <div class="checks">
+          <div class="check"><span>ends of \(f\): \(f(0),\ f(1)\)</span><span class="val" id="bt-fe"></span></div>
+          <div class="check"><span>ends of \(g\): \(g(0),\ g(1)\)</span><span class="val" id="bt-ge"></span></div>
+          <div class="check"><span>difference = boundary term?</span><span class="val" id="bt-diff"></span></div>
+          <div class="check"><span>\(\mathbf p\) moves across for this pair?</span><span class="val" id="bt-herm"></span></div>
+        </div>
+        <p class="widget-note" id="bt-msg"></p>
+      </div>
+    </div>
+  </div>
+  <p>Try: \(f = x,\ g = 1\) (the check above). Then keep \(f = x\) and pick \(g = \sin \pi x\): the boundary term vanishes even though \(f(1) \neq 0\). Then pick two periodic functions.</p>
+</section>
+
+<!-- ============ 8. Products ============ -->
+<section class="section">
+  <h2 id="products">Multiplying operators</h2>
+  <p>“Multiplying” two operators means doing one after the other. Since operators act from the left, we read a product <strong>from right to left</strong>:</p>
+  <div class="chain"><span>\(|\psi\rangle\)</span><span class="arrow">→</span><span>apply \(\mathbf X\) first</span><span class="arrow">→</span><span>then apply \(\mathbf Y\)</span><span class="arrow">=</span><span>\(\mathbf Y\mathbf X|\psi\rangle\)</span></div>
+  <p>This only makes sense if the output of the first operator fits the input of the second. Operators with <em>compatible</em> input and output spaces can be multiplied:</p>
+  <div class="eq">\[ \mathbf X: \mathcal H_1 \to \mathcal H_2, \quad \mathbf Y: \mathcal H_2 \to \mathcal H_3 \quad\Longrightarrow\quad \mathbf Y\mathbf X: \mathcal H_1 \to \mathcal H_3 \]</div>
+  <div class="result"><span class="eq-label">Rules for products</span>\[ \mathbf X\mathbf Y \neq \mathbf Y\mathbf X \ \ \text{(in general)}, \qquad \mathbf X(\mathbf Y\mathbf Z) = (\mathbf X\mathbf Y)\mathbf Z = \mathbf X\mathbf Y\mathbf Z \]</div>
+  <p>So multiplication is generally <strong>not commutative</strong> (order matters) but it is <strong>associative</strong> (brackets do not matter). Associativity also holds when the product acts on kets and bras, which is why we can drop the brackets:</p>
+  <div class="eq">\[ \mathbf X\big(\mathbf Y|\psi\rangle\big) = (\mathbf X\mathbf Y)|\psi\rangle = \mathbf X\mathbf Y|\psi\rangle, \qquad \big(\langle\psi|\mathbf X\big)\mathbf Y = \langle\psi|(\mathbf X\mathbf Y) = \langle\psi|\mathbf X\mathbf Y \]</div>
+  <h3>Order matters: two examples</h3>
+  <p>Take \(\mathbf X \doteq \begin{pmatrix} 0 & 1 \\ 0 & 0\end{pmatrix}\) and \(\mathbf Y = \mathbf X^\dagger \doteq \begin{pmatrix} 0 & 0 \\ 1 & 0\end{pmatrix}\):</p>
+  <div class="eq">\[ \mathbf X\mathbf Y \doteq \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}, \qquad \mathbf Y\mathbf X \doteq \begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix} \qquad\text{(different)} \]</div>
+  <p>And two Pauli matrices:</p>
+  <div class="eq">\[ \sigma_x\sigma_z \doteq \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix} = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}, \qquad \sigma_z\sigma_x \doteq \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix} = -\sigma_x\sigma_z \]</div>
+  <div class="plain"><p><strong>Everyday picture.</strong> Hold a book flat. Turn it 90° about a vertical axis, then 90° about a horizontal axis. Now start again and do the two turns in the other order. The book ends up in a different position. Rotations, like most operators, do not commute.</p></div>
+  <p>The difference \(\mathbf X\mathbf Y - \mathbf Y\mathbf X\) (the <em>commutator</em>) will become one of the most important objects in the course: two observables whose operators do not commute cannot both be known sharply. See <a href="compatible.html">Chapter 1.8</a> and the game <a href="commute-game.html">Commute or Not?</a>.</p>
+</section>
+
+<!-- ============ 9. Adjoint of a product ============ -->
+<section class="section">
+  <h2 id="adjoint-product" data-toc="Adjoint of a product">The adjoint of a product reverses the order</h2>
+  <div class="result"><span class="eq-label">Key result</span>\[ (\mathbf X\mathbf Y)^\dagger = \mathbf Y^\dagger\mathbf X^\dagger \]</div>
+  <p>Here is the proof from the lecture. It only uses the duality rule \(\mathbf X|\psi\rangle \leftrightarrow \langle\psi|\mathbf X^\dagger\).</p>
+  <ol class="steps">
+    <li><p>Give the middle ket a name, \(|\varphi\rangle := \mathbf Y|\psi\rangle\). Then</p><div class="eq">\[ \mathbf X\mathbf Y|\psi\rangle = \mathbf X\big(\underbrace{\mathbf Y|\psi\rangle}_{|\varphi\rangle}\big) = \mathbf X|\varphi\rangle \]</div></li>
+    <li><p>Duality rule for \(\mathbf X\):</p><div class="eq">\[ \mathbf X|\varphi\rangle \;\overset{\text{DC}}{\longleftrightarrow}\; \langle\varphi|\mathbf X^\dagger \]</div></li>
+    <li><p>Duality rule for \(\mathbf Y\): \(\mathbf Y|\psi\rangle \leftrightarrow \langle\psi|\mathbf Y^\dagger\), so</p><div class="eq">\[ \langle\varphi| = \langle\psi|\mathbf Y^\dagger \]</div></li>
+    <li><p>Put it together:</p><div class="eq">\[ \mathbf X\mathbf Y|\psi\rangle = \mathbf X\big(\mathbf Y|\psi\rangle\big) \;\overset{\text{DC}}{\longleftrightarrow}\; \big(\langle\psi|\mathbf Y^\dagger\big)\mathbf X^\dagger = \langle\psi|\mathbf Y^\dagger\mathbf X^\dagger \]</div></li>
+    <li><p>But \(\mathbf X\mathbf Y\) is itself one operator, so the duality rule also says \(\mathbf X\mathbf Y|\psi\rangle \leftrightarrow \langle\psi|(\mathbf X\mathbf Y)^\dagger\). This holds for every \(|\psi\rangle\), and each ket has only one partner bra, so</p><div class="eq">\[ \langle\psi|(\mathbf X\mathbf Y)^\dagger = \langle\psi|\mathbf Y^\dagger\mathbf X^\dagger \ \text{ for all } |\psi\rangle \quad\Longrightarrow\quad (\mathbf X\mathbf Y)^\dagger = \mathbf Y^\dagger\mathbf X^\dagger \]</div></li>
+  </ol>
+  <div class="plain"><p><strong>Socks and shoes.</strong> In the morning you put on socks, then shoes. To undo it you take off the shoes first, then the socks. Daggering a product is the same: the order reverses.</p></div>
+  <p><strong>Check with Pauli matrices.</strong> Each Pauli matrix is self-adjoint, so</p>
+  <div class="eq">\[ (\sigma_x\sigma_z)^\dagger = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}^{\dagger} = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix} = \sigma_z\sigma_x = \sigma_z^\dagger\sigma_x^\dagger \quad\checkmark \]</div>
+  <p>The “natural guess” \(\sigma_x^\dagger\sigma_z^\dagger = \sigma_x\sigma_z\) is wrong here: it has the opposite sign.</p>
+  <div class="plain warn"><p><strong>Careful.</strong> A product of two self-adjoint operators is <em>not</em> self-adjoint in general: \((\mathbf A\mathbf B)^\dagger = \mathbf B\mathbf A\), which equals \(\mathbf A\mathbf B\) only if they commute. The example above shows it.</p></div>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Order matters</h3><span>Interactive · \(\mathbf X\mathbf Y\) vs \(\mathbf Y\mathbf X\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="op-selects">
+          <label for="ord-x">\(\mathbf X\)</label><select id="ord-x"></select>
+          <label for="ord-y">\(\mathbf Y\)</label><select id="ord-y"></select>
+          <label for="ord-k">\(|\psi\rangle\)</label><select id="ord-k"></select>
+        </div>
+        <div class="btn-row"><button type="button" class="btn" id="ord-swap">Swap X and Y</button></div>
+        <div class="out-label">The two orders</div>
+        <div class="op-tex" id="ord-prod"></div>
+        <div class="op-tex" id="ord-ket"></div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Commutator \(\mathbf X\mathbf Y - \mathbf Y\mathbf X\)</div>
+        <div class="op-tex" id="ord-comm"></div>
+        <div class="out-label">Adjoint of the product</div>
+        <div class="op-tex" id="ord-adj"></div>
+        <div class="checks">
+          <div class="check"><span>\((\mathbf X\mathbf Y)^\dagger = \mathbf Y^\dagger\mathbf X^\dagger\)?</span><span class="val" id="ord-c1"></span></div>
+          <div class="check"><span>\((\mathbf X\mathbf Y)^\dagger = \mathbf X^\dagger\mathbf Y^\dagger\)?</span><span class="val" id="ord-c2"></span></div>
+          <div class="check"><span>\(\mathbf X\mathbf Y = \mathbf Y\mathbf X\)?</span><span class="val" id="ord-c3"></span></div>
+        </div>
+        <p class="widget-note" id="ord-msg"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10. Outer product ============ -->
+<section class="section">
+  <h2 id="outer" data-toc="The outer product">The outer product \(|\beta\rangle\langle\alpha|\)</h2>
+  <p>Put a bra on the left of a ket and you get a number, the inner product. Now do it the other way round: a ket on the left of a bra. The result is not a number but an <strong>operator</strong>, called the <strong><a href="glossary.html#outer-product">outer product</a></strong>. It maps an ordered pair of kets \((|\psi\rangle, |\varphi\rangle)\) to an operator:</p>
+  <div class="eq">\[ \big(|\psi\rangle\big)\cdot\big(\langle\varphi|\big) = |\psi\rangle\langle\varphi| \]</div>
+  <div class="compare">
+    <div><h4>Inner product: bra · ket</h4><p>\(\langle\varphi|\psi\rangle\) is a <strong>number</strong>.</p><p>Row times column: \((\varphi_1^*,\ \varphi_2^*)\begin{pmatrix}\psi_1\\ \psi_2\end{pmatrix} = \varphi_1^*\psi_1 + \varphi_2^*\psi_2\).</p></div>
+    <div><h4>Outer product: ket · bra</h4><p>\(|\psi\rangle\langle\varphi|\) is an <strong>operator</strong>.</p><p>Column times row gives a whole matrix: entry \((i,j)\) is \(\psi_i\,\varphi_j^*\).</p></div>
+  </div>
+  <p>In a two-state system:</p>
+  <div class="eq">\[ |\beta\rangle\langle\alpha| \doteq \begin{pmatrix} \beta_1 \\ \beta_2 \end{pmatrix}\big(\alpha_1^*,\ \alpha_2^*\big) = \begin{pmatrix} \beta_1\alpha_1^* & \beta_1\alpha_2^* \\ \beta_2\alpha_1^* & \beta_2\alpha_2^* \end{pmatrix} \]</div>
+  <p><strong>Example.</strong> \(|S_z;+\rangle\langle S_z;-| \doteq \begin{pmatrix} 1 \\ 0\end{pmatrix}(0,\ 1) = \begin{pmatrix} 0 & 1 \\ 0 & 0\end{pmatrix}\). This is the matrix \(\mathbf X\) we have been using all along: it takes \(|S_z;-\rangle\) to \(|S_z;+\rangle\) and kills \(|S_z;+\rangle\).</p>
+  <p>Why is \(|\psi\rangle\langle\varphi|\) really an operator? We need one more rule to see it, and that rule is the next section.</p>
+</section>
+
+<!-- ============ 11. Associative axiom ============ -->
+<section class="section">
+  <h2 id="associative">The associative axiom and its consequences</h2>
+  <p>Dirac's <strong>associative axiom of multiplication</strong> says: in any <em>legal</em> product of kets, bras and operators, you may move the brackets wherever you like. Apply it to an outer product acting on a ket \(|\chi\rangle\):</p>
+  <div class="result"><span class="eq-label">Outer product acting on a ket</span>\[ \big(|\psi\rangle\langle\varphi|\big)\cdot|\chi\rangle = |\psi\rangle\cdot\big(\langle\varphi|\chi\rangle\big) \;\propto\; |\psi\rangle \]</div>
+  <p>The right-hand side is the ket \(|\psi\rangle\) times the number \(\langle\varphi|\chi\rangle\). So the outer product takes a ket and gives a ket: it <em>is</em> an operator. It is also linear:</p>
+  <div class="eq">\[ |\psi\rangle\langle\varphi|\big(a|\chi_1\rangle + b|\chi_2\rangle\big) = |\psi\rangle\langle\varphi|\chi_1\rangle\,a + |\psi\rangle\langle\varphi|\chi_2\rangle\,b \]</div>
+  <p>From now on we drop the dots: \(|\psi\rangle\langle\varphi|\chi\rangle\) means the same thing however you group it.</p>
+  <h3>It turns every ket towards \(|\psi\rangle\)</h3>
+  <p>Whatever ket you feed in, \(|\psi\rangle\langle\varphi|\) “rotates” it into the direction of \(|\psi\rangle\). It also rescales it by \(\langle\varphi|\chi\rangle\), and if \(|\chi\rangle\) is orthogonal to \(|\varphi\rangle\) the output is the null ket. Two examples:</p>
+  <ul>
+    <li>\(\big(|S_z;+\rangle\langle S_x;+|\big)|S_z;+\rangle = |S_z;+\rangle\,\langle S_x;+|S_z;+\rangle = \tfrac{1}{\sqrt2}\,|S_z;+\rangle\).</li>
+    <li>With real vectors \(|\psi\rangle \doteq (1, 0)^T\) and \(|\varphi\rangle \doteq (\cos\theta, \sin\theta)^T\), any \(|\chi\rangle \doteq (\chi_1, \chi_2)^T\) goes to \((\chi_1\cos\theta + \chi_2\sin\theta)\,(1, 0)^T\): always along the \(x\)-axis.</li>
+  </ul>
+  <p>The special case \(|\psi\rangle\langle\psi|\) with a <a href="glossary.html#normalised">normalised</a> \(|\psi\rangle\) is the <a href="glossary.html#projector">projector</a> onto \(|\psi\rangle\). It keeps the part of a ket along \(|\psi\rangle\) and throws the rest away. See the deep dive <a href="projectors.html">Projectors</a>.</p>
+
+  <p>See it in the builder below. There the outer product is written \(|\beta\rangle\langle\alpha|\): the ket part is \(|\beta\rangle\), the bra part is \(\langle\alpha|\), and you choose a test ket \(|\chi\rangle\) for it to act on.</p>
+  <div class="widget">
+    <div class="widget-head"><h3>Outer-product builder</h3><span>Interactive · real 2D picture</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Which operator?</p>
+        <div class="seg" id="out-mode" role="group" aria-label="Choose the operator">
+          <button type="button" data-mode="x" aria-pressed="true">|β⟩⟨α|</button><button type="button" data-mode="xd" aria-pressed="false">adjoint |α⟩⟨β|</button>
+        </div>
+        <div class="slider-row"><label for="out-b">β</label><input type="range" id="out-b" min="0" max="355" step="5" value="30"><output id="out-b-o" for="out-b">30°</output></div>
+        <div class="slider-row"><label for="out-a">α</label><input type="range" id="out-a" min="0" max="355" step="5" value="110"><output id="out-a-o" for="out-a">110°</output></div>
+        <div class="slider-row"><label for="out-c">χ</label><input type="range" id="out-c" min="0" max="359" step="1" value="160"><output id="out-c-o" for="out-c">160°</output></div>
+        <div class="btn-row"><button type="button" class="btn primary" id="out-sweep">Sweep |χ⟩ around the circle</button></div>
+        <div class="out-label">The matrix</div>
+        <div class="op-tex" id="out-mat"></div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <canvas class="op-canvas square" id="out-canvas" aria-label="Arrows for beta, alpha, the test ket chi and the output"></canvas>
+        <div class="op-legend"><span><i class="ink"></i>\(|\beta\rangle\)</span><span><i class="two"></i>\(|\alpha\rangle\)</span><span><i class="mut"></i>\(|\chi\rangle\) (test ket)</span><span><i></i>output</span></div>
+        <div class="checks">
+          <div class="check"><span id="out-ip-l">\(\langle\alpha|\chi\rangle\)</span><span class="val" id="out-ip"></span></div>
+          <div class="check"><span>output ket</span><span class="val" id="out-v"></span></div>
+        </div>
+        <p class="widget-note" id="out-msg"></p>
+      </div>
+    </div>
+  </div>
+  <p>The arrows are real unit vectors at the angles you choose, so the dagger is just the transpose here. Sweep \(|\chi\rangle\) and watch every output land on the dashed line through \(|\beta\rangle\). Switch to the adjoint and the outputs land on the line through \(|\alpha\rangle\) instead. The next part explains why the adjoint simply swaps the two.</p>
+
+
+  <h3>The adjoint of an outer product: swap the two</h3>
+  <div class="result"><span class="eq-label">Key result</span>\[ \mathbf X = |\beta\rangle\langle\alpha| \quad\Longrightarrow\quad \mathbf X^\dagger = |\alpha\rangle\langle\beta| \]</div>
+  <ol class="steps">
+    <li><p>Let \(\mathbf X\) act on any ket. The result is the ket \(|\beta\rangle\) times the number \(\langle\alpha|\psi\rangle\):</p><div class="eq">\[ \mathbf X|\psi\rangle = |\beta\rangle\langle\alpha|\psi\rangle \]</div></li>
+    <li><p>Find its partner bra. The number gets conjugated, \(\langle\alpha|\psi\rangle^* = \langle\psi|\alpha\rangle\), and the ket \(|\beta\rangle\) becomes the bra \(\langle\beta|\):</p><div class="eq">\[ |\beta\rangle\langle\alpha|\psi\rangle \;\overset{\text{DC}}{\longleftrightarrow}\; \langle\psi|\alpha\rangle\langle\beta| \]</div></li>
+    <li><p>By the duality rule the partner of \(\mathbf X|\psi\rangle\) must also be \(\langle\psi|\mathbf X^\dagger\).</p></li>
+    <li><p>So \(\langle\psi|\mathbf X^\dagger = \langle\psi|\big(|\alpha\rangle\langle\beta|\big)\) for every bra \(\langle\psi|\), and therefore \(\mathbf X^\dagger = |\alpha\rangle\langle\beta|\).</p></li>
+  </ol>
+  <p>Check with matrices: \(\big(|S_z;+\rangle\langle S_z;-|\big)^\dagger = |S_z;-\rangle\langle S_z;+| \doteq \begin{pmatrix} 0 & 0 \\ 1 & 0\end{pmatrix}\), which is indeed the conjugate transpose of \(\begin{pmatrix} 0 & 1 \\ 0 & 0\end{pmatrix}\).</p>
+
+  <h3>Matrix elements of \(\mathbf X\) and \(\mathbf X^\dagger\)</h3>
+  <p>A number of the form \(\langle\beta|\mathbf X|\alpha\rangle\) is called a <a href="glossary.html#matrix-element">matrix element</a>. Thanks to associativity it does not matter whether \(\mathbf X\) first acts to the right or to the left. The lecture states one more useful rule:</p>
+  <div class="result"><span class="eq-label">Matrix elements</span>\[ \langle\beta|\mathbf X|\alpha\rangle = \big(\langle\alpha|\mathbf X^\dagger|\beta\rangle\big)^* \qquad \text{for all } |\alpha\rangle, |\beta\rangle \]</div>
+  <details class="more"><summary>Show the proof</summary><div>
+    <p>Use the definition of the adjoint, then skew symmetry:</p>
+    <div class="eq">\[ \langle\beta|\mathbf X|\alpha\rangle = \langle\beta|\mathbf X\alpha\rangle = \langle\mathbf X^\dagger\beta\,|\,\alpha\rangle = \langle\alpha\,|\,\mathbf X^\dagger\beta\rangle^* = \big(\langle\alpha|\mathbf X^\dagger|\beta\rangle\big)^* \]</div>
+    <p>Another way: let \(|\gamma\rangle = \mathbf X|\alpha\rangle\). Its bra is \(\langle\gamma| = \langle\alpha|\mathbf X^\dagger\), so \(\langle\beta|\gamma\rangle = \langle\gamma|\beta\rangle^* = \big(\langle\alpha|\mathbf X^\dagger|\beta\rangle\big)^*\).</p>
+    <p>With basis kets this is the matrix rule \((X^\dagger)_{ij} = X_{ji}^*\) from the adjoint section.</p>
+  </div></details>
+
+  <h3>Dirac grammar: what kind of object is it?</h3>
+  <div class="table-wrap"><table class="data op-gram">
+    <thead><tr><th>Expression</th><th>It is a…</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>\(\langle\varphi|\psi\rangle\)</td><td>number</td><td>bra · ket</td></tr>
+      <tr><td>\(|\psi\rangle\langle\varphi|\)</td><td>operator</td><td>ket · bra</td></tr>
+      <tr><td>\(\mathbf X|\psi\rangle\)</td><td>ket</td><td>operator acts from the left</td></tr>
+      <tr><td>\(\langle\psi|\mathbf X\)</td><td>bra</td><td>operator acts from the right</td></tr>
+      <tr><td>\(\langle\varphi|\mathbf X|\psi\rangle\)</td><td>number</td><td>bra · (operator · ket), any grouping</td></tr>
+      <tr><td>\(|\psi\rangle\langle\varphi|\chi\rangle\)</td><td>ket</td><td>a ket times the number \(\langle\varphi|\chi\rangle\)</td></tr>
+      <tr><td>\(|\psi\rangle|\varphi\rangle\)<br>\(\langle\psi|\langle\varphi|\)<br>\(\mathbf X\langle\psi|\)<br>\(|\psi\rangle\mathbf X\)</td><td>not allowed</td><td>not defined in a single space (two kets side by side only make sense for systems with several parts, Axiom #5)</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Mini-game: Dirac grammar</h3><span>Interactive · what kind of object is it?</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Is this expression a number, a ket, a bra, an operator, or not allowed?</p>
+        <div class="dg-expr" id="dg-expr" aria-live="polite"></div>
+        <div class="btn-row dg-opts" id="dg-opts" role="group" aria-label="Your answer">
+          <button type="button" class="btn" data-t="number">Number</button><button type="button" class="btn" data-t="ket">Ket</button><button type="button" class="btn" data-t="bra">Bra</button><button type="button" class="btn" data-t="operator">Operator</button><button type="button" class="btn" data-t="illegal">Not allowed</button>
+        </div>
+        <div class="btn-row"><button type="button" class="btn primary" id="dg-next">Next expression</button><button type="button" class="btn" id="dg-reset">Start again</button></div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Score</span><b id="dg-score">0 / 0</b></div>
+          <div class="stat"><span class="out-label">Streak</span><b id="dg-streak">0</b></div>
+        </div>
+        <p class="widget-note" id="dg-msg">Pick an answer. Read the expression from left to right and use the table above.</p>
+        <p class="widget-note" id="dg-why"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="D">
+      <p>Which of these expressions is an <em>operator</em>?</p>
+      <ol>
+        <li>\(\langle\varphi|\psi\rangle\)</li>
+        <li>\(\langle\psi|\mathbf X\)</li>
+        <li>\(\mathbf X|\psi\rangle\)</li>
+        <li>\(|\psi\rangle\langle\varphi|\)</li>
+      </ol>
+      <div class="why"><p>Ket followed by bra is the outer product, an operator. \(\langle\varphi|\psi\rangle\) is a number, \(\langle\psi|\mathbf X\) is a bra and \(\mathbf X|\psi\rangle\) is a ket.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 12. Eigenkets ============ -->
+<section class="section">
+  <h2 id="eigen" data-toc="Eigenkets and eigenvalues">Eigenkets, eigenvalues and eigenstates</h2>
+  <p>Usually an operator turns a ket into a ket pointing in a different direction:</p>
+  <div class="eq">\[ \mathbf A|\psi\rangle \not\propto |\psi\rangle \qquad\text{(in general)} \]</div>
+  <p>But a self-adjoint operator \(\mathbf A\) has special kets that it only stretches by a number. These are its <strong><a href="glossary.html#eigenket">eigenkets</a></strong> \(\{|\lambda_i\rangle\}_{i = 1, 2, \dots}\):</p>
+  <div class="result"><span class="eq-label">Eigenvalue equation</span>\[ \mathbf A|\lambda_i\rangle = \lambda_i\,|\lambda_i\rangle, \qquad \lambda_i \text{ just numbers} \]</div>
+  <dl class="definition-list">
+    <dt>Eigenket</dt><dd>A non-null ket that \(\mathbf A\) gives back unchanged, up to a number in front.</dd>
+    <dt>Eigenvalue</dt><dd>That number \(\lambda_i\). The set \(\{\lambda_i\}\) is the set of <a href="glossary.html#eigenvalue">eigenvalues</a> of \(\mathbf A\).</dd>
+    <dt>Eigenstate</dt><dd>The physical state (the ray) that belongs to an eigenket. Since only the direction of a ket matters, an eigenstate is a state that \(\mathbf A\) “leaves alone”.</dd>
+  </dl>
+  <p>A handwritten note on the slide gives a test for eigenvalues. The <em>kernel</em> \(\ker(\mathbf B)\) of an operator is the set of kets it sends to the null ket. Then</p>
+  <div class="eq">\[ \ker(\mathbf A - \lambda\mathbf 1) \neq \big\{|\text{null}\rangle\big\} \quad\Longrightarrow\quad \lambda \text{ is an eigenvalue} \]</div>
+  <p>In words: \(\lambda\) is an eigenvalue when some <em>non-null</em> ket satisfies \((\mathbf A - \lambda\mathbf 1)|\lambda\rangle = 0\), which is the same as \(\mathbf A|\lambda\rangle = \lambda|\lambda\rangle\). For matrices this happens exactly when \(\det(\mathbf A - \lambda\mathbf 1) = 0\).</p>
+  <div class="plain warn"><p><strong>Why “non-null”?</strong> The null ket satisfies \(\mathbf A\,0 = \lambda\,0\) for <em>every</em> number \(\lambda\), so it would make every number an eigenvalue. That is useless, so the null ket never counts as an eigenket. On the other hand, any non-zero multiple \(c|\lambda_i\rangle\) is again an eigenket with the same eigenvalue, which fits nicely with “states are rays”.</p></div>
+
+  <h3>Spin ½ examples</h3>
+  <p>The slide's example: spin up and spin down along \(z\) are eigenkets of \(\mathbf S_z\), with eigenvalues \(+\hbar/2\) and \(-\hbar/2\):</p>
+  <div class="eq">\[ \mathbf S_z|S_z;\pm\rangle = \pm\frac{\hbar}{2}\,|S_z;\pm\rangle \]</div>
+  <p>Now let us <em>find</em> the eigenkets of \(\mathbf S_x\) with the determinant test:</p>
+  <ol class="steps">
+    <li><p>Subtract \(\lambda\) on the diagonal:</p><div class="eq">\[ \mathbf S_x - \lambda\mathbf 1 \doteq \begin{pmatrix} -\lambda & \hbar/2 \\ \hbar/2 & -\lambda \end{pmatrix} \]</div></li>
+    <li><p>Set the determinant to zero:</p><div class="eq">\[ \det(\mathbf S_x - \lambda\mathbf 1) = \lambda^2 - \frac{\hbar^2}{4} = 0 \quad\Longrightarrow\quad \lambda = \pm\frac{\hbar}{2} \]</div></li>
+    <li><p>For \(\lambda = +\hbar/2\) the first row gives \(-\tfrac{\hbar}{2}c_1 + \tfrac{\hbar}{2}c_2 = 0\), so \(c_1 = c_2\). For \(\lambda = -\hbar/2\) it gives \(c_1 = -c_2\). Normalised:</p><div class="eq">\[ |S_x;\pm\rangle \doteq \frac{1}{\sqrt2}\begin{pmatrix} 1 \\ \pm 1 \end{pmatrix}, \qquad \mathbf S_x|S_x;\pm\rangle = \pm\frac{\hbar}{2}|S_x;\pm\rangle \]</div></li>
+    <li><p>By contrast \(|S_z;+\rangle\) is <em>not</em> an eigenket of \(\mathbf S_x\): we saw \(\mathbf S_x|S_z;+\rangle = \tfrac{\hbar}{2}|S_z;-\rangle \not\propto |S_z;+\rangle\).</p></li>
+  </ol>
+  <p>Why do we care? Axiom #3 (<a href="measurement.html">Chapter 1.6</a>) says that measuring an observable always gives one of its eigenvalues, and leaves the system in the matching eigenstate. And because observables are self-adjoint, their eigenvalues are real and their eigenkets form an orthonormal basis (<a href="eigenkets.html">Chapter 1.5</a>).</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Eigen-hunter</h3><span>Interactive · real 2D picture</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Pick a matrix \(\mathbf A\)</p>
+        <div class="seg" id="eig-pre" role="group" aria-label="Matrix presets">
+          <button type="button" data-e="sz" aria-pressed="false">σz</button><button type="button" data-e="sx" aria-pressed="true">σx</button><button type="button" data-e="sym" aria-pressed="false">[2 1; 1 2]</button><button type="button" data-e="shear" aria-pressed="false">[1 1; 0 1]</button><button type="button" data-e="rot" aria-pressed="false">[0 −1; 1 0]</button>
+        </div>
+        <div class="slider-row"><label for="eig-t">angle</label><input type="range" id="eig-t" min="0" max="180" step="1" value="20"><output id="eig-t-o" for="eig-t">20°</output></div>
+        <div class="btn-row"><button type="button" class="btn primary" id="eig-snap">Jump to an eigen-direction</button></div>
+        <canvas class="plot short" id="eig-plot" aria-label="Sideways part of A v against the direction of v"></canvas>
+        <p class="widget-note">The curve is the “sideways part” of \(\mathbf A|v\rangle\) (how much it turns away from \(|v\rangle\)). Its zeros are the eigen-directions.</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <canvas class="op-canvas square" id="eig-canvas" aria-label="The unit vector v and its image A v"></canvas>
+        <div class="op-legend"><span><i class="two"></i>\(|v\rangle\)</span><span><i></i>\(\mathbf A|v\rangle\)</span></div>
+        <div class="op-tex" id="eig-tex"></div>
+        <p class="widget-note" id="eig-msg"></p>
+      </div>
+    </div>
+  </div>
+  <p>Turn the direction slider. Most of the time \(\mathbf A|v\rangle\) points somewhere else. At an eigen-direction the two arrows line up (or point opposite ways, for a negative eigenvalue), and the stretch factor is the eigenvalue. The last two matrices are not self-adjoint: one has only a single eigen-direction, the other has none among real vectors.</p>
+</section>
+
+<!-- ============ Quiz ============ -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="Operators and observables">
+
+    <div class="quiz-q" data-answer="C">
+      <p>According to Axiom #2, an observable in quantum mechanics is represented by…</p>
+      <ol>
+        <li>a normalised ket</li>
+        <li>a complex number</li>
+        <li>a self-adjoint operator</li>
+        <li>a ray in Hilbert space</li>
+      </ol>
+      <div class="why"><p>“An observable is a property of a physical system that in principle can be measured. In quantum mechanics, an observable is a self-adjoint operator.” Kets and rays describe <em>states</em> (Axiom #1).</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="D">
+      <p>Which equation defines the adjoint \(\mathbf X^\dagger\)?</p>
+      <ol>
+        <li>\(\mathbf X^\dagger\mathbf X = \mathbf 1\)</li>
+        <li>\(\langle\varphi|\mathbf X|\psi\rangle = \langle\varphi|\mathbf X^\dagger|\psi\rangle\) for all kets</li>
+        <li>\(\mathbf X^\dagger = -\mathbf X\)</li>
+        <li>\(\langle\varphi|\mathbf X\psi\rangle = \langle\mathbf X^\dagger\varphi|\psi\rangle\) for all kets</li>
+      </ol>
+      <div class="why"><p>Moving the operator from the ket side to the bra side of the bracket turns it into its adjoint. Option A defines a <em>unitary</em> operator, option B would just say \(\mathbf X = \mathbf X^\dagger\), and option C describes an anti-Hermitian operator.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="B">
+      <p>Let \(\mathbf X \doteq \begin{pmatrix} 2 & 1+i \\ 3i & 0 \end{pmatrix}\). What is \(\mathbf X^\dagger\)?</p>
+      <ol>
+        <li>\(\begin{pmatrix} 2 & 3i \\ 1+i & 0 \end{pmatrix}\)</li>
+        <li>\(\begin{pmatrix} 2 & -3i \\ 1-i & 0 \end{pmatrix}\)</li>
+        <li>\(\begin{pmatrix} 2 & 1-i \\ -3i & 0 \end{pmatrix}\)</li>
+        <li>\(\begin{pmatrix} -2 & -1-i \\ -3i & 0 \end{pmatrix}\)</li>
+      </ol>
+      <div class="why"><p>Flip across the diagonal: \(\begin{pmatrix} 2 & 3i \\ 1+i & 0 \end{pmatrix}\). Then conjugate every entry: \(\begin{pmatrix} 2 & -3i \\ 1-i & 0 \end{pmatrix}\). Option A forgot to conjugate; option C forgot to flip.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="A">
+      <p>Which bra is the partner (dual) of the ket \(\mathbf X|\psi\rangle\)?</p>
+      <ol>
+        <li>\(\langle\psi|\mathbf X^\dagger\)</li>
+        <li>\(\langle\psi|\mathbf X\)</li>
+        <li>\(\mathbf X^\dagger\langle\psi|\)</li>
+        <li>\(\langle\mathbf X\psi|\mathbf X\)</li>
+      </ol>
+      <div class="why"><p>\(\mathbf X|\psi\rangle \leftrightarrow \langle\psi|\mathbf X^\dagger\). It equals \(\langle\psi|\mathbf X\) only when \(\mathbf X\) is self-adjoint. Option C is not even a legal expression: operators act on bras from the right.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="C">
+      <p>According to the lecture, what is the difference between a Hermitian operator and a self-adjoint operator?</p>
+      <ol>
+        <li>None: they are two names for the same thing in every Hilbert space.</li>
+        <li>Hermitian needs \(\mathrm{Dom}(\mathbf A) = \mathrm{Dom}(\mathbf A^\dagger)\), while self-adjoint only needs \(\mathrm{Dom}(\mathbf A)\subseteq\mathrm{Dom}(\mathbf A^\dagger)\).</li>
+        <li>Both satisfy \(\langle\varphi|\mathbf A|\psi\rangle = \langle\mathbf A\varphi|\psi\rangle\), but self-adjoint also needs \(\mathrm{Dom}(\mathbf A) = \mathrm{Dom}(\mathbf A^\dagger)\).</li>
+        <li>A Hermitian operator satisfies \(\mathbf A^\dagger = -\mathbf A\).</li>
+      </ol>
+      <div class="why"><p>The symmetry relation is the same; the domains are what differ. Self-adjoint is the stronger condition (B has it backwards). In finite dimensions the two coincide, because every operator acts on the whole space.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="D">
+      <p>The momentum operator \(\mathbf p = -i\hbar\,\mathrm d/\mathrm dx\) acts on \(L^2[a,b]\) with the domain \(\{g : g(a) = g(b) = 0\}\). Which statement is correct?</p>
+      <ol>
+        <li>\(\mathbf p\) is self-adjoint, because the boundary term vanishes.</li>
+        <li>\(\mathbf p\) is not Hermitian for any boundary condition.</li>
+        <li>\(\mathbf p^\dagger = +i\hbar\,\mathrm d/\mathrm dx\).</li>
+        <li>\(\mathbf p\) is Hermitian but not self-adjoint, because \(\mathrm{Dom}(\mathbf p^\dagger)\) is bigger than \(\mathrm{Dom}(\mathbf p)\).</li>
+      </ol>
+      <div class="why"><p>With \(g(a) = g(b) = 0\) the boundary term \([-i\hbar f^* g]_a^b\) vanishes for <em>every</em> \(f\), so \(\mathrm{Dom}(\mathbf p^\dagger)\) needs no boundary condition and is strictly larger. The adjoint has the same formula \(-i\hbar f'\), so C is wrong; and with periodic conditions \(\mathbf p\) is self-adjoint, so B is wrong.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="B">
+      <p>With \(\mathbf X \doteq \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}\) and \(\mathbf Y \doteq \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}\), what is \(\mathbf X\mathbf Y - \mathbf Y\mathbf X\)?</p>
+      <ol>
+        <li>the zero matrix</li>
+        <li>\(\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}\)</li>
+        <li>\(\begin{pmatrix} -1 & 0 \\ 0 & 1 \end{pmatrix}\)</li>
+        <li>\(\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}\)</li>
+      </ol>
+      <div class="why"><p>\(\mathbf X\mathbf Y \doteq \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}\) and \(\mathbf Y\mathbf X \doteq \begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix}\). The difference is not zero, so these operators do not commute.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="A">
+      <p>\((\mathbf X\mathbf Y)^\dagger\) equals…</p>
+      <ol>
+        <li>\(\mathbf Y^\dagger\mathbf X^\dagger\)</li>
+        <li>\(\mathbf X^\dagger\mathbf Y^\dagger\)</li>
+        <li>\(\mathbf Y\mathbf X\)</li>
+        <li>\(\mathbf X^\dagger + \mathbf Y^\dagger\)</li>
+      </ol>
+      <div class="why"><p>From \(\mathbf X(\mathbf Y|\psi\rangle) \leftrightarrow (\langle\psi|\mathbf Y^\dagger)\mathbf X^\dagger\): the adjoint of a product reverses the order (socks and shoes). C is right when both operators are self-adjoint (then \(\mathbf Y^\dagger\mathbf X^\dagger = \mathbf Y\mathbf X\)), but not in general.</p></div>
+    </div>
+
+    <div class="quiz-q" data-type="number" data-answer="5" data-tol="0.01">
+      <p>Let \(|\alpha\rangle \doteq \begin{pmatrix} 1 \\ i \end{pmatrix}\), \(|\beta\rangle \doteq \begin{pmatrix} 1 \\ 0 \end{pmatrix}\) and \(|\chi\rangle \doteq \begin{pmatrix} 2 \\ 3i \end{pmatrix}\). The ket \(\big(|\beta\rangle\langle\alpha|\big)|\chi\rangle\) has the form \(\begin{pmatrix} c \\ 0 \end{pmatrix}\). What is \(c\)?</p>
+      <div class="why"><p>By the associative axiom, \(\big(|\beta\rangle\langle\alpha|\big)|\chi\rangle = |\beta\rangle\,\langle\alpha|\chi\rangle\). The bra is \(\langle\alpha| = (1,\ -i)\), so \(\langle\alpha|\chi\rangle = 1\cdot 2 + (-i)(3i) = 2 + 3 = 5\). (Forgetting the conjugate gives \(2 + i\cdot 3i = -1\), which is wrong.)</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="B">
+      <p>If \(\mathbf X = |\beta\rangle\langle\alpha|\), then \(\mathbf X^\dagger\) is…</p>
+      <ol>
+        <li>\(|\beta\rangle\langle\alpha|\)</li>
+        <li>\(|\alpha\rangle\langle\beta|\)</li>
+        <li>\(\langle\alpha|\beta\rangle\)</li>
+        <li>\(\langle\beta|\alpha\rangle^*\,\mathbf 1\)</li>
+      </ol>
+      <div class="why"><p>\(\mathbf X|\psi\rangle = |\beta\rangle\langle\alpha|\psi\rangle \leftrightarrow \langle\psi|\alpha\rangle\langle\beta|\), and this must be \(\langle\psi|\mathbf X^\dagger\). So \(\mathbf X^\dagger = |\alpha\rangle\langle\beta|\): swap the ket and the bra.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="D">
+      <p>Given \(\langle\alpha|\mathbf X^\dagger|\beta\rangle = 1 + 2i\), what is \(\langle\beta|\mathbf X|\alpha\rangle\)?</p>
+      <ol>
+        <li>\(1 + 2i\)</li>
+        <li>\(-1 - 2i\)</li>
+        <li>\(2 + i\)</li>
+        <li>\(1 - 2i\)</li>
+      </ol>
+      <div class="why"><p>\(\langle\beta|\mathbf X|\alpha\rangle = \big(\langle\alpha|\mathbf X^\dagger|\beta\rangle\big)^* = (1 + 2i)^* = 1 - 2i\).</p></div>
+    </div>
+
+    <div class="quiz-q" data-type="number" data-answer="3" data-tol="0.01">
+      <p>The matrix \(\mathbf A \doteq \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}\) has the eigenket \(\begin{pmatrix} 1 \\ 1 \end{pmatrix}\). What is its eigenvalue?</p>
+      <div class="why"><p>\(\mathbf A\begin{pmatrix} 1 \\ 1 \end{pmatrix} = \begin{pmatrix} 2 + 1 \\ 1 + 2 \end{pmatrix} = 3\begin{pmatrix} 1 \\ 1 \end{pmatrix}\), so \(\lambda = 3\). (The other eigenket, \((1, -1)^T\), has eigenvalue 1. Try it in the Eigen-hunter.)</p></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ Summary ============ -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li><strong>Axiom #2:</strong> an observable is a measurable property; in quantum mechanics it is a <em>self-adjoint operator</em>.</li>
+    <li>A <strong>linear operator</strong> maps kets to kets from the left: \(\mathbf X\big(\sum_i c_i|i\rangle\big) = \sum_i c_i\mathbf X|i\rangle\). \(\mathbf X = \mathbf Y\) means equal on every ket; the null operator sends every ket to 0. Only time reversal is anti-linear.</li>
+    <li>The <strong>adjoint</strong> is defined by \(\langle\varphi|\mathbf A\psi\rangle = \langle\mathbf A^\dagger\varphi|\psi\rangle\). For matrices it is the conjugate transpose, \((A^\dagger)_{ij} = A_{ji}^*\), and \((\mathbf X^\dagger)^\dagger = \mathbf X\).</li>
+    <li>Operators act on bras from the right, and \(\mathbf X|\psi\rangle \leftrightarrow \langle\psi|\mathbf X^\dagger\) (not \(\langle\psi|\mathbf X\), unless \(\mathbf X\) is self-adjoint).</li>
+    <li><strong>Self-adjoint:</strong> \(\mathbf A = \mathbf A^\dagger\) with \(\mathrm{Dom}(\mathbf A) = \mathrm{Dom}(\mathbf A^\dagger)\). <strong>Hermitian:</strong> the same symmetry with only \(\mathrm{Dom}(\mathbf A)\subseteq\mathrm{Dom}(\mathbf A^\dagger)\). Same thing for matrices; different for \(\mathbf p = -i\hbar\,\mathrm d/\mathrm dx\) with \(g(a) = g(b) = 0\), which is Hermitian but not self-adjoint. Periodic boundary conditions make it self-adjoint.</li>
+    <li>Products: \(\mathbf Y\mathbf X\) means “first \(\mathbf X\), then \(\mathbf Y\)”. Generally \(\mathbf X\mathbf Y \neq \mathbf Y\mathbf X\), but \(\mathbf X(\mathbf Y\mathbf Z) = (\mathbf X\mathbf Y)\mathbf Z\). And \((\mathbf X\mathbf Y)^\dagger = \mathbf Y^\dagger\mathbf X^\dagger\).</li>
+    <li>The <strong>outer product</strong> \(|\psi\rangle\langle\varphi|\) is an operator: by the associative axiom \(\big(|\psi\rangle\langle\varphi|\big)|\chi\rangle = |\psi\rangle\langle\varphi|\chi\rangle \propto |\psi\rangle\). Its adjoint is \(\big(|\beta\rangle\langle\alpha|\big)^\dagger = |\alpha\rangle\langle\beta|\), and \(\langle\beta|\mathbf X|\alpha\rangle = \langle\alpha|\mathbf X^\dagger|\beta\rangle^*\).</li>
+    <li><strong>Eigenkets</strong> satisfy \(\mathbf A|\lambda_i\rangle = \lambda_i|\lambda_i\rangle\) (non-null); \(\lambda\) is an eigenvalue when \(\ker(\mathbf A - \lambda\mathbf 1)\) contains a non-null ket. Example: \(\mathbf S_z|S_z;\pm\rangle = \pm\tfrac{\hbar}{2}|S_z;\pm\rangle\).</li>
+  </ul>
+  <p>Next: <a href="eigenkets.html">Eigenkets, bases and matrices</a> proves that self-adjoint operators have real eigenvalues and orthogonal eigenkets, and turns every operator into a matrix.</p>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

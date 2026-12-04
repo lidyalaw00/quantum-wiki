@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rotations and angular momentum · Quantum Wiki</title>
+<meta name="description" content="Why rotations about different axes do not commute, how tiny rotations differ by a rotation about the third axis, and how this geometry alone gives the angular-momentum commutation relations [J_i, J_j] = iħ ε_ijk J_k.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/rotations.js"></script>
+<style>
+  canvas.rot-cv { display: block; width: 100%; height: 210px; background: var(--paper); border: 1px solid var(--line); border-radius: 9px; }
+  canvas.rot-cv.small { height: 120px; }
+  canvas.rot-cv.flat { height: 240px; }
+  .rot-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .rot-pair .out-label { display: block; margin-top: 4px; text-align: center; }
+  .rot-strip { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; align-items: center; margin: 8px 0; }
+  .rot-strip .rot-arrow { text-align: center; font-size: 13px; color: var(--muted); line-height: 1.3; }
+  .rot-strip-label { font-size: 13px; font-weight: 700; color: var(--muted); margin: 10px 0 0; }
+  .rot-mat { overflow-x: auto; overflow-y: hidden; margin: 6px 0; font-size: 14px; }
+  .rot-verdict { font-family: var(--serif); font-size: 22px; color: var(--accent); margin: 8px 0 2px; }
+  .rot-verdict.no { color: var(--accent2); }
+  #main .table-wrap { position: relative; }
+  .rot-moves { font-variant-numeric: tabular-nums; font-size: 14px; min-height: 1.5em; }
+  @media (max-width: 520px) {
+    canvas.rot-cv { height: 170px; }
+    canvas.rot-cv.small { height: 84px; }
+    .rot-strip { gap: 3px; }
+    .rot-strip .rot-arrow { font-size: 11px; }
+  }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="rotations"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part III · Chapter 3.1</div>
+<h1>Rotations and angular momentum</h1>
+<p class="lead">Turn a book 90° one way and then 90° another way. Now do the same two turns in the other order. The book ends up in a different position! This page measures exactly <em>how much</em> rotations fail to commute, and shows that this simple fact about turning objects is all you need to find the rules of quantum angular momentum.</p>
+<div class="meta"><span>Level: beginner → intermediate</span><span>About 40 minutes</span><span>6 interactive widgets</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Theory of Angular Momentum 1</em> and the first part of <em>Theory of Angular Momentum 2</em> (Sakurai, <em>Modern Quantum Mechanics</em>, §3.1).</p>
+
+<!-- ============ 1. Why ============ -->
+<section class="section">
+  <h2 id="why">Why angular momentum matters</h2>
+  <p>Angular momentum is everywhere in quantum physics.</p>
+  <ul>
+    <li><strong>Spectroscopy</strong> (the study of the light that atoms, molecules and nuclei absorb or give out): the energy levels are labelled and sorted by their angular momentum.</li>
+    <li><strong>Scattering and collisions</strong> (a particle flies in, interacts and flies out): angular momentum helps to split the problem into simple pieces.</li>
+    <li><strong>Bound states</strong> (a particle trapped, like an electron in an atom): angular momentum helps to classify the states.</li>
+  </ul>
+  <p>So a careful treatment of angular momentum is a must in any course on quantum theory. The surprise is <em>how</em> we will define it. We will not start from the classical formula \(\mathbf{L} = \mathbf{x}\times\mathbf{p}\). Instead we start from <strong>rotations</strong>: in quantum mechanics, angular momentum is defined as the thing that <em>generates</em> rotations, in the same way that momentum generates translations and the Hamiltonian generates time evolution.</p>
+  <div class="plain"><p><strong>The plan of this page.</strong> (1) Ordinary rotations of objects in 3D, written as \(3\times3\) matrices. (2) Very small rotations, and how much they fail to commute. (3) Rotation operators that act on quantum states, and their generators \(J_x, J_y, J_z\). (4) The commutation relations \([J_i, J_j] = i\hbar\,\epsilon_{ijk}J_k\), derived from geometry alone.</p></div>
+</section>
+
+<!-- ============ 2. Order matters ============ -->
+<section class="section">
+  <h2 id="order">Does the order of rotations matter?</h2>
+  <h3>Same axis: the order does not matter</h3>
+  <p>Turn a wheel by \(60^\circ\) and then by \(30^\circ\). That is the same as turning it once by \(90^\circ\). Turning \(30^\circ\) first and \(60^\circ\) second gives the same result too. Rotations about the <strong>same axis</strong> commute, and their angles just add:</p>
+  <div class="eq">\[ R_z(\phi_2)\,R_z(\phi_1) = R_z(\phi_1)\,R_z(\phi_2) = R_z(\phi_1+\phi_2), \qquad\text{e.g.}\quad R_z(30^\circ)\,R_z(60^\circ) = R_z(90^\circ). \]</div>
+  <p>Here \(R_z(\phi)\) means “rotate by the angle \(\phi\) about the \(z\)-axis”.</p>
+
+  <h3>Different axes: the order usually matters</h3>
+  <p>Now take a book lying flat on a table (\(z\) points up, \(x\) points towards you, \(y\) to the right). Compare two recipes:</p>
+  <ol>
+    <li>first \(R_z(\pi/2)\) (a quarter turn about the vertical axis), then \(R_x(\pi/2)\) (a quarter turn about the \(x\)-axis);</li>
+    <li>first \(R_x(\pi/2)\), then \(R_z(\pi/2)\).</li>
+  </ol>
+  <figure class="figure">
+    <p class="rot-strip-label">Recipe 1: first \(R_z(\pi/2)\), then \(R_x(\pi/2)\)</p>
+    <div class="rot-strip">
+      <canvas class="rot-cv small" id="rot-fig-a0" aria-label="Book lying flat"></canvas>
+      <div class="rot-arrow">\(R_z(\tfrac{\pi}{2})\)<br>→</div>
+      <canvas class="rot-cv small" id="rot-fig-a1" aria-label="Book after a quarter turn about z"></canvas>
+      <div class="rot-arrow">\(R_x(\tfrac{\pi}{2})\)<br>→</div>
+      <canvas class="rot-cv small" id="rot-fig-a2" aria-label="Book after z then x"></canvas>
+    </div>
+    <p class="rot-strip-label">Recipe 2: first \(R_x(\pi/2)\), then \(R_z(\pi/2)\)</p>
+    <div class="rot-strip">
+      <canvas class="rot-cv small" id="rot-fig-b0" aria-label="Book lying flat"></canvas>
+      <div class="rot-arrow">\(R_x(\tfrac{\pi}{2})\)<br>→</div>
+      <canvas class="rot-cv small" id="rot-fig-b1" aria-label="Book after a quarter turn about x"></canvas>
+      <div class="rot-arrow">\(R_z(\tfrac{\pi}{2})\)<br>→</div>
+      <canvas class="rot-cv small" id="rot-fig-b2" aria-label="Book after x then z"></canvas>
+    </div>
+    <figcaption>The same two quarter turns in the two possible orders (after Sakurai's Fig. 3.1). The striped face of the book starts facing \(+x\) (towards you) and the coloured cover faces up (\(+z\)). The final positions are clearly different.</figcaption>
+  </figure>
+  <p>So rotations about <strong>different axes</strong> generally do <strong>not</strong> commute. The big question of this chapter is:</p>
+  <div class="plain"><p><strong>Question.</strong> How much do rotations about different axes <em>fail</em> to commute? We will answer it exactly for very small rotations, and that answer turns into the commutation rules of quantum angular momentum.</p></div>
+
+  <div class="widget" id="rot-o">
+    <div class="widget-head"><h3>Order lab: A then B, or B then A?</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">First rotation: about the axis</p>
+        <div class="seg" id="rot-o-a" role="group" aria-label="Axis of the first rotation">
+          <button type="button" data-v="x" aria-pressed="false">x</button><button type="button" data-v="y" aria-pressed="false">y</button><button type="button" data-v="z" aria-pressed="true">z</button>
+        </div>
+        <p class="control-label">Second rotation: about the axis</p>
+        <div class="seg" id="rot-o-b" role="group" aria-label="Axis of the second rotation">
+          <button type="button" data-v="x" aria-pressed="true">x</button><button type="button" data-v="y" aria-pressed="false">y</button><button type="button" data-v="z" aria-pressed="false">z</button>
+        </div>
+        <p class="control-label">Angle of each rotation</p>
+        <div class="slider-row"><label for="rot-o-ang">\(\theta\)</label><input type="range" id="rot-o-ang" min="1" max="180" step="1" value="90"><output id="rot-o-ang-o">90°</output></div>
+        <p class="control-label">Progress through the two rotations</p>
+        <div class="slider-row"><label for="rot-o-t">step</label><input type="range" id="rot-o-t" min="0" max="2" step="0.01" value="2"><output id="rot-o-t-o">2.00</output></div>
+        <div class="btn-row"><button type="button" class="btn primary" id="rot-o-play">Play both</button><button type="button" class="btn" id="rot-o-small">Try a small angle (10°)</button></div>
+        <p class="widget-note">Left book: the two rotations in your order. Right book: the same two rotations in the opposite order. The axes stay fixed in space; the book turns (an <em>active</em> rotation).</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="rot-pair">
+          <div><canvas class="rot-cv" id="rot-o-cvA" aria-label="Book turned in the chosen order"></canvas><span class="out-label" id="rot-o-capA">first z, then x</span></div>
+          <div><canvas class="rot-cv" id="rot-o-cvB" aria-label="Book turned in the opposite order"></canvas><span class="out-label" id="rot-o-capB">first x, then z</span></div>
+        </div>
+        <div class="rot-verdict" id="rot-o-verdict">Different!</div>
+        <p class="widget-note" id="rot-o-mis" style="margin-top:4px"></p>
+        <div class="out-label" style="margin-top:10px">Final matrices (left book, then right book)</div>
+        <div class="rot-mat" id="rot-o-mA"></div>
+        <div class="rot-mat" id="rot-o-mB"></div>
+      </div>
+    </div>
+  </div>
+  <div class="plain warn"><p><strong>Careful: “generally” is important.</strong> Some special pairs about different axes do commute. For example, half turns \(R_x(\pi) = \operatorname{diag}(1,-1,-1)\) and \(R_y(\pi) = \operatorname{diag}(-1,1,-1)\) are both diagonal matrices, so they commute; both products equal \(\operatorname{diag}(-1,-1,1) = R_z(\pi)\). Try it in the lab: pick \(x\) and \(y\) with \(\theta = 180^\circ\).</p></div>
+</section>
+
+<!-- ============ 3. Rotation matrices ============ -->
+<section class="section">
+  <h2 id="matrices">Rotations as 3×3 orthogonal matrices</h2>
+  <p>To <em>measure</em> how much rotations fail to commute, we need numbers. So we write every rotation as a \(3\times3\) matrix \(R\) with real entries. A rotation takes a vector \(\vec v\) with components \((v_x, v_y, v_z)\) to a new vector</p>
+  <div class="eq">\[ \vec v{\,}' = R\,\vec v, \qquad \begin{pmatrix} v_x' \\ v_y' \\ v_z' \end{pmatrix} = R \begin{pmatrix} v_x \\ v_y \\ v_z \end{pmatrix}. \]</div>
+  <p>A rotation must not stretch or squash anything. This forces \(R\) to be an <a href="glossary.html#orthogonal-matrix">orthogonal matrix</a>: its transpose (rows and columns swapped) is its inverse.</p>
+  <div class="result"><span class="eq-label">Rotation matrices are orthogonal</span>\[ R^{\mathrm T}R = RR^{\mathrm T} = \mathbb{1} \quad\Longleftrightarrow\quad R^{\mathrm T} = R^{-1} \]</div>
+  <p>Orthogonality means the length of every vector stays the same:</p>
+  <ol class="steps">
+    <li><p>Write the squared length as a row times a column:</p><div class="eq">\[ \|\vec v{\,}'\|^2 = \vec v{\,}'{}^{\mathrm T}\,\vec v{\,}'. \]</div></li>
+    <li><p>Put in \(\vec v{\,}' = R\vec v\), so \(\vec v{\,}'{}^{\mathrm T} = \vec v^{\mathrm T}R^{\mathrm T}\):</p><div class="eq">\[ \|\vec v{\,}'\|^2 = \vec v^{\mathrm T}R^{\mathrm T}R\,\vec v. \]</div></li>
+    <li><p>Use \(R^{\mathrm T}R = \mathbb{1}\):</p><div class="eq">\[ \|\vec v{\,}'\|^2 = \vec v^{\mathrm T}\vec v = \|\vec v\|^2 . \]</div></li>
+    <li><p>Lengths are never negative, so \(\|\vec v{\,}'\| = \|\vec v\|\). In the same way \((R\vec a)^{\mathrm T}(R\vec b) = \vec a^{\mathrm T}\vec b\): dot products, and so angles, are kept too.</p></li>
+  </ol>
+  <p>An orthogonal matrix has \(\det R = \pm 1\). A true rotation has \(\det R = +1\). A matrix with \(\det R = -1\) also contains a mirror reflection (it turns a right hand into a left hand). All true rotations together are called \(SO(3)\); more about this name <a href="#groups">below</a>.</p>
+  <div class="plain"><p><strong>Two conventions used on this page.</strong> (1) Rotations are <em>active</em>: the object (or vector) turns, the axes stay fixed. (2) “First \(A\), then \(B\)” is the product \(BA\), because \(BA\vec v = B(A\vec v)\): the matrix that acts first stands on the <em>right</em>.</p></div>
+
+  <h3>The rotation about \(z\): \(R_z(\phi)\)</h3>
+  <p>Rotate a vector by \(\phi\) <strong>counterclockwise</strong> about the \(z\)-axis, as seen looking down from the positive \(z\)-axis (right-hand rule: thumb along \(+z\), fingers curl in the direction of turning). The \(z\)-component does not change. In the \(xy\)-plane it is just the rotation of a point in a flat plane.</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 330 250" role="img" aria-label="A vector at angle alpha is rotated by phi to angle alpha plus phi; its components x, y become x prime, y prime">
+      <path class="stroke" d="M50 200 H315 M50 200 V12" stroke-width="1.3"/>
+      <path class="stroke" d="M309 196 L315 200 L309 204 M46 18 L50 12 L54 18" stroke-width="1.3"/>
+      <text x="306" y="192">x</text><text x="58" y="20">y</text>
+      <path class="accent dash" d="M238 132 V200 M238 132 H50" stroke-width="1.2"/>
+      <path class="accent2 dash" d="M150 27 V200 M150 27 H50" stroke-width="1.2"/>
+      <path class="accent" d="M50 200 L238 132" stroke-width="2.6"/>
+      <path class="fill-accent" d="M238 132 L230.1 139.6 L227.1 131.2 Z"/>
+      <path class="accent2" d="M50 200 L150 27" stroke-width="2.6"/>
+      <path class="fill-accent2" d="M150 27 L148.9 37.9 L141.1 33.4 Z"/>
+      <path class="stroke" d="M85 200 A35 35 0 0 0 82.9 188" stroke-width="1.2"/>
+      <text x="92" y="195" class="muted">α</text>
+      <path class="stroke" d="M106.4 179.5 A60 60 0 0 0 80 148" stroke-width="1.4"/>
+      <text x="104" y="160">φ</text>
+      <text x="232" y="124">v</text><text x="157" y="30">v′ = R<tspan font-size="10" dy="3">z</tspan><tspan dy="-3">(φ) v</tspan></text>
+      <path class="accent" d="M50 232 H238 M50 227 V237 M238 227 V237" stroke-width="1.2"/>
+      <text x="140" y="247">x</text>
+      <path class="accent2" d="M50 216 H150 M50 211 V221 M150 211 V221" stroke-width="1.2"/>
+      <text x="96" y="214" class="muted">x′</text>
+      <path class="accent" d="M34 200 V132 M29 200 H39 M29 132 H39" stroke-width="1.2"/>
+      <text x="14" y="170">y</text>
+      <path class="accent2" d="M20 200 V27 M15 200 H25 M15 27 H25" stroke-width="1.2"/>
+      <text x="2" y="110">y′</text>
+    </svg>
+    <figcaption>The vector \(\vec v\) (length \(r\), angle \(\alpha\)) turns counterclockwise by \(\phi\). Its length stays \(r\) and its angle becomes \(\alpha+\phi\). For this vector \(x' &lt; x\) and \(y' &gt; y\).</figcaption>
+  </figure>
+  <ol class="steps">
+    <li><p>Before: \(x = r\cos\alpha\), \(y = r\sin\alpha\).</p></li>
+    <li><p>After: same length \(r\), angle \(\alpha + \phi\). Use the angle-addition formulas:</p>
+      <div class="eq">\[ \begin{aligned} x' &= r\cos(\alpha+\phi) = r\cos\alpha\cos\phi - r\sin\alpha\sin\phi = x\cos\phi - y\sin\phi, \\ y' &= r\sin(\alpha+\phi) = r\sin\alpha\cos\phi + r\cos\alpha\sin\phi = x\sin\phi + y\cos\phi, \\ z' &= z. \end{aligned} \]</div></li>
+    <li><p>Read off the numbers in front of \(x, y, z\), row by row:</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result</span>\[ R_z(\phi) = \begin{pmatrix} \cos\phi & -\sin\phi & 0 \\ \sin\phi & \cos\phi & 0 \\ 0 & 0 & 1 \end{pmatrix} \]</div>
+  <div class="plain warn"><p><strong>Quick sanity check.</strong> At \(\phi = 0\) you must get \(x' = x\) and \(y' = y\). A sign slip such as “\(y' = x\sin\phi - y\cos\phi\)” fails this test at once (it gives \(y' = -y\)).</p></div>
+  <h3>Examples</h3>
+  <ul>
+    <li><strong>The columns are the turned basis vectors:</strong> \(R_z(\phi)\hat x = (\cos\phi, \sin\phi, 0)^{\mathrm T}\), \(R_z(\phi)\hat y = (-\sin\phi, \cos\phi, 0)^{\mathrm T}\), \(R_z(\phi)\hat z = \hat z\). The axis itself never moves.</li>
+    <li>\(R_z(90^\circ)\,(1,2,3)^{\mathrm T} = (-2, 1, 3)^{\mathrm T}\), and \(R_z(30^\circ)\,\hat x = (\tfrac{\sqrt3}{2}, \tfrac12, 0)^{\mathrm T} \approx (0.866, 0.5, 0)^{\mathrm T}\).</li>
+    <li><strong>Orthogonal:</strong> \(R_z(\phi)^{\mathrm T} = R_z(-\phi)\) (turning back undoes the turn), and \(R_z(\phi)^{\mathrm T}R_z(\phi) = \mathbb 1\) because \(\cos^2\phi + \sin^2\phi = 1\). Also \(\det R_z(\phi) = \cos^2\phi + \sin^2\phi = 1\).</li>
+    <li><strong>Angles add:</strong> \(R_z(\phi_1)R_z(\phi_2) = R_z(\phi_1+\phi_2)\) follows from the same angle-addition formulas. This is the \(60^\circ + 30^\circ = 90^\circ\) fact from above.</li>
+  </ul>
+
+  <h3>The other two axes: cyclic relabelling</h3>
+  <p>The three axes play the same role. Relabel them in a cycle, \(x\to y,\ y\to z,\ z\to x\). This keeps the right-hand rule, so the rule for \(R_z\) (\(x' = x\cos\phi - y\sin\phi\), \(y' = x\sin\phi + y\cos\phi\)) turns into the rule for \(R_x\) (\(y' = y\cos\phi - z\sin\phi\), \(z' = y\sin\phi + z\cos\phi\)). Doing it once more gives \(R_y\) (\(z' = z\cos\phi - x\sin\phi\), \(x' = z\sin\phi + x\cos\phi\)). Written in the fixed order \((x, y, z)\):</p>
+  <div class="eq">\[ R_x(\phi) = \begin{pmatrix} 1 & 0 & 0 \\ 0 & \cos\phi & -\sin\phi \\ 0 & \sin\phi & \cos\phi \end{pmatrix}, \qquad R_y(\phi) = \begin{pmatrix} \cos\phi & 0 & \sin\phi \\ 0 & 1 & 0 \\ -\sin\phi & 0 & \cos\phi \end{pmatrix}. \]</div>
+  <div class="plain warn"><p><strong>Common mistake.</strong> In \(R_y\) the \(+\sin\phi\) sits in the top-right corner and the \(-\sin\phi\) in the bottom-left: the opposite of what you might guess from \(R_x\) and \(R_z\). It comes from the cycle: for \(R_y\) the “first” coordinate is \(z\) and the “second” is \(x\). A plain swap such as \(x\leftrightarrow y\) would mirror space and flip this sign.</p></div>
+
+  <h3>The book example in numbers</h3>
+  <p>For quarter turns, \(\cos\frac{\pi}{2} = 0\) and \(\sin\frac{\pi}{2} = 1\):</p>
+  <div class="eq">\[ R_z(\tfrac{\pi}{2}) = \begin{pmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{pmatrix}, \qquad R_x(\tfrac{\pi}{2}) = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 0 & -1 \\ 0 & 1 & 0 \end{pmatrix}. \]</div>
+  <p>“\(R_z\) first, then \(R_x\)” is the product \(R_xR_z\); the other order is \(R_zR_x\):</p>
+  <div class="eq">\[ R_x(\tfrac{\pi}{2})R_z(\tfrac{\pi}{2}) = \begin{pmatrix} 0 & -1 & 0 \\ 0 & 0 & -1 \\ 1 & 0 & 0 \end{pmatrix} \;\neq\; R_z(\tfrac{\pi}{2})R_x(\tfrac{\pi}{2}) = \begin{pmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{pmatrix}. \]</div>
+  <p>Follow \(\hat x\): \(R_xR_z\hat x = R_x\hat y = \hat z\), but \(R_zR_x\hat x = R_z\hat x = \hat y\). Different! Each product is itself one single rotation, by \(120^\circ\) (its trace is \(0 = 1 + 2\cos\theta\), so \(\cos\theta = -\tfrac12\)): \(R_xR_z\) about the axis \((1,-1,1)/\sqrt3\), and \(R_zR_x\) about \((1,1,1)/\sqrt3\).</p>
+
+  <div class="widget" id="rot-m">
+    <div class="widget-head"><h3>Rotation-matrix explorer</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Rotation axis</p>
+        <div class="seg" id="rot-m-axis" role="group" aria-label="Rotation axis">
+          <button type="button" data-v="x" aria-pressed="false">x</button><button type="button" data-v="y" aria-pressed="false">y</button><button type="button" data-v="z" aria-pressed="true">z</button>
+        </div>
+        <div class="slider-row"><label for="rot-m-ang">\(\phi\)</label><input type="range" id="rot-m-ang" min="-180" max="180" step="1" value="30"><output id="rot-m-ang-o">30°</output></div>
+        <div class="checks"><label class="check"><span>Follow it with a mirror \(z\to -z\)</span><input type="checkbox" id="rot-m-mirror"></label></div>
+        <div class="out-label" style="margin-top:12px">View looking down the rotation axis (vector \(\vec v = (1,2,3)\))</div>
+        <canvas class="rot-cv flat" id="rot-m-cv" aria-label="The vector v and the turned vector, seen down the rotation axis"></canvas>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">The matrix</div>
+        <div class="rot-mat" id="rot-m-R"></div>
+        <div class="out-label">The turned vector</div>
+        <div class="rot-mat" id="rot-m-v"></div>
+        <div class="checks" id="rot-m-checks"></div>
+        <p class="widget-note" id="rot-m-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>Using \(R_z(\phi)\) (counterclockwise about \(+z\)), what is \(R_z(90^\circ)\,(1,2,3)^{\mathrm T}\)?</p>
+      <ol><li>\((2,-1,3)^{\mathrm T}\)</li><li>\((-2,1,3)^{\mathrm T}\)</li><li>\((1,2,3)^{\mathrm T}\)</li><li>\((-1,-2,3)^{\mathrm T}\)</li></ol>
+      <div class="why"><p>\(x' = x\cos90^\circ - y\sin90^\circ = -2\), \(y' = x\sin90^\circ + y\cos90^\circ = 1\), \(z' = z = 3\). Option A is the clockwise turn \(R_z(-90^\circ)\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. Infinitesimal rotations ============ -->
+<section class="section">
+  <h2 id="infinitesimal">Very small (infinitesimal) rotations</h2>
+  <p>Now make the angle tiny: \(\epsilon \approx 0\). Then \(\cos\epsilon\) is almost 1 and \(\sin\epsilon\) is almost \(\epsilon\). We keep every term up to \(\epsilon^2\) and <strong>throw away terms of order \(\epsilon^3\) and smaller</strong>.</p>
+  <p>An easy way to remember the expansions is Euler's formula together with the series of the exponential:</p>
+  <div class="eq">\[ e^{i\epsilon} = \cos\epsilon + i\sin\epsilon = 1 + (i\epsilon) + \frac{(i\epsilon)^2}{2!} + \frac{(i\epsilon)^3}{3!} + \cdots = 1 + i\epsilon - \frac{\epsilon^2}{2} - i\frac{\epsilon^3}{6} + \cdots \]</div>
+  <p>The real part gives the cosine and the imaginary part the sine:</p>
+  <div class="eq">\[ \cos\epsilon = 1 - \frac{\epsilon^2}{2} + O(\epsilon^4), \qquad \sin\epsilon = \epsilon - \frac{\epsilon^3}{6} + \cdots = \epsilon + O(\epsilon^3). \]</div>
+  <p>(\(O(\epsilon^n)\) means “terms of size \(\epsilon^n\) or smaller”.) Put \(\cos\epsilon \to 1 - \frac{\epsilon^2}{2}\) and \(\sin\epsilon \to \epsilon\) into \(R_z\), \(R_x\) and \(R_y\):</p>
+  <div class="result"><span class="eq-label">Infinitesimal rotations, correct up to \(\epsilon^2\)</span>\[ R_x(\epsilon) = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1-\frac{\epsilon^2}{2} & -\epsilon \\ 0 & \epsilon & 1-\frac{\epsilon^2}{2} \end{pmatrix},\quad R_y(\epsilon) = \begin{pmatrix} 1-\frac{\epsilon^2}{2} & 0 & \epsilon \\ 0 & 1 & 0 \\ -\epsilon & 0 & 1-\frac{\epsilon^2}{2} \end{pmatrix},\quad R_z(\epsilon) = \begin{pmatrix} 1-\frac{\epsilon^2}{2} & -\epsilon & 0 \\ \epsilon & 1-\frac{\epsilon^2}{2} & 0 \\ 0 & 0 & 1 \end{pmatrix} \]</div>
+  <p>Each one leaves its own axis alone (\(R_z(\epsilon)\hat z = \hat z\), and so on) and mixes the other two coordinates.</p>
+  <h3>How good is this?</h3>
+  <p>For \(\epsilon = 0.1\): \(\cos 0.1 = 0.995004\) while \(1 - \epsilon^2/2 = 0.995\) (error about \(\epsilon^4/24 \approx 4.2\times10^{-6}\)); \(\sin 0.1 = 0.0998334\) while the approximation gives \(0.1\) (error about \(\epsilon^3/6 \approx 1.7\times10^{-4}\)).</p>
+  <h3>Why keep the \(\epsilon^2\) terms?</h3>
+  <p>Because the failure to commute will show up first at order \(\epsilon^2\) (next section). To get second-order effects right, <em>all</em> \(\epsilon^2\) terms must be kept, consistently.</p>
+  <ul>
+    <li>If we stopped at first order, the \(xy\)-block of \(R_z\) would be \(\begin{pmatrix} 1 & -\epsilon \\ \epsilon & 1\end{pmatrix}\), and then \(R^{\mathrm T}R = (1+\epsilon^2)\mathbb 1\): already wrong at order \(\epsilon^2\).</li>
+    <li>With the \(1 - \frac{\epsilon^2}{2}\) on the diagonal, \((1-\frac{\epsilon^2}{2})^2 + \epsilon^2 = 1 + \frac{\epsilon^4}{4}\), so \(R_z(\epsilon)^{\mathrm T}R_z(\epsilon) = \mathbb 1 + O(\epsilon^4)\): orthogonal to the order we care about.</li>
+  </ul>
+  <details class="more"><summary>A preview: the first-order part is the “generator”</summary><div>
+    <p>To first order, every small rotation is the identity plus \(\epsilon\) times a fixed matrix:</p>
+    <div class="eq">\[ R_i(\epsilon) = \mathbb 1 + \epsilon\, G_i + O(\epsilon^2), \qquad G_z = \begin{pmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix},\quad G_x = \begin{pmatrix} 0 & 0 & 0 \\ 0 & 0 & -1 \\ 0 & 1 & 0 \end{pmatrix},\quad G_y = \begin{pmatrix} 0 & 0 & 1 \\ 0 & 0 & 0 \\ -1 & 0 & 0 \end{pmatrix}. \]</div>
+    <p>These matrices \(G_i\) generate the rotations. In quantum mechanics their role is played by the angular-momentum operators (see <a href="#generators">generators</a> below).</p>
+  </div></details>
+</section>
+
+<!-- ============ 5. Commutator ============ -->
+<section class="section">
+  <h2 id="commutator">How much do small rotations fail to commute?</h2>
+  <p>Multiply two small rotations about \(x\) and \(y\) in both orders, keeping terms up to \(\epsilon^2\). (Remember: \(R_x(\epsilon)R_y(\epsilon)\) means “first \(y\), then \(x\)”.)</p>
+  <div class="eq">\[ R_x(\epsilon)R_y(\epsilon) = \begin{pmatrix} 1-\frac{\epsilon^2}{2} & 0 & \epsilon \\ \epsilon^2 & 1-\frac{\epsilon^2}{2} & -\epsilon \\ -\epsilon & \epsilon & 1-\epsilon^2 \end{pmatrix}, \qquad R_y(\epsilon)R_x(\epsilon) = \begin{pmatrix} 1-\frac{\epsilon^2}{2} & \epsilon^2 & \epsilon \\ 0 & 1-\frac{\epsilon^2}{2} & -\epsilon \\ -\epsilon & \epsilon & 1-\epsilon^2 \end{pmatrix}. \]</div>
+  <p>They differ in only two entries, (2,1) and (1,2), and only by \(\epsilon^2\).</p>
+  <details class="more"><summary>Show the entry-by-entry multiplication</summary><div>
+    <p>Entry \((i,j)\) of a product is row \(i\) of the left matrix times column \(j\) of the right matrix. Drop every \(\epsilon^3\) and \(\epsilon^4\).</p>
+    <p><strong>\(R_x(\epsilon)R_y(\epsilon)\).</strong></p>
+    <ul>
+      <li>Row 1 of \(R_x\) is \((1,0,0)\), so row 1 of the product is row 1 of \(R_y\): \((1-\frac{\epsilon^2}{2},\ 0,\ \epsilon)\).</li>
+      <li>Row 2 of \(R_x\) is \((0,\ 1-\frac{\epsilon^2}{2},\ -\epsilon)\): entry (2,1) \(= (-\epsilon)(-\epsilon) = \epsilon^2\); entry (2,2) \(= 1-\frac{\epsilon^2}{2}\); entry (2,3) \(= (-\epsilon)(1-\frac{\epsilon^2}{2}) \approx -\epsilon\).</li>
+      <li>Row 3 of \(R_x\) is \((0,\ \epsilon,\ 1-\frac{\epsilon^2}{2})\): entry (3,1) \(= (1-\frac{\epsilon^2}{2})(-\epsilon) \approx -\epsilon\); entry (3,2) \(= \epsilon\); entry (3,3) \(= (1-\frac{\epsilon^2}{2})^2 \approx 1-\epsilon^2\).</li>
+    </ul>
+    <p><strong>\(R_y(\epsilon)R_x(\epsilon)\).</strong></p>
+    <ul>
+      <li>Row 1 of \(R_y\) is \((1-\frac{\epsilon^2}{2},\ 0,\ \epsilon)\): entry (1,1) \(= 1-\frac{\epsilon^2}{2}\); entry (1,2) \(= \epsilon\cdot\epsilon = \epsilon^2\); entry (1,3) \(= \epsilon(1-\frac{\epsilon^2}{2}) \approx \epsilon\).</li>
+      <li>Row 2 of \(R_y\) is \((0,1,0)\), so row 2 of the product is row 2 of \(R_x\): \((0,\ 1-\frac{\epsilon^2}{2},\ -\epsilon)\).</li>
+      <li>Row 3 of \(R_y\) is \((-\epsilon,\ 0,\ 1-\frac{\epsilon^2}{2})\): entry (3,1) \(= -\epsilon\); entry (3,2) \(= (1-\frac{\epsilon^2}{2})\epsilon \approx \epsilon\); entry (3,3) \(\approx 1-\epsilon^2\).</li>
+    </ul>
+  </div></details>
+
+  <h3>To first order they commute</h3>
+  <p>Cross out every \(\epsilon^2\) term (as the lecturer did in red). The off-diagonal \(\epsilon^2\) sits in place (2,1) in the first product and in place (1,2) in the second; both are crossed out. Both products become the same matrix:</p>
+  <div class="eq">\[ R_x(\epsilon)R_y(\epsilon) \approx R_y(\epsilon)R_x(\epsilon) \approx \begin{pmatrix} 1 - \cancel{\tfrac{\epsilon^2}{2}} & \cancel{\epsilon^2}\;0 & \epsilon \\ \cancel{\epsilon^2}\;0 & 1-\cancel{\tfrac{\epsilon^2}{2}} & -\epsilon \\ -\epsilon & \epsilon & 1-\cancel{\epsilon^2} \end{pmatrix} = \begin{pmatrix} 1 & 0 & \epsilon \\ 0 & 1 & -\epsilon \\ -\epsilon & \epsilon & 1 \end{pmatrix} \quad(\text{to order }\epsilon). \]</div>
+  <div class="plain"><p><strong>In short.</strong> If we keep <em>only</em> terms up to first order in \(\epsilon\), infinitesimal rotations about the \(x\)- and \(y\)-axes <strong>do commute</strong>. The same is true for any other pair of axes. The failure to commute is a <em>second-order</em> effect.</p></div>
+
+  <h3>To second order: the difference is a rotation about \(z\)</h3>
+  <p>Now subtract the two products. Only the \(\pm\epsilon^2\) entries survive. This difference is called the <a href="glossary.html#commutator">commutator</a>, \([A, B] = AB - BA\):</p>
+  <div class="eq">\[ [R_x(\epsilon), R_y(\epsilon)] = R_x(\epsilon)R_y(\epsilon) - R_y(\epsilon)R_x(\epsilon) = \begin{pmatrix} 0 & -\epsilon^2 & 0 \\ \epsilon^2 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}. \]</div>
+  <p>Compare this with a small rotation about \(z\) by the angle \(\epsilon^2\). Put \(\epsilon \to \epsilon^2\) into \(R_z(\epsilon)\):</p>
+  <div class="eq">\[ R_z(\epsilon^2) = \begin{pmatrix} 1-\frac{\epsilon^4}{2} & -\epsilon^2 & 0 \\ \epsilon^2 & 1-\frac{\epsilon^4}{2} & 0 \\ 0 & 0 & 1 \end{pmatrix} = \mathbb 1 + \begin{pmatrix} 0 & -\epsilon^2 & 0 \\ \epsilon^2 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix} + O(\epsilon^4). \]</div>
+  <p>The matrix on the right is exactly our commutator. So:</p>
+  <div class="result"><span class="eq-label">Key result (to order \(\epsilon^2\))</span>\[ R_x(\epsilon)R_y(\epsilon) - R_y(\epsilon)R_x(\epsilon) = R_z(\epsilon^2) - \mathbb 1 \]</div>
+  <p>The way small rotations about \(x\) and \(y\) fail to commute is itself a tiny rotation about the third axis, \(z\), by the angle \(\epsilon^2\). By the cyclic relabelling, the other pairs follow the same pattern:</p>
+  <div class="eq">\[ [R_y(\epsilon), R_z(\epsilon)] = R_x(\epsilon^2) - \mathbb 1, \qquad [R_z(\epsilon), R_x(\epsilon)] = R_y(\epsilon^2) - \mathbb 1 . \]</div>
+  <details class="more"><summary>What about the exact matrices?</summary><div>
+    <p>With the exact \(\cos\epsilon\) and \(\sin\epsilon\), the commutator \([R_x(\epsilon), R_y(\epsilon)]\) has \(-\sin^2\epsilon\) in place (1,2) and \(+\sin^2\epsilon\) in place (2,1), and \(\sin\epsilon\,(1-\cos\epsilon) \approx \epsilon^3/2\) in each of the places (1,3), (2,3), (3,1), (3,2). Those last entries are third order, so they are dropped when we work to order \(\epsilon^2\). Example: for \(\epsilon = 0.1\) the exact (2,1) entry is \(\sin^2 0.1 = 0.009967\), very close to \(\epsilon^2 = 0.01\). The widget below shows all of this live.</p>
+    <p>A nice consequence: the small loop “turn \(-\epsilon\) about \(y\), then \(-\epsilon\) about \(x\), then \(+\epsilon\) about \(y\), then \(+\epsilon\) about \(x\)” is the product \(R_x(\epsilon)R_y(\epsilon)R_x(-\epsilon)R_y(-\epsilon) \approx R_z(\epsilon^2)\). Going round a little square of \(x\)- and \(y\)-turns leaves a net twist about \(z\) (a bit like parallel parking a car). Run the loop the other way round and the twist is \(R_z(-\epsilon^2)\).</p>
+  </div></details>
+
+  <div class="widget" id="rot-s">
+    <div class="widget-head"><h3>Commutator shrinker</h3><span>Interactive · exact matrices</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Pair of axes \((a, b)\), third axis \(c\)</p>
+        <div class="seg" id="rot-s-pair" role="group" aria-label="Pair of axes">
+          <button type="button" data-v="0" aria-pressed="true">x, y → z</button><button type="button" data-v="1" aria-pressed="false">y, z → x</button><button type="button" data-v="2" aria-pressed="false">z, x → y</button>
+        </div>
+        <p class="control-label">Size of the small angle (radians)</p>
+        <div class="slider-row"><label for="rot-s-log">\(\epsilon\)</label><input type="range" id="rot-s-log" min="-3" max="0" step="0.05" value="-1"><output id="rot-s-log-o">0.1</output></div>
+        <canvas class="plot" id="rot-s-plot" aria-label="Log-log plot of the sizes against epsilon"></canvas>
+        <p class="widget-note">Both axes are \(\log_{10}\). Slope 1 (“R − 1”): a single rotation minus \(\mathbb 1\), first order. Slope 2 (“comm.”): the commutator. Slope 3 (“leftover”): what is left of the commutator after subtracting \(R_c(\epsilon^2) - \mathbb 1\). A steeper line shrinks faster as \(\epsilon\) gets smaller.</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label" id="rot-s-l1">Exact commutator</div>
+        <div class="rot-mat" id="rot-s-C"></div>
+        <div class="out-label" id="rot-s-l2">Prediction</div>
+        <div class="rot-mat" id="rot-s-P"></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">\(\epsilon^2\)</span><b id="rot-s-e2">0.01</b></div>
+          <div class="stat"><span class="out-label">largest commutator entry</span><b id="rot-s-big">0.00997</b></div>
+          <div class="stat"><span class="out-label">largest leftover</span><b id="rot-s-left">5e-4</b></div>
+        </div>
+        <p class="widget-note" id="rot-s-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="A">
+      <p>If we keep only terms up to <em>first</em> order in \(\epsilon\), the infinitesimal rotations \(R_x(\epsilon)\) and \(R_y(\epsilon)\):</p>
+      <ol><li>commute</li><li>do not commute; they differ at order \(\epsilon\)</li><li>both reduce to the identity</li><li>anticommute, \(R_xR_y = -R_yR_x\)</li></ol>
+      <div class="why"><p>To first order both products equal \(\begin{pmatrix}1&0&\epsilon\\0&1&-\epsilon\\-\epsilon&\epsilon&1\end{pmatrix}\). The difference first appears at order \(\epsilon^2\), where it equals \(R_z(\epsilon^2) - \mathbb 1\). (They are not the identity: the \(\pm\epsilon\) entries are first order.)</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. Rotation operators ============ -->
+<section class="section">
+  <h2 id="operators">Rotation operators on quantum states</h2>
+  <p>So far we turned books and arrows. How does a rotation act on a <em>quantum</em> system? If you rotate a system (for example, you rotate the magnet that prepared a spin), its state ket must change. So to every rotation \(R\) we attach an operator \(\mathcal D(R)\), the <a href="glossary.html#rotation-operator">rotation operator</a>, that acts on kets:</p>
+  <div class="result"><span class="eq-label">Definition</span>\[ |\psi\rangle_R = \mathcal{D}(R)\,|\psi\rangle \]</div>
+  <p>Here \(|\psi\rangle\) is the state before the rotation and \(|\psi\rangle_R\) the state after it.</p>
+  <div class="compare">
+    <div><h4>\(R\): always 3×3</h4><p>It acts on the three components \((v_x, v_y, v_z)\) of an ordinary vector in space. Real entries, orthogonal.</p></div>
+    <div><h4>\(\mathcal D(R)\): size = dimension of the ket space</h4><p>For a spin ½ with nothing else (two basis states) it is a \(2\times2\) matrix. For spin 1 it is \(3\times3\). For a wave function \(\psi(\mathbf x)\) the space has infinitely many dimensions.</p></div>
+  </div>
+  <p>The 2×2 matrices for spin ½ are worked out in <a href="spin-rotations.html">3.2 Rotating a spin ½</a>. Here we find the general rules that every \(\mathcal D(R)\) must obey.</p>
+</section>
+
+<!-- ============ 7. Generators ============ -->
+<section class="section">
+  <h2 id="generators">Generators: from tiny steps to angular momentum</h2>
+  <p>We already met this strategy twice: for translations (<a href="position-momentum.html">1.11</a>) and for time evolution (<a href="time-evolution.html">2.1</a>). First describe a <em>tiny</em> operation, then build big ones out of many tiny ones.</p>
+  <p>Rotations, translations and time evolutions are each a <strong>group</strong>: a set of operations with four properties.</p>
+  <ul>
+    <li><strong>Closed:</strong> doing two rotations one after the other is again a rotation.</li>
+    <li><strong>Identity:</strong> “do nothing” (rotate by 0) is in the set.</li>
+    <li><strong>Inverse:</strong> every rotation can be undone (rotate back).</li>
+    <li><strong>Associative:</strong> \((AB)C = A(BC)\).</li>
+  </ul>
+  <p>A tiny operation differs from “do nothing” by a term proportional to the small parameter \(\epsilon\), and the operator in front is a <a href="glossary.html#hermitian">Hermitian</a> operator \(G\) (equal to its own conjugate transpose), called the <a href="glossary.html#generator">generator</a>:</p>
+  <div class="result"><span class="eq-label">Infinitesimal operation</span>\[ U_\epsilon = \mathbb 1 - i\epsilon\,G \]</div>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Operation</th><th>Small parameter \(\epsilon\)</th><th>Generator \(G\)</th><th>Tiny operator</th></tr></thead>
+    <tbody>
+      <tr><td>Translation along \(x\)</td><td>\(\mathrm dx\)</td><td>\(p_x/\hbar\) (momentum)</td><td>\(\mathbb 1 - i p_x\,\mathrm dx/\hbar\)</td></tr>
+      <tr><td>Time evolution</td><td>\(\mathrm dt\)</td><td>\(H/\hbar\) (Hamiltonian)</td><td>\(\mathbb 1 - i H\,\mathrm dt/\hbar\)</td></tr>
+      <tr><td>Rotation about axis \(k\)</td><td>\(\mathrm d\phi\)</td><td>\(J_k/\hbar\) (angular momentum)</td><td>\(\mathbb 1 - i J_k\,\mathrm d\phi/\hbar\)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Classical mechanics already tells us that angular momentum generates rotations. In quantum mechanics we turn this into the <strong>definition</strong>:</p>
+  <div class="result"><span class="eq-label">Definition of angular momentum \(J_k\)</span>\[ \mathcal D\big[R_k(\mathrm d\phi)\big] = \mathbb 1 - i\,\frac{J_k}{\hbar}\,\mathrm d\phi \]</div>
+  <p>This is a small rotation about the \(k\)-th axis by \(\mathrm d\phi\). Because \(J_k\) is Hermitian, this operator is <a href="glossary.html#unitary">unitary</a> (it keeps lengths of kets, so probabilities still add to 1), and it becomes the identity when \(\mathrm d\phi\to 0\).</p>
+  <details class="more"><summary>Show why it is unitary (to first order)</summary><div>
+    <div class="eq">\[ \begin{aligned} \mathcal D^\dagger\mathcal D &= \Big(\mathbb 1 + i\frac{J_k^\dagger}{\hbar}\mathrm d\phi\Big)\Big(\mathbb 1 - i\frac{J_k}{\hbar}\mathrm d\phi\Big) \\ &= \mathbb 1 + \frac{i}{\hbar}\big(J_k^\dagger - J_k\big)\mathrm d\phi + O(\mathrm d\phi^2) \\ &= \mathbb 1 + O(\mathrm d\phi^2) \qquad\text{when } J_k^\dagger = J_k . \end{aligned} \]</div>
+  </div></details>
+  <p>For a rotation about any axis, given by a <a href="glossary.html#unit-vector">unit vector</a> \(\hat n = (n_x, n_y, n_z)\) with \(|\hat n| = 1\), use the component of \(\mathbf J = (J_x, J_y, J_z)\) along \(\hat n\):</p>
+  <div class="eq">\[ \mathcal D(\hat n, \mathrm d\phi) = \mathbb 1 - i\,\frac{\mathbf J\cdot\hat n}{\hbar}\,\mathrm d\phi, \qquad \mathbf J\cdot\hat n = n_xJ_x + n_yJ_y + n_zJ_z . \]</div>
+</section>
+
+<!-- ============ 8. Finite rotations ============ -->
+<section class="section">
+  <h2 id="finite">Finite rotations: the exponential</h2>
+  <p>A big rotation by \(\phi\) is \(N\) small rotations by \(\phi/N\) about the same axis, one after the other. Rotations about one axis commute, so the order of the pieces does not matter. Let \(N\to\infty\) and use \(\lim_{N\to\infty}(1 + x/N)^N = e^x\):</p>
+  <div class="result"><span class="eq-label">Key result: finite rotation operator</span>\[ \mathcal D(\hat n, \phi) = \lim_{N\to\infty}\left[\mathbb 1 - i\,\frac{\mathbf J\cdot\hat n}{\hbar}\,\frac{\phi}{N}\right]^N = \exp\!\left(-\,\frac{i\,\mathbf J\cdot\hat n\,\phi}{\hbar}\right) \]</div>
+  <p>Compare with time evolution, \(U(t) = \exp(-iHt/\hbar)\), and translation, \(\exp(-ip\,\Delta x/\hbar)\). Same shape, different generator.</p>
+  <p>You can watch this limit work for an ordinary vector. For a 3D vector the small step about \(z\) is \(\mathbb 1 + \frac{\phi}{N}G_z\) with the matrix \(G_z\) from the <a href="#infinitesimal">preview above</a> (that is \(-iJ_z/\hbar\) for vectors). Each straight step leaves the circle a little (it moves along the tangent), so the arrow grows; with more and smaller steps the path hugs the true circle.</p>
+  <div class="widget" id="rot-n">
+    <div class="widget-head"><h3>A big turn from many small steps</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="rot-n-N">\(N\)</label><input type="range" id="rot-n-N" min="0" max="20" step="1" value="3"><output id="rot-n-N-o">4</output></div>
+        <div class="slider-row"><label for="rot-n-phi">\(\phi\)</label><input type="range" id="rot-n-phi" min="0" max="360" step="5" value="90"><output id="rot-n-phi-o">90°</output></div>
+        <p class="widget-note">The arrow starts at \(\hat x\). Each step applies \(\mathbb 1 + \frac{\phi}{N}G_z\), which moves the tip at right angles to the arrow by \(\frac{\phi}{N}\) times the arrow's length. The thick arc and the dot show the exact result \(R_z(\phi)\hat x\); the dashed circle has radius 1.</p>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">length after \(N\) steps</span><b id="rot-n-len">1.000</b></div>
+          <div class="stat"><span class="out-label">miss distance</span><b id="rot-n-err">0.000</b></div>
+        </div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <canvas class="rot-cv flat" id="rot-n-cv" aria-label="Polygon of small steps compared with the exact circle"></canvas>
+        <p class="widget-note" id="rot-n-note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. FCR ============ -->
+<section class="section">
+  <h2 id="fcr" data-toc="Commutation relations">The commutation relations of angular momentum</h2>
+  <p>Now we put everything together. We <strong>assume</strong> that the operators \(\mathcal D(R)\) multiply exactly like the rotation matrices \(R\) they stand for. In maths words: \(\mathcal D(R)\) is a <em>matrix representation</em> of the rotation group (a rule that gives a matrix to every rotation and keeps the multiplication table). Then the classical result carries over:</p>
+  <div class="eq">\[ [R_x(\epsilon), R_y(\epsilon)] = R_z(\epsilon^2) - \mathbb 1 \quad\Longrightarrow\quad [\mathcal D(\hat x,\epsilon), \mathcal D(\hat y,\epsilon)] = \mathcal D(\hat z,\epsilon^2) - \mathbb 1 . \]</div>
+  <p>Expand the exponential to second order:</p>
+  <div class="eq">\[ \mathcal D(\hat n, \epsilon) \approx \mathbb 1 - \frac{i\,\mathbf J\cdot\hat n\,\epsilon}{\hbar} - \frac{(\mathbf J\cdot\hat n)^2\epsilon^2}{2\hbar^2} . \]</div>
+  <ol class="steps">
+    <li><p>Write the commutator on the left with these expansions. On the right, \(\epsilon^2\) is already second order, so \(\mathcal D(\hat z,\epsilon^2) \approx \mathbb 1 - iJ_z\epsilon^2/\hbar\) is enough:</p>
+      <div class="eq">\[ \begin{aligned} &\Big(\mathbb 1 - \tfrac{iJ_x\epsilon}{\hbar} - \tfrac{J_x^2\epsilon^2}{2\hbar^2}\Big)\Big(\mathbb 1 - \tfrac{iJ_y\epsilon}{\hbar} - \tfrac{J_y^2\epsilon^2}{2\hbar^2}\Big) - \Big(\mathbb 1 - \tfrac{iJ_y\epsilon}{\hbar} - \tfrac{J_y^2\epsilon^2}{2\hbar^2}\Big)\Big(\mathbb 1 - \tfrac{iJ_x\epsilon}{\hbar} - \tfrac{J_x^2\epsilon^2}{2\hbar^2}\Big) \\ &\qquad = \Big(\mathbb 1 - \tfrac{iJ_z\epsilon^2}{\hbar}\Big) - \mathbb 1 + O(\epsilon^3). \end{aligned} \]</div></li>
+    <li><p>Multiply out the left side term by term. Order 0: \(\mathbb 1 - \mathbb 1 = 0\). Order \(\epsilon\): \(-\frac{i\epsilon}{\hbar}(J_x + J_y) + \frac{i\epsilon}{\hbar}(J_y + J_x) = 0\). The squares \(-\frac{\epsilon^2}{2\hbar^2}(J_x^2 + J_y^2)\) appear in both products and cancel. On the right the two \(\mathbb 1\)'s cancel.</p></li>
+    <li><p>Only the cross terms survive:</p>
+      <div class="eq">\[ \Big(-\frac{i\epsilon}{\hbar}\Big)^2\big(J_xJ_y - J_yJ_x\big) = -\frac{i\epsilon^2}{\hbar}J_z . \]</div></li>
+    <li><p>Since \((-i\epsilon/\hbar)^2 = -\epsilon^2/\hbar^2\):</p>
+      <div class="eq">\[ -\frac{\epsilon^2}{\hbar^2}[J_x, J_y] = -\frac{i\epsilon^2}{\hbar}J_z \quad\Longrightarrow\quad [J_x, J_y] = i\hbar J_z . \]</div></li>
+    <li><p>The other pairs of axes work the same way (cyclic relabelling).</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Fundamental commutation relations of angular momentum</span>\[ \boxed{\,[J_i, J_j] = i\hbar\,\epsilon_{ijk}\,J_k\,} \]</div>
+  <p>Here \(\epsilon_{ijk}\) is the <a href="glossary.html#levi-civita">Levi-Civita symbol</a>, and the repeated index \(k\) is summed over \(x, y, z\):</p>
+  <ul>
+    <li>\(\epsilon_{ijk} = +1\) for the cyclic orders \(xyz,\ yzx,\ zxy\);</li>
+    <li>\(\epsilon_{ijk} = -1\) for the reversed orders \(xzy,\ zyx,\ yxz\);</li>
+    <li>\(\epsilon_{ijk} = 0\) if two indices are equal.</li>
+  </ul>
+  <p>Written out: \([J_x, J_y] = i\hbar J_z\), \([J_y, J_z] = i\hbar J_x\), \([J_z, J_x] = i\hbar J_y\), and swapping the two gives a minus sign, e.g. \([J_y, J_x] = -i\hbar J_z\). Every component commutes with itself, \([J_x, J_x] = 0\).</p>
+  <div class="plain"><p><strong>Why this is remarkable.</strong> We used only two things: (i) angular momentum is the generator of rotations, and (ii) the \(\mathcal D\)'s multiply like the rotations. We never used \(\mathbf L = \mathbf x\times\mathbf p\). So the result holds for <em>every</em> kind of angular momentum, including spin. Indeed the spin operators of <a href="spin-half.html">1.7 Spin ½</a> satisfy \([S_i, S_j] = i\hbar\,\epsilon_{ijk}S_k\).</p></div>
+
+  <div class="widget" id="rot-c">
+    <div class="widget-head"><h3>Commutator calculator</h3><span>Interactive · \(\hbar = 1\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">First component \(J_i\)</p>
+        <div class="seg" id="rot-c-i" role="group" aria-label="First component">
+          <button type="button" data-v="0" aria-pressed="true">x</button><button type="button" data-v="1" aria-pressed="false">y</button><button type="button" data-v="2" aria-pressed="false">z</button>
+        </div>
+        <p class="control-label">Second component \(J_j\)</p>
+        <div class="seg" id="rot-c-j" role="group" aria-label="Second component">
+          <button type="button" data-v="0" aria-pressed="false">x</button><button type="button" data-v="1" aria-pressed="true">y</button><button type="button" data-v="2" aria-pressed="false">z</button>
+        </div>
+        <p class="widget-note">To test the rule we use concrete matrices: the angular-momentum matrices that rotate ordinary 3D vectors, \((J_k)_{ab} = -i\hbar\,\epsilon_{kab}\). (They are \(i\hbar\) times the matrices \(G_k\) from above.)</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">The rule says</div>
+        <div class="rot-mat" id="rot-c-rule"></div>
+        <div class="out-label">Check with the 3×3 matrices</div>
+        <div class="rot-mat" id="rot-c-mats"></div>
+        <div class="rot-mat" id="rot-c-comm"></div>
+        <p class="widget-note" id="rot-c-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>Using \([J_i, J_j] = i\hbar\,\epsilon_{ijk}J_k\), what is \([J_z, J_y]\)?</p>
+      <ol><li>\(i\hbar J_x\)</li><li>\(-i\hbar J_x\)</li><li>\(0\)</li><li>\(i\hbar J_z\)</li></ol>
+      <div class="why"><p>\((z, y, x)\) is a reversed (anticyclic) order, so \(\epsilon_{zyx} = -1\) and \([J_z, J_y] = -i\hbar J_x\). Check: \([J_z, J_y] = -[J_y, J_z] = -i\hbar J_x\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10. Groups and L ============ -->
+<section class="section">
+  <h2 id="groups" data-toc="Groups and orbital L">A few remarks: groups and orbital angular momentum</h2>
+  <h3>Non-Abelian groups</h3>
+  <p>When the generators of the small operations do <strong>not</strong> commute, the group is called <strong>non-Abelian</strong>. When they all commute, it is <strong>Abelian</strong> (after the mathematician N. H. Abel).</p>
+  <div class="compare">
+    <div><h4>Rotations: \(SO(3)\), non-Abelian</h4><p>\(SO(3)\) is the <em>special orthogonal</em> group in 3 dimensions: all orthogonal \(3\times3\) matrices with determinant \(+1\) (“special” means \(\det = 1\)). Its generators obey \([J_i, J_j] = i\hbar\,\epsilon_{ijk}J_k \neq 0\).</p></div>
+    <div><h4>Translations: \(T(3)\), Abelian</h4><p>\(T(3)\) is the group of translations in 3D. All its generators commute pairwise:</p><p>\([p_i, p_j] = 0\) for all \(i, j \in \{x, y, z\}\).</p><p>Moving 1 m east and then 1 m north is the same as north first, then east.</p></div>
+  </div>
+  <p>For example, the reflection in the \(xy\)-plane,</p>
+  <div class="eq">\[ \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & -1 \end{pmatrix}, \]</div>
+  <p>is orthogonal, so it is in \(O(3)\) (all orthogonal \(3\times3\) matrices), but its determinant is \(-1\), so it is <em>not</em> in \(SO(3)\): it is a mirror, not a rotation. (Tick “mirror” in the <a href="#rot-m">matrix explorer</a> to see this.) Another group you will meet soon is \(SU(2)\), the <em>special unitary</em> group of \(2\times2\) unitary matrices with determinant 1: it contains the rotation matrices for spin ½ (<a href="spin-rotations.html">3.2</a>).</p>
+
+  <h3>Orbital angular momentum \(\mathbf L = \mathbf x\times\mathbf p\)</h3>
+  <p>For a particle moving in space there is the classical formula \(\mathbf L = \mathbf x\times\mathbf p\). Using the position representation \(\mathbf p \to -i\hbar\nabla\), or just \([x_i, p_j] = i\hbar\,\delta_{ij}\), one can also check the same relations by brute force:</p>
+  <div class="eq">\[ \mathbf L = \mathbf x\times\mathbf p \quad\Longrightarrow\quad [L_i, L_j] = i\hbar\,\epsilon_{ijk}L_k . \]</div>
+  <details class="more"><summary>Show the check for \([L_x, L_y]\)</summary><div>
+    <p>With \(L_x = yp_z - zp_y\) and \(L_y = zp_x - xp_z\), only pairs that contain \(z\) and \(p_z\) together fail to commute (\([z, p_z] = i\hbar\)):</p>
+    <div class="eq">\[ \begin{aligned} [L_x, L_y] &= [yp_z - zp_y,\ zp_x - xp_z] \\ &= y\,[p_z, z]\,p_x + x\,[z, p_z]\,p_y \\ &= -i\hbar\, yp_x + i\hbar\, xp_y = i\hbar\,(xp_y - yp_x) = i\hbar L_z . \end{aligned} \]</div>
+  </div></details>
+  <div class="plain warn"><p><strong>Careful.</strong> This brute-force route <em>cannot</em> justify the commutation relations for <strong>spin</strong>. Spin is an angular momentum with no \(\mathbf x\times\mathbf p\) formula at all. The rotation-generator argument above covers both orbital angular momentum and spin. Want to practise which things commute? Try the <a href="commute-game.html">Commute or Not?</a> game.</p></div>
+</section>
+
+<!-- ============ 11. Game ============ -->
+<section class="section">
+  <h2 id="game">Challenge: orient the book</h2>
+  <p>Turn your book until it matches the target. You may only use quarter turns (\(+90^\circ\), counterclockwise) about the fixed \(x\), \(y\) and \(z\) axes. Level 2 uses the <em>same</em> two moves as level 1, just in the other order, and gives a different book. Par is the smallest possible number of moves; the later levels have more than one route.</p>
+  <div class="widget" id="rot-g">
+    <div class="widget-head"><h3>Orient the book</h3><span>Game</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label" id="rot-g-level">Level 1 of 5</p>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="rot-g-x">\(R_x(90^\circ)\)</button>
+          <button type="button" class="btn primary" id="rot-g-y">\(R_y(90^\circ)\)</button>
+          <button type="button" class="btn primary" id="rot-g-z">\(R_z(90^\circ)\)</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="rot-g-undo">Undo</button>
+          <button type="button" class="btn" id="rot-g-reset">Restart level</button>
+          <button type="button" class="btn" id="rot-g-hint">Show a solution</button>
+          <button type="button" class="btn" id="rot-g-next">Next level</button>
+        </div>
+        <div class="out-label">Your moves (in time order)</div>
+        <div class="rot-moves" id="rot-g-moves">none yet</div>
+        <p class="widget-note" id="rot-g-hinttext"></p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="rot-pair">
+          <div><canvas class="rot-cv" id="rot-g-cv" aria-label="Your book"></canvas><span class="out-label">Your book</span></div>
+          <div><canvas class="rot-cv" id="rot-g-tv" aria-label="Target orientation"></canvas><span class="out-label">Target</span></div>
+        </div>
+        <div class="rot-verdict no" id="rot-g-status">Not yet</div>
+        <p class="widget-note" id="rot-g-score"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Quiz ============ -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="Rotations and angular momentum">
+    <div class="quiz-q" data-answer="B">
+      <p>Which statement about rotations in 3D is correct?</p>
+      <ol><li>All rotations commute.</li><li>Rotations about the same axis commute, but rotations about different axes generally do not.</li><li>Rotations never commute.</li><li>Rotations about different axes always commute if the angles are equal.</li></ol>
+      <div class="why"><p>About one axis the angles simply add, so the order is irrelevant. About different axes the final orientation generally depends on the order (the book with \(R_z(\pi/2)\) and \(R_x(\pi/2)\)). “Generally”, because special pairs such as \(R_x(\pi)\), \(R_y(\pi)\) do commute.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>A real \(3\times3\) matrix \(R\) represents a rotation. Which condition must it satisfy?</p>
+      <ol><li>\(R^{\mathrm T} = R\)</li><li>\(R^{\mathrm T}R = \mathbb 1\), i.e. \(R^{\mathrm T} = R^{-1}\)</li><li>\(\det R = 0\)</li><li>\(R^2 = \mathbb 1\)</li></ol>
+      <div class="why"><p>Rotation matrices are real orthogonal matrices; their transpose is their inverse (and for a true rotation \(\det R = +1\)). A symmetric matrix (A) or \(R^2 = \mathbb 1\) (D) is true only for special cases such as half turns.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>What does the orthogonality of \(R\) guarantee for \(\vec v{\,}' = R\vec v\)?</p>
+      <ol><li>\(\vec v{\,}' = \vec v\)</li><li>\(\vec v{\,}'\) is perpendicular to \(\vec v\)</li><li>\(\|\vec v{\,}'\| = \|\vec v\|\)</li><li>\(\|\vec v{\,}'\| = \|\vec v\|^2\)</li></ol>
+      <div class="why"><p>\(\|\vec v{\,}'\|^2 = \vec v^{\mathrm T}R^{\mathrm T}R\,\vec v = \vec v^{\mathrm T}\vec v = \|\vec v\|^2\). Lengths (and angles) are kept.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>The entry in row 1, column 3 of \(R_y(\epsilon)\) is:</p>
+      <ol><li>\(-\epsilon\)</li><li>\(0\)</li><li>\(\epsilon\)</li><li>\(1-\frac{\epsilon^2}{2}\)</li></ol>
+      <div class="why"><p>By the cyclic relabelling, \(x' = z\sin\epsilon + x\cos\epsilon\), so the number in front of \(z\) in \(x'\) is \(+\epsilon\). The \(-\epsilon\) sits in row 3, column 1.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>To order \(\epsilon^2\), the entry in row 2, column 1 of \(R_x(\epsilon)R_y(\epsilon)\) is:</p>
+      <ol><li>\(0\)</li><li>\(\epsilon\)</li><li>\(-\epsilon^2\)</li><li>\(\epsilon^2\)</li></ol>
+      <div class="why"><p>Row 2 of \(R_x\) is \((0,\ 1-\frac{\epsilon^2}{2},\ -\epsilon)\) and column 1 of \(R_y\) is \((1-\frac{\epsilon^2}{2},\ 0,\ -\epsilon)\). Their product is \((-\epsilon)(-\epsilon) = \epsilon^2\). In \(R_y(\epsilon)R_x(\epsilon)\) the same entry is 0.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.96" data-tol="0.002">
+      <p>Take \(\epsilon = 0.2\). Keeping terms up to \(\epsilon^2\), what is the entry in row 3, column 3 of \(R_x(\epsilon)R_y(\epsilon)\)?</p>
+      <div class="why"><p>It is \((1-\frac{\epsilon^2}{2})^2 \approx 1 - \epsilon^2 = 1 - 0.04 = 0.96\). (The exact value \(\cos^2 0.2 = 0.9605\) agrees to this order.)</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.01" data-tol="0.0005">
+      <p>For \(\epsilon = 0.1\), how big (to order \(\epsilon^2\)) is the entry in row 2, column 1 of \(R_x(\epsilon)R_y(\epsilon) - R_y(\epsilon)R_x(\epsilon)\)?</p>
+      <div class="why"><p>The commutator equals \(R_z(\epsilon^2) - \mathbb 1\), whose (2,1) entry is \(\epsilon^2 = 0.01\). The exact value is \(\sin^2 0.1 = 0.00997\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>In \(U_\epsilon = \mathbb 1 - i\epsilon G\), what are \(G\) and \(\epsilon\) for a rotation about the \(z\)-axis?</p>
+      <ol><li>\(G = p_z/\hbar\), \(\epsilon = \mathrm dz\)</li><li>\(G = H/\hbar\), \(\epsilon = \mathrm dt\)</li><li>\(G = J_z/\hbar\), \(\epsilon = \mathrm d\phi\)</li><li>\(G = J_z\), \(\epsilon = \mathrm d\phi^2\)</li></ol>
+      <div class="why"><p>Angular momentum generates rotations: \(\mathcal D[R_z(\mathrm d\phi)] = \mathbb 1 - iJ_z\,\mathrm d\phi/\hbar\). Option A is a translation along \(z\) and option B is time evolution.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>Why is the infinitesimal rotation operator \(\mathbb 1 - iJ_k\,\mathrm d\phi/\hbar\) unitary (to first order in \(\mathrm d\phi\))?</p>
+      <ol><li>Because \(J_k\) is Hermitian (self-adjoint)</li><li>Because \(J_k\) is anti-Hermitian</li><li>Because \(J_k^2 = \mathbb 1\)</li><li>Because \(J_k\) commutes with all other operators</li></ol>
+      <div class="why"><p>\(\mathcal D^\dagger\mathcal D = \mathbb 1 + i(J_k^\dagger - J_k)\,\mathrm d\phi/\hbar + O(\mathrm d\phi^2)\), which is \(\mathbb 1\) to first order exactly when \(J_k^\dagger = J_k\). (D is false: \(J_k\) does not even commute with the other components.)</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>What is \([J_x, J_z]\)?</p>
+      <ol><li>\(i\hbar J_y\)</li><li>\(0\)</li><li>\(i\hbar J_x\)</li><li>\(-i\hbar J_y\)</li></ol>
+      <div class="why"><p>\((x, z, y)\) is a reversed order, so \(\epsilon_{xzy} = -1\): \([J_x, J_z] = -[J_z, J_x] = -i\hbar J_y\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Which statement about groups is correct?</p>
+      <ol><li>\(SO(3)\) is Abelian because rotations about the same axis commute.</li><li>The translation group \(T(3)\) is Abelian, since \([p_i, p_j] = 0\).</li><li>The reflection \(\operatorname{diag}(1,1,-1)\) belongs to \(SO(3)\).</li><li>“Non-Abelian” means the group has no inverse elements.</li></ol>
+      <div class="why"><p>All translation generators commute, so \(T(3)\) is Abelian. \(SO(3)\) is non-Abelian (its generators do not commute). The reflection has determinant \(-1\), so it is in \(O(3)\) but not in \(SO(3)\). Every group has inverses.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Why can the brute-force derivation of \([L_i, L_j] = i\hbar\,\epsilon_{ijk}L_k\) from \(\mathbf L = \mathbf x\times\mathbf p\) <em>not</em> be used for spin?</p>
+      <ol><li>Because spin operators commute with each other</li><li>Because spin is not of the form \(\mathbf x\times\mathbf p\); it has no position-representation formula</li><li>Because \(\hbar\) is different for spin</li><li>Because spin operators are not Hermitian</li></ol>
+      <div class="why"><p>Spin is an intrinsic angular momentum with no \(\mathbf x\times\mathbf p\) expression. Its commutation relations follow instead from its role as the generator of rotations (the representation argument), which needs no formula for \(\mathbf J\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Summary ============ -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>Angular momentum organises spectra, scattering and bound states. In quantum mechanics it is <em>defined</em> as the generator of rotations.</li>
+    <li>Rotations about the same axis commute, \(R_z(\phi_2)R_z(\phi_1) = R_z(\phi_1+\phi_2)\); about different axes they generally do not.</li>
+    <li>Rotations are real orthogonal \(3\times3\) matrices, \(R^{\mathrm T}R = \mathbb 1\), \(\det R = +1\); they keep lengths and angles. “First \(A\), then \(B\)” is \(BA\).</li>
+    <li>\(R_z(\phi) = \begin{pmatrix}\cos\phi&-\sin\phi&0\\ \sin\phi&\cos\phi&0\\0&0&1\end{pmatrix}\); \(R_x\), \(R_y\) follow by the cycle \(x\to y\to z\to x\).</li>
+    <li>Small rotations to order \(\epsilon^2\): \(\cos\epsilon\to 1-\frac{\epsilon^2}{2}\), \(\sin\epsilon\to\epsilon\). To first order they commute; to second order \(R_x(\epsilon)R_y(\epsilon) - R_y(\epsilon)R_x(\epsilon) = R_z(\epsilon^2) - \mathbb 1\).</li>
+    <li>On kets, \(|\psi\rangle_R = \mathcal D(R)|\psi\rangle\) with \(\mathcal D(\hat n, \mathrm d\phi) = \mathbb 1 - i\,\mathbf J\cdot\hat n\,\mathrm d\phi/\hbar\) and \(\mathcal D(\hat n,\phi) = \exp(-i\,\mathbf J\cdot\hat n\,\phi/\hbar)\). Translation ↔ \(p\), time ↔ \(H\), rotation ↔ \(\mathbf J\).</li>
+    <li>If the \(\mathcal D\)'s multiply like the \(R\)'s, then \([J_i, J_j] = i\hbar\,\epsilon_{ijk}J_k\). This holds for orbital angular momentum and for spin.</li>
+    <li>\(SO(3)\) is non-Abelian; translations \(T(3)\) are Abelian, \([p_i, p_j] = 0\). Next: <a href="spin-rotations.html">rotating a spin ½</a>.</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

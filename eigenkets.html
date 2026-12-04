@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eigenkets, bases and matrices · Quantum Wiki</title>
+<meta name="description" content="Why the eigenkets of an observable are real-valued, perpendicular and complete, how they become a basis, the completeness relation and projectors, and how kets, bras and operators turn into columns, rows and matrices.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/eigenkets.js"></script>
+<style>
+  canvas.ek-canvas { display: block; width: 100%; height: 300px; background: var(--paper); border: 1px solid var(--line); border-radius: 9px; margin: 4px 0; touch-action: none; }
+  canvas.ek-canvas.drag { cursor: grab; }
+  .ek-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+  .ek-legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; background: var(--accent); }
+  .ek-legend i.two { background: var(--accent2); }
+  .ek-legend i.three { background: var(--diagram); }
+  .ek-legend i.mut { background: var(--muted); }
+  .ek-legend i.ink { background: var(--ink); }
+  #ekh-pre button { flex: 1 1 auto; font-size: 13px; padding-left: 6px; padding-right: 6px; white-space: nowrap; }
+  .ek-tex { overflow-x: auto; overflow-y: hidden; margin: 4px 0 10px; min-height: 1.6em; }
+  .ek-tex .katex { font-size: 1.02em; }
+  .ek-badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--paper); }
+  .ek-badge.yes { color: var(--good); border-color: var(--good); }
+  .ek-badge.no { color: var(--bad); border-color: var(--bad); }
+  .ek-found { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+  .ek-mat { display: inline-grid; gap: 4px 6px; align-items: center; justify-items: center; margin: 6px 0 8px; max-width: 100%; }
+  .ek-mat .hd { font-size: 12px; color: var(--muted); }
+  .ek-mat .cell { text-align: center; min-width: 58px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 14px; }
+  .ek-mat button.cell:hover { border-color: var(--accent); }
+  .ek-mat .cell.sel { border-color: var(--accent); background: var(--accent-bg); }
+  .ek-mat .cell.row { border-color: var(--accent); background: var(--accent-bg); }
+  .ek-mat .cell.col { border-color: var(--accent2); background: color-mix(in srgb, var(--accent2) 16%, var(--paper)); }
+  .ek-mats { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+  .ek-mats > div { min-width: 0; }
+  .ek-lab { display: block; font-size: 12px; color: var(--muted); margin: 0 0 2px; }
+  .ek-selects { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 10px; align-items: center; margin: 0 0 12px; font-size: 14px; }
+  .ek-selects select { width: 100%; min-width: 0; }
+  .ek-stack { display: flex; height: 14px; border-radius: 6px; overflow: hidden; background: var(--line); margin: 6px 0 4px; }
+  .ek-stack span { display: block; height: 100%; transition: width .15s; }
+  .ek-stack .s0 { background: var(--accent); }
+  .ek-stack .s1 { background: var(--accent2); }
+  .ek-steplist { margin: 8px 0 0; padding-left: 20px; font-size: 14px; }
+  .ek-steplist li { color: var(--muted); margin: 3px 0; }
+  .ek-steplist li.now { color: var(--ink); font-weight: 650; }
+  .ek-steplist li.done { color: var(--ink); }
+  #ekh-cbox[hidden] { display: none; }
+  main .widget { margin-bottom: 20px; }
+  .check label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="eigenkets"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part I · Chapter 1.5</div>
+<h1>Eigenkets, bases and matrices</h1>
+<p class="lead">The eigenkets of an observable are the natural “axes” of quantum mechanics. This page shows why their eigenvalues are real, why they are at right angles to each other, and why they cover the whole state space. Then we use them as a basis: the completeness relation, projectors, and finally how kets, bras and operators become ordinary columns, rows and matrices.</p>
+<div class="meta"><span>Level: beginner → intermediate</span><span>About 60 minutes</span><span>6 widgets</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Fundamental Concepts 4</em> (all) and <em>Fundamental Concepts 5</em>, slides 1–5 (Sakurai, <em>Modern Quantum Mechanics</em>, §1.3–1.4). The rest of lecture 5 (spin ½ matrices and measurement) is on <a href="spin-half.html">Spin ½ operators</a> and <a href="measurement.html">Measurement</a>.</p>
+
+<!-- ============ 1. Big idea ============ -->
+<section>
+  <h2 id="big-idea">The big idea</h2>
+  <p>In ordinary 3D space you describe any arrow with three numbers, its \(x\), \(y\) and \(z\) coordinates. To do that you need three axes that are at right angles and have length 1: the unit vectors \(\hat i, \hat j, \hat k\).</p>
+  <p>Quantum mechanics needs the same kind of axes for kets. The good news: every observable hands us a ready-made set. Its <a href="glossary.html#eigenket">eigenkets</a> (the kets it only stretches, see <a href="operators.html#eigen">Chapter 1.4</a>) have three handy properties:</p>
+  <ul>
+    <li><strong>real eigenvalues</strong>: the stretch factors are real numbers, just like measured values;</li>
+    <li><strong>perpendicular</strong>: eigenkets with different eigenvalues have zero overlap;</li>
+    <li><strong>complete</strong>: together they reach every state in the space.</li>
+  </ul>
+  <p>Once we have such a set of axes, everything becomes numbers. A ket becomes a column of numbers, a bra becomes a row, and an operator becomes a square table of numbers: a matrix. That is Heisenberg's <em>matrix mechanics</em>.</p>
+  <div class="plain"><p><strong>In short.</strong> Eigenkets of an observable = a set of perpendicular unit axes for the state space. With axes in hand, quantum mechanics turns into linear algebra with complex numbers.</p></div>
+</section>
+
+<!-- ============ 2. Labels and dimension ============ -->
+<section class="section">
+  <h2 id="labels" data-toc="Labels and dimension">Naming eigenkets, and counting dimensions</h2>
+  <h3>How to label an eigenket</h3>
+  <p>Recall the eigenvalue equation: a non-null ket \(|\lambda\rangle\) is an eigenket of \(\mathbf A\) with eigenvalue \(\lambda\) if</p>
+  <div class="eq">\[ \mathbf A|\lambda\rangle = \lambda\,|\lambda\rangle . \]</div>
+  <p>For spin ½ along \(z\) the eigenvalues are \(\pm\hbar/2\). So we <em>could</em> call the two eigenkets \(|{+\tfrac{\hbar}{2}}\rangle\) and \(|{-\tfrac{\hbar}{2}}\rangle\). But \(\mathbf S_x\) has exactly the same eigenvalues:</p>
+  <div class="eq">\[ \mathbf S_x|S_x;\pm\rangle = \pm\frac{\hbar}{2}\,|S_x;\pm\rangle . \]</div>
+  <p>From the label \(|{\pm\tfrac{\hbar}{2}}\rangle\) alone we could not tell <em>if</em> it is an eigenket of \(\mathbf S_x\) or of \(\mathbf S_z\). So the label must name the observable too:</p>
+  <div class="eq">\[ \begin{gathered} \Big|{\pm\tfrac{\hbar}{2}}\Big\rangle \ \text{(ambiguous)} \\ \text{vs.}\quad |S_z;\pm\rangle,\ \ |S_x;\pm\rangle \ \text{(clear)} . \end{gathered} \]</div>
+
+  <h3>Dimension = number of independent eigenkets</h3>
+  <p>How many basis states does a system have? Physically, the <a href="glossary.html#dimension">dimension</a> of the state space is the number of different alternatives of the <a href="glossary.html#degree-of-freedom">degree of freedom</a> (for spin ½: “up” or “down”, so 2; see <a href="kets.html#dimension">Chapter 1.3</a>). Mathematically it is the number of <strong>linearly independent</strong> eigenkets of the observable.</p>
+  <div class="result"><span class="eq-label">Linear independence</span><p style="margin:0 0 4px">The kets \(\{|v_i\rangle\}\) are linearly independent if and only if</p>\[ \sum_i c_i|v_i\rangle = 0 \quad\Longrightarrow\quad c_i = 0 \ \text{ for all } i . \]</div>
+  <p>In words: the only way to add the kets up to the null ket is to use zero of each. None of them can be built from the others. (This is the lecturer's handwritten definition.)</p>
+  <p><em>If</em> an observable \(\mathbf A\) has \(N\) such eigenkets \(\{|\lambda_i\rangle\}_{i=1,\dots,N}\), the space is \(N\)-dimensional and <em>any</em> ket can be written as a complex combination of them:</p>
+  <div class="eq">\[ |\psi\rangle = \sum_{i=1}^{N} c_i\,|\lambda_i\rangle, \qquad c_i \in \mathbb C . \]</div>
+  <p>(The “if” matters: that such a set exists is the completeness property, which we meet <a href="#orthonormal">below</a>.)</p>
+
+  <h3>Examples for spin ½</h3>
+  <ul>
+    <li>\(\{|S_z;+\rangle, |S_z;-\rangle\}\) are 2 independent eigenkets of \(\mathbf S_z\), so \(N = 2\).</li>
+    <li>\(|S_z;+\rangle\) and \(|S_x;+\rangle\) are independent too (neither is a multiple of the other), even though they are <em>not</em> perpendicular. Independence does not need right angles.</li>
+    <li>But the three kets \(|S_z;+\rangle, |S_z;-\rangle, |S_x;+\rangle\) are <strong>dependent</strong>. With \(|S_x;+\rangle = \tfrac{1}{\sqrt2}\big(|S_z;+\rangle + |S_z;-\rangle\big)\):
+      <div class="eq">\[ 1\cdot|S_z;+\rangle + 1\cdot|S_z;-\rangle - \sqrt2\,|S_x;+\rangle = 0 , \]</div>
+      with coefficients that are not all zero. In 2 dimensions you can never have 3 independent kets.</li>
+  </ul>
+</section>
+
+<!-- ============ 3. Self-adjoint properties ============ -->
+<section class="section">
+  <h2 id="self-adjoint" data-toc="Real and perpendicular">Self-adjoint operators: real eigenvalues, perpendicular eigenkets</h2>
+  <p>Observables are <a href="glossary.html#self-adjoint">self-adjoint</a> operators: \(\mathbf A^\dagger = \mathbf A\) (in finite dimensions this is the same as <a href="glossary.html#hermitian">Hermitian</a>, equal to its own conjugate transpose). They have two properties that the whole theory leans on.</p>
+  <div class="result"><span class="eq-label">Theorem</span>
+    <p style="margin:0 0 6px">The eigenvalues of a self-adjoint operator \(\mathbf A\) are <strong>real</strong>. Eigenkets of \(\mathbf A\) that belong to <strong>different</strong> eigenvalues are <strong>orthogonal</strong>.</p>
+    \[ \mathbf A = \mathbf A^\dagger \ \Longrightarrow\ \begin{cases} \lambda_i \in \mathbb R , \\ \langle\lambda_j|\lambda_i\rangle = 0 \ \text{ if } \lambda_i \neq \lambda_j . \end{cases} \]
+  </div>
+  <h3>The proof: compute one number in two ways</h3>
+  <p>The trick is to look at the number \(\langle\lambda_j|\mathbf A|\lambda_i\rangle\). We can let \(\mathbf A\) act to the right (on the ket) or to the left (on the bra), and compare.</p>
+  <ol class="steps">
+    <li><p>Let \(|\lambda_i\rangle, |\lambda_j\rangle\) be eigenkets with eigenvalues \(\lambda_i, \lambda_j\). Put the bra \(\langle\lambda_j|\) in front of both sides of \(\mathbf A|\lambda_i\rangle = \lambda_i|\lambda_i\rangle\):</p>
+      <div class="eq">\[ \langle\lambda_j|\mathbf A|\lambda_i\rangle = \lambda_i\,\langle\lambda_j|\lambda_i\rangle . \]</div></li>
+    <li><p>Now start from \(\mathbf A|\lambda_j\rangle = \lambda_j|\lambda_j\rangle\) and take the <a href="kets.html#bras">dual correspondence</a> (D.C.: a number \(c\) becomes \(c^*\), and \(\mathbf X|\alpha\rangle\) becomes \(\langle\alpha|\mathbf X^\dagger\)):</p>
+      <div class="eq">\[ \mathbf A|\lambda_j\rangle = \lambda_j|\lambda_j\rangle \ \overset{\text{D.C.}}{\longleftrightarrow}\ \langle\lambda_j|\mathbf A^\dagger = \lambda_j^*\,\langle\lambda_j| . \]</div></li>
+    <li><p>Because \(\mathbf A\) is self-adjoint, \(\mathbf A^\dagger = \mathbf A\), so \(\langle\lambda_j|\mathbf A = \lambda_j^*\langle\lambda_j|\). Multiply from the right by \(|\lambda_i\rangle\):</p>
+      <div class="eq">\[ \langle\lambda_j|\mathbf A|\lambda_i\rangle = \lambda_j^*\,\langle\lambda_j|\lambda_i\rangle . \]</div></li>
+    <li><p>Subtract the result of step 3 from that of step 1. The left sides cancel:</p>
+      <div class="eq">\[ 0 = (\lambda_i - \lambda_j^*)\,\langle\lambda_j|\lambda_i\rangle . \]</div></li>
+    <li><p><strong>Case \(i = j\).</strong> An eigenket is never the null ket, so its squared length is positive: \(\langle\lambda_i|\lambda_i\rangle = \big\||\lambda_i\rangle\big\|^2 &gt; 0\). We may divide by it:</p>
+      <div class="eq">\[ \lambda_i - \lambda_i^* = 0 \quad\Longrightarrow\quad \lambda_i \in \mathbb R . \]</div>
+      <p>This holds for every eigenvalue, so all eigenvalues are real.</p></li>
+    <li><p><strong>Case \(\lambda_i \neq \lambda_j\).</strong> From step 5, \(\lambda_j^* = \lambda_j\). So step 4 reads \((\lambda_i - \lambda_j)\langle\lambda_j|\lambda_i\rangle = 0\). The first factor is not zero, so</p>
+      <div class="eq">\[ \langle\lambda_j|\lambda_i\rangle = 0 . \qquad \blacksquare \]</div></li>
+  </ol>
+  <div class="plain warn"><p><strong>Careful.</strong> Step 6 uses the result of step 5 (that \(\lambda_j\) is real). And the theorem says nothing about two different eigenkets with the <em>same</em> eigenvalue. Those need not be orthogonal; we fix that with Gram–Schmidt in the next section.</p></div>
+  <p>Why is this good news? A measured value of a physical quantity is related to an eigenvalue of its observable (made precise by the Born rule in <a href="measurement.html">Chapter 1.6</a>). Measured values are real numbers, so it is reassuring that the eigenvalues are real.</p>
+
+  <h3>Examples and counter-examples</h3>
+  <p><strong>A self-adjoint example.</strong> \(\sigma_y = \begin{pmatrix} 0 &amp; -i \\ i &amp; 0 \end{pmatrix}\) equals its conjugate transpose. Its eigenvalues come from</p>
+  <div class="eq">\[ \begin{aligned} \det(\sigma_y - \lambda\mathbb I) &amp;= \lambda^2 - (-i)(i) = \lambda^2 - 1 = 0 \\ \Longrightarrow\quad \lambda &amp;= \pm 1 \ \text{(real)} . \end{aligned} \]</div>
+  <p>The eigenvectors are \(\tfrac{1}{\sqrt2}(1, \pm i)^T\). Their overlap (remember to complex-conjugate the bra's entries):</p>
+  <div class="eq">\[ \begin{aligned} \tfrac12\big(1\cdot 1 + (+i)^*(-i)\big) &amp;= \tfrac12\big(1 + (-i)(-i)\big) \\ &amp;= \tfrac12(1 - 1) = 0 . \end{aligned} \]</div>
+  <p>Perpendicular, as promised. In the same way \(\langle S_z;-|S_z;+\rangle = 0\) and \(\langle S_x;-|S_x;+\rangle = 0\).</p>
+  <p><strong>A general formula.</strong> Any \(2\times2\) self-adjoint matrix has the form \(\begin{pmatrix} a &amp; b \\ b^* &amp; d \end{pmatrix}\) with \(a, d\) real. Its eigenvalues are</p>
+  <div class="eq">\[ \lambda_\pm = \frac{a+d}{2} \pm \sqrt{\Big(\frac{a-d}{2}\Big)^2 + |b|^2} , \]</div>
+  <p>always real, because the number under the square root is never negative.</p>
+  <p><strong>Counter-examples (not self-adjoint).</strong></p>
+  <ul>
+    <li>\(\mathbf B = \begin{pmatrix} 1 &amp; 1 \\ 0 &amp; 2 \end{pmatrix}\) has real eigenvalues 1 and 2, but its eigenvectors \((1,0)^T\) and \((1,1)^T\) are <em>not</em> perpendicular.</li>
+    <li>\(\begin{pmatrix} 0 &amp; -1 \\ 1 &amp; 0 \end{pmatrix}\) (a 90° rotation) has eigenvalues \(\pm i\): not real at all.</li>
+  </ul>
+  <p>So it really is self-adjointness that guarantees both properties.</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Eigenvector hunter</h3><span>Interactive · drag the arrow</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Matrix \(\mathbf A = \begin{pmatrix} a &amp; b \\ c &amp; d \end{pmatrix}\)</p>
+        <div class="seg" id="ekh-pre" role="group" aria-label="Matrix presets">
+          <button type="button" data-p="sym" aria-pressed="true">[2 1; 1 2]</button><button type="button" data-p="tilt" aria-pressed="false">[1 1; 1 −1]</button><button type="button" data-p="sz" aria-pressed="false">σz</button><button type="button" data-p="deg" aria-pressed="false">2·𝕀</button><button type="button" data-p="rand" aria-pressed="false">Random</button>
+        </div>
+        <div class="slider-row"><label for="ekh-a">a</label><input type="range" id="ekh-a" min="-2" max="2" step="0.1" value="2"><output id="ekh-a-o" for="ekh-a">2.0</output></div>
+        <div class="slider-row"><label for="ekh-b">b</label><input type="range" id="ekh-b" min="-2" max="2" step="0.1" value="1"><output id="ekh-b-o" for="ekh-b">1.0</output></div>
+        <div class="slider-row"><label for="ekh-d">d</label><input type="range" id="ekh-d" min="-2" max="2" step="0.1" value="2"><output id="ekh-d-o" for="ekh-d">2.0</output></div>
+        <div class="checks"><div class="check"><label for="ekh-free"><input type="checkbox" id="ekh-free"> Break the symmetry (let \(c \neq b\))</label></div></div>
+        <div class="slider-row" id="ekh-cbox" hidden><label for="ekh-c">c</label><input type="range" id="ekh-c" min="-2" max="2" step="0.1" value="1"><output id="ekh-c-o" for="ekh-c">1.0</output></div>
+        <div class="slider-row"><label for="ekh-t">angle</label><input type="range" id="ekh-t" min="0" max="360" step="0.5" value="30"><output id="ekh-t-o" for="ekh-t">30°</output></div>
+        <div class="btn-row"><button type="button" class="btn" id="ekh-show" aria-pressed="false">Show the answer</button><button type="button" class="btn" id="ekh-reset">Start again</button></div>
+        <p class="widget-note">Drag anywhere on the picture to turn the unit arrow \(|v\rangle\) (or use the angle slider). An arrow lights up when \(\mathbf A|v\rangle\) points along \(|v\rangle\) (or exactly opposite). Find every eigen-direction.</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <canvas class="ek-canvas drag" id="ekh-canvas" aria-label="Unit vector v on a circle and its image A v"></canvas>
+        <div class="ek-legend"><span><i class="two"></i>\(|v\rangle\)</span><span><i></i>\(\mathbf A|v\rangle\)</span><span><i class="mut"></i>eigen-directions found</span></div>
+        <div class="ek-tex" id="ekh-tex"></div>
+        <div class="ek-found" id="ekh-found"></div>
+        <p class="widget-note" id="ekh-msg"></p>
+      </div>
+    </div>
+  </div>
+  <p>Things to try: with any symmetric matrix the two eigen-directions you find are always at exactly 90°. Then tick “break the symmetry”: set \(a = 1, b = 1, c = 0, d = 2\) (the matrix \(\mathbf B\) above) and the two directions are no longer perpendicular; set \(a = d = 0, b = -1, c = 1\) and there is no real eigen-direction at all. The preset \(2\cdot\mathbb I\) is fully <em>degenerate</em>: every direction works.</p>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>Which of these matrices is self-adjoint?</p>
+      <ol>
+        <li>\(\begin{pmatrix} 1 &amp; 2i \\ 2i &amp; 3 \end{pmatrix}\)</li>
+        <li>\(\begin{pmatrix} 1 &amp; 2i \\ -2i &amp; 3 \end{pmatrix}\)</li>
+        <li>\(\begin{pmatrix} i &amp; 0 \\ 0 &amp; 1 \end{pmatrix}\)</li>
+        <li>\(\begin{pmatrix} 1 &amp; 2 \\ 3 &amp; 1 \end{pmatrix}\)</li>
+      </ol>
+      <div class="why"><p>Self-adjoint means equal to its conjugate transpose: real numbers on the diagonal, and the lower-left entry is the complex conjugate of the upper-right one. \((2i)^* = -2i\), so B works. A has \(2i\) in both corners, C has an imaginary diagonal entry, D is not even symmetric.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. Orthonormal, degeneracy, Gram–Schmidt ============ -->
+<section class="section">
+  <h2 id="orthonormal" data-toc="Orthonormal and complete">Orthonormal, degenerate and complete</h2>
+  <h3>Normalise them: orthonormal eigenkets</h3>
+  <p>An eigenket times any non-zero number is still an eigenket with the same eigenvalue. So we are free to pick its length. It is <em>expedient</em> (handy) to choose length 1, \(\langle\lambda|\lambda\rangle = 1\). We <strong>assume this from now on</strong>. Together with the theorem above, the eigenkets become <a href="glossary.html#orthonormal">orthonormal</a>:</p>
+  <div class="result"><span class="eq-label">Orthonormal eigenkets</span>\[ \langle\lambda_j|\lambda_i\rangle = \delta_{\lambda_i\lambda_j}, \qquad \delta_{\lambda_i\lambda_j} = \begin{cases} 1, &amp; \text{if } \lambda_i = \lambda_j \\ 0, &amp; \text{otherwise} \end{cases} \]</div>
+  <p>The symbol \(\delta\) is the <a href="glossary.html#kronecker-delta">Kronecker delta</a>. The “1” part (\(\langle\lambda_i|\lambda_i\rangle = 1\)) is our choice of length. The “0” part (\(\langle\lambda_j|\lambda_i\rangle = 0\) for \(\lambda_i \neq \lambda_j\)) is the theorem we just proved.</p>
+
+  <h3>Degenerate eigenkets</h3>
+  <p>Sometimes two (or more) independent eigenkets share the same eigenvalue:</p>
+  <div class="eq">\[ \lambda_i = \lambda_j \quad\text{even though}\quad i \neq j . \]</div>
+  <p>These are called <a href="glossary.html#degeneracy">degenerate</a> eigenkets. The theorem does not force them to be perpendicular. But we can always rearrange them into an orthonormal set <em>with the same eigenvalue</em>. The key fact is that mixing them never leaves the eigenvalue:</p>
+  <div class="eq">\[ \begin{aligned} \mathbf A\big(a|u\rangle + b|v\rangle\big) &amp;= a\lambda|u\rangle + b\lambda|v\rangle \\ &amp;= \lambda\big(a|u\rangle + b|v\rangle\big) . \end{aligned} \]</div>
+  <p>The rearranging recipe is called <strong><a href="glossary.html#gram-schmidt">Gram–Schmidt orthogonalisation</a></strong>.</p>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 420 240" role="img" aria-label="Gram–Schmidt sketch: lambda-one prime is split into a part along lambda-one and a part perpendicular to it, which becomes lambda-one double-prime">
+      <line class="stroke" x1="60" y1="120" x2="340" y2="40" stroke-width="2.4"/>
+      <path d="M340 40 L329.9 48.1 L327.1 38.5 Z" style="fill:var(--ink)"/>
+      <text x="300" y="30">|λ₁⟩</text>
+      <line class="accent" x1="60" y1="120" x2="330" y2="160" stroke-width="2.4"/>
+      <path d="M330 160 L317.4 163.2 L318.8 153.3 Z" style="fill:var(--accent)"/>
+      <text x="336" y="170">|λ₁′⟩</text>
+      <line class="stroke dash" x1="330" y1="160" x2="299" y2="52" stroke-width="1.4"/>
+      <line class="stroke dash" x1="330" y1="160" x2="91" y2="228" stroke-width="1" style="stroke:var(--muted)"/>
+      <line class="accent2" x1="60" y1="120" x2="88" y2="217" stroke-width="3"/>
+      <path d="M91 228 L82.9 217.9 L92.5 215.1 Z" style="fill:var(--accent2)"/>
+      <text x="104" y="214" style="fill:var(--accent2)">|λ₁″⟩ direction</text>
+      <circle cx="299" cy="52" r="3.5" style="fill:var(--muted)"/>
+      <text class="muted" x="214" y="98">part along |λ₁⟩</text>
+      <text class="muted" x="8" y="22">Gram–Schmidt orthogonalisation</text>
+      <circle cx="60" cy="120" r="3" style="fill:var(--ink)"/>
+    </svg>
+    <figcaption>The lecturer's sketch. Two degenerate eigenkets \(|\lambda_1\rangle\) and \(|\lambda_1'\rangle\) meet at an angle that is not 90°. Drop a perpendicular from the tip of \(|\lambda_1'\rangle\) onto \(|\lambda_1\rangle\) (dotted). What is left after removing that “shadow” points at right angles to \(|\lambda_1\rangle\) (orange). Normalised, it is the new ket \(|\lambda_1''\rangle\). The thin dashed line, parallel to \(|\lambda_1\rangle\), shows \(|\lambda_1'\rangle\) = shadow + orange part.</figcaption>
+  </figure>
+
+  <ol class="steps">
+    <li><p>Normalise the first ket:</p><div class="eq">\[ |\lambda_1\rangle \ \to\ \frac{|\lambda_1\rangle}{\sqrt{\langle\lambda_1|\lambda_1\rangle}} . \]</div></li>
+    <li><p>Remove from \(|\lambda_1'\rangle\) its part along \(|\lambda_1\rangle\):</p>
+      <div class="eq">\[ |\tilde\lambda_1''\rangle = |\lambda_1'\rangle - |\lambda_1\rangle\langle\lambda_1|\lambda_1'\rangle . \]</div>
+      <p>Check that it is perpendicular: \(\langle\lambda_1|\tilde\lambda_1''\rangle = \langle\lambda_1|\lambda_1'\rangle - \langle\lambda_1|\lambda_1\rangle\langle\lambda_1|\lambda_1'\rangle = 0\), since \(\langle\lambda_1|\lambda_1\rangle = 1\).</p></li>
+    <li><p>Normalise the rest:</p><div class="eq">\[ |\lambda_1''\rangle = \frac{|\tilde\lambda_1''\rangle}{\sqrt{\langle\tilde\lambda_1''|\tilde\lambda_1''\rangle}} . \]</div>
+      <p>Now \(\{|\lambda_1\rangle, |\lambda_1''\rangle\}\) is orthonormal, and both still have the same eigenvalue.</p></li>
+    <li><p>With more degenerate kets, repeat: from each new ket subtract its parts along <em>all</em> the orthonormal kets built so far, then normalise:</p>
+      <div class="eq">\[ |u_k\rangle = \frac{|v_k\rangle - \sum_{m &lt; k} |u_m\rangle\langle u_m|v_k\rangle}{\Big\|\,|v_k\rangle - \sum_{m &lt; k} |u_m\rangle\langle u_m|v_k\rangle\,\Big\|} . \]</div></li>
+  </ol>
+  <details class="more"><summary>Two worked examples</summary><div>
+    <p><strong>A real 2D example.</strong> \(v_1 = (1, 0)\), \(v_2 = (1, 1)\). \(v_1\) already has length 1. Then \(v_2 - (v_1\cdot v_2)\,v_1 = (1,1) - 1\cdot(1,0) = (0, 1)\), which already has length 1. Result: \(\{(1,0), (0,1)\}\).</p>
+    <p><strong>A spin example.</strong> The identity \(\mathbb I\) on spin ½ is completely degenerate: every ket is an eigenket with eigenvalue 1. Take \(|S_z;+\rangle\) and \(|S_x;+\rangle\); their overlap is \(1/\sqrt2 \neq 0\). Gram–Schmidt:</p>
+    <div class="eq">\[ \begin{aligned} &amp;|S_x;+\rangle - |S_z;+\rangle\cdot\tfrac{1}{\sqrt2} \\ &amp;\quad= \tfrac{1}{\sqrt2}\big(|S_z;+\rangle + |S_z;-\rangle\big) - \tfrac{1}{\sqrt2}|S_z;+\rangle \\ &amp;\quad= \tfrac{1}{\sqrt2}|S_z;-\rangle . \end{aligned} \]</div>
+    <p>Normalising gives \(|S_z;-\rangle\). So we end with the orthonormal pair \(\{|S_z;+\rangle, |S_z;-\rangle\}\).</p>
+  </div></details>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Gram–Schmidt, step by step</h3><span>Interactive · real 2D picture</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="gs-a1">∠ v₁</label><input type="range" id="gs-a1" min="0" max="180" step="1" value="25"><output id="gs-a1-o" for="gs-a1">25°</output></div>
+        <div class="slider-row"><label for="gs-r1">|v₁|</label><input type="range" id="gs-r1" min="0.3" max="1.4" step="0.05" value="1.2"><output id="gs-r1-o" for="gs-r1">1.20</output></div>
+        <div class="slider-row"><label for="gs-a2">∠ v₂</label><input type="range" id="gs-a2" min="-90" max="180" step="1" value="-12"><output id="gs-a2-o" for="gs-a2">−12°</output></div>
+        <div class="slider-row"><label for="gs-r2">|v₂|</label><input type="range" id="gs-r2" min="0.3" max="1.4" step="0.05" value="1.1"><output id="gs-r2-o" for="gs-r2">1.10</output></div>
+        <div class="btn-row"><button type="button" class="btn" id="gs-back">◀ Back</button><button type="button" class="btn primary" id="gs-next">Next step ▶</button><button type="button" class="btn" id="gs-reset">Reset</button></div>
+        <ol class="ek-steplist" id="gs-steps">
+          <li>Start: two kets that are not at right angles</li>
+          <li>Normalise: \(u_1 = v_1/\|v_1\|\)</li>
+          <li>Find the shadow \(u_1\langle u_1|v_2\rangle\)</li>
+          <li>Subtract it: \(w = v_2 - u_1\langle u_1|v_2\rangle\)</li>
+          <li>Normalise: \(u_2 = w/\|w\|\)</li>
+        </ol>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <canvas class="ek-canvas" id="gs-canvas" aria-label="The vectors of the Gram–Schmidt construction"></canvas>
+        <div class="ek-legend"><span><i class="mut"></i>\(v_1, v_2\)</span><span><i></i>\(u_1\), shadow</span><span><i class="two"></i>\(w\), \(u_2\)</span></div>
+        <div class="checks" id="gs-checks"></div>
+        <p class="widget-note" id="gs-msg"></p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Complete: the eigenkets fill the whole space</h3>
+  <p>The last property is the big one:</p>
+  <div class="result"><span class="eq-label">Completeness</span><p style="margin:0">The set of <em>all</em> orthonormal eigenkets of a self-adjoint operator is <strong>complete</strong>: they span the (finite-dimensional) <a href="glossary.html#hilbert-space">Hilbert space</a> \(\mathcal H\) of interest. Every ket is a combination of them.</p></div>
+  <p>(In finite dimensions this is the <em>spectral theorem</em> of linear algebra. Infinite-dimensional cases, like position, come later in <a href="position-momentum.html">Chapter 1.11</a>.)</p>
+  <div class="plain"><p><strong>What is proved and what is chosen?</strong> Real eigenvalues and orthogonality for different eigenvalues: <em>proved</em> (the theorem). Length 1: a <em>choice</em>. Orthogonality inside a degenerate group: a <em>choice</em> made with Gram–Schmidt. Completeness: a mathematical <em>fact</em> about self-adjoint operators.</p></div>
+  <p>A small point of notation: once a degenerate group has been made orthonormal, two different kets in it have the same eigenvalue but zero overlap. So the clean statement is \(\langle\lambda_j|\lambda_i\rangle = \delta_{ij}\), with the delta on the <em>labels</em> \(i, j\) rather than the eigenvalues. That is why from now on we label base kets by an index: \(|i\rangle\).</p>
+</section>
+
+<!-- ============ 5. Base kets ============ -->
+<section class="section">
+  <h2 id="base-kets">Eigenkets as base kets</h2>
+  <p>Because they are complete, the eigenkets of an observable \(\mathbf A\) form a set of <a href="glossary.html#basis">base kets</a> (基底向量, base vectors) for the state space. They play the same role as the perpendicular <a href="glossary.html#unit-vector">unit vectors</a> (單位向量) of ordinary Euclidean space:</p>
+  <div class="eq">\[ \begin{gathered} \hat i = (1,0,0), \quad \hat j = (0,1,0), \quad \hat k = (0,0,1), \\ \vec r = (x, y, z) = x\,\hat i + y\,\hat j + z\,\hat k . \end{gathered} \]</div>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 360 230" role="img" aria-label="3D axes x, y, z with unit vectors i, j, k and an arrow r">
+      <line class="stroke" x1="160" y1="140" x2="160" y2="20" stroke-width="1.6"/>
+      <path d="M160 14 l-5 10 h10 z" style="fill:var(--ink)"/>
+      <line class="stroke" x1="160" y1="140" x2="320" y2="140" stroke-width="1.6"/>
+      <path d="M326 140 l-10 -5 v10 z" style="fill:var(--ink)"/>
+      <line class="stroke" x1="160" y1="140" x2="70" y2="212" stroke-width="1.6"/>
+      <path d="M65 216 L71.3 204.6 L77.5 212.4 Z" style="fill:var(--ink)"/>
+      <line class="accent" x1="160" y1="140" x2="160" y2="92" stroke-width="3.2"/>
+      <line class="accent" x1="160" y1="140" x2="208" y2="140" stroke-width="3.2"/>
+      <line class="accent" x1="160" y1="140" x2="124" y2="169" stroke-width="3.2"/>
+      <text x="166" y="22">z</text><text x="314" y="160">y</text><text x="50" y="214">x</text>
+      <text x="152" y="96" text-anchor="end" style="fill:var(--accent)">k̂ = (0,0,1)</text>
+      <text x="196" y="160" style="fill:var(--accent)">ĵ = (0,1,0)</text>
+      <text x="40" y="168" style="fill:var(--accent)">î = (1,0,0)</text>
+      <line class="accent2" x1="160" y1="140" x2="262" y2="58" stroke-width="2.6"/>
+      <path d="M268 53 L261.7 64.4 L255.5 56.6 Z" style="fill:var(--accent2)"/>
+      <line class="stroke dash" x1="262" y1="58" x2="262" y2="140" stroke-width="1" style="stroke:var(--muted)"/>
+      <text x="270" y="52" style="fill:var(--accent2)">r⃗</text>
+      <text class="muted" x="178" y="222">r⃗ = x î + y ĵ + z k̂</text>
+    </svg>
+    <figcaption>Ordinary 3D space: three perpendicular unit vectors, and any arrow written as a sum of them. Base kets do the same job in state space.</figcaption>
+  </figure>
+  <p>Every line of 3D vector geometry has a quantum partner:</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>3D space</th><th>State space</th></tr></thead>
+    <tbody>
+      <tr><td>unit vectors \(\hat i, \hat j, \hat k\)</td><td>base kets \(|0\rangle, |1\rangle, \dots, |N-1\rangle\)</td></tr>
+      <tr><td>\(\hat e_a\cdot\hat e_b = \delta_{ab}\)</td><td>\(\langle i|j\rangle = \delta_{ij}\)</td></tr>
+      <tr><td>\(\vec r = x\hat i + y\hat j + z\hat k\)</td><td>\(|\psi\rangle = \sum_i c_i|i\rangle\)</td></tr>
+      <tr><td>coordinate \(x = \hat i\cdot\vec r\)</td><td>coefficient \(c_i = \langle i|\psi\rangle\)</td></tr>
+      <tr><td>\(|\vec r|^2 = x^2 + y^2 + z^2\)</td><td>\(\langle\psi|\psi\rangle = \sum_i |c_i|^2\)</td></tr>
+      <tr><td>real coordinates, 3 axes</td><td>complex coefficients, \(N\) axes (set by the degree of freedom)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Example: \(\vec r = (2, -1, 3) = 2\hat i - \hat j + 3\hat k\) has \(|\vec r|^2 = 4 + 1 + 9 = 14\). The next two sections prove the quantum versions of the last two rows.</p>
+</section>
+
+<!-- ============ 6. Completeness relation ============ -->
+<section class="section">
+  <h2 id="closure" data-toc="Completeness relation">The completeness relation (closure)</h2>
+  <p>From here on, \(\{|i\rangle\}_{i=0}^{N-1}\) is an orthonormal set of base eigenkets of a self-adjoint \(\mathbf A\). (Note: the labels now start at 0, as in quantum information, where a qubit has \(|0\rangle\) and \(|1\rangle\).)</p>
+  <ul>
+    <li><strong>Completeness</strong> means any ket can be expanded: \(|\psi\rangle = \sum_i c_i|i\rangle\), \(c_i \in \mathbb C\).</li>
+    <li><strong>Orthonormality</strong> makes the coefficients easy to find.</li>
+  </ul>
+  <ol class="steps">
+    <li><p>Expand, using a dummy index \(j\):</p><div class="eq">\[ |\psi\rangle = \sum_j c_j|j\rangle . \]</div></li>
+    <li><p>Put the bra \(\langle i|\) in front (the inner product is linear):</p><div class="eq">\[ \langle i|\psi\rangle = \sum_j c_j\,\langle i|j\rangle . \]</div></li>
+    <li><p>Orthonormality \(\langle i|j\rangle = \delta_{ij}\) kills every term except \(j = i\):</p>
+      <div class="result"><span class="eq-label">Expansion coefficients</span>\[ \langle i|\psi\rangle = \sum_j c_j\,\delta_{ij} = c_i \]</div>
+      <p>Just like \(x = \hat i\cdot\vec r\): the coefficient is the overlap with the base ket.</p></li>
+    <li><p>Put \(c_i = \langle i|\psi\rangle\) back into the expansion:</p><div class="eq">\[ |\psi\rangle = \sum_i \langle i|\psi\rangle\,|i\rangle . \]</div></li>
+    <li><p>\(\langle i|\psi\rangle\) is just a number, so it can stand on the right of the ket:</p><div class="eq">\[ |\psi\rangle = \sum_i |i\rangle\langle i|\psi\rangle . \]</div></li>
+    <li><p>Read \(\langle i|\psi\rangle\) as “the bra \(\langle i|\) followed by the ket \(|\psi\rangle\)” (the <a href="operators.html#associative">associative axiom</a>) and pull \(|\psi\rangle\) out of the sum:</p>
+      <div class="eq">\[ |\psi\rangle = \sum_i |i\rangle\langle i|\,|\psi\rangle = \Big(\sum_i |i\rangle\langle i|\Big)|\psi\rangle . \]</div></li>
+    <li><p>This is true for <em>every</em> \(|\psi\rangle\). So the operator in brackets leaves every ket unchanged: it is the <a href="glossary.html#identity">identity</a>.</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result: completeness relation (closure)</span>\[ \boxed{\ \sum_{i} |i\rangle\langle i| = \mathbb I\ } \]</div>
+  <p>In words: add up the pieces of a ket along every axis and you get the whole ket back. This <a href="glossary.html#completeness-relation">completeness relation</a> is an extremely useful identity: you can slip “\(\mathbb I = \sum_i|i\rangle\langle i|\)” into any formula, wherever it helps.</p>
+  <h3>Examples</h3>
+  <ul>
+    <li>Spin ½ in the \(S_z\) basis (write \(|\pm\rangle \equiv |S_z;\pm\rangle\)): \(\ |+\rangle\langle+| + |-\rangle\langle-| = \mathbb I\).</li>
+    <li>It works for <em>any</em> orthonormal basis, for example the \(S_x\) basis. Using \(|S_x;\pm\rangle = \tfrac{1}{\sqrt2}(|+\rangle \pm |-\rangle)\):
+      <div class="eq">\[ \begin{aligned} &amp;|S_x;+\rangle\langle S_x;+| + |S_x;-\rangle\langle S_x;-| \\ &amp;\quad= \tfrac12\big(|+\rangle + |-\rangle\big)\big(\langle+| + \langle-|\big) \\ &amp;\quad\phantom{=}\ + \tfrac12\big(|+\rangle - |-\rangle\big)\big(\langle+| - \langle-|\big) \\ &amp;\quad= |+\rangle\langle+| + |-\rangle\langle-| = \mathbb I , \end{aligned} \]</div>
+      because the cross terms \(\pm\tfrac12|+\rangle\langle-|\) and \(\pm\tfrac12|-\rangle\langle+|\) cancel.</li>
+    <li>Let \(|\psi\rangle = \tfrac15\big(3|+\rangle + 4i|-\rangle\big)\). Then \(c_+ = \langle+|\psi\rangle = \tfrac35\) and \(c_- = \langle-|\psi\rangle = \tfrac{4i}{5}\). In the \(S_x\) basis:
+      <div class="eq">\[ \begin{aligned} \langle S_x;\pm|\psi\rangle &amp;= \tfrac{1}{\sqrt2}\big(\langle+| \pm \langle-|\big)|\psi\rangle \\ &amp;= \tfrac{1}{\sqrt2}\Big(\tfrac35 \pm \tfrac{4i}{5}\Big) = \frac{3 \pm 4i}{5\sqrt2} . \end{aligned} \]</div></li>
+  </ul>
+</section>
+
+<!-- ============ 7. Norm and projectors ============ -->
+<section class="section">
+  <h2 id="projector" data-toc="Norm and projectors">Length of a ket, and the projection operator</h2>
+  <h3>The length of a ket, via closure</h3>
+  <p>Slip the identity into the squared length \(\langle\psi|\psi\rangle\):</p>
+  <ol class="steps">
+    <li><p>Write the identity in the middle:</p><div class="eq">\[ \langle\psi|\psi\rangle = \langle\psi|\mathbb I|\psi\rangle = \langle\psi|\Big(\sum_i |i\rangle\langle i|\Big)|\psi\rangle . \]</div></li>
+    <li><p>Spread it out (linearity):</p><div class="eq">\[ = \sum_i \langle\psi|i\rangle\langle i|\psi\rangle . \]</div></li>
+    <li><p>Use \(\langle\psi|i\rangle = \langle i|\psi\rangle^*\). Each term is \(z^*z = |z|^2\) with \(z = \langle i|\psi\rangle = c_i\):</p>
+      <div class="eq">\[ = \sum_i |\langle i|\psi\rangle|^2 = \sum_i |c_i|^2 . \]</div></li>
+  </ol>
+  <p>This is a quantum Pythagoras theorem. A <a href="glossary.html#normalised">normalised</a> ket therefore <em>must</em> have</p>
+  <div class="result"><span class="eq-label">Normalisation condition</span>\[ \langle\psi|\psi\rangle = \sum_i |c_i|^2 = 1 . \]</div>
+  <p>(In <a href="measurement.html">Chapter 1.6</a> each \(|c_i|^2\) becomes a probability, and this condition says the probabilities add up to 1.)</p>
+
+  <h3>The projection operator</h3>
+  <p>Each single term of the closure sum is an operator in its own right (ket times bra is an <a href="glossary.html#outer-product">outer product</a>, which is an operator, not a number). It is called the <a href="glossary.html#projector">projection operator</a> (投影算符), or projector, along \(|i\rangle\):</p>
+  <div class="result"><span class="eq-label">Projector</span>\[ \begin{gathered} \Pi_i \equiv |i\rangle\langle i| , \\ \Pi_i|\psi\rangle = |i\rangle\langle i|\psi\rangle = c_i\,|i\rangle , \qquad \sum_i \Pi_i = \mathbb I . \end{gathered} \]</div>
+  <p>\(\Pi_i\) picks out the part of \(|\psi\rangle\) that is <em>parallel</em> (平行) to \(|i\rangle\): its shadow on the \(i\)-th axis. The completeness relation now says: the shadows on all the axes add up to the whole ket, \(\sum_i \Pi_i|\psi\rangle = \sum_i c_i|i\rangle = |\psi\rangle\).</p>
+  <details class="more"><summary>More properties of projectors (used in later chapters)</summary><div>
+    <ul>
+      <li><strong>Projecting twice = projecting once:</strong> \(\Pi_i^2 = |i\rangle\langle i|i\rangle\langle i| = |i\rangle\langle i| = \Pi_i\).</li>
+      <li><strong>Self-adjoint:</strong> \(\Pi_i^\dagger = (|i\rangle\langle i|)^\dagger = |i\rangle\langle i| = \Pi_i\); its eigenvalues are 0 and 1.</li>
+      <li><strong>Different axes do not mix:</strong> \(\Pi_i\Pi_j = |i\rangle\langle i|j\rangle\langle j| = \delta_{ij}\Pi_i\).</li>
+      <li><strong>Squared shadow:</strong> \(\langle\psi|\Pi_i|\psi\rangle = \langle\psi|i\rangle\langle i|\psi\rangle = |c_i|^2\), which becomes the Born-rule probability.</li>
+    </ul>
+    <p>The deep-dive page <a href="projectors.html">Projectors</a> goes further: projectors onto planes and bigger subspaces, rank, and their role in measurement.</p>
+  </div></details>
+
+  <h3>Worked examples</h3>
+  <ul>
+    <li>\(|\psi\rangle = \tfrac15(3|+\rangle + 4i|-\rangle)\): \(\langle\psi|\psi\rangle = |3/5|^2 + |4i/5|^2 = \tfrac{9}{25} + \tfrac{16}{25} = 1\). Its shadows: \(\Pi_+|\psi\rangle = \tfrac35|+\rangle\), \(\Pi_-|\psi\rangle = \tfrac{4i}{5}|-\rangle\), and these add up to \(|\psi\rangle\).</li>
+    <li>Same state in the \(S_x\) basis: \(|c_{x\pm}|^2 = \dfrac{|3 \pm 4i|^2}{50} = \dfrac{25}{50} = \dfrac12\). The sum is again 1: the length does not depend on which basis you use.</li>
+    <li>\(|\phi\rangle = |+\rangle + |-\rangle\) is not normalised: \(\langle\phi|\phi\rangle = 1 + 1 = 2\). Dividing by \(\sqrt2\) gives \(|S_x;+\rangle\).</li>
+    <li>A 3-level example: \(|\psi\rangle = 2|0\rangle - i|1\rangle + |2\rangle\) has \(\langle\psi|\psi\rangle = 4 + 1 + 1 = 6\); normalised, it is \(|\psi\rangle/\sqrt6\).</li>
+  </ul>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Shadows on the axes</h3><span>Interactive · real 2D picture</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="pj-t">∠ ψ</label><input type="range" id="pj-t" min="0" max="360" step="1" value="35"><output id="pj-t-o" for="pj-t">35°</output></div>
+        <div class="slider-row"><label for="pj-r">length</label><input type="range" id="pj-r" min="0.2" max="1.5" step="0.05" value="1"><output id="pj-r-o" for="pj-r">1.00</output></div>
+        <div class="slider-row"><label for="pj-a">basis</label><input type="range" id="pj-a" min="0" max="90" step="1" value="0"><output id="pj-a-o" for="pj-a">0°</output></div>
+        <p class="control-label">Which projectors to add up?</p>
+        <div class="checks">
+          <div class="check"><label for="pj-p0"><input type="checkbox" id="pj-p0" checked> \(\Pi_0 = |0'\rangle\langle 0'|\)</label></div>
+          <div class="check"><label for="pj-p1"><input type="checkbox" id="pj-p1" checked> \(\Pi_1 = |1'\rangle\langle 1'|\)</label></div>
+        </div>
+        <div class="btn-row"><button type="button" class="btn" id="pj-norm">Normalise</button></div>
+        <p class="widget-note">The “basis” slider turns the pair of axes \(|0'\rangle, |1'\rangle\) (they stay perpendicular). At 0° they are \(|0\rangle, |1\rangle\).</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <canvas class="ek-canvas" id="pj-canvas" aria-label="A state, its shadows on two perpendicular axes, and the sum of the chosen projectors applied to it"></canvas>
+        <div class="ek-legend"><span><i class="ink"></i>\(|\psi\rangle\)</span><span><i></i>shadows \(c_i|i'\rangle\)</span><span><i class="two"></i>\(\big(\sum\Pi\big)|\psi\rangle\)</span></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">\(c_0 = \langle 0'|\psi\rangle\)</span><b id="pj-c0">0</b></div>
+          <div class="stat"><span class="out-label">\(c_1 = \langle 1'|\psi\rangle\)</span><b id="pj-c1">0</b></div>
+        </div>
+        <div class="out-label">\(|c_0|^2 + |c_1|^2 = \langle\psi|\psi\rangle\)</div>
+        <div class="ek-stack" aria-hidden="true"><span class="s0" id="pj-s0"></span><span class="s1" id="pj-s1"></span></div>
+        <p class="widget-note" id="pj-sum"></p>
+        <div class="out-label">Matrix of the chosen sum (in the \(|0\rangle,|1\rangle\) basis)</div>
+        <div class="ek-tex" id="pj-mat"></div>
+        <p class="widget-note" id="pj-msg"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-type="number" data-answer="0.8" data-tol="0.005">
+      <p>A ket \(|\psi\rangle = c_0|0\rangle + c_1|1\rangle\) is normalised and \(c_0 = \tfrac35\). What is \(|c_1|\)? (Give a decimal.)</p>
+      <div class="why"><p>The normalisation condition gives \(|c_1|^2 = 1 - |c_0|^2 = 1 - \tfrac{9}{25} = \tfrac{16}{25}\), so \(|c_1| = \tfrac45 = 0.8\). The phase of \(c_1\) is not fixed: \(\tfrac45\), \(-\tfrac45\) and \(\tfrac{4i}{5}\) all work. (Adding the coefficients, \(c_1 = 1 - \tfrac35\), is a common mistake: it is the <em>squared sizes</em> that add to 1.)</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. Matrix mechanics ============ -->
+<section class="section">
+  <h2 id="matrix-mechanics" data-toc="Heisenberg's matrices">Heisenberg's matrix mechanics</h2>
+  <p>A widely used way of writing quantum theory goes back to Heisenberg and co-workers (Heisenberg, Born and Jordan, 1925). It uses <strong>matrices</strong> (矩陣) everywhere: a linear operator \(\mathbf X: \mathcal H \to \mathcal H\) is represented by a square matrix. Here is why that works.</p>
+  <p>Let \(\mathcal H\) be \(N\)-dimensional, spanned by the orthonormal eigenkets \(\{|i\rangle\}_{i=0}^{N-1}\) of some observable. Write the identity on <em>both</em> sides of \(\mathbf X\):</p>
+  <ol class="steps">
+    <li><p>Nothing changes if we multiply by the identity twice:</p><div class="eq">\[ \mathbf X = \mathbb I\,\mathbf X\,\mathbb I . \]</div></li>
+    <li><p>Replace each \(\mathbb I\) by the closure sum (use two different dummy indices):</p><div class="eq">\[ \begin{aligned} \mathbf X &amp;= \sum_i |i\rangle\langle i|\ \mathbf X\ \sum_j |j\rangle\langle j| \\ &amp;= \sum_{i,j} |i\rangle\,\langle i|\mathbf X|j\rangle\,\langle j| . \end{aligned} \]</div></li>
+    <li><p>\(\langle i|\mathbf X|j\rangle\) is a complex number, so move it to the front:</p>
+      <div class="result"><span class="eq-label">Operator as a sum of outer products</span>\[ \mathbf X = \sum_{i,j} \langle i|\mathbf X|j\rangle\ |i\rangle\langle j| \]</div></li>
+  </ol>
+  <p>So <em>every</em> operator is a combination of the \(N^2\) simple building blocks \(|i\rangle\langle j|\). The \(N^2\) numbers \(\langle i|\mathbf X|j\rangle\) are its “expansion coefficients”, and they fix the operator completely.</p>
+</section>
+
+<!-- ============ 9. Operator matrices ============ -->
+<section class="section">
+  <h2 id="matrices" data-toc="Operators as matrices">Operators as matrices</h2>
+  <p>Arrange the \(N^2\) numbers in a square table. The <a href="glossary.html#matrix-element">matrix element</a> in row \(i\), column \(j\) is</p>
+  <div class="result"><span class="eq-label">Matrix element</span>\[ X_{ij} = \langle i|\mathbf X|j\rangle \]\[ \begin{aligned} \mathbf X &amp;\doteq \begin{pmatrix} \langle 0|\mathbf X|0\rangle &amp; \langle 0|\mathbf X|1\rangle &amp; \cdots \\ \langle 1|\mathbf X|0\rangle &amp; \langle 1|\mathbf X|1\rangle &amp; \cdots \\ \vdots &amp; \vdots &amp; \ddots \end{pmatrix} \\[4pt] &amp;= \begin{pmatrix} X_{00} &amp; X_{01} &amp; \cdots \\ X_{10} &amp; X_{11} &amp; \cdots \\ \vdots &amp; \vdots &amp; \ddots \end{pmatrix} \end{aligned} \]</div>
+  <p>Memory aid (the lecturer wrote these labels by hand): the <strong>row</strong> is labelled by the <strong>bra</strong> \(\langle i|\), the <strong>column</strong> by the <strong>ket</strong> \(|j\rangle\).</p>
+  <div class="plain"><p><strong>Why “\(\doteq\)” and not “\(=\)”?</strong> The symbol \(\doteq\) means “is represented by”. The operator is the abstract machine; the matrix is its list of numbers <em>in one chosen basis</em>. Change the basis and the same operator gets a different matrix (see <a href="change-of-basis.html">Chapter 1.10</a>).</p></div>
+
+  <h3>Products of operators = products of matrices</h3>
+  <p>Let \(\mathbf Z = \mathbf X\mathbf Y\). Insert the identity between the two operators:</p>
+  <div class="eq">\[ \begin{aligned} Z_{ij} = \langle i|\mathbf X\mathbf Y|j\rangle &amp;= \langle i|\mathbf X\,\mathbb I\,\mathbf Y|j\rangle \\ &amp;= \sum_k \langle i|\mathbf X|k\rangle\langle k|\mathbf Y|j\rangle \end{aligned} \]</div>
+  <div class="result"><span class="eq-label">Key result</span>\[ Z_{ij} = \sum_k X_{ik}\,Y_{kj} \]</div>
+  <p>This is exactly the usual rule of matrix multiplication: “row \(i\) of the first times column \(j\) of the second”. The sum over the middle index \(k\) comes straight from the closure relation.</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 420 120" role="img" aria-label="Z_ij equals row i of X times column j of Y">
+      <rect class="stroke" x="10" y="20" width="80" height="80" rx="4" stroke-width="1.4"/>
+      <rect x="50" y="48" width="16" height="16" rx="3" style="fill:var(--accent-bg);stroke:var(--accent)"/>
+      <text x="40" y="114">Z</text><text x="70" y="44" style="fill:var(--accent)">Zᵢⱼ</text>
+      <text x="98" y="66" style="font-size:20px">=</text>
+      <rect class="stroke" x="130" y="20" width="80" height="80" rx="4" stroke-width="1.4"/>
+      <rect x="134" y="48" width="72" height="16" rx="3" style="fill:var(--accent-bg);stroke:var(--accent)"/>
+      <path d="M140 56 H200" style="stroke:var(--accent);stroke-width:1.6"/><path d="M200 56 l-6 -4 v8 z" style="fill:var(--accent)"/>
+      <text x="160" y="114">X</text><text x="121" y="61" style="fill:var(--accent)">i</text><text x="166" y="44" class="muted">k →</text>
+      <text x="222" y="66" style="font-size:20px">·</text>
+      <rect class="stroke" x="240" y="20" width="80" height="80" rx="4" stroke-width="1.4"/>
+      <rect x="280" y="24" width="16" height="72" rx="3" style="fill:color-mix(in srgb, var(--accent2) 18%, transparent);stroke:var(--accent2)"/>
+      <path d="M288 30 V90" style="stroke:var(--accent2);stroke-width:1.6"/><path d="M288 90 l-4 -6 h8 z" style="fill:var(--accent2)"/>
+      <text x="270" y="114">Y</text><text x="285" y="15" style="fill:var(--accent2)">j</text><text x="300" y="64" class="muted">k ↓</text>
+      <text x="336" y="66" class="muted">Σₖ Xᵢₖ Yₖⱼ</text>
+    </svg>
+    <figcaption>The lecturer's sketch: to get \(Z_{ij}\), run along row \(i\) of \(X\) and down column \(j\) of \(Y\), multiply matching entries and add.</figcaption>
+  </figure>
+
+  <h3>The adjoint is the conjugate transpose</h3>
+  <p>The <a href="glossary.html#dagger">adjoint</a> is defined by \(\langle\beta|\mathbf X|\alpha\rangle = \big(\langle\alpha|\mathbf X^\dagger|\beta\rangle\big)^*\) (see <a href="operators.html#adjoint">Chapter 1.4</a>). Put \(\beta = j\) and \(\alpha = i\):</p>
+  <div class="eq">\[ X_{ji} = \langle j|\mathbf X|i\rangle = \big(\langle i|\mathbf X^\dagger|j\rangle\big)^* = \big((\mathbf X^\dagger)_{ij}\big)^* . \]</div>
+  <p>Take the complex conjugate of both sides:</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ (\mathbf X^\dagger)_{ij} = X_{ji}^* = \big((\mathbf X^{T})^*\big)_{ij} \]</div>
+  <p>So the matrix of \(\mathbf X^\dagger\) is the matrix of \(\mathbf X\) <strong>transposed</strong> (轉置: rows and columns swapped) and <strong>complex-conjugated</strong>. A self-adjoint operator therefore has a Hermitian matrix, \(X_{ij} = X_{ji}^*\); in particular its diagonal entries are real.</p>
+  <h3>Examples</h3>
+  <ul>
+    <li>With \(N = 2\), \(\mathbf X = |0\rangle\langle 1|\) has \(X_{01} = \langle 0|0\rangle\langle 1|1\rangle = 1\) and every other entry 0:
+      <div class="eq">\[ \begin{gathered} |0\rangle\langle 1| \doteq \begin{pmatrix} 0 &amp; 1 \\ 0 &amp; 0 \end{pmatrix}, \\ (|0\rangle\langle 1|)^\dagger = |1\rangle\langle 0| \doteq \begin{pmatrix} 0 &amp; 0 \\ 1 &amp; 0 \end{pmatrix} , \end{gathered} \]</div>
+      which is indeed the conjugate transpose.</li>
+    <li>\(\mathbf X \doteq \begin{pmatrix} 1 &amp; i \\ 2 &amp; 3-i \end{pmatrix}\ \Longrightarrow\ \mathbf X^\dagger \doteq \begin{pmatrix} 1 &amp; 2 \\ -i &amp; 3+i \end{pmatrix}\).</li>
+  </ul>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Matrix builder</h3><span>Interactive · click a cell</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="ek-selects">
+          <label for="mx-op">Operator</label><select id="mx-op"></select>
+          <label for="mx-basis">Basis</label><select id="mx-basis"></select>
+        </div>
+        <div class="ek-tex" id="mx-dirac"></div>
+        <div class="btn-row"><button type="button" class="btn" id="mx-dag" aria-pressed="false">Show X†</button></div>
+        <p class="widget-note">Click any cell to see how its number is computed. Spin operators are shown in units of \(\hbar\). The \(S_x\) basis is \(|{+x}\rangle = \tfrac{1}{\sqrt2}(|0\rangle + |1\rangle)\), \(|{-x}\rangle = \tfrac{1}{\sqrt2}(|0\rangle - |1\rangle)\).</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="ek-mat" id="mx-grid"></div>
+        <div class="ek-tex" id="mx-calc"></div>
+        <p><span class="ek-badge" id="mx-herm">Hermitian?</span></p>
+        <p class="widget-note" id="mx-msg"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Row times column</h3><span>Interactive · \(\mathbf Z = \mathbf X\mathbf Y\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="ek-selects">
+          <label for="mm-x">\(\mathbf X\)</label><select id="mm-x"></select>
+          <label for="mm-y">\(\mathbf Y\)</label><select id="mm-y"></select>
+        </div>
+        <div class="ek-mats">
+          <div><span class="ek-lab">\(\mathbf X\)</span><div class="ek-mat" id="mm-xg"></div></div>
+          <div><span class="ek-lab">\(\mathbf Y\)</span><div class="ek-mat" id="mm-yg"></div></div>
+        </div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <span class="ek-lab">\(\mathbf Z = \mathbf X\mathbf Y\) (click a cell)</span>
+        <div class="ek-mat" id="mm-zg"></div>
+        <div class="ek-tex" id="mm-calc"></div>
+        <p class="widget-note" id="mm-msg"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10. Kets and bras ============ -->
+<section class="section">
+  <h2 id="columns" data-toc="Kets, bras as columns, rows">Kets as columns, bras as rows</h2>
+  <h3>Kets</h3>
+  <p>A ket is fixed by its coefficients \(\psi_i = \langle i|\psi\rangle\) in \(|\psi\rangle = \sum_i \psi_i|i\rangle\) (we showed \(c_i = \langle i|\psi\rangle\) above). Stack them in a <strong>column</strong>. What happens when an operator acts? Let \(|\varphi\rangle = \mathbf X|\psi\rangle\) and find its coefficients by projecting onto \(\langle i|\) and inserting the identity:</p>
+  <div class="eq">\[ \begin{aligned} \varphi_i = \langle i|\varphi\rangle &amp;= \langle i|\mathbf X|\psi\rangle = \langle i|\mathbf X\,\mathbb I\,|\psi\rangle \\ &amp;= \sum_j \langle i|\mathbf X|j\rangle\langle j|\psi\rangle = \sum_j X_{ij}\,\psi_j . \end{aligned} \]</div>
+  <p>That is “square matrix times column vector”:</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \begin{gathered} |\varphi\rangle = \mathbf X|\psi\rangle \quad\longleftrightarrow \\ \begin{pmatrix} \varphi_0 \\ \varphi_1 \\ \varphi_2 \\ \vdots \end{pmatrix} = \begin{pmatrix} \langle 0|\mathbf X|0\rangle &amp; \langle 0|\mathbf X|1\rangle &amp; \cdots \\ \langle 1|\mathbf X|0\rangle &amp; \langle 1|\mathbf X|1\rangle &amp; \cdots \\ \vdots &amp; \vdots &amp; \ddots \end{pmatrix} \begin{pmatrix} \psi_0 \\ \psi_1 \\ \psi_2 \\ \vdots \end{pmatrix} \end{gathered} \]</div>
+  <h3>Bras</h3>
+  <p>Now a bra: let \(\langle\varphi| = \langle\psi|\mathbf X\). Insert the identity between \(\langle\psi|\) and \(\mathbf X\):</p>
+  <div class="eq">\[ \langle\varphi|i\rangle = \langle\psi|\mathbf X|i\rangle = \sum_j \langle\psi|j\rangle\langle j|\mathbf X|i\rangle . \]</div>
+  <p>Since \(\langle\varphi|i\rangle = \langle i|\varphi\rangle^* = \varphi_i^*\) and \(\langle\psi|j\rangle = \psi_j^*\), this reads</p>
+  <div class="eq">\[ \varphi_i^* = \sum_j \psi_j^*\,X_{ji} , \]</div>
+  <p>“row vector times matrix”. A bra is represented by a <strong>row</strong> of <strong>complex-conjugated</strong> coefficients:</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ |\psi\rangle \doteq \begin{pmatrix} \psi_0 \\ \psi_1 \\ \psi_2 \\ \vdots \end{pmatrix}, \qquad \langle\psi| \doteq \begin{pmatrix} \psi_0^* &amp; \psi_1^* &amp; \psi_2^* &amp; \cdots \end{pmatrix} \]</div>
+  <div class="plain warn"><p><strong>Careful.</strong> The bra \(\langle\psi|\mathbf X\) is the partner (dual) of the ket \(\mathbf X^\dagger|\psi\rangle\), <em>not</em> of \(\mathbf X|\psi\rangle\), unless \(\mathbf X\) is self-adjoint. In matrix language: the row \(\psi^\dagger X\) is the conjugate transpose of the column \(X^\dagger\psi\).</p></div>
+  <p><strong>Example.</strong> With \(N = 2\), \(\mathbf X \doteq \begin{pmatrix} 0 &amp; 1 \\ 1 &amp; 0 \end{pmatrix}\) and \(|\psi\rangle \doteq \begin{pmatrix} a \\ b \end{pmatrix}\): \(\ \mathbf X|\psi\rangle \doteq \begin{pmatrix} b \\ a \end{pmatrix}\) (the entries swap) and \(\langle\psi| \doteq \begin{pmatrix} a^* &amp; b^* \end{pmatrix}\).</p>
+
+  <h3>Inner product = row times column</h3>
+  <p>With \(|\varphi\rangle = \sum_i \varphi_i|i\rangle\) and \(|\psi\rangle = \sum_i \psi_i|i\rangle\), insert the identity into the <a href="glossary.html#inner-product">inner product</a>:</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \begin{aligned} \langle\varphi|\psi\rangle &amp;= \sum_i \langle\varphi|i\rangle\langle i|\psi\rangle = \sum_i \varphi_i^*\,\psi_i \\ &amp;= \begin{pmatrix} \varphi_0^* &amp; \varphi_1^* &amp; \cdots \end{pmatrix}\begin{pmatrix} \psi_0 \\ \psi_1 \\ \vdots \end{pmatrix} \end{aligned} \]</div>
+  <p>A row times a column gives a single number.</p>
+  <h3>Outer product = column times row</h3>
+  <div class="result"><span class="eq-label">Key result</span>\[ \begin{aligned} |\psi\rangle\langle\varphi| &amp;= \Big(\sum_i \psi_i|i\rangle\Big)\Big(\sum_j \varphi_j^*\langle j|\Big) \\ &amp;= \sum_{i,j} \psi_i\varphi_j^*\,|i\rangle\langle j| \\ &amp;\doteq \begin{pmatrix} \psi_0\varphi_0^* &amp; \psi_0\varphi_1^* &amp; \cdots \\ \psi_1\varphi_0^* &amp; \psi_1\varphi_1^* &amp; \cdots \\ \vdots &amp; \vdots &amp; \ddots \end{pmatrix} \end{aligned} \]</div>
+  <p>A column times a row gives a whole matrix: entry \((i, j)\) is \(\psi_i\varphi_j^*\).</p>
+  <p><strong>Example.</strong> \(|\varphi\rangle \doteq \tfrac{1}{\sqrt2}\begin{pmatrix} 1 \\ i \end{pmatrix}\), \(|\psi\rangle \doteq \tfrac{1}{\sqrt2}\begin{pmatrix} 1 \\ 1 \end{pmatrix}\):</p>
+  <div class="eq">\[ \begin{aligned} \langle\varphi|\psi\rangle &amp;= \tfrac12\big(1\cdot 1 + (-i)\cdot 1\big) = \frac{1-i}{2}, \\ |\langle\varphi|\psi\rangle|^2 &amp;= \frac{1^2+1^2}{4} = \frac12 , \\ |\psi\rangle\langle\varphi| &amp;\doteq \frac12\begin{pmatrix} 1 \\ 1 \end{pmatrix}\begin{pmatrix} 1 &amp; -i \end{pmatrix} = \frac12\begin{pmatrix} 1 &amp; -i \\ 1 &amp; -i \end{pmatrix} . \end{aligned} \]</div>
+</section>
+
+<!-- ============ 11. Spectral decomposition ============ -->
+<section class="section">
+  <h2 id="spectral" data-toc="Diagonal in its own basis">An observable is diagonal in its own eigenbasis</h2>
+  <p>What if we choose the eigenkets of an observable \(\mathbf A\) itself as the base kets, \(\mathbf A|j\rangle = \lambda_j|j\rangle\)? Then the matrix of \(\mathbf A\) becomes as simple as possible.</p>
+  <ol class="steps">
+    <li><p>Write \(\mathbf A = \mathbb I\mathbf A\mathbb I\) as before:</p><div class="eq">\[ \mathbf A = \sum_{i,j} |i\rangle\langle i|\mathbf A|j\rangle\langle j| . \]</div></li>
+    <li><p>Let \(\mathbf A\) act on its eigenket: \(\mathbf A|j\rangle = \lambda_j|j\rangle\):</p><div class="eq">\[ \mathbf A = \sum_{i,j} \lambda_j\,\langle i|j\rangle\ |i\rangle\langle j| . \]</div></li>
+    <li><p>\(\langle i|j\rangle = \delta_{ij}\), so only the terms with \(i = j\) survive:</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result: spectral decomposition</span>\[ \boxed{\ \mathbf A = \sum_i \lambda_i\,|i\rangle\langle i| = \sum_i \lambda_i\,\Pi_i\ } \]\[ \mathbf A \doteq \begin{pmatrix} \lambda_0 &amp; 0 &amp; \cdots \\ 0 &amp; \lambda_1 &amp; \cdots \\ \vdots &amp; \vdots &amp; \ddots \end{pmatrix} \]</div>
+  <p>In its own eigenbasis, an observable is a <strong>diagonal</strong> matrix with its eigenvalues on the diagonal. Read the <a href="glossary.html#spectral-decomposition">spectral decomposition</a> as: “to apply \(\mathbf A\), split the ket into its shadows on the eigen-axes, stretch each shadow by its eigenvalue, and add them up again.”</p>
+  <p>For spin ½ along \(z\) (with \(|0\rangle = |S_z;+\rangle\), \(|1\rangle = |S_z;-\rangle\)) this gives \(\mathbf S_z = \tfrac{\hbar}{2}\big(|0\rangle\langle 0| - |1\rangle\langle 1|\big) \doteq \tfrac{\hbar}{2}\begin{pmatrix} 1 &amp; 0 \\ 0 &amp; -1 \end{pmatrix}\). The full spin ½ story is in <a href="spin-half.html">Chapter 1.7</a>.</p>
+  <p>Notice that with every \(\lambda_i = 1\) the spectral decomposition becomes the completeness relation, \(\mathbb I = \sum_i \Pi_i\). The widget below lets you build both, one term at a time.</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Build it term by term</h3><span>Interactive · \(\sum_i \lambda_i\Pi_i\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="ek-selects">
+          <label for="sp-op">Observable</label><select id="sp-op"></select>
+        </div>
+        <p class="control-label">What to build</p>
+        <div class="seg" id="sp-mode" role="group" aria-label="What to build">
+          <button type="button" data-m="spec" aria-pressed="true">\(\sum \lambda_i\Pi_i\)</button><button type="button" data-m="clos" aria-pressed="false">\(\sum \Pi_i\) (closure)</button>
+        </div>
+        <div class="ek-tex" id="sp-list"></div>
+        <div class="btn-row"><button type="button" class="btn primary" id="sp-add">Add next term</button><button type="button" class="btn" id="sp-clear">Clear</button></div>
+        <p class="widget-note">The eigenkets \(|a_k\rangle\) of the chosen observable are written as columns in the fixed basis \(|0\rangle, |1\rangle\) (and \(|2\rangle\)), and \(\Pi_k = |a_k\rangle\langle a_k|\). All matrices are in that fixed basis.</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Term just added</div>
+        <div class="ek-tex" id="sp-term"></div>
+        <div class="out-label">Running sum</div>
+        <div class="ek-tex" id="sp-sum"></div>
+        <div class="out-label">Target</div>
+        <div class="ek-tex" id="sp-target"></div>
+        <div class="stat-grid"><div class="stat"><span class="out-label">terms used</span><b id="sp-n">0</b></div><div class="stat"><span class="out-label">distance to target</span><b id="sp-dist">0</b></div></div>
+        <p class="widget-note" id="sp-msg"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="C">
+      <p>In the basis of its own orthonormal eigenkets, an observable \(\mathbf A\) with eigenvalues \(\lambda_i\) is represented by:</p>
+      <ol>
+        <li>the identity matrix</li>
+        <li>a matrix whose entries are all equal to \(\sum_i\lambda_i\)</li>
+        <li>a diagonal matrix with the \(\lambda_i\) on the diagonal</li>
+        <li>a matrix with zeros on the diagonal</li>
+      </ol>
+      <div class="why"><p>\(\langle i|\mathbf A|j\rangle = \lambda_j\langle i|j\rangle = \lambda_j\delta_{ij}\): zero off the diagonal, \(\lambda_i\) on it. That is \(\mathbf A = \sum_i\lambda_i\Pi_i\). It is the identity only if every \(\lambda_i = 1\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 12. Mistakes ============ -->
+<section class="section">
+  <h2 id="mistakes">Common mistakes</h2>
+  <dl class="definition-list">
+    <dt>“Independent” is not “perpendicular”</dt><dd>\(|S_z;+\rangle\) and \(|S_x;+\rangle\) are independent but overlap. Perpendicular non-null kets are always independent, not the other way round.</dd>
+    <dt>Degenerate eigenkets are not automatically orthogonal</dt><dd>The theorem only covers <em>different</em> eigenvalues. Inside a degenerate group you must choose an orthonormal set (Gram–Schmidt).</dd>
+    <dt>\(c_i = \langle i|\psi\rangle\), not \(\langle\psi|i\rangle\)</dt><dd>The second one is the complex conjugate \(c_i^*\).</dd>
+    <dt>Leaving out a projector</dt><dd>\(\sum_i \Pi_i = \mathbb I\) needs <em>all</em> base kets of <em>one</em> orthonormal basis. Leave one out (or mix projectors from two bases) and you do not get the identity.</dd>
+    <dt>Forgetting to conjugate the bra</dt><dd>A bra is a row of <em>conjugated</em> entries. \(\langle\varphi|\psi\rangle = \sum_i\varphi_i^*\psi_i\), not \(\sum_i\varphi_i\psi_i\).</dd>
+    <dt>Swapping row and column</dt><dd>\(X_{ij} = \langle i|\mathbf X|j\rangle\): bra = row, ket = column. \(|0\rangle\langle 1|\) has its 1 in the <em>top-right</em> corner.</dd>
+    <dt>Dagger = transpose only</dt><dd>The dagger also conjugates every entry. \(\begin{pmatrix} 0 &amp; i \\ 0 &amp; 0 \end{pmatrix}^\dagger = \begin{pmatrix} 0 &amp; 0 \\ -i &amp; 0 \end{pmatrix}\).</dd>
+  </dl>
+</section>
+
+<!-- ============ Quiz ============ -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="Eigenkets, bases and matrices">
+    <div class="quiz-q" data-answer="B">
+      <p>Why does the lecture prefer the label \(|S_z;\pm\rangle\) over \(|{\pm\tfrac{\hbar}{2}}\rangle\)?</p>
+      <ol>
+        <li>Because \(\pm\hbar/2\) are not the eigenvalues of \(\mathbf S_z\).</li>
+        <li>Because \(\mathbf S_x\) also has eigenvalues \(\pm\hbar/2\), so the eigenvalue alone does not say which observable the ket belongs to.</li>
+        <li>Because kets may not carry numbers as labels.</li>
+        <li>Because the eigenvalues of \(\mathbf S_z\) are complex.</li>
+      </ol>
+      <div class="why"><p>\(\mathbf S_x|S_x;\pm\rangle = \pm\tfrac{\hbar}{2}|S_x;\pm\rangle\): same eigenvalues as \(\mathbf S_z\). The label must name the observable to avoid confusion.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>The dimension of the state space equals:</p>
+      <ol>
+        <li>the number of <em>different</em> eigenvalues of the observable (a repeated one counted once)</li>
+        <li>the number of observables you can measure on the system</li>
+        <li>the number of linearly independent eigenkets of the observable</li>
+        <li>always 2</li>
+      </ol>
+      <div class="why"><p>The dimension is the number of alternatives of the degree of freedom, which is the number of independent eigenkets. Option A fails when there is degeneracy: the identity has just one eigenvalue (1) but \(N\) independent eigenkets.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>In 2 dimensions, the kets \(|S_z;+\rangle, |S_z;-\rangle, |S_x;+\rangle\) are:</p>
+      <ol>
+        <li>linearly dependent, since \(|S_z;+\rangle + |S_z;-\rangle - \sqrt2|S_x;+\rangle = 0\)</li>
+        <li>linearly independent, since they belong to different operators</li>
+        <li>all perpendicular to each other</li>
+        <li>all eigenkets of \(\mathbf S_z\)</li>
+      </ol>
+      <div class="why"><p>Three kets in a 2-dimensional space can never be independent. The combination shown has non-zero coefficients and gives the null ket.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>In the proof that eigenvalues are real we reach \((\lambda_i - \lambda_i^*)\langle\lambda_i|\lambda_i\rangle = 0\). Why can we conclude \(\lambda_i = \lambda_i^*\)?</p>
+      <ol>
+        <li>Because \(\langle\lambda_i|\lambda_i\rangle = 0\).</li>
+        <li>Because \(\lambda_i\) was assumed real from the start.</li>
+        <li>Because \(\mathbf A\) is unitary.</li>
+        <li>Because an eigenket is non-null, so \(\langle\lambda_i|\lambda_i\rangle = \||\lambda_i\rangle\|^2 &gt; 0\) and we may divide by it.</li>
+      </ol>
+      <div class="why"><p>An eigenket is never the null ket, so its squared length is strictly positive. Reality of \(\lambda_i\) is the <em>result</em>, not an assumption.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>What are the eigenvalues of \(\sigma_y = \begin{pmatrix} 0 &amp; -i \\ i &amp; 0 \end{pmatrix}\)?</p>
+      <ol>
+        <li>\(\pm i\)</li>
+        <li>\(0\) and \(1\)</li>
+        <li>\(\pm 1\)</li>
+        <li>\(1 \pm i\)</li>
+      </ol>
+      <div class="why"><p>\(\det(\sigma_y - \lambda\mathbb I) = \lambda^2 - (-i)(i) = \lambda^2 - 1 = 0\). Real, as expected for a self-adjoint matrix.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Two independent eigenkets \(|a\rangle, |b\rangle\) of a self-adjoint \(\mathbf A\) have the same eigenvalue and \(\langle a|b\rangle \neq 0\). What now?</p>
+      <ol>
+        <li>The theorem is broken, so \(\mathbf A\) cannot be self-adjoint.</li>
+        <li>Use Gram–Schmidt: replace \(|b\rangle\) by the normalised \(|b\rangle - |a\rangle\langle a|b\rangle\) (with \(|a\rangle\) normalised). It is still an eigenket with the same eigenvalue, and perpendicular to \(|a\rangle\).</li>
+        <li>Throw \(|b\rangle\) away; degenerate eigenkets are never needed in a basis.</li>
+        <li>Multiply \(|b\rangle\) by \(i\) to make it perpendicular.</li>
+      </ol>
+      <div class="why"><p>Degenerate eigenkets need not be perpendicular, but any combination of them is still an eigenket with that eigenvalue, so we can always make them orthonormal. Throwing one away would lose part of the space (the set would no longer be complete).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>The completeness relation \(\sum_i |i\rangle\langle i| = \mathbb I\) holds when \(\{|i\rangle\}\) is:</p>
+      <ol>
+        <li>any set of normalised kets</li>
+        <li>any perpendicular set, even if it does not span the space</li>
+        <li>any set of linearly independent kets</li>
+        <li>an orthonormal set that spans the whole space</li>
+      </ol>
+      <div class="why"><p>Orthonormality gives \(c_i = \langle i|\psi\rangle\); completeness makes sure every ket can be expanded. Leave out a base ket and the sum is a projector onto a smaller subspace, not \(\mathbb I\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="6" data-tol="0.01">
+      <p>With an orthonormal basis \(|0\rangle, |1\rangle, |2\rangle\), what is \(\langle\psi|\psi\rangle\) for \(|\psi\rangle = 2|0\rangle - i|1\rangle + |2\rangle\)?</p>
+      <div class="why"><p>\(\langle\psi|\psi\rangle = \sum_i|c_i|^2 = |2|^2 + |-i|^2 + |1|^2 = 4 + 1 + 1 = 6\). To normalise, divide by \(\sqrt6\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>Let \(|\psi\rangle = \tfrac15(3|+\rangle + 4i|-\rangle)\). What is \(\Pi_-|\psi\rangle\), where \(\Pi_- = |-\rangle\langle-|\)?</p>
+      <ol>
+        <li>\(\tfrac{4i}{5}|-\rangle\)</li>
+        <li>\(\tfrac{16}{25}|-\rangle\)</li>
+        <li>the number \(\tfrac{4i}{5}\)</li>
+        <li>\(\tfrac35|+\rangle\)</li>
+      </ol>
+      <div class="why"><p>\(\Pi_-|\psi\rangle = |-\rangle\langle-|\psi\rangle = c_-|-\rangle = \tfrac{4i}{5}|-\rangle\). The result is a ket (not a number): the part of \(|\psi\rangle\) parallel to \(|-\rangle\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>In an orthonormal basis \(\{|i\rangle\}\), the entry in row \(i\), column \(j\) of the matrix of \(\mathbf X\) is:</p>
+      <ol>
+        <li>\(\langle j|\mathbf X|i\rangle\)</li>
+        <li>\(\langle i|\mathbf X|j\rangle\)</li>
+        <li>\(\langle i|j\rangle\)</li>
+        <li>\(|i\rangle\langle j|\mathbf X\)</li>
+      </ol>
+      <div class="why"><p>From \(\mathbf X = \sum_{i,j}\langle i|\mathbf X|j\rangle\,|i\rangle\langle j|\), the coefficient of \(|i\rangle\langle j|\) is \(X_{ij} = \langle i|\mathbf X|j\rangle\): row = bra, column = ket.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>If \(\mathbf X \doteq \begin{pmatrix} 1 &amp; i \\ 2 &amp; 3 \end{pmatrix}\), then \(\mathbf X^\dagger \doteq\)</p>
+      <ol>
+        <li>\(\begin{pmatrix} 1 &amp; 2 \\ i &amp; 3 \end{pmatrix}\)</li>
+        <li>\(\begin{pmatrix} 1 &amp; -i \\ 2 &amp; 3 \end{pmatrix}\)</li>
+        <li>\(\begin{pmatrix} 1 &amp; 2 \\ -i &amp; 3 \end{pmatrix}\)</li>
+        <li>\(\begin{pmatrix} 1 &amp; i \\ 2 &amp; 3 \end{pmatrix}\)</li>
+      </ol>
+      <div class="why"><p>\((\mathbf X^\dagger)_{ij} = X_{ji}^*\): transpose (swap \(2\) and \(i\)) and conjugate (\(i \to -i\)). A only transposes; B only conjugates.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>With \(|\varphi\rangle \doteq \tfrac{1}{\sqrt2}\begin{pmatrix} 1 \\ i \end{pmatrix}\) and \(|\psi\rangle \doteq \tfrac{1}{\sqrt2}\begin{pmatrix} 1 \\ 1 \end{pmatrix}\), what is \(\langle\varphi|\psi\rangle\)?</p>
+      <ol>
+        <li>\(\tfrac{1+i}{2}\)</li>
+        <li>\(\tfrac{1-i}{2}\)</li>
+        <li>\(1\)</li>
+        <li>\(0\)</li>
+      </ol>
+      <div class="why"><p>\(\langle\varphi|\psi\rangle = \sum_i\varphi_i^*\psi_i = \tfrac12\big(1\cdot1 + (-i)\cdot 1\big) = \tfrac{1-i}{2}\). Forgetting to conjugate the bra gives A.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Summary ============ -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>Label eigenkets by observable <em>and</em> eigenvalue: \(|S_z;\pm\rangle\). The dimension is the number of linearly independent eigenkets (\(\sum_i c_i|v_i\rangle = 0 \Rightarrow\) all \(c_i = 0\)).</li>
+    <li>Self-adjoint \(\mathbf A\): eigenvalues are real, and eigenkets with different eigenvalues are orthogonal (proof: compute \(\langle\lambda_j|\mathbf A|\lambda_i\rangle\) two ways).</li>
+    <li>Normalise (a choice) and use Gram–Schmidt inside degenerate groups: \(\langle i|j\rangle = \delta_{ij}\). The full set is complete, so the eigenkets are base kets, like \(\hat i, \hat j, \hat k\).</li>
+    <li>\(c_i = \langle i|\psi\rangle\) and the completeness relation \(\sum_i|i\rangle\langle i| = \mathbb I\).</li>
+    <li>\(\langle\psi|\psi\rangle = \sum_i|c_i|^2\); normalised means \(\sum_i|c_i|^2 = 1\). Projector \(\Pi_i = |i\rangle\langle i|\), \(\Pi_i|\psi\rangle = c_i|i\rangle\), \(\sum_i\Pi_i = \mathbb I\).</li>
+    <li>\(\mathbf X = \sum_{i,j}\langle i|\mathbf X|j\rangle\,|i\rangle\langle j|\); matrix elements \(X_{ij} = \langle i|\mathbf X|j\rangle\) (row = bra, column = ket); \(Z_{ij} = \sum_k X_{ik}Y_{kj}\); \((\mathbf X^\dagger)_{ij} = X_{ji}^*\).</li>
+    <li>Kets are columns, bras are conjugated rows; inner product = row × column, outer product = column × row.</li>
+    <li>In its own eigenbasis an observable is diagonal: \(\mathbf A = \sum_i\lambda_i\Pi_i\) (spectral decomposition).</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

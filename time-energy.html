@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Time–energy uncertainty · Quantum Wiki</title>
+<meta name="description" content="How fast can a quantum state change? The correlation amplitude, dephasing, the Mandelstam–Tamm time–energy uncertainty relation and the quantum speed limit, in plain words with interactive plots.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/time-energy.js"></script>
+<style>
+  canvas.plot.te-disc { height: 260px; max-width: 300px; margin: 6px auto 0; display: block; }
+  canvas.plot.te-mid { height: 220px; }
+  .te-missions { list-style: none; padding: 0; margin: 8px 0 0; }
+  .te-missions li { margin: 4px 0; padding: 6px 10px; border-radius: 8px; background: var(--soft); font-size: 14px; }
+  .te-missions li.done { color: var(--good); font-weight: 700; }
+  .te-missions li .tick { display: inline-block; width: 1.3em; }
+  .seg.te-seg button { flex: 1 1 auto; white-space: nowrap; }
+  .te-fig-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .te-fig-row { grid-template-columns: 1fr; } }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="time-energy"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part II · Chapter 2.3</div>
+<h1>Time–energy uncertainty</h1>
+<p class="lead">How fast can a quantum state change? This page answers with one idea: <strong>a state can only change quickly if its energy is spread out</strong>. We measure “how much has changed” with the correlation amplitude, see why a broad energy spread makes a state forget its start, prove the Mandelstam–Tamm time–energy uncertainty relation, and turn it into a hard speed limit for quantum states.</p>
+<div class="meta"><span>Level: intermediate</span><span>About 35 minutes</span><span>3 interactive widgets + a challenge</span><span>Quiz</span></div>
+<p class="source-note">Follows the last slide of the lecture <em>Quantum Dynamics 2</em> (correlation amplitude) and slides 1–3 of <em>Quantum Dynamics 3</em> (time–energy uncertainty relation, quantum speed limit). Sakurai, <em>Modern Quantum Mechanics</em>, end of §2.1.</p>
+
+<!-- ============ 1. Big idea ============ -->
+<section>
+  <h2 id="big-idea">The big idea</h2>
+  <p>In <a href="stationary-states.html">Chapter 2.2</a> we saw that, for a Hamiltonian that does not change in time, every energy component of a state is a <strong>clock hand</strong> that turns at the speed \(E_i/\hbar\). One clock alone changes nothing you can measure (a <a href="glossary.html#stationary-state">stationary state</a>). Several clocks turning at different speeds make things happen.</p>
+  <p>This chapter asks: <strong>how fast</strong> can things happen? The answer is set by how different the clock speeds are, that is, by the <strong>spread of energies</strong> in the state:</p>
+  <ul>
+    <li>Narrow energy spread → the clocks stay nearly in step for a long time → the state changes <em>slowly</em>.</li>
+    <li>Broad energy spread → the clocks fall out of step quickly → the state changes <em>fast</em>.</li>
+  </ul>
+  <p>Roughly, a state with energy spread \(\Delta E\) needs a time of about \(\hbar/\Delta E\) to change appreciably:</p>
+  <div class="eq">\[ \Delta t\,\Delta E \;\gtrsim\; \hbar . \]</div>
+  <p>We will make this rough statement exact in two ways: the <strong>Mandelstam–Tamm relation</strong> (for any observable) and the <strong>quantum speed limit</strong> (for turning into a completely different state).</p>
+  <ul class="learn">
+    <li>Correlation amplitude \(C(t)\)</li><li>Dephasing</li><li>\(\Delta t\,\Delta E \approx \hbar\)</li><li>How \(\langle A\rangle\) changes</li><li>Mandelstam–Tamm</li><li>Quantum speed limit</li><li>Time is not an operator</li>
+  </ul>
+  <div class="plain"><p><strong>In short.</strong> Energy spread is the “engine” of change. No spread, no change. Twice the spread, the state can change twice as fast, but never faster than a precise limit.</p></div>
+  <p class="smalltext">Notation: \(H\) is the Hamiltonian (time-independent), with energy eigenkets \(|i\rangle\), \(H|i\rangle = E_i|i\rangle\). The <a href="glossary.html#time-evolution-operator">time-evolution operator</a> is \(\mathcal{U}(t,0) = e^{-iHt/\hbar}\) (<a href="time-evolution.html">Chapter 2.1</a>). We write \(\sigma_A = \sqrt{\langle(\Delta A)^2\rangle}\) for the standard deviation of \(A\), with \(\Delta A = A - \langle A\rangle\) (<a href="uncertainty.html">Chapter 1.9</a>). The energy spread is \(\sigma_H\); the rough “\(\Delta E\)” means the same thing.</p>
+</section>
+
+<!-- ============ 2. Correlation amplitude ============ -->
+<section class="section">
+  <h2 id="correlation" data-toc="Correlation amplitude">How similar is the state to its start? The correlation amplitude</h2>
+  <p>To talk about “how much a state has changed”, we need a number that compares the state now with the state at the start. The natural choice is their <a href="glossary.html#inner-product">inner product</a> (overlap). The lecture calls it the <strong>correlation amplitude</strong>:</p>
+  <div class="result"><span class="eq-label">Definition: correlation amplitude</span>\[ \boxed{\;C(t) \equiv \langle\psi(0)|\psi(t)\rangle = \langle\psi(0)|\,\mathcal{U}(t,0)\,|\psi(0)\rangle\;} \]</div>
+  <p>The slide asks: <em>how are state kets at different times correlated with each other?</em> The size \(|C(t)|\) answers it. It is a number between 0 and 1:</p>
+  <ul>
+    <li>\(|C(t)| = 1\): the state at time \(t\) is the starting state (up to a phase). Nothing measurable has changed.</li>
+    <li>\(|C(t)| = 0\): the state is <a href="glossary.html#orthogonal">orthogonal</a> to the starting state. It is now completely different; one measurement could tell the two apart perfectly.</li>
+  </ul>
+  <p>Its square has a direct meaning. By the <a href="glossary.html#born-rule">Born rule</a>, \(|C(t)|^2 = |\langle\psi(0)|\psi(t)\rangle|^2\) is the probability that a test “are you still in the starting state?” says <em>yes</em> at time \(t\). We call it the <strong>survival probability</strong>.</p>
+
+  <h3>Case 1: the start is an energy eigenstate</h3>
+  <p>If \(|\psi(0)\rangle = |i\rangle\), then \(|\psi(t)\rangle = e^{-iE_it/\hbar}|i\rangle\) and</p>
+  <div class="eq">\[ C(t) = \langle i|\,e^{-iE_it/\hbar}\,|i\rangle = e^{-iE_it/\hbar} \quad\Longrightarrow\quad |C(t)| = 1 \ \text{ for all } t &gt; 0 . \]</div>
+  <p>This is “again expected for a stationary state”: one clock hand turns, but the state never stops resembling itself.</p>
+
+  <h3>Case 2: a superposition</h3>
+  <p>Now let the start be a superposition \(|\psi(0)\rangle = \sum_i c_i|i\rangle\), so that \(|\psi(t)\rangle = \sum_i c_i\,e^{-iE_it/\hbar}|i\rangle\).</p>
+  <ol class="steps">
+    <li><p>Write the bra of the starting state (complex-conjugate the coefficients):</p><div class="eq">\[ \langle\psi(0)| = \sum_j c_j^*\langle j| . \]</div></li>
+    <li><p>Multiply it with the evolved ket:</p><div class="eq">\[ C(t) = \Big(\sum_j c_j^*\langle j|\Big)\Big[\sum_i c_i\,e^{-iE_it/\hbar}|i\rangle\Big] = \sum_{i,j} c_j^*c_i\,e^{-iE_it/\hbar}\,\langle j|i\rangle . \]</div></li>
+    <li><p>The energy eigenkets are <a href="glossary.html#orthonormal">orthonormal</a>, \(\langle j|i\rangle = \delta_{ji}\), so only \(j = i\) survives:</p><div class="eq">\[ C(t) = \sum_i |c_i|^2\,e^{-iE_it/\hbar} . \]</div></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result</span>\[ \boxed{\;C(t) = \sum_i |c_i|^2\,e^{-iE_it/\hbar}\;} \]</div>
+  <p>In words: \(C(t)\) is a sum of turning arrows (phasors) \(e^{-iE_it/\hbar}\). Each arrow has length \(|c_i|^2\), the probability of energy \(E_i\). Three things follow at once:</p>
+  <ul>
+    <li><strong>It starts at 1.</strong> At \(t = 0\) all arrows point the same way and \(C(0) = \sum_i|c_i|^2 = 1\).</li>
+    <li><strong>It can never exceed 1.</strong> The length of a sum of arrows is at most the sum of their lengths: \(|C(t)| \le \sum_i |c_i|^2 = 1\) (the triangle inequality).</li>
+    <li><strong>It only cares about the energy distribution.</strong> \(C(t)\) depends on the probabilities \(|c_i|^2\) and the energies \(E_i\), not on the phases of the \(c_i\).</li>
+  </ul>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 520 210" role="img" aria-label="Left: at t equals 0 four arrows point the same way and add up to a long arrow of length 1. Right: at a later time the same four arrows point in different directions and their sum is short.">
+      <text x="20" y="22">t = 0: all in step</text>
+      <circle cx="40" cy="110" r="3.5" class="fill-accent"/>
+      <path d="M40 110 H110" class="accent" stroke-width="3" fill="none"/>
+      <path d="M110 110 H150" class="accent2" stroke-width="3" fill="none"/>
+      <path d="M150 110 H200" class="accent" stroke-width="3" fill="none"/>
+      <path d="M200 110 H230" class="accent2" stroke-width="3" fill="none"/>
+      <path d="M40 130 H230" class="stroke dash" stroke-width="1.5" fill="none"/>
+      <path d="M222 125 L230 130 L222 135" class="stroke" stroke-width="1.5" fill="none"/>
+      <text x="96" y="152">C(0) = 1</text>
+      <text x="290" y="22">later: out of step</text>
+      <circle cx="330" cy="110" r="3.5" class="fill-accent"/>
+      <path d="M330 110 L392 78" class="accent" stroke-width="3" fill="none"/>
+      <path d="M392 78 L382 118" class="accent2" stroke-width="3" fill="none"/>
+      <path d="M382 118 L336 141" class="accent" stroke-width="3" fill="none"/>
+      <path d="M336 141 L357 162" class="accent2" stroke-width="3" fill="none"/>
+      <path d="M330 110 L357 162" class="stroke dash" stroke-width="1.5" fill="none"/>
+      <text x="372" y="190">|C(t)| small</text>
+      <text class="muted" x="20" y="200">arrow k: length |c_k|², angle −E_k t/ħ</text>
+    </svg>
+    <figcaption>The correlation amplitude is a chain of arrows, one per energy level. At \(t=0\) the chain is straight and has length 1. Later each arrow has turned by its own angle \(-E_kt/\hbar\); the chain folds up and the sum (dashed) shrinks.</figcaption>
+  </figure>
+
+  <h3>Example: two levels</h3>
+  <p>Take \(|\psi(0)\rangle = c_1|1\rangle + c_2|2\rangle\) and write \(\omega_{12} = |E_2 - E_1|/\hbar\) (the <a href="glossary.html#bohr-frequency">Bohr frequency</a>). Then</p>
+  <div class="eq">\[ \begin{aligned} |C(t)|^2 &amp;= \big|\,|c_1|^2 e^{-iE_1t/\hbar} + |c_2|^2 e^{-iE_2t/\hbar}\big|^2 \\ &amp;= |c_1|^4 + |c_2|^4 + 2|c_1|^2|c_2|^2\cos(\omega_{12}t) . \end{aligned} \]</div>
+  <p>It swings between 1 (at \(t = 0, 2\pi/\omega_{12}, \dots\)) and its smallest value \((|c_1|^2 - |c_2|^2)^2\) (at \(t = \pi/\omega_{12}, \dots\)). It reaches 0, an orthogonal state, <strong>only for equal weights</strong> \(|c_1|^2 = |c_2|^2 = \tfrac12\).</p>
+
+  <h3>Example: the precessing spin</h3>
+  <p>A spin ½ in a field along \(z\) has \(H = \omega S_z\), energies \(\pm\hbar\omega/2\). Start in \(|S_x;+\rangle = \tfrac{1}{\sqrt2}\big(|+\rangle + |-\rangle\big)\), where \(|\pm\rangle\) are the \(S_z\) eigenkets with energies \(\pm\hbar\omega/2\). Both energies have probability \(\tfrac12\):</p>
+  <div class="eq">\[ C(t) = \tfrac12 e^{-i\omega t/2} + \tfrac12 e^{+i\omega t/2} = \cos\!\Big(\frac{\omega t}{2}\Big), \qquad |C(t)|^2 = \cos^2\!\Big(\frac{\omega t}{2}\Big). \]</div>
+  <p>This is exactly the probability of still finding \(S_x = +\hbar/2\) from <a href="stationary-states.html#precession">Chapter 2.2</a>. \(C\) first vanishes at \(t = \pi/\omega\), when the spin points along \(-x\): the state \(|S_x;-\rangle\) is orthogonal to \(|S_x;+\rangle\). Keep this example in mind; it will turn out to be the fastest possible way to reach an orthogonal state.</p>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="C">
+      <p>A two-level state has energy probabilities \(|c_1|^2 = 0.8\) and \(|c_2|^2 = 0.2\). What is the smallest value that \(|C(t)|\) ever reaches?</p>
+      <ol><li>0</li><li>0.36</li><li>0.6</li><li>0.8</li></ol>
+      <div class="why"><p>\(|C|^2\) has minimum \((|c_1|^2 - |c_2|^2)^2 = 0.6^2 = 0.36\), so \(|C|_{\min} = 0.6\). Option B is the minimum of \(|C|^2\), not of \(|C|\). The state is never orthogonal to its start because the weights are unequal.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. Dephasing ============ -->
+<section class="section">
+  <h2 id="dephasing" data-toc="Dephasing and ΔE Δt ≈ ħ">Dephasing: why a broad energy spread forgets fast</h2>
+  <p>With two levels the arrows just swing back and forth. With <strong>many</strong> levels something new happens. The slide puts it this way: as we sum over many oscillating terms with different frequencies, a strong cancellation may happen for a moderate \(t\). This cancellation is called <strong>dephasing</strong>: the arrows get out of step, point in all directions, and their sum becomes small.</p>
+  <p>The slide shows a model with 50 equally spaced levels, \(E_k t/\hbar = k\pi t\) (time measured in units where \(E_k = k\pi\hbar\)), with irregular weights \(|c_k|^2\). It plots only the real part,</p>
+  <div class="eq">\[ \operatorname{Re}[C(t)] = \sum_{k=1}^{50} |c_k|^2\cos(k\pi t) . \]</div>
+  <p>The curve starts at its maximum, plunges within a few hundredths of a time unit, and then wiggles irregularly around zero; it never comes back near its starting value for \(0 \le t \le 1\). (On the slide the very first part of the curve runs off the top of the picture: the plot range is cut at about 0.35, while for a normalised state the curve starts at \(\operatorname{Re}C(0) = \sum_k|c_k|^2 = 1\).) You can recreate this plot in the explorer below (preset “Slide model”).</p>
+  <div class="plain warn"><p><strong>Careful.</strong> Dephasing is not loss of probability. The weights \(|c_k|^2\) never change and the state stays normalised. The state simply moves away from where it started. Because the slide's levels are equally spaced, all arrows line up again at \(t = 2\) (a <em>revival</em>, outside the plotted window). For a generic spectrum with unrelated spacings there is no exact revival.</p></div>
+
+  <h3>How fast does it forget? \(\Delta t\,\Delta E \approx \hbar\)</h3>
+  <p>The arrows start in step. Arrow \(k\) turns by the angle \(E_kt/\hbar\). If the energies present spread over a range of about \(\Delta E\), the angles spread over about \(\Delta E\,t/\hbar\). Once that spread is about one radian, the arrows point in clearly different directions and the sum has shrunk a lot. So the time for an appreciable change is</p>
+  <div class="eq">\[ \Delta t \approx \frac{\hbar}{\Delta E} \qquad\Longleftrightarrow\qquad \Delta t\,\Delta E \approx \hbar . \]</div>
+  <p>This is the rough form of the time–energy uncertainty relation, as in Sakurai. A broad energy spread means fast dephasing; a narrow spread means the state stays similar to itself for a long time; zero spread (an eigenstate) means it never changes.</p>
+
+  <h3>Many levels close together: a quasi-continuous spectrum</h3>
+  <p>When the levels are so close together that they look like a continuum (for example a large box, or a decaying atom coupled to light), the sum becomes an integral. With \(\rho(E)\) the number of levels per unit energy and \(|g(E)|^2\) the weight per level,</p>
+  <div class="eq">\[ C(t) = \sum_i |c_i|^2 e^{-iE_it/\hbar} \;\longrightarrow\; \int \mathrm{d}E\; |g(E)|^2\rho(E)\; e^{-iEt/\hbar} , \qquad \int \mathrm{d}E\; |g(E)|^2\rho(E) = 1 . \]</div>
+  <p>So \(C(t)\) is the <a href="glossary.html#fourier-transform">Fourier transform</a> of the energy distribution \(P(E) = |g(E)|^2\rho(E)\). A wide distribution has a narrow Fourier transform, which is exactly \(\Delta t\,\Delta E \approx \hbar\) in another language.</p>
+  <details class="more"><summary>Worked example: a Gaussian energy spread</summary><div>
+    <p>Let the energy distribution be a Gaussian with centre \(\bar E\) and standard deviation \(\sigma_H\):</p>
+    <div class="eq">\[ P(E) = \frac{1}{\sqrt{2\pi}\,\sigma_H}\exp\!\Big[-\frac{(E-\bar E)^2}{2\sigma_H^2}\Big] . \]</div>
+    <p>Shift \(E = \bar E + \varepsilon\) and use the Gaussian integral \(\int \mathrm{d}\varepsilon\, e^{-\varepsilon^2/2\sigma^2}e^{-i\varepsilon t/\hbar} = \sqrt{2\pi}\,\sigma\, e^{-\sigma^2t^2/2\hbar^2}\):</p>
+    <div class="eq">\[ C(t) = e^{-i\bar Et/\hbar}\, \exp\!\Big[-\frac{\sigma_H^2t^2}{2\hbar^2}\Big], \qquad |C(t)|^2 = \exp\!\Big[-\frac{\sigma_H^2t^2}{\hbar^2}\Big] . \]</div>
+    <p>The survival probability falls to \(1/e\) at exactly \(t = \hbar/\sigma_H\). Double the energy spread and the state forgets twice as fast.</p>
+  </div></details>
+  <details class="more"><summary>Side note: decaying states and line widths</summary><div>
+    <p>An unstable state (an excited atom, a decaying particle) has a Lorentzian energy distribution of full width \(\Gamma\) (the “line width”). Its Fourier transform gives \(|C(t)|^2 = e^{-\Gamma t/\hbar}\): an exponential decay with lifetime \(\tau = \hbar/\Gamma\). Again \(\tau\,\Gamma = \hbar\). (A Lorentzian has no finite standard deviation, so the exact bounds below, which use \(\sigma_H\), say nothing useful here; the rough rule still works with \(\Delta E = \Gamma\).)</p>
+  </div></details>
+</section>
+
+<!-- ============ 4. Explorer widget ============ -->
+<section class="section">
+  <h2 id="explorer" data-toc="Try it: C(t) explorer">Try it: correlation amplitude explorer</h2>
+  <p>Pick an energy distribution. The disc shows \(C(t)\) in the complex plane as a chain of arrows (one per level) and its path so far. The plot shows the survival probability \(|C(t)|^2\). Units: \(\hbar = 1\), energies in a unit \(\varepsilon\), time in units of \(\hbar/\varepsilon\). The dashed grey curve is the speed-limit bound \(\cos^2(\sigma_Ht/\hbar)\) that you will meet <a href="#speed-limit">below</a>; the solid curve can never go under it.</p>
+  <div class="widget" id="te-ca">
+    <div class="widget-head"><h3>Correlation amplitude explorer</h3><span>Interactive · \(\hbar = 1\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Energy distribution</p>
+        <div class="seg te-seg" id="te-ca-preset" role="group" aria-label="Energy distribution">
+          <button type="button" data-p="eig" aria-pressed="false">Eigenstate</button><button type="button" data-p="two" aria-pressed="true">Two levels</button><button type="button" data-p="ladder" aria-pressed="false">Equal ladder</button><button type="button" data-p="gauss" aria-pressed="false">Gaussian</button><button type="button" data-p="slide" aria-pressed="false">Slide model</button>
+        </div>
+        <div id="te-ca-two">
+          <div class="slider-row"><label for="te-ca-w">\(|c_1|^2\)</label><input type="range" id="te-ca-w" min="0" max="1" step="0.01" value="0.5"><output id="te-ca-w-o">0.50</output></div>
+          <div class="slider-row"><label for="te-ca-gap">\(E_2{-}E_1\)</label><input type="range" id="te-ca-gap" min="0.2" max="3" step="0.1" value="1"><output id="te-ca-gap-o">1.0</output></div>
+        </div>
+        <div id="te-ca-ladder" hidden>
+          <div class="slider-row"><label for="te-ca-n">Levels \(N\)</label><input type="range" id="te-ca-n" min="2" max="30" step="1" value="8"><output id="te-ca-n-o">8</output></div>
+          <p class="smalltext">Energies \(E_k = k\varepsilon\), \(k = 0,\dots,N-1\), equal weights \(1/N\).</p>
+        </div>
+        <div id="te-ca-gauss" hidden>
+          <div class="slider-row"><label for="te-ca-s">Spread \(\sigma_H\)</label><input type="range" id="te-ca-s" min="0.2" max="2" step="0.05" value="0.5"><output id="te-ca-s-o">0.50</output></div>
+          <p class="smalltext">300 closely spaced levels with Gaussian weights: a quasi-continuous spectrum.</p>
+        </div>
+        <div id="te-ca-slide" hidden>
+          <p class="smalltext">50 levels, \(E_k = k\pi\), random weights. The plot also shows \(\operatorname{Re}C(t)\) as on the slide.</p>
+          <div class="btn-row"><button type="button" class="btn" id="te-ca-reroll">New random weights</button></div>
+        </div>
+        <div class="btn-row"><button type="button" class="btn primary" id="te-ca-play">Play</button><button type="button" class="btn" id="te-ca-reset">Back to t = 0</button></div>
+        <div class="slider-row"><label for="te-ca-t">\(t\)</label><input type="range" id="te-ca-t" min="0" max="1" step="0.001" value="0"><output id="te-ca-t-o">0.00</output></div>
+        <canvas class="plot te-disc" id="te-ca-disc" aria-label="Complex plane with the unit circle, the chain of arrows and the point C(t)"></canvas>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Survival probability \(|C(t)|^2\). Solid green line: decay time \(\hbar/\sigma_H\); dotted line: the current time \(t\)</div>
+        <canvas class="plot te-mid" id="te-ca-plot" aria-label="Plot of the survival probability against time"></canvas>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">\(|C(t)|^2\) now</span><b id="te-ca-now">1</b></div>
+          <div class="stat"><span class="out-label">Energy spread \(\sigma_H\)</span><b id="te-ca-sig">0.5</b></div>
+          <div class="stat"><span class="out-label">Decay time \(\hbar/\sigma_H\)</span><b id="te-ca-tau">2</b></div>
+          <div class="stat"><span class="out-label">Speed limit \(\pi\hbar/2\sigma_H\)</span><b id="te-ca-qsl">3.14</b></div>
+        </div>
+        <p class="widget-note" id="te-ca-note"></p>
+      </div>
+    </div>
+  </div>
+  <h3>Things to try</h3>
+  <ul>
+    <li><strong>Eigenstate:</strong> one arrow turns around the circle; \(|C|^2 = 1\) forever.</li>
+    <li><strong>Two levels:</strong> with \(|c_1|^2 = 0.5\) the curve touches 0 at \(t = \pi/(E_2 - E_1)\) and sits right on the dashed bound. Move the weight away from 0.5: the minimum lifts to \((|c_1|^2-|c_2|^2)^2\).</li>
+    <li><strong>Equal ladder:</strong> increase \(N\). The energy spread grows, the first dip gets faster and narrower, and the state revives fully at \(t = 2\pi\).</li>
+    <li><strong>Gaussian:</strong> the curve is \(e^{-\sigma_H^2t^2}\). Check that it passes \(1/e \approx 0.37\) at \(t = 1/\sigma_H\), then halve \(\sigma_H\) and watch the decay time double.</li>
+    <li><strong>Slide model:</strong> fast, strong cancellation, then irregular small wiggles, as on the lecture slide.</li>
+  </ul>
+</section>
+
+<!-- ============ 5. Rate of change of an average ============ -->
+<section class="section">
+  <h2 id="rate" data-toc="How fast ⟨A⟩ changes">How fast does an average value change?</h2>
+  <p>The rough rule \(\Delta t\,\Delta E \approx \hbar\) needs a precise meaning for “\(\Delta t\)”. The lecture builds it from a general fact: how fast the <a href="glossary.html#expectation-value">expectation value</a> of <em>any</em> observable \(A\) changes in time. We start from the Schrödinger equation,</p>
+  <div class="eq">\[ i\hbar\,\frac{\mathrm{d}}{\mathrm{d}t}|\psi\rangle = H|\psi\rangle . \]</div>
+  <ol class="steps">
+    <li><p>Write it for the ket and, taking the <a href="glossary.html#dagger">dagger</a> (\(H^\dagger = H\)), for the bra:</p><div class="eq">\[ \frac{\mathrm{d}|\psi\rangle}{\mathrm{d}t} = \frac{H}{i\hbar}|\psi\rangle, \qquad \frac{\mathrm{d}\langle\psi|}{\mathrm{d}t} = \langle\psi|\frac{H}{-i\hbar} . \]</div></li>
+    <li><p>Use the product rule on \(\langle A\rangle = \langle\psi|A|\psi\rangle\):</p><div class="eq">\[ \frac{\mathrm{d}}{\mathrm{d}t}\langle A\rangle = \Big(\frac{\mathrm{d}}{\mathrm{d}t}\langle\psi|\Big)A|\psi\rangle + \langle\psi|\frac{\mathrm{d}A}{\mathrm{d}t}|\psi\rangle + \langle\psi|A\Big(\frac{\mathrm{d}}{\mathrm{d}t}|\psi\rangle\Big) . \]</div></li>
+    <li><p>Put in step 1:</p><div class="eq">\[ \frac{\mathrm{d}}{\mathrm{d}t}\langle A\rangle = \langle\psi|\frac{H}{-i\hbar}A|\psi\rangle + \langle\psi|A\frac{H}{i\hbar}|\psi\rangle + \langle\psi|\frac{\mathrm{d}A}{\mathrm{d}t}|\psi\rangle . \]</div></li>
+    <li><p>The first two terms combine into a <a href="glossary.html#commutator">commutator</a> \([A,H] = AH - HA\):</p><div class="eq">\[ \frac{\mathrm{d}}{\mathrm{d}t}\langle A\rangle = \frac{1}{i\hbar}\langle\psi|[A,H]|\psi\rangle + \Big\langle\frac{\mathrm{d}A}{\mathrm{d}t}\Big\rangle . \]</div></li>
+    <li><p>Here (the Schrödinger picture) an operator is a fixed function of fixed operators like \(\mathbf{x}\) and \(\mathbf{p}\), \(A = A(\mathbf{x},\mathbf{p},t)\). It can only change in time if its definition contains \(t\) explicitly (for example a field that is switched on). So \(\mathrm{d}A/\mathrm{d}t = \partial A/\partial t\).</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result: how an average changes</span>\[ \boxed{\;\frac{\mathrm{d}}{\mathrm{d}t}\langle A\rangle = \frac{1}{i\hbar}\big\langle[A,H]\big\rangle + \Big\langle\frac{\partial A}{\partial t}\Big\rangle\;} \]</div>
+  <p>The first term is change caused by the <em>state</em> moving; the second is change caused by the operator itself depending on time. From now on we take observables with <strong>no explicit time dependence</strong>, \(\partial A/\partial t = 0\) (the lecturer crossed this term out in red). Then</p>
+  <div class="eq">\[ \big\langle[A,H]\big\rangle = i\hbar\,\frac{\mathrm{d}\langle A\rangle}{\mathrm{d}t} . \]</div>
+  <div class="plain"><p><strong>In short.</strong> The commutator with \(H\) is what drives change. If \([A,H] = 0\) (and \(A\) has no explicit \(t\)), \(\langle A\rangle\) never changes: \(A\) is a <a href="glossary.html#constant-of-motion">constant of motion</a>. In particular \(\langle H\rangle\) and \(\sigma_H\) are constant, because \(H\) commutes with itself (and with \(H^2\)).</p></div>
+  <p>The same formula appears again, in operator form, as the Heisenberg equation of motion in <a href="heisenberg-picture.html">Chapter 2.4</a>.</p>
+</section>
+
+<!-- ============ 6. Mandelstam–Tamm ============ -->
+<section class="section">
+  <h2 id="mandelstam-tamm" data-toc="Mandelstam–Tamm relation">The Mandelstam–Tamm time–energy relation</h2>
+  <p>Now combine the result above with the uncertainty relation of <a href="uncertainty.html#relation">Chapter 1.9</a>. For any two observables \(A\), \(B\) and any state, the generalised (Robertson–Schrödinger) uncertainty relation reads</p>
+  <div class="eq">\[ \langle(\Delta A)^2\rangle\langle(\Delta B)^2\rangle \;\ge\; \frac14\big|\langle[A,B]\rangle\big|^2 + \frac14\big|\langle\{A,B\}\rangle - 2\langle A\rangle\langle B\rangle\big|^2 , \]</div>
+  <p>where \(\{A,B\} = AB + BA\) is the <a href="glossary.html#anticommutator">anticommutator</a>. The second term is never negative, so dropping it gives Robertson's relation \(\langle(\Delta A)^2\rangle\langle(\Delta B)^2\rangle \ge \tfrac14|\langle[A,B]\rangle|^2\).</p>
+  <ol class="steps">
+    <li><p>Choose \(B = H\), the Hamiltonian:</p><div class="eq">\[ \langle(\Delta A)^2\rangle\langle(\Delta H)^2\rangle \;\ge\; \frac14\big|\langle[A,H]\rangle\big|^2 . \]</div></li>
+    <li><p>Replace the commutator by the rate of change (no explicit \(t\) in \(A\)): \(\langle[A,H]\rangle = i\hbar\,\mathrm{d}\langle A\rangle/\mathrm{d}t\). Since \(|i\hbar|^2 = \hbar^2\),</p><div class="eq">\[ \langle(\Delta A)^2\rangle\langle(\Delta H)^2\rangle \;\ge\; \frac{\hbar^2}{4}\left|\frac{\mathrm{d}\langle A\rangle}{\mathrm{d}t}\right|^2 . \]</div></li>
+    <li><p>Divide by \(|\mathrm{d}\langle A\rangle/\mathrm{d}t|^2\) (when it is not zero):</p><div class="eq">\[ \frac{\langle(\Delta A)^2\rangle}{\big|\frac{\mathrm{d}\langle A\rangle}{\mathrm{d}t}\big|^2}\,\langle(\Delta H)^2\rangle \;\ge\; \frac{\hbar^2}{4} . \]</div></li>
+    <li><p>Take the square root, with \(\sigma_A = \sqrt{\langle(\Delta A)^2\rangle}\) and \(\sigma_H = \sqrt{\langle(\Delta H)^2\rangle}\).</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result: Mandelstam–Tamm (1945)</span>\[ \boxed{\;\frac{\sigma_A}{\big|\frac{\mathrm{d}\langle A\rangle}{\mathrm{d}t}\big|}\;\sigma_H \;\ge\; \frac{\hbar}{2}\;} \]</div>
+  <p>This was found by Leonid Mandelstam and Igor Tamm in 1945. It holds for <strong>every</strong> observable \(A\) without explicit time dependence and for every state.</p>
+
+  <h3>What the first factor means: a characteristic time</h3>
+  <p>The first factor has the units of time. Give it a name:</p>
+  <div class="result"><span class="eq-label">Characteristic time of \(A\)</span>\[ \Delta t_A \equiv \frac{\sigma_A}{\big|\frac{\mathrm{d}\langle A\rangle}{\mathrm{d}t}\big|}, \qquad\qquad \boxed{\;\Delta t_A\,\sigma_H \ge \frac{\hbar}{2}\;}\quad\Longleftrightarrow\quad \Delta t_A \ge \frac{\hbar}{2\sigma_H} . \]</div>
+  <ul>
+    <li><em>If</em> \(\sigma_A\) and the rate \(\mathrm{d}\langle A\rangle/\mathrm{d}t\) were both constant, \(\Delta t_A\) would be exactly the time needed for \(\langle A\rangle\) to move by one standard deviation \(\sigma_A\) (one “error bar”).</li>
+    <li>Of course both can depend on \(t\). Even then, \(\Delta t_A\) tells you the time scale on which \(\langle A\rangle = \langle\psi(t)|A|\psi(t)\rangle\) changes appreciably, say from its value in \(|\psi(0)\rangle\).</li>
+  </ul>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 520 220" role="img" aria-label="A wavy curve of the average of A against time. At one point a short vertical error bar of size sigma A is drawn, and a horizontal arrow shows the time Delta t A it takes the curve to rise by that amount.">
+      <path d="M50 190 H500" class="stroke" stroke-width="1.4" fill="none"/>
+      <path d="M60 205 V20" class="stroke" stroke-width="1.4" fill="none"/>
+      <text x="490" y="210">t</text>
+      <text x="20" y="28">⟨A⟩</text>
+      <path d="M60 130 C 110 120, 140 150, 180 140 S 250 60, 300 60 S 380 120, 420 175 S 470 150, 495 130" class="accent" stroke-width="2.6" fill="none"/>
+      <path d="M197 133 V97" class="accent2" stroke-width="2.4" fill="none"/>
+      <path d="M190 133 H204 M190 97 H204" class="accent2" stroke-width="2.4" fill="none"/>
+      <text x="150" y="120" class="accent2" fill="var(--accent2)">σ_A</text>
+      <path d="M197 97 H228" class="stroke dash" stroke-width="1.4" fill="none"/>
+      <path d="M200 205 H232" class="stroke" stroke-width="1.4" fill="none"/>
+      <path d="M197 200 V210 M232 200 V210" class="stroke" stroke-width="1.4" fill="none"/>
+      <text x="245" y="212">Δt_A ≈ time to move by σ_A</text>
+    </svg>
+    <figcaption>The meaning of \(\Delta t_A\) (after the lecturer's sketch): \(\sigma_A\) is a vertical “error bar” on \(\langle A\rangle\); \(\Delta t_A\) is roughly how long the curve takes to climb or fall by that much. Mandelstam–Tamm says this can never take less than \(\hbar/(2\sigma_H)\).</figcaption>
+  </figure>
+
+  <h3>Example: the precessing spin saturates it at every moment</h3>
+  <p>Take \(H = \omega S_z\), start in \(|S_x;+\rangle\), and watch \(A = S_x\). From <a href="stationary-states.html#precession">Chapter 2.2</a>:</p>
+  <div class="eq">\[ \begin{aligned} \langle S_x\rangle &amp;= \tfrac{\hbar}{2}\cos\omega t, &amp; \sigma_{S_x} &amp;= \sqrt{\tfrac{\hbar^2}{4} - \langle S_x\rangle^2} = \tfrac{\hbar}{2}|\sin\omega t|, \\ \Big|\frac{\mathrm{d}\langle S_x\rangle}{\mathrm{d}t}\Big| &amp;= \tfrac{\hbar\omega}{2}|\sin\omega t|, &amp; \sigma_H &amp;= \tfrac{\hbar\omega}{2}. \end{aligned} \]</div>
+  <p>(\(\sigma_H\): the energies \(\pm\hbar\omega/2\) each have probability \(\tfrac12\), so the mean is 0 and the spread is \(\hbar\omega/2\).) Therefore</p>
+  <div class="eq">\[ \Delta t_{S_x}\,\sigma_H = \frac{\tfrac{\hbar}{2}|\sin\omega t|}{\tfrac{\hbar\omega}{2}|\sin\omega t|}\cdot\frac{\hbar\omega}{2} = \frac{1}{\omega}\cdot\frac{\hbar\omega}{2} = \frac{\hbar}{2} . \]</div>
+  <p>Equality at every time: this state and observable change as fast as the relation allows.</p>
+
+  <h3>Two limiting cases</h3>
+  <ul>
+    <li><strong>Stationary state.</strong> In an energy eigenstate \(\sigma_H = 0\). The relation then forces \(\mathrm{d}\langle A\rangle/\mathrm{d}t = 0\) for every \(A\): nothing changes, an “infinite” time scale.</li>
+    <li><strong>Constant of motion.</strong> If \([A,H] = 0\), \(\langle A\rangle\) is constant and \(\Delta t_A = \infty\), whatever the state.</li>
+  </ul>
+  <p>Different observables give different time scales \(\Delta t_A\), but all of them are bounded below by the same \(\hbar/(2\sigma_H)\). The energy spread is a property of the state, and it caps how fast <em>anything</em> about it can change.</p>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>A system is in an energy eigenstate. What does the Mandelstam–Tamm relation tell you?</p>
+      <ol>
+        <li>Nothing, because \(\sigma_H = 0\) makes the left side undefined</li>
+        <li>Since \(\sigma_H = 0\), the inequality \(\sigma_A\sigma_H \ge \tfrac{\hbar}{2}|\mathrm{d}\langle A\rangle/\mathrm{d}t|\) forces \(\mathrm{d}\langle A\rangle/\mathrm{d}t = 0\) for every observable</li>
+        <li>The state must change infinitely fast</li>
+        <li>\(\sigma_A = 0\) for every observable \(A\)</li>
+      </ol>
+      <div class="why"><p>Before dividing, the relation reads \(\sigma_A\sigma_H \ge \tfrac{\hbar}{2}|\mathrm{d}\langle A\rangle/\mathrm{d}t|\). With \(\sigma_H = 0\) the left side is 0, so every rate of change must vanish: a stationary state. D is false: e.g. \(S_x\) in the eigenstate \(|S_z;+\rangle\) has \(\sigma_{S_x} = \hbar/2\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. MT checker widget ============ -->
+<section class="section">
+  <h2 id="checker" data-toc="Try it: Mandelstam–Tamm checker">Try it: Mandelstam–Tamm checker for a spin</h2>
+  <p>A spin ½ precesses in a field along \(z\), \(H = \omega S_z\) with \(\omega = 1\) and \(\hbar = 1\). Choose the starting direction of the spin (angles \(\theta\), \(\phi\) on the <a href="glossary.html#bloch-sphere">Bloch sphere</a>) and the observable \(A = \hat m\cdot\mathbf{S}\), with \(\hat m\) tilted by angle \(\alpha\) from \(z\) towards \(x\) (\(\alpha = 90^\circ\) is \(S_x\), \(\alpha = 0\) is \(S_z\)). The lower plot shows the ratio \(\Delta t_A\sigma_H/(\hbar/2)\). Mandelstam–Tamm says it is never below 1.</p>
+  <div class="widget" id="te-mt">
+    <div class="widget-head"><h3>Mandelstam–Tamm checker</h3><span>Interactive · \(H = \omega S_z\), \(\hbar = \omega = 1\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Starting spin direction</p>
+        <div class="slider-row"><label for="te-mt-th">\(\theta\)</label><input type="range" id="te-mt-th" min="0" max="180" step="1" value="90"><output id="te-mt-th-o">90°</output></div>
+        <div class="slider-row"><label for="te-mt-ph">\(\phi\)</label><input type="range" id="te-mt-ph" min="0" max="360" step="1" value="0"><output id="te-mt-ph-o">0°</output></div>
+        <p class="control-label">Observable \(A = \hat m\cdot\mathbf{S}\)</p>
+        <div class="slider-row"><label for="te-mt-al">\(\alpha\)</label><input type="range" id="te-mt-al" min="0" max="90" step="1" value="90"><output id="te-mt-al-o">90°</output></div>
+        <div class="seg te-seg" id="te-mt-preset" role="group" aria-label="Presets">
+          <button type="button" data-p="sat" aria-pressed="false">Along \(x\), \(A = S_x\)</button><button type="button" data-p="tilt" aria-pressed="false">Tilted spin</button><button type="button" data-p="sz" aria-pressed="false">\(A = S_z\)</button>
+        </div>
+        <div class="slider-row"><label for="te-mt-t">\(t\)</label><input type="range" id="te-mt-t" min="0" max="12.57" step="0.01" value="1"><output id="te-mt-t-o">1.00</output></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">\(\sigma_H\)</span><b id="te-mt-sh">0.5</b></div>
+          <div class="stat"><span class="out-label">\(\sigma_A\) at \(t\)</span><b id="te-mt-sa">0</b></div>
+          <div class="stat"><span class="out-label">\(|\mathrm{d}\langle A\rangle/\mathrm{d}t|\)</span><b id="te-mt-rate">0</b></div>
+          <div class="stat"><span class="out-label">\(\Delta t_A\)</span><b id="te-mt-dt">1</b></div>
+        </div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">\(\langle A\rangle(t)\) with a band of \(\pm\sigma_A\)</div>
+        <canvas class="plot short" id="te-mt-avg" aria-label="Plot of the average of A with an uncertainty band"></canvas>
+        <div class="out-label">Ratio \(\Delta t_A\,\sigma_H/(\hbar/2)\) (never below the line at 1)</div>
+        <canvas class="plot short" id="te-mt-ratio" aria-label="Plot of the Mandelstam-Tamm ratio against time"></canvas>
+        <div class="out-label">Ratio at time \(t\)</div>
+        <div class="big-number" id="te-mt-big">1.000</div>
+        <p class="widget-note" id="te-mt-note"></p>
+      </div>
+    </div>
+  </div>
+  <details class="more"><summary>The formulas the widget uses</summary><div>
+    <p>The Bloch vector precesses about \(z\): \(\mathbf{r}(t) = (\sin\theta\cos(\phi+\omega t),\ \sin\theta\sin(\phi+\omega t),\ \cos\theta)\), and \(\langle\mathbf{S}\rangle = \tfrac{\hbar}{2}\mathbf{r}\). With \(f = \hat m\cdot\mathbf{r}\):</p>
+    <div class="eq">\[ \langle A\rangle = \tfrac{\hbar}{2}f,\qquad \sigma_A = \tfrac{\hbar}{2}\sqrt{1-f^2},\qquad \frac{\mathrm{d}\langle A\rangle}{\mathrm{d}t} = \tfrac{\hbar\omega}{2}\,\hat m\cdot(\hat z\times\mathbf{r}),\qquad \sigma_H = \tfrac{\hbar\omega}{2}\sin\theta . \]</div>
+    <p>(\(\sigma_A\) uses \(A^2 = \hbar^2/4\) for a spin ½ along any axis; \(\sigma_H\) uses probabilities \(\cos^2\tfrac\theta2\), \(\sin^2\tfrac\theta2\) for the energies \(\pm\hbar\omega/2\).)</p>
+  </div></details>
+  <h3>Things to try</h3>
+  <ul>
+    <li>Preset <strong>Along \(x\), \(A = S_x\)</strong> (start in \(|S_x;+\rangle\)): the ratio is exactly 1 at all times (the worked example above).</li>
+    <li><strong>Tilted spin</strong> (\(\theta = 45^\circ\)): the energy spread \(\sigma_H = \tfrac12\sin\theta\) shrinks, the band moves more slowly, and the ratio is above 1 most of the time. It touches 1 only at the instants when \(\langle S_x\rangle\) passes through zero (there the ratio is \(\sqrt{1-\sin^2\theta\cos^2\omega t}/|\sin\omega t| = 1\)).</li>
+    <li>\(A = S_z\): \([S_z, H] = 0\), so \(\langle S_z\rangle\) is flat and \(\Delta t_A = \infty\).</li>
+    <li>Set \(\theta = 0\): an energy eigenstate, \(\sigma_H = 0\), nothing moves.</li>
+  </ul>
+</section>
+
+<!-- ============ 8. Quantum speed limit ============ -->
+<section class="section">
+  <h2 id="speed-limit">The quantum speed limit</h2>
+  <p>The lecture now asks a sharp question: <strong>what is the minimal time \(\Delta t_\perp\) for a state \(|\psi(0)\rangle\) to evolve into an orthogonal state</strong> \(|\psi(\Delta t_\perp)\rangle\), that is, one with</p>
+  <div class="eq">\[ \langle\psi(\Delta t_\perp)|\psi(0)\rangle = 0 \qquad\big(\text{equivalently } C(\Delta t_\perp) = 0\big)\,? \]</div>
+  <p>The time–energy relation answers it. The result is called the <strong>quantum speed limit</strong>:</p>
+  <div class="result"><span class="eq-label">Key result: quantum speed limit (Mandelstam–Tamm bound)</span>\[ \boxed{\;\Delta t_\perp \;\ge\; \frac{h}{4\sigma_H} = \frac{\pi\hbar}{2\sigma_H}\;} \]</div>
+  <p>Note that the slide writes it with Planck's constant \(h = 2\pi\hbar\), not \(\hbar\). Compared with \(\Delta t_A \ge \hbar/(2\sigma_H)\), the bound is \(\pi\) times larger: becoming completely different takes longer than changing by one error bar.</p>
+
+  <h3>Deriving it</h3>
+  <p>The slide states the result; here is how it follows from Mandelstam–Tamm.</p>
+  <ol class="steps">
+    <li><p>Choose as the observable the <a href="glossary.html#projector">projector</a> onto the starting state. It does not depend on \(t\) explicitly:</p><div class="eq">\[ A = P_0 \equiv |\psi(0)\rangle\langle\psi(0)| . \]</div></li>
+    <li><p>Its expectation value is the survival probability:</p><div class="eq">\[ p(t) \equiv \langle P_0\rangle_t = \langle\psi(t)|\psi(0)\rangle\langle\psi(0)|\psi(t)\rangle = |C(t)|^2, \qquad p(0) = 1 . \]</div></li>
+    <li><p>A projector obeys \(P_0^2 = P_0\), so its variance is simple:</p><div class="eq">\[ \sigma_{P_0}^2 = \langle P_0^2\rangle - \langle P_0\rangle^2 = p - p^2 = p(1-p) . \]</div></li>
+    <li><p>Mandelstam–Tamm, \(\sigma_{P_0}\sigma_H \ge \tfrac{\hbar}{2}|\mathrm{d}p/\mathrm{d}t|\), becomes a limit on how fast \(p\) can fall (\(\sigma_H\) is constant in time):</p><div class="eq">\[ \Big|\frac{\mathrm{d}p}{\mathrm{d}t}\Big| \;\le\; \frac{2\sigma_H}{\hbar}\sqrt{p(1-p)} . \]</div></li>
+    <li><p>Substitute \(p = \cos^2\vartheta\) with \(\vartheta\in[0,\pi/2]\). Then \(\mathrm{d}p/\mathrm{d}t = -2\cos\vartheta\sin\vartheta\,\mathrm{d}\vartheta/\mathrm{d}t\) and \(\sqrt{p(1-p)} = \cos\vartheta\sin\vartheta\), so</p><div class="eq">\[ \Big|\frac{\mathrm{d}\vartheta}{\mathrm{d}t}\Big| \;\le\; \frac{\sigma_H}{\hbar} . \]</div><p>The “angle” \(\vartheta\) between the state now and the start can grow at most at the speed \(\sigma_H/\hbar\).</p></li>
+    <li><p>We start at \(\vartheta = 0\) (\(p = 1\)). Orthogonality means \(p = 0\), i.e. \(\vartheta = \pi/2\). At top speed this takes</p><div class="eq">\[ \Delta t_\perp \;\ge\; \frac{\pi/2}{\sigma_H/\hbar} = \frac{\pi\hbar}{2\sigma_H} = \frac{h}{4\sigma_H} . \]</div></li>
+  </ol>
+  <p>A bonus from step 5: since \(\vartheta(t) \le \sigma_Ht/\hbar\), the survival probability can never drop faster than a cosine,</p>
+  <div class="eq">\[ |\langle\psi(0)|\psi(t)\rangle|^2 \;\ge\; \cos^2\!\Big(\frac{\sigma_Ht}{\hbar}\Big) \qquad \text{for } 0 \le t \le \frac{\pi\hbar}{2\sigma_H} . \]</div>
+  <p>This is the dashed grey curve in the explorer above.</p>
+
+  <h3>The bound can be reached</h3>
+  <p>Take an equal superposition of two levels, \(|\psi(0)\rangle = (|E_1\rangle + |E_2\rangle)/\sqrt2\). Its energy spread is \(\sigma_H = (E_2 - E_1)/2\). From the two-level example, \(|C(t)|^2 = \cos^2\!\big((E_2-E_1)t/2\hbar\big)\), which first vanishes at</p>
+  <div class="eq">\[ t = \frac{\pi\hbar}{E_2 - E_1} = \frac{\pi\hbar}{2\sigma_H} = \frac{h}{4\sigma_H} . \]</div>
+  <p>Equality: the speed limit is tight. The precessing spin is this case: \(|S_x;+\rangle \to |S_x;-\rangle\) takes \(\pi/\omega\), and with \(\sigma_H = \hbar\omega/2\), \(h/(4\sigma_H) = 2\pi\hbar/(2\hbar\omega) = \pi/\omega\). In fact \(|C(t)|^2 = \cos^2(\sigma_Ht/\hbar)\) exactly, so this state rides the bound curve all the way down.</p>
+
+  <h3>Numbers</h3>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Energy spread \(\sigma_H\)</th><th>Shortest time to an orthogonal state \(h/(4\sigma_H)\)</th></tr></thead>
+    <tbody>
+      <tr><td>1 eV (electrons in atoms)</td><td>\(4.136\times10^{-15}\,\text{eV s}/(4\,\text{eV}) \approx 1.03\times10^{-15}\) s, about 1 fs</td></tr>
+      <tr><td>1 meV</td><td>about 1.03 ps</td></tr>
+      <tr><td>1 μeV (a spin in a weak field)</td><td>about 1.03 ns</td></tr>
+    </tbody>
+  </table></div>
+  <p>This is why the bound matters for quantum computers: a gate that flips a qubit to an orthogonal state cannot be faster than \(h/(4\sigma_H)\), so a limited energy budget means a limited speed.</p>
+
+  <h3>A second speed limit: Margolus–Levitin</h3>
+  <p>The energy <em>spread</em> is not the only thing that limits speed. Margolus and Levitin (1998) found a bound that uses the average energy above the ground-state energy \(E_0\) instead:</p>
+  <div class="eq">\[ \Delta t_\perp \;\ge\; \frac{\pi\hbar}{2\,(\langle H\rangle - E_0)} . \]</div>
+  <p>Both bounds hold, so the true limit is the larger of the two: \(\Delta t_\perp \ge \max\!\big\{\tfrac{\pi\hbar}{2\sigma_H},\ \tfrac{\pi\hbar}{2(\langle H\rangle - E_0)}\big\}\). For the equal two-level state both give the same number, \(\pi\hbar/(E_2 - E_1)\). (This bound is not on the lecture slides; it is included for completeness.)</p>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-type="number" data-answer="1.03" data-tol="0.03">
+      <p>An equal superposition of two levels with \(E_2 - E_1 = 2\) meV. After how many <strong>picoseconds</strong> does it first become orthogonal to its start? (\(\hbar = 6.582\times10^{-16}\) eV s)</p>
+      <div class="why"><p>\(t = \pi\hbar/(E_2 - E_1) = \pi\times6.582\times10^{-16}\,\text{eV s}/(2\times10^{-3}\,\text{eV}) \approx 1.03\times10^{-12}\) s \(= 1.03\) ps. Here \(\sigma_H = 1\) meV, so this equals the speed limit \(h/(4\sigma_H)\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. Speed limit challenge ============ -->
+<section class="section">
+  <h2 id="race" data-toc="Challenge: beat the limit">Challenge: try to beat the speed limit</h2>
+  <p>Four energy levels \(E = 0, 1, 2, 3\) (units \(\varepsilon\), \(\hbar = 1\)). Set the weights \(|c_k|^2\) (they are rescaled to add up to 1). The game finds the first time \(t_\perp\) at which the state is orthogonal to its start and compares it with the two speed limits. Your <strong>speed score</strong> is \(\text{(Mandelstam–Tamm bound)}/t_\perp\); 100% means you are exactly at the limit. You can never go above 100%.</p>
+  <div class="widget" id="te-ql">
+    <div class="widget-head"><h3>Beat the speed limit</h3><span>Challenge · 3 missions</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Weights \(|c_k|^2\) (before rescaling)</p>
+        <div class="slider-row"><label for="te-ql-w0">\(E=0\)</label><input type="range" id="te-ql-w0" min="0" max="1" step="0.01" value="0.5"><output id="te-ql-w0-o">0.50</output></div>
+        <div class="slider-row"><label for="te-ql-w1">\(E=1\)</label><input type="range" id="te-ql-w1" min="0" max="1" step="0.01" value="0.3"><output id="te-ql-w1-o">0.30</output></div>
+        <div class="slider-row"><label for="te-ql-w2">\(E=2\)</label><input type="range" id="te-ql-w2" min="0" max="1" step="0.01" value="0.2"><output id="te-ql-w2-o">0.20</output></div>
+        <div class="slider-row"><label for="te-ql-w3">\(E=3\)</label><input type="range" id="te-ql-w3" min="0" max="1" step="0.01" value="0"><output id="te-ql-w3-o">0.00</output></div>
+        <p class="control-label">Quick presets</p>
+        <div class="seg te-seg" id="te-ql-preset" role="group" aria-label="Presets">
+          <button type="button" data-w="1,1,0,0" aria-pressed="false">Pair 0,1</button><button type="button" data-w="1,0,0,1" aria-pressed="false">Pair 0,3</button><button type="button" data-w="1,1,1,0" aria-pressed="false">Three equal</button><button type="button" data-w="1,1,1,1" aria-pressed="false">Four equal</button><button type="button" data-w="0.8,0.2,0,0" aria-pressed="false">0.8 / 0.2</button>
+        </div>
+        <p class="control-label">Missions</p>
+        <ul class="te-missions" id="te-ql-missions">
+          <li data-m="1"><span class="tick">○</span>Make the state reach an orthogonal state.</li>
+          <li data-m="2"><span class="tick">○</span>Reach the Mandelstam–Tamm limit (score ≥ 99%).</li>
+          <li data-m="3"><span class="tick">○</span>Find a state that does become orthogonal and for which Margolus–Levitin is the tighter (larger) bound.</li>
+        </ul>
+        <div class="btn-row"><button type="button" class="btn" id="te-ql-restart">Reset missions</button></div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Survival probability \(p(t) = |C(t)|^2\) and the bound \(\cos^2(\sigma_Ht)\). Vertical lines: solid red = Mandelstam–Tamm bound, orange dashed = Margolus–Levitin bound, green dotted = \(t_\perp\)</div>
+        <canvas class="plot te-mid" id="te-ql-plot" aria-label="Survival probability with speed-limit lines"></canvas>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">\(\sigma_H\)</span><b id="te-ql-sig">0</b></div>
+          <div class="stat"><span class="out-label">MT bound \(\pi/2\sigma_H\)</span><b id="te-ql-mt">0</b></div>
+          <div class="stat"><span class="out-label">ML bound \(\pi/2(\langle H\rangle - E_0)\)</span><b id="te-ql-ml">0</b></div>
+          <div class="stat"><span class="out-label">First orthogonal time \(t_\perp\)</span><b id="te-ql-tp">–</b></div>
+        </div>
+        <div class="out-label">Speed score</div>
+        <div class="big-number" id="te-ql-score">–</div>
+        <div class="bar-bg"><div class="bar-fill" id="te-ql-bar" style="width:0%"></div></div>
+        <p class="widget-note" id="te-ql-note"></p>
+      </div>
+    </div>
+  </div>
+  <p class="smalltext">\(E_0\) here is the lowest energy that is actually present in the state: levels with zero weight play no role in the motion, so they can be dropped from \(H\). The search for \(t_\perp\) scans \(0 &lt; t \le 2\pi\) (one full period, since all energies are whole numbers) and counts \(p &lt; 0.001\) as orthogonal (the sliders move in steps of 0.01, so an exact zero is hard to hit).</p>
+  <details class="more"><summary>Hints and answers</summary><div>
+    <ul>
+      <li>Only states with an exact zero of \(C(t)\) count. Two unequal weights never reach zero (the minimum of \(|C|^2\) is \((|c_1|^2-|c_2|^2)^2\)).</li>
+      <li>Any <strong>equal pair</strong> reaches 100%: it is the two-level state that saturates the bound.</li>
+      <li><strong>Four equal</strong> weights: \(C = \tfrac14(1 + e^{-it} + e^{-2it} + e^{-3it})\) vanishes at \(t = \pi/2 \approx 1.571\), while \(\sigma_H = \sqrt{1.25} \approx 1.118\) gives the bound \(\pi/(2\cdot1.118) \approx 1.405\). Score about 89%.</li>
+      <li><strong>Three equal</strong> weights: \(t_\perp = 2\pi/3 \approx 2.094\), \(\sigma_H = \sqrt{2/3} \approx 0.816\), bound \(\approx 1.924\), score about 92%. Here \(\langle H\rangle - E_0 = 1\) gives the ML bound \(\pi/2 \approx 1.571\), weaker than MT.</li>
+      <li>For mission 3 you need \(\langle H\rangle - E_0 &lt; \sigma_H\): most probability low, a little far up. But the state must still reach zero! Example: weights \(0.5, 0.25, 0, 0.25\) on \(E = 0, 1, 3\). At \(t = \pi\), \(C = 0.5 - 0.25 - 0.25 = 0\). Here \(\sigma_H = \sqrt{1.5} \approx 1.22\) (MT bound 1.28) while \(\langle H\rangle - E_0 = 1\) (ML bound \(\pi/2 \approx 1.57\)). Compare \(0.5, 0, 0.25, 0.25\): it never becomes orthogonal, since \(e^{-2it}\) and \(e^{-3it}\) can never both equal \(-1\).</li>
+    </ul>
+  </div></details>
+</section>
+
+<!-- ============ 10. Time is not an operator ============ -->
+<section class="section">
+  <h2 id="not-operator" data-toc="Why time is not an operator">Why time is not an operator</h2>
+  <p>The position–momentum relation \(\sigma_x\sigma_p \ge \hbar/2\) comes from Robertson's relation with two observables, \(x\) and \(p\), and their commutator \([x,p] = i\hbar\). It is tempting to read “\(\Delta t\,\Delta E \gtrsim \hbar\)” the same way, with a “time operator” \(T\) obeying \([T, H] = i\hbar\). <strong>That is not what is going on.</strong></p>
+  <ul>
+    <li><strong>Time is a parameter.</strong> In \(i\hbar\,\mathrm{d}|\psi\rangle/\mathrm{d}t = H|\psi\rangle\), \(t\) is a label that tells you <em>when</em>. It is read off a clock in the lab; it is not something you measure on the system with an outcome distribution.</li>
+    <li><strong>There is no good time operator.</strong> If a Hermitian \(T\) with \([T,H] = i\hbar\) existed, then \(e^{i\varepsilon T/\hbar}\) would turn an energy eigenket with energy \(E\) into one with energy \(E + \varepsilon\) (just as \(e^{-ip\,a/\hbar}\) shifts positions by \(a\), see <a href="position-momentum.html">Chapter 1.11</a>), for any real \(\varepsilon\). The energy spectrum would then cover the whole real line. But real Hamiltonians have a lowest energy (a ground state). This is Pauli's argument.</li>
+    <li><strong>So \(\Delta t\) is a time scale, not a spread.</strong> In Mandelstam–Tamm, \(\Delta t_A = \sigma_A/|\mathrm{d}\langle A\rangle/\mathrm{d}t|\) is the characteristic time of the <em>dynamics</em>, defined through some observable \(A\). It is not the standard deviation of any measurement of time.</li>
+  </ul>
+  <div class="plain warn"><p><strong>Common mistakes.</strong> (1) “\(\Delta t\) is how long you measure for.” Not in this relation: \(\Delta t\) is how fast the state changes. (2) “Energy can be borrowed for a short time.” The relation says nothing of the kind; \(\langle H\rangle\) and \(\sigma_H\) are exactly conserved here. (3) “\(\Delta t\,\Delta E \ge \hbar/2\) is Robertson's relation for \(t\) and \(H\).” It is Robertson's relation for \(A\) and \(H\), with the commutator rewritten as a rate of change.</p></div>
+  <div class="compare">
+    <div><h4>Position–momentum</h4><p>\(\sigma_x\sigma_p \ge \hbar/2\). Two observables, both measurable on the same state; the spreads are spreads of measurement results.</p></div>
+    <div><h4>Time–energy (Mandelstam–Tamm)</h4><p>\(\Delta t_A\,\sigma_H \ge \hbar/2\). One observable spread (\(\sigma_H\)) and one time scale of the motion (\(\Delta t_A\)). It bounds <em>how fast</em> things change.</p></div>
+  </div>
+</section>
+
+<!-- ============ 11. Quiz ============ -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="Time–energy uncertainty">
+    <div class="quiz-q" data-answer="B">
+      <p>For \(|\psi(0)\rangle = \sum_i c_i|i\rangle\) (energy eigenkets, \(H|i\rangle = E_i|i\rangle\)), the correlation amplitude \(C(t) = \langle\psi(0)|\psi(t)\rangle\) equals:</p>
+      <ol>
+        <li>\(\sum_i c_i\,e^{-iE_it/\hbar}\)</li>
+        <li>\(\sum_i |c_i|^2\,e^{-iE_it/\hbar}\)</li>
+        <li>\(\sum_{i,j} c_ic_j^*\,e^{-i(E_i-E_j)t/\hbar}\)</li>
+        <li>\(\sum_i |c_i|^2\)</li>
+      </ol>
+      <div class="why"><p>\(\big(\sum_j c_j^*\langle j|\big)\big(\sum_i c_ie^{-iE_it/\hbar}|i\rangle\big)\) keeps only \(j = i\) because \(\langle j|i\rangle = \delta_{ji}\). Option D is only its value at \(t = 0\), which is 1.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Which statement about \(|C(t)|\) is true?</p>
+      <ol>
+        <li>It can exceed 1 for a nonstationary state</li>
+        <li>It equals 1 for all \(t\) whenever \(|\psi(0)\rangle\) is an energy eigenket</li>
+        <li>It depends on the relative phases of the coefficients \(c_i\)</li>
+        <li>It is 0 for all \(t &gt; 0\) in any superposition</li>
+      </ol>
+      <div class="why"><p>For an eigenket, \(C(t) = e^{-iE_it/\hbar}\), of size 1. Always \(|C| \le \sum|c_i|^2 = 1\), and \(C\) depends only on the \(|c_i|^2\), not on the phases of the \(c_i\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.16" data-tol="0.005">
+      <p>A two-level state has \(|c_1|^2 = 0.7\), \(|c_2|^2 = 0.3\). What is the <strong>smallest</strong> value of the survival probability \(|C(t)|^2\)?</p>
+      <div class="why"><p>\(|C|^2 = |c_1|^4 + |c_2|^4 + 2|c_1|^2|c_2|^2\cos(\omega_{12}t)\) is smallest when the cosine is \(-1\): \((|c_1|^2 - |c_2|^2)^2 = 0.4^2 = 0.16\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>On the slide, \(\operatorname{Re}[C(t)] = \sum_{k=1}^{50}|c_k|^2\cos(k\pi t)\) drops quickly from its value at \(t = 0\). Why?</p>
+      <ol>
+        <li>The state is an energy eigenstate</li>
+        <li>Terms with different frequencies get out of phase and cancel (dephasing)</li>
+        <li>Probability is not conserved</li>
+        <li>The weights \(|c_k|^2\) decay in time</li>
+      </ol>
+      <div class="why"><p>At \(t = 0\) all phases agree; soon the 50 frequencies \(k\pi\) point every which way and cancel. The weights are constant and the norm is conserved.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>A state has a Gaussian energy distribution with standard deviation \(\sigma_H\). At what time has the survival probability \(|C(t)|^2 = e^{-\sigma_H^2t^2/\hbar^2}\) fallen to \(1/e\)?</p>
+      <ol>
+        <li>\(\hbar/(2\sigma_H)\)</li>
+        <li>\(\pi\hbar/(2\sigma_H)\)</li>
+        <li>\(\hbar/\sigma_H\)</li>
+        <li>\(2\pi\hbar/\sigma_H\)</li>
+      </ol>
+      <div class="why"><p>\(e^{-\sigma_H^2t^2/\hbar^2} = e^{-1}\) when \(\sigma_Ht/\hbar = 1\), i.e. \(t = \hbar/\sigma_H\): the rough rule \(\Delta t\,\Delta E \approx \hbar\) made concrete.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>For an observable \(A\) with no explicit time dependence, \(\frac{\mathrm{d}}{\mathrm{d}t}\langle A\rangle\) equals:</p>
+      <ol>
+        <li>\(\frac{1}{i\hbar}\langle[A,H]\rangle\)</li>
+        <li>\(i\hbar\,\langle[A,H]\rangle\)</li>
+        <li>\(\frac{1}{i\hbar}\langle[H,A]\rangle\)</li>
+        <li>\(\langle\partial A/\partial t\rangle\)</li>
+      </ol>
+      <div class="why"><p>From the Schrödinger equation and its adjoint, \(\frac{\mathrm{d}}{\mathrm{d}t}\langle A\rangle = \frac{1}{i\hbar}\langle[A,H]\rangle + \langle\partial A/\partial t\rangle\), and the last term is zero here. Option C has the wrong sign; D is the term that vanishes.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Which step turns Robertson's inequality \(\langle(\Delta A)^2\rangle\langle(\Delta H)^2\rangle \ge \frac14|\langle[A,H]\rangle|^2\) into a statement about time?</p>
+      <ol>
+        <li>Using \(H^\dagger = H\)</li>
+        <li>Replacing \(\langle[A,H]\rangle\) by \(i\hbar\,\mathrm{d}\langle A\rangle/\mathrm{d}t\)</li>
+        <li>Dropping the anticommutator term</li>
+        <li>Setting \(t_0 = 0\)</li>
+      </ol>
+      <div class="why"><p>The commutator with \(H\) is exactly what drives \(\langle A\rangle\) to change, so \(|\langle[A,H]\rangle|^2 = \hbar^2|\mathrm{d}\langle A\rangle/\mathrm{d}t|^2\). Dropping the anticommutator (C) only gives Robertson's form; it does not bring in time.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>The quantity \(\Delta t_A \equiv \sigma_A/|\mathrm{d}\langle A\rangle/\mathrm{d}t|\) is best described as:</p>
+      <ol>
+        <li>The lifetime of the state</li>
+        <li>The time for \(\langle A\rangle\) to change by about one standard deviation \(\sigma_A\)</li>
+        <li>The period of oscillation of \(\langle A\rangle\)</li>
+        <li>The standard deviation of a time operator</li>
+      </ol>
+      <div class="why"><p>It has units of time; if \(\sigma_A\) and the rate were constant it would be exactly the time to shift \(\langle A\rangle\) by \(\sigma_A\). There is no time operator (D).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>A state has energy spread \(\sigma_H\). The quantum speed limit says that the time \(\Delta t_\perp\) to reach an orthogonal state satisfies:</p>
+      <ol>
+        <li>\(\Delta t_\perp \ge \hbar/(2\sigma_H)\)</li>
+        <li>\(\Delta t_\perp \ge h/(4\sigma_H)\)</li>
+        <li>\(\Delta t_\perp \le h/(4\sigma_H)\)</li>
+        <li>\(\Delta t_\perp \ge h/\sigma_H\)</li>
+      </ol>
+      <div class="why"><p>\(\Delta t_\perp \ge h/(4\sigma_H) = \pi\hbar/(2\sigma_H)\). Option A is the bound on the characteristic time \(\Delta t_A\), smaller by a factor \(\pi\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>A spin ½ starts in \(|S_x;+\rangle\) with \(H = \omega S_z\). What is \(\sigma_H\), and does its evolution to \(|S_x;-\rangle\) saturate the quantum speed limit?</p>
+      <ol>
+        <li>\(\sigma_H = \hbar\omega/2\); yes, it takes exactly \(\pi/\omega = h/(4\sigma_H)\)</li>
+        <li>\(\sigma_H = \hbar\omega\); no, it takes \(2\pi/\omega\)</li>
+        <li>\(\sigma_H = 0\); it never changes</li>
+        <li>\(\sigma_H = \hbar\omega/2\); no, it takes \(2\pi/\omega\)</li>
+      </ol>
+      <div class="why"><p>Energies \(\pm\hbar\omega/2\) with probability \(\tfrac12\) each give \(\sigma_H = \hbar\omega/2\). The spin turns by \(\omega t\) and points along \(-x\) at \(t = \pi/\omega\); and \(h/(4\sigma_H) = 2\pi\hbar/(2\hbar\omega) = \pi/\omega\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="1.03" data-tol="0.03">
+      <p>A state has energy spread \(\sigma_H = 1\ \mu\text{eV}\). What is the shortest possible time, in <strong>nanoseconds</strong>, for it to reach an orthogonal state? (\(h = 4.136\times10^{-15}\) eV s)</p>
+      <div class="why"><p>\(h/(4\sigma_H) = 4.136\times10^{-15}\,\text{eV s}/(4\times10^{-6}\,\text{eV}) \approx 1.03\times10^{-9}\) s \(= 1.03\) ns.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Why is the time–energy relation <em>not</em> Robertson's relation for a pair of observables “\(t\)” and \(H\)?</p>
+      <ol>
+        <li>Because \(H\) is not Hermitian</li>
+        <li>Because \([t, H] = 0\)</li>
+        <li>Because time is a parameter, not an observable: a Hermitian \(T\) with \([T,H] = i\hbar\) would force the energy spectrum to have no lowest value</li>
+        <li>Because the relation only holds for spin ½</li>
+      </ol>
+      <div class="why"><p>Such a \(T\) would generate shifts of energy by any amount, so the spectrum would be the whole real line; real Hamiltonians have a ground state (Pauli's argument). In Mandelstam–Tamm, \(\Delta t_A\) is a time scale of the dynamics, defined through an observable \(A\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 12. Summary ============ -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>The correlation amplitude \(C(t) = \langle\psi(0)|\psi(t)\rangle = \sum_i|c_i|^2e^{-iE_it/\hbar}\) measures how similar the state still is to its start; \(|C(t)|^2\) is the survival probability.</li>
+    <li>Energy eigenstate: \(C(t) = e^{-iE_it/\hbar}\), \(|C| = 1\) forever. Superposition: the phasors dephase and \(|C|\) shrinks; two levels reach 0 only for equal weights.</li>
+    <li>Many levels with energy spread \(\Delta E\) dephase in a time \(\Delta t \approx \hbar/\Delta E\); for a quasi-continuous spectrum \(C(t)\) is the Fourier transform of the energy distribution (Gaussian: \(|C|^2 = e^{-\sigma_H^2t^2/\hbar^2}\)).</li>
+    <li>\(\frac{\mathrm{d}}{\mathrm{d}t}\langle A\rangle = \frac{1}{i\hbar}\langle[A,H]\rangle + \langle\partial A/\partial t\rangle\).</li>
+    <li>Mandelstam–Tamm: \(\Delta t_A\,\sigma_H \ge \hbar/2\) with \(\Delta t_A = \sigma_A/|\mathrm{d}\langle A\rangle/\mathrm{d}t|\), from Robertson with \(B = H\). Saturated at all times by the precessing spin with \(A = S_x\).</li>
+    <li>Quantum speed limit: \(\Delta t_\perp \ge h/(4\sigma_H) = \pi\hbar/(2\sigma_H)\), reached by an equal two-level superposition; also \(|C(t)|^2 \ge \cos^2(\sigma_Ht/\hbar)\). Margolus–Levitin adds \(\Delta t_\perp \ge \pi\hbar/(2(\langle H\rangle - E_0))\).</li>
+    <li>Time is a parameter, not an operator; \(\Delta t\) is a characteristic time of the motion, not a measurement spread.</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

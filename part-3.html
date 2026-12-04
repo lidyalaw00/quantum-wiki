@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Part III · Angular momentum · Quantum Wiki</title>
+<meta name="description" content="Overview of Part III: rotations and the angular-momentum commutation relations, rotating a spin ½ (half angles and the 2π sign flip), and mixed states with the density operator. Learning path, concept map, key formulas, games and a 12-question review quiz.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<style>
+  .cmap { max-width: 640px; margin: 0 auto; }
+  .cmap .box { fill: var(--paper); stroke: var(--line); stroke-width: 1.4; }
+  .cmap .box.c31 { stroke: var(--accent); }
+  .cmap .box.c32 { stroke: var(--accent2); }
+  .cmap .box.c33 { stroke: var(--diagram); }
+  .cmap .box.c17 { stroke: var(--muted); stroke-dasharray: 5 4; }
+  .cmap text { font-family: var(--sans); fill: var(--ink); text-anchor: middle; }
+  .cmap text.t { font-size: 16px; font-weight: 700; }
+  .cmap text.s { font-size: 14px; fill: var(--muted); }
+  .cmap text.n { font-size: 12px; font-weight: 750; text-anchor: start; }
+  .cmap text.n.c31 { fill: var(--accent); }
+  .cmap text.n.c32 { fill: var(--accent2); }
+  .cmap text.n.c33 { fill: var(--diagram); }
+  .cmap text.n.c17 { fill: var(--muted); }
+  .cmap tspan.sb { font-size: 10px; }
+  .cmap text.e { font-size: 12.5px; fill: var(--muted); font-style: italic; }
+  .cmap .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+  .cmap .ah { fill: var(--muted); }
+  .cmap a:hover .box { stroke-width: 2.6; }
+  .cmap a:focus-visible .box { stroke-width: 3; }
+  .cmap-wrap { overflow-x: auto; }
+  table.formulas td:first-child { min-width: 250px; }
+  table.formulas td:nth-child(2) { min-width: 180px; }
+  @media (max-width: 560px) {
+    .cmap { min-width: 520px; }
+    table.formulas td:first-child { min-width: 200px; }
+    table.formulas th, table.formulas td { padding: 8px 10px; }
+  }
+  table.formulas td:last-child { white-space: nowrap; }
+  .prereq { font-size: 15px; }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="part-3"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part III</div>
+<h1>Part III · Angular momentum</h1>
+<p class="lead">Turn a book a quarter turn one way, then a quarter turn another way. Swap the order and the book ends up differently. Part III shows that this everyday fact is enough to find the rules of quantum angular momentum. It then uses those rules to rotate a spin ½, and ends with a new tool, the density operator, for beams in which the spins point in random directions.</p>
+<div class="meta"><span>3 chapters + 1 deep dive</span><span>About 2 hours in all</span><span>Review quiz: 12 questions</span></div>
+<p class="source-note">Covers the lecture slides <em>Theory of Angular Momentum 1–3</em> (Sakurai, <em>Modern Quantum Mechanics</em>, §3.1, §3.2 and §3.4).</p>
+
+<!-- ============ Overview ============ -->
+<section class="section">
+  <h2 id="overview">What Part III is about</h2>
+  <p>In Part I a spin ½ was built from Stern–Gerlach experiments, and in Part II it <a href="stationary-states.html#precession">precessed</a> in a magnetic field. Part III asks a deeper question: <strong>what is angular momentum, really?</strong> The answer is the same kind of answer we gave for momentum and energy.</p>
+  <ul>
+    <li><strong>Momentum</strong> is the thing that generates <a href="position-momentum.html#momentum">translations</a> (shifts in space).</li>
+    <li><strong>The Hamiltonian</strong> is the thing that generates <a href="time-evolution.html#generator">time evolution</a> (shifts in time).</li>
+    <li><strong>Angular momentum</strong> is the thing that generates <strong>rotations</strong> (turns in space).</li>
+  </ul>
+  <p>We never need the classical formula \(\mathbf L = \mathbf x\times\mathbf p\). Rotations about different axes do not commute, and measuring <em>how much</em> they fail to commute gives the commutation relations \([J_i, J_j] = i\hbar\,\epsilon_{ijk}J_k\). These rules hold for orbital angular momentum and for spin alike.</p>
+  <p>For a spin ½ the rotation operator becomes a simple \(2\times2\) matrix built from the Pauli matrices. It contains <em>half</em> angles, \(\phi/2\), so a full \(360^\circ\) turn multiplies the state by \(-1\); you have to turn twice (\(720^\circ\)) to get back exactly where you began. This was seen in experiments with neutrons.</p>
+  <p>Finally, a single ket always points somewhere, so it cannot describe an <em>unpolarised</em> beam. The <strong>density operator</strong> \(\rho\) handles such mixed beams. For a spin ½ it is a point inside the Bloch sphere: on the surface for a pure state, inside for a mixed one.</p>
+  <div class="plain"><p><strong>What you need first.</strong> <span class="prereq">Spin ½ operators and the Pauli matrices (<a href="spin-half.html">1.7</a>), commutators (<a href="compatible.html">1.8</a>), expectation values (<a href="measurement.html#expectation">1.6</a>), the exponential of an operator and generators (<a href="position-momentum.html#finite">1.11</a>, <a href="time-evolution.html">2.1</a>).</span></p></div>
+</section>
+
+<!-- ============ Learning path ============ -->
+<section class="section">
+  <h2 id="path">Learning path</h2>
+  <p>Read the chapters in order. The deep dive is optional but fits well between 3.2 and 3.3: it explains the Bloch sphere that 3.3 grows into a Bloch <em>ball</em>.</p>
+  <ol class="chapters">
+    <li><a href="rotations.html"><span class="ch-num">3.1</span><span><span class="ch-title">Rotations and angular momentum</span><span class="ch-sub">Rotations as \(3\times3\) orthogonal matrices; small rotations fail to commute by a rotation about the third axis; rotation operators \(\mathcal D = e^{-i\mathbf J\cdot\hat{\mathbf n}\phi/\hbar}\); the commutation relations \([J_i,J_j] = i\hbar\epsilon_{ijk}J_k\).</span></span></a></li>
+    <li><a href="spin-rotations.html"><span class="ch-num">3.2</span><span><span class="ch-title">Rotating a spin ½</span><span class="ch-sub">\(\langle\mathbf S\rangle\) turns like an ordinary arrow; precession is a rotation in time; Pauli matrix rules; the \(2\times2\) rotation matrix with half angles; a full turn gives \(-1\); a spinor pointing along any direction.</span></span></a></li>
+    <li><a href="density-operator.html"><span class="ch-num">3.3</span><span><span class="ch-title">Mixed states and the density operator</span><span class="ch-sub">Polarised and unpolarised beams; mixed ensembles; the ensemble average \([A] = \operatorname{tr}(\rho A)\); the three properties of \(\rho\); purity; the Bloch ball.</span></span></a></li>
+  </ol>
+  <h3>Related deep dive</h3>
+  <ol class="chapters">
+    <li><a href="qubit-projectors.html"><span class="ch-num">1.7+</span><span><span class="ch-title">Qubit projectors and the Bloch sphere</span><span class="ch-sub">Why every pure qubit state is \(\tfrac12(\mathbb I + \mathbf r\cdot\boldsymbol\sigma)\) with \(|\mathbf r| = 1\). Chapter 3.3 shows that mixed states are the same formula with \(|\mathbf r| &lt; 1\).</span></span></a></li>
+  </ol>
+</section>
+
+<!-- ============ Concept map ============ -->
+<section class="section">
+  <h2 id="map">Concept map</h2>
+  <p>Each box is one idea; click it to jump to the place where it is explained. The colour of the frame shows the chapter, and an arrow means “leads to”.</p>
+  <figure class="figure">
+    <div class="cmap-wrap"><svg class="cmap" viewBox="0 0 600 706" role="img" aria-labelledby="cmap-title cmap-desc">
+      <title id="cmap-title">Concept map of Part III</title>
+      <desc id="cmap-desc">Rotations of objects and small rotations lead to the rotation operator and the commutation relations of angular momentum (chapter 3.1). These apply to spin ½, giving the half-angle rotation matrix, the minus sign after a full turn, precession as a rotation, and spinors pointing along any direction (chapter 3.2). Pure spin states fill the Bloch sphere (deep dive 1.7+). Mixed ensembles lead to the density operator, ensemble averages and purity, and for spin ½ to the Bloch ball (chapter 3.3).</desc>
+      <defs>
+        <marker id="cm-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+      </defs>
+
+      <!-- arrows (drawn first, under the boxes) -->
+      <g class="ln" marker-end="url(#cm-ah)">
+        <path d="M290,52 L308,52"/>
+        <path d="M155,84 L155,126"/>
+        <path d="M445,84 L445,126"/>
+        <path d="M290,162 L308,162"/>
+        <path d="M445,194 L445,236"/>
+        <path d="M310,272 L294,272"/>
+        <path d="M155,304 L155,346"/>
+        <path d="M445,304 L445,346"/>
+        <path d="M155,414 L155,458"/>
+        <path d="M445,414 L445,458"/>
+        <path d="M445,530 L445,566"/>
+        <path d="M290,602 L306,602"/>
+        <path d="M155,634 L155,648"/>
+      </g>
+      <text class="e" x="456" y="112" style="text-anchor:start">geometry</text>
+      <text class="e" x="456" y="222" style="text-anchor:start">same rules for spin</text>
+      <text class="e" x="456" y="332" style="text-anchor:start">rotate |0⟩</text>
+      <text class="e" x="166" y="442" style="text-anchor:start">after one turn</text>
+      <text class="e" x="456" y="442" style="text-anchor:start">all pure states</text>
+      <text class="e" x="456" y="554" style="text-anchor:start">|r| = 1 → |r| ≤ 1</text>
+
+      <!-- Row 1 -->
+      <a href="rotations.html#order"><rect class="box c31" x="20" y="20" width="270" height="64" rx="10"/>
+        <text class="n c31" x="32" y="36">3.1</text>
+        <text class="t" x="155" y="52">Rotating objects</text>
+        <text class="s" x="155" y="72">3×3 matrices · order matters</text></a>
+      <a href="rotations.html#commutator"><rect class="box c31" x="310" y="20" width="270" height="64" rx="10"/>
+        <text class="n c31" x="322" y="36">3.1</text>
+        <text class="t" x="445" y="52">Small rotations</text>
+        <text class="s" x="445" y="72">R<tspan class="sb" dy="4">x</tspan><tspan dy="-4">R<tspan class="sb" dy="4">y</tspan><tspan dy="-4"> − R<tspan class="sb" dy="4">y</tspan><tspan dy="-4">R<tspan class="sb" dy="4">x</tspan><tspan dy="-4"> = R<tspan class="sb" dy="4">z</tspan><tspan dy="-4">(ε²) − 1</tspan></tspan></tspan></tspan></tspan></text></a>
+      <!-- Row 2 -->
+      <a href="rotations.html#finite"><rect class="box c31" x="20" y="130" width="270" height="64" rx="10"/>
+        <text class="n c31" x="32" y="146">3.1</text>
+        <text class="t" x="155" y="162">Rotation operator</text>
+        <text class="s" x="155" y="182">𝒟 = exp(−i J·n̂ φ/ħ)</text></a>
+      <a href="rotations.html#fcr"><rect class="box c31" x="310" y="130" width="270" height="64" rx="10"/>
+        <text class="n c31" x="322" y="146">3.1</text>
+        <text class="t" x="445" y="162">Commutation relations</text>
+        <text class="s" x="445" y="182">[Jᵢ, Jⱼ] = iħ εᵢⱼₖ Jₖ</text></a>
+      <!-- Row 3 -->
+      <a href="spin-rotations.html#rotation-matrix"><rect class="box c32" x="20" y="240" width="270" height="64" rx="10"/>
+        <text class="n c32" x="32" y="256">3.2</text>
+        <text class="t" x="155" y="272">Spin-½ rotation matrix</text>
+        <text class="s" x="155" y="292">cos(φ/2) I − i sin(φ/2) n̂·σ</text></a>
+      <a href="spin-rotations.html#spin-generator"><rect class="box c32" x="310" y="240" width="270" height="64" rx="10"/>
+        <text class="n c32" x="322" y="256">3.2</text>
+        <text class="t" x="445" y="272">Spin generates rotations</text>
+        <text class="s" x="445" y="292">S = (ħ/2) σ</text></a>
+      <!-- Row 4 -->
+      <a href="spin-rotations.html#precession"><rect class="box c32" x="20" y="350" width="270" height="64" rx="10"/>
+        <text class="n c32" x="32" y="366">3.2</text>
+        <text class="t" x="155" y="382">Precession is a rotation</text>
+        <text class="s" x="155" y="402">H = ωS<tspan class="sb" dy="4">z</tspan><tspan dy="-4"> gives 𝒰 = 𝒟<tspan class="sb" dy="4">z</tspan><tspan dy="-4">(ωt)</tspan></tspan></text></a>
+      <a href="spin-rotations.html#eigenspinor"><rect class="box c32" x="310" y="350" width="270" height="64" rx="10"/>
+        <text class="n c32" x="322" y="366">3.2</text>
+        <text class="t" x="445" y="382">Spin along any n̂</text>
+        <text class="s" x="445" y="402">(cos β/2 e^−iα/2, sin β/2 e^iα/2)</text></a>
+      <!-- Row 5 -->
+      <a href="spin-rotations.html#spinor-sign"><rect class="box c32" x="20" y="462" width="270" height="68" rx="10"/>
+        <text class="n c32" x="32" y="478">3.2</text>
+        <text class="t" x="155" y="496">A full turn gives −1</text>
+        <text class="s" x="155" y="516">720° to come back</text></a>
+      <a href="qubit-projectors.html"><rect class="box c17" x="310" y="462" width="270" height="68" rx="10"/>
+        <text class="n c17" x="322" y="478">1.7+</text>
+        <text class="t" x="445" y="496">Bloch sphere</text>
+        <text class="s" x="445" y="516">pure state: ½(I + r·σ), |r| = 1</text></a>
+      <!-- Row 6 -->
+      <a href="density-operator.html#mixed"><rect class="box c33" x="20" y="570" width="270" height="64" rx="10"/>
+        <text class="n c33" x="32" y="586">3.3</text>
+        <text class="t" x="155" y="602">Mixed ensembles</text>
+        <text class="s" x="155" y="622">weights wᵢ, no phases</text></a>
+      <a href="density-operator.html#bloch-ball"><rect class="box c33" x="310" y="570" width="270" height="64" rx="10"/>
+        <text class="n c33" x="322" y="586">3.3</text>
+        <text class="t" x="445" y="602">Bloch ball</text>
+        <text class="s" x="445" y="622">ρ = ½(I + r·σ), |r| ≤ 1</text></a>
+      <!-- Footer row -->
+      <a href="density-operator.html#density-operator"><rect class="box c33" x="20" y="652" width="560" height="44" rx="10"/>
+        <text class="n c33" x="32" y="670">3.3</text>
+        <text class="t" x="300" y="680">ρ = Σ wᵢ|ψᵢ⟩⟨ψᵢ| · [A] = tr(ρA) · purity tr ρ²</text></a>
+    </svg></div>
+    <figcaption>How the ideas of Part III build on each other. Blue frames: chapter 3.1; warm frames: 3.2; green frames: 3.3; dashed frame: the Part I deep dive. On a narrow screen, swipe the map sideways.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ Key formulas ============ -->
+<section class="section">
+  <h2 id="formulas">Key formulas</h2>
+  <p>The results you will use again and again. The last column links to the place where each one is explained.</p>
+  <div class="table-wrap">
+    <table class="data formulas">
+      <thead><tr><th>Formula</th><th>In words</th><th>Where</th></tr></thead>
+      <tbody>
+        <tr><td>\(R^{\mathrm T}R = \mathbb 1,\ \det R = +1\)</td><td>A rotation is a real orthogonal matrix; it keeps lengths and angles.</td><td><a href="rotations.html#matrices">3.1</a></td></tr>
+        <tr><td>\(R_x(\epsilon)R_y(\epsilon) - R_y(\epsilon)R_x(\epsilon) = R_z(\epsilon^2) - \mathbb 1\)</td><td>Small rotations about \(x\) and \(y\) fail to commute by a rotation about \(z\).</td><td><a href="rotations.html#commutator">3.1</a></td></tr>
+        <tr><td>\(\mathcal D(\hat{\mathbf n},\phi) = \exp\!\big(-i\,\mathbf J\cdot\hat{\mathbf n}\,\phi/\hbar\big)\)</td><td>Angular momentum generates rotations of kets.</td><td><a href="rotations.html#finite">3.1</a></td></tr>
+        <tr><td>\([J_i, J_j] = i\hbar\,\epsilon_{ijk}\,J_k\)</td><td>The commutation relations of angular momentum, for orbital motion and spin.</td><td><a href="rotations.html#fcr">3.1</a></td></tr>
+        <tr><td>\(e^{iS_z\phi/\hbar}S_x e^{-iS_z\phi/\hbar} = S_x\cos\phi - S_y\sin\phi\)</td><td>The average spin \(\langle\mathbf S\rangle\) turns like an ordinary arrow.</td><td><a href="spin-rotations.html#rotate-z">3.2</a></td></tr>
+        <tr><td>\(\sigma_i\sigma_j = \delta_{ij}\,\mathbb I_2 + i\,\epsilon_{ijk}\,\sigma_k\)</td><td>All products of Pauli matrices in one rule.</td><td><a href="spin-rotations.html#pauli-props">3.2</a></td></tr>
+        <tr><td>\(\mathcal D(\hat{\mathbf n},\phi) \doteq \cos\frac{\phi}{2}\,\mathbb I_2 - i\sin\frac{\phi}{2}\,\hat{\mathbf n}\cdot\boldsymbol\sigma\)</td><td>The spin-½ rotation matrix uses half angles.</td><td><a href="spin-rotations.html#rotation-matrix">3.2</a></td></tr>
+        <tr><td>\(\mathcal D(\hat{\mathbf n},2\pi) = -\mathbb I_2\)</td><td>A full turn flips the sign of a spinor; \(4\pi\) brings it back.</td><td><a href="spin-rotations.html#spinor-sign">3.2</a></td></tr>
+        <tr><td>\(\chi = \big(\cos\frac{\beta}{2}e^{-i\alpha/2},\ \sin\frac{\beta}{2}e^{i\alpha/2}\big)^{\mathsf T}\)</td><td>Spin up along the direction with polar angle \(\beta\) and azimuth \(\alpha\).</td><td><a href="spin-rotations.html#eigenspinor">3.2</a></td></tr>
+        <tr><td>\(\rho = \sum_i w_i\,|\psi_i\rangle\langle\psi_i|\)</td><td>The density operator of a mixed ensemble.</td><td><a href="density-operator.html#density-operator">3.3</a></td></tr>
+        <tr><td>\([A] = \sum_i w_i\langle\psi_i|A|\psi_i\rangle = \operatorname{tr}(\rho A)\)</td><td>The ensemble average of an observable.</td><td><a href="density-operator.html#ensemble-average">3.3</a></td></tr>
+        <tr><td>\(\rho^\dagger = \rho,\ \ \rho \ge 0,\ \ \operatorname{tr}\rho = 1\)</td><td>The three properties every density operator has.</td><td><a href="density-operator.html#properties">3.3</a></td></tr>
+        <tr><td>\(\tfrac1d \le \operatorname{tr}\rho^2 \le 1\)</td><td>Purity: 1 for a pure state, smaller for a mixed one.</td><td><a href="density-operator.html#purity">3.3</a></td></tr>
+        <tr><td>\(\rho = \tfrac12(\mathbb I + \mathbf r\cdot\boldsymbol\sigma),\ |\mathbf r| \le 1\)</td><td>Every spin-½ state is a point in the Bloch ball.</td><td><a href="density-operator.html#bloch-ball">3.3</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ Games ============ -->
+<section class="section">
+  <h2 id="games">Related games</h2>
+  <p>Practise the ideas of Part III by playing.</p>
+  <div class="cards">
+    <a class="card" href="precession-game.html">
+      <div class="card-icon" aria-hidden="true">🧭</div>
+      <span class="tag">Minigame</span>
+      <h3>Spin Pilot</h3>
+      <p>Each field pulse is a rotation \(\mathcal D(\hat{\mathbf n},\phi)\). Steer a spin to its target, try a spin echo, and see why a spin needs \(720^\circ\) to come home.</p>
+      <span class="go">Play →</span>
+    </a>
+    <a class="card" href="bloch-sphere-game.html">
+      <div class="card-icon" aria-hidden="true">🌐</div>
+      <span class="tag">Minigame</span>
+      <h3>Bloch Sphere Explorer</h3>
+      <p>Set the angles \(\beta\) and \(\alpha\) and watch the spinor, its arrow and its measurement chances change together.</p>
+      <span class="go">Play →</span>
+    </a>
+    <a class="card" href="guess-state-game.html">
+      <div class="card-icon" aria-hidden="true">🎯</div>
+      <span class="tag">Minigame</span>
+      <h3>Guess the Qubit</h3>
+      <p>Measure copies of a hidden state along \(x\), \(y\) and \(z\) to find its Bloch vector. The bonus level hides a mixed state inside the ball.</p>
+      <span class="go">Play →</span>
+    </a>
+    <a class="card" href="commute-game.html">
+      <div class="card-icon" aria-hidden="true">🃏</div>
+      <span class="tag">Minigame</span>
+      <h3>Commute or Not?</h3>
+      <p>A fast card game on commutators, including the angular-momentum cards \([S_x,S_y] = i\hbar S_z\) and friends.</p>
+      <span class="go">Play →</span>
+    </a>
+  </div>
+  <p>Chapter 3.1 also has its own small puzzle: <a href="rotations.html#game">orient the book</a> with as few quarter turns as you can. All games are listed on the <a href="minigames.html">minigames page</a>.</p>
+</section>
+
+<!-- ============ Review quiz ============ -->
+<section class="section">
+  <h2 id="quiz">Review quiz</h2>
+  <p>Twelve questions on the whole of Part III. Each answer explains why, and links to the chapter where you can read more.</p>
+  <div class="quiz" data-title="Part III review">
+    <div class="quiz-q" data-answer="B">
+      <p>Take two small rotations by the same angle \(\epsilon\), about \(x\) and about \(y\). Up to terms of order \(\epsilon^2\), what is \(R_x(\epsilon)R_y(\epsilon) - R_y(\epsilon)R_x(\epsilon)\)?</p>
+      <ol><li>\(0\), because small rotations always commute</li><li>\(R_z(\epsilon^2) - \mathbb 1\)</li><li>\(R_z(\epsilon) - \mathbb 1\)</li><li>\(\epsilon^2\,\mathbb 1\)</li></ol>
+      <div class="why"><p>To first order in \(\epsilon\) the two orders agree, but at order \(\epsilon^2\) they differ by exactly a rotation about the third axis by \(\epsilon^2\). This is the geometric fact behind the commutation relations. See <a href="rotations.html#commutator">3.1 · How much do small rotations fail to commute?</a></p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>How does quantum mechanics <em>define</em> angular momentum \(\mathbf J\) in Part III?</p>
+      <ol><li>As \(\mathbf x\times\mathbf p\), copied from classical mechanics</li><li>As the operator whose eigenvalues are always \(\pm\hbar/2\)</li><li>As the generator of rotations: \(\mathcal D(\hat{\mathbf n},\mathrm d\phi) = \mathbb 1 - i\,\mathbf J\cdot\hat{\mathbf n}\,\mathrm d\phi/\hbar\)</li><li>As the generator of time evolution</li></ol>
+      <div class="why"><p>Just as momentum generates translations and \(H\) generates time evolution, \(\mathbf J\) generates rotations. This definition also covers spin, which has no \(\mathbf x\times\mathbf p\) formula. Only spin ½ has eigenvalues \(\pm\hbar/2\). See <a href="rotations.html#generators">3.1 · Generators</a>.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>What is \([J_y, J_z]\)?</p>
+      <ol><li>\(i\hbar J_x\)</li><li>\(-i\hbar J_x\)</li><li>\(0\)</li><li>\(i\hbar J_y\)</li></ol>
+      <div class="why"><p>\((y, z, x)\) is a cyclic order of \((x, y, z)\), so \(\epsilon_{yzx} = +1\) and \([J_y, J_z] = i\hbar J_x\). See <a href="rotations.html#fcr">3.1 · The commutation relations</a>.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.25" data-tol="0.005">
+      <p>A spin ½ points along \(+x\), so \(\langle S_x\rangle = \hbar/2\) and \(\langle S_y\rangle = 0\). It is rotated about the \(z\)-axis by \(\phi = 60^\circ\). What is the new \(\langle S_x\rangle\), in units of \(\hbar\)?</p>
+      <div class="why"><p>\(\langle S_x\rangle\) turns like the \(x\) component of an ordinary arrow: \(\langle S_x\rangle \to \langle S_x\rangle\cos\phi - \langle S_y\rangle\sin\phi = \frac{\hbar}{2}\cos 60^\circ = 0.25\,\hbar\). See <a href="spin-rotations.html#rotate-z">3.2 · Rotating about z</a>.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Which matrix represents the spin-½ rotation \(\mathcal D(\hat{\mathbf n},\phi)\)?</p>
+      <ol><li>\(\cos\phi\,\mathbb I_2 - i\sin\phi\,\hat{\mathbf n}\cdot\boldsymbol\sigma\)</li><li>\(\cos\frac{\phi}{2}\,\mathbb I_2 - i\sin\frac{\phi}{2}\,\hat{\mathbf n}\cdot\boldsymbol\sigma\)</li><li>\(\cos\frac{\phi}{2}\,\mathbb I_2 + \sin\frac{\phi}{2}\,\hat{\mathbf n}\cdot\boldsymbol\sigma\)</li><li>\(e^{-i\phi}\,\mathbb I_2\)</li></ol>
+      <div class="why"><p>With \(\mathbf S = \frac{\hbar}{2}\boldsymbol\sigma\) the exponent is \(-i\,\hat{\mathbf n}\cdot\boldsymbol\sigma\,\phi/2\). Because \((\hat{\mathbf n}\cdot\boldsymbol\sigma)^2 = \mathbb I_2\), the series splits into a cosine and a sine of the <em>half</em> angle. Option C is not unitary. See <a href="spin-rotations.html#rotation-matrix">3.2 · The 2×2 rotation matrix</a>.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>What is \(\sigma_x\sigma_y\)?</p>
+      <ol><li>\(\mathbb I_2\)</li><li>\(0\)</li><li>\(\sigma_y\sigma_x\)</li><li>\(i\sigma_z\)</li></ol>
+      <div class="why"><p>From \(\sigma_i\sigma_j = \delta_{ij}\mathbb I_2 + i\epsilon_{ijk}\sigma_k\): \(\sigma_x\sigma_y = i\sigma_z\). The Pauli matrices anticommute, so \(\sigma_y\sigma_x = -i\sigma_z\), not the same. See <a href="spin-rotations.html#pauli-props">3.2 · Properties of the Pauli matrices</a>.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0" data-tol="0.01">
+      <p>In the neutron experiment, one beam's spin is rotated by \(\phi\) and then recombined with an unrotated beam. The count rate is \(\frac12\big(1+\cos\frac{\phi}{2}\big)\) of its maximum. What fraction is seen at \(\phi = 360^\circ\)?</p>
+      <div class="why"><p>\(\frac12(1+\cos 180^\circ) = 0\). A full turn gives the spinor a factor \(-1\), so the two beams cancel. The count rate only comes back to its maximum at \(\phi = 720^\circ\). See <a href="spin-rotations.html#spinor-sign">3.2 · Vector or spinor?</a></p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>An electron spin sits in a field along \(z\), with \(H = \omega S_z\). Which statement is right?</p>
+      <ol><li>The ket and \(\langle\mathbf S\rangle\) both return after \(t = 2\pi/\omega\).</li><li>Nothing changes, because \(H\) is constant.</li><li>\(\langle\mathbf S\rangle\) returns after \(2\pi/\omega\), but the ket picks up a factor \(-1\) then and returns only after \(4\pi/\omega\).</li><li>\(\langle S_z\rangle\) turns at rate \(\omega\) while \(\langle S_x\rangle\) stays fixed.</li></ol>
+      <div class="why"><p>\(\mathcal U(t,0) = e^{-iS_z\omega t/\hbar} = \mathcal D_z(\omega t)\): time evolution is a rotation about the field by the angle \(\omega t\). The arrow \(\langle\mathbf S\rangle\) turns about \(z\) (so \(\langle S_z\rangle\) stays fixed), and the ket behaves like a spinor. See <a href="spin-rotations.html#precession">3.2 · Spin precession is a rotation in time</a>.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.75" data-tol="0.005">
+      <p>A spin ½ points along the direction with polar angle \(\beta = 60^\circ\) (and any azimuth \(\alpha\)). What is the probability of finding \(S_z = +\hbar/2\)?</p>
+      <div class="why"><p>The spinor is \(\chi = \big(\cos\frac{\beta}{2}e^{-i\alpha/2},\ \sin\frac{\beta}{2}e^{i\alpha/2}\big)^{\mathsf T}\), so the probability is \(\cos^2\frac{\beta}{2} = \cos^2 30^\circ = 0.75\). See <a href="spin-rotations.html#eigenspinor">3.2 · A spinor pointing along any direction</a>.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>Compare a beam in the pure state \(|+\rangle = \frac{1}{\sqrt2}(|0\rangle + |1\rangle)\) with a 50/50 <em>mixture</em> of \(|0\rangle\) and \(|1\rangle\). What happens if you measure \(S_x\)?</p>
+      <ol><li>The pure beam always gives \(+\hbar/2\); the mixture gives \(\pm\hbar/2\) with probability ½ each.</li><li>Both give \(\pm\hbar/2\) with probability ½ each.</li><li>Both always give \(+\hbar/2\).</li><li>The mixture always gives \(+\hbar/2\); the pure beam is 50/50.</li></ol>
+      <div class="why"><p>A mixture is not a superposition. In \(|+\rangle\) the two parts have a definite relative phase and interfere, so the spin points along \(+x\). In the mixture the weights carry no phase, so \([S_x] = 0\). Both give 50/50 for \(S_z\), which is why a \(z\) measurement alone cannot tell them apart. See <a href="density-operator.html#mixed">3.3 · Mixed ensembles</a>.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.625" data-tol="0.005">
+      <p>A spin-½ ensemble has \(\rho = \frac34|0\rangle\langle 0| + \frac14|1\rangle\langle 1|\). What is its purity \(\operatorname{tr}\rho^2\)?</p>
+      <div class="why"><p>\(\rho\) is already diagonal, so \(\operatorname{tr}\rho^2 = \big(\frac34\big)^2 + \big(\frac14\big)^2 = \frac{9}{16} + \frac{1}{16} = 0.625\). This lies between \(\frac12\) (completely random) and \(1\) (pure). (Its ensemble average is \([S_z] = \operatorname{tr}(\rho S_z) = \frac34\cdot\frac{\hbar}{2} - \frac14\cdot\frac{\hbar}{2} = \frac{\hbar}{4}\).) See <a href="density-operator.html#purity">3.3 · Purity</a>.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Mix \(|0\rangle\) (Bloch vector \(\hat{\mathbf z}\)) and \(|+\rangle\) (Bloch vector \(\hat{\mathbf x}\)) with weights ½ each. Which statement is right?</p>
+      <ol><li>\(\mathbf r = (1, 0, 1)\), a pure state on the sphere</li><li>\(\mathbf r = (\frac12, 0, \frac12)\), inside the ball, with purity \(\frac34\)</li><li>\(\mathbf r = (\frac{1}{\sqrt2}, 0, \frac{1}{\sqrt2})\), the pure state halfway between</li><li>\(\mathbf r = \mathbf 0\), the completely random state</li></ol>
+      <div class="why"><p>The Bloch vector of a mixture is the weighted average, \(\mathbf r = \frac12\hat{\mathbf z} + \frac12\hat{\mathbf x}\). Its length is \(1/\sqrt2 &lt; 1\), so the state is mixed, with purity \(\frac12(1 + |\mathbf r|^2) = \frac34\). Pure states have \(|\mathbf r| = 1\) (see <a href="qubit-projectors.html">the qubit-projectors deep dive</a>). See <a href="density-operator.html#bloch-ball">3.3 · The Bloch ball</a>.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Summary ============ -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>Angular momentum is <em>defined</em> as the generator of rotations, \(\mathcal D(\hat{\mathbf n},\phi) = e^{-i\mathbf J\cdot\hat{\mathbf n}\phi/\hbar}\). The fact that rotations about different axes do not commute gives \([J_i,J_j] = i\hbar\epsilon_{ijk}J_k\) (<a href="rotations.html">3.1</a>).</li>
+    <li>For spin ½, \(\mathbf S = \frac{\hbar}{2}\boldsymbol\sigma\) and \(\mathcal D \doteq \cos\frac{\phi}{2}\mathbb I_2 - i\sin\frac{\phi}{2}\hat{\mathbf n}\cdot\boldsymbol\sigma\). Averages turn like an arrow, precession is a rotation in time, and a \(2\pi\) turn gives \(-1\) (<a href="spin-rotations.html">3.2</a>).</li>
+    <li>Mixed beams need the density operator \(\rho = \sum_i w_i|\psi_i\rangle\langle\psi_i|\), with \([A] = \operatorname{tr}(\rho A)\) and purity \(\operatorname{tr}\rho^2\). For spin ½ every state is a point in the Bloch ball, \(\rho = \frac12(\mathbb I + \mathbf r\cdot\boldsymbol\sigma)\), \(|\mathbf r|\le 1\) (<a href="density-operator.html">3.3</a>).</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

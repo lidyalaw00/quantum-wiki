@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schrödinger and Heisenberg pictures · Quantum Wiki</title>
+<meta name="description" content="Two equivalent ways to describe quantum motion: moving states with fixed operators (Schrödinger picture) or frozen states with moving operators (Heisenberg picture), the Heisenberg equation of motion, the free particle, wave-packet spreading, Ehrenfest's theorem and transition amplitudes.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/heisenberg-picture.js"></script>
+<style>
+  canvas.plot.hp-stage { height: 190px; }
+  canvas.plot.hp-half { height: 200px; }
+  canvas.plot.hp-square { height: 290px; }
+  canvas.plot.hp-mid { height: 230px; }
+  .hp-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .hp-below { margin-top: 16px; }
+  .hp-formula { overflow-x: auto; overflow-y: hidden; margin: 6px 0 2px; font-size: 15px; min-height: 26px; }
+  .hp-card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-height: 92px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 17px; margin: 8px 0 12px; overflow-x: auto; }
+  .hp-sort-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .hp-sort-btns .btn { padding-left: 4px; padding-right: 4px; }
+  .hp-rw-table th, .hp-rw-table td:first-child { white-space: nowrap; }
+  @media (max-width: 420px) { .hp-sort-btns { grid-template-columns: 1fr; } }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="heisenberg-picture"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part II · Chapter 2.4</div>
+<h1>Schrödinger and Heisenberg pictures</h1>
+<p class="lead">There are two equally good ways to tell the story of a quantum system in time. Either the state moves and the observables stay put (the <em>Schrödinger picture</em>), or the state stays put and the observables move (the <em>Heisenberg picture</em>). Both give exactly the same predictions. The Heisenberg picture makes quantum mechanics look strikingly like classical mechanics: we will use it to show that a free particle moves in a straight line, that its wave packet must spread, and that the centre of a packet obeys a version of Newton's second law.</p>
+<div class="meta"><span>Level: intermediate</span><span>About 50 minutes</span><span>7 interactive widgets and a game</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Quantum Dynamics 3</em> (slides 4–8) and <em>Quantum Dynamics 4</em> (slides 2–9) (Sakurai, <em>Modern Quantum Mechanics</em>, §2.2).</p>
+
+<!-- ============ 1. Big idea ============ -->
+<section>
+  <h2 id="big-idea">The big idea</h2>
+  <p>So far (in <a href="time-evolution.html">Time evolution</a> and <a href="stationary-states.html">Stationary states</a>) the <em>state ket</em> did all the moving: \(|\psi(t)\rangle = \mathcal U(t)|\psi(0)\rangle\), while operators such as \(\boldsymbol x\), \(\boldsymbol p\) or \(\boldsymbol S_z\) never changed. But we never measure a ket directly. What we measure are numbers such as average values \(\langle\psi|\boldsymbol A|\psi\rangle\) and probabilities \(|\langle a|\psi\rangle|^2\). These numbers only care about how the state and the operator sit <em>relative to each other</em>.</p>
+  <p>Think of turning a photo on the table clockwise, or turning your head anticlockwise instead. What you see is the same. In the same way we may keep the state still and turn the operators “backwards” in time. That is the Heisenberg picture.</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 560 244" role="img" aria-label="Left panel: the state arrow turns anticlockwise while the measuring axis stays horizontal. Right panel: the state arrow stays fixed while the measuring axis turns clockwise. At the last time the angle between arrow and axis is 90 degrees in both panels.">
+      <text x="140" y="18" text-anchor="middle">Schrödinger picture</text>
+      <text x="420" y="18" text-anchor="middle">Heisenberg picture</text>
+      <circle class="stroke" cx="140" cy="120" r="78" opacity=".35"/>
+      <circle class="stroke" cx="420" cy="120" r="78" opacity=".35"/>
+      <!-- left: fixed axis -->
+      <line class="accent2" x1="52" y1="120" x2="218" y2="120" stroke-width="2.4"/>
+      <polygon class="fill-accent2" points="228,120 218,115 218,125"/>
+      <text class="muted" x="232" y="140">axis n̂</text>
+      <!-- left: turning state -->
+      <line class="accent" x1="140" y1="120" x2="198.8" y2="86" stroke-width="2.2" opacity=".35"/>
+      <polygon class="fill-accent" points="207.5,81 201.3,90.3 196.3,81.7" opacity=".35"/>
+      <line class="accent" x1="140" y1="120" x2="174" y2="61.2" stroke-width="2.2" opacity=".55"/>
+      <polygon class="fill-accent" points="179,52.5 178.3,63.7 169.7,58.7" opacity=".55"/>
+      <line class="accent" x1="140" y1="120" x2="140" y2="52" stroke-width="3"/>
+      <polygon class="fill-accent" points="140,42 135,52 145,52"/>
+      <text class="muted" x="212" y="78">0</text>
+      <text class="muted" x="183" y="47">t₁</text>
+      <text class="muted" x="146" y="38">t₂</text>
+      <!-- right: fixed state -->
+      <line class="accent2" x1="332" y1="120" x2="508" y2="120" stroke-width="2" opacity=".3"/>
+      <line class="accent2" x1="343.8" y1="76" x2="496.2" y2="164" stroke-width="2" opacity=".5"/>
+      <line class="accent2" x1="376" y1="43.8" x2="459" y2="187.5" stroke-width="2.4"/>
+      <polygon class="fill-accent2" points="464,196.2 463.3,185 454.7,190"/>
+      <line class="accent" x1="420" y1="120" x2="478.8" y2="86" stroke-width="3"/>
+      <polygon class="fill-accent" points="487.5,81 481.3,90.3 476.3,81.7"/>
+      <text class="muted" x="512" y="124">0</text>
+      <text class="muted" x="500" y="174">t₁</text>
+      <text class="muted" x="470" y="206">t₂</text>
+      <text class="muted" x="492" y="76">state</text>
+      <text class="muted" x="140" y="236" text-anchor="middle">state turns ↺, axis stays</text>
+      <text class="muted" x="420" y="236" text-anchor="middle">state stays, axis turns ↻</text>
+    </svg>
+    <figcaption>The same spin seen in two pictures. Left: the state arrow turns, the measuring axis \(\hat n\) is fixed. Right: the state is frozen and the axis turns the opposite way. At every time the angle between arrow and axis is the same, so every prediction is the same.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>Schrödinger picture:</strong> state kets move, \(|\psi(t)\rangle = \mathcal U(t)|\psi(0)\rangle\); observables are fixed.</li>
+    <li><strong>Heisenberg picture:</strong> state kets are frozen at \(|\psi(0)\rangle\); observables move, \(\boldsymbol A^{(H)}(t) = \mathcal U^\dagger(t)\,\boldsymbol A\,\mathcal U(t)\).</li>
+    <li>Both pictures give the <strong>same</strong> average values, probabilities and transition amplitudes.</li>
+    <li>In the Heisenberg picture, observables obey \(\dfrac{\mathrm d\boldsymbol A}{\mathrm dt} = \dfrac{1}{i\hbar}[\boldsymbol A,\boldsymbol H]\), which looks just like classical mechanics.</li>
+    <li>Careful: <em>base kets</em> (eigenkets of observables) move the <em>opposite</em> way to the state in the Schrödinger picture.</li>
+  </ul>
+  <ul class="learn">
+    <li>Unitary regrouping</li><li>Move the state or the operator</li><li>Heisenberg equation of motion</li><li>Building \(\boldsymbol H\)</li><li>Free particle</li><li>Wave packets spread</li><li>Ehrenfest's theorem</li><li>Base kets and transition amplitudes</li>
+  </ul>
+  <div class="plain"><p><strong>In short.</strong> Quantum predictions depend only on the state and the operator <em>relative to each other</em>. You can let either one carry the time dependence. Pick whichever makes the calculation easier.</p></div>
+  <p class="smalltext">Notation (as on the slides): <strong>bold</strong> letters such as \(\boldsymbol x, \boldsymbol p, \boldsymbol H, \boldsymbol A\) are operators; plain letters such as \(x, p, m, t\) are ordinary numbers. \(\mathbb I\) is the <a href="glossary.html#identity">identity</a> operator and \(\mathcal U(t) \equiv \mathcal U(t,0)\) is the <a href="glossary.html#time-evolution-operator">time-evolution operator</a> from time 0 to time \(t\).</p>
+</section>
+
+<!-- ============ 2. Unitary ============ -->
+<section class="section">
+  <h2 id="unitary" data-toc="Unitary operators">Unitary operators and the regrouping trick</h2>
+  <p>A <a href="glossary.html#unitary">unitary</a> operator \(\mathcal U\) is one whose <a href="glossary.html#dagger">dagger</a> undoes it: \(\mathcal U^\dagger\mathcal U = \mathcal U\mathcal U^\dagger = \mathbb I\). We have already met three of them:</p>
+  <ol>
+    <li>The <strong>time-evolution operator</strong> \(\mathcal U(t,t_0)\) turns the state ket \(|\psi(t_0)\rangle\) at an initial time \(t_0\) into \(|\psi(t)\rangle\) at a later time \(t &gt; t_0\) (<a href="time-evolution.html">Chapter 2.1</a>).</li>
+    <li>The <strong>infinitesimal translation</strong> \(\mathcal T(\mathrm d\vec r) = \mathbb I - i\,\vec{\boldsymbol p}\cdot\mathrm d\vec r/\hbar\) turns a state ket \(|\psi\rangle\) into a shifted one, again in a unitary way (<a href="position-momentum.html#translation">Chapter 1.11</a>).</li>
+    <li>A <strong>change of basis</strong> relates the description in one set of base kets to the description in another (<a href="change-of-basis.html">Chapter 1.10</a>).</li>
+  </ol>
+  <div class="compare">
+    <div><h4>Physical (items 1 and 2)</h4><p>The state really changes: the particle moves, or time passes. On the slide these are marked “phy.” (physical).</p></div>
+    <div><h4>Mathematical (item 3)</h4><p>Nothing happens to the system. Only our description (the basis we use) changes. On the slide this is marked “meth.” (mathematical).</p></div>
+  </div>
+
+  <h3>Inner products never change</h3>
+  <p>Under <em>any</em> unitary transformation the inner product of two kets stays the same. For time evolution: the bra that goes with \(|\psi(t)\rangle = \mathcal U|\psi(t_0)\rangle\) is \(\langle\psi(t)| = \langle\psi(t_0)|\mathcal U^\dagger\) (taking the dagger reverses the order). So</p>
+  <div class="eq">\[ \langle\varphi(t_0)|\psi(t_0)\rangle \;\xrightarrow{\;t_0\to t\;}\; \langle\varphi(t)|\psi(t)\rangle = \langle\varphi(t_0)|\underbrace{\mathcal U^\dagger\mathcal U}_{\mathbb I}|\psi(t_0)\rangle = \langle\varphi(t_0)|\psi(t_0)\rangle . \]</div>
+  <p>Lengths and angles between kets are kept. That is why probabilities still add up to 1 at every time (the state stays <a href="glossary.html#normalised">normalised</a>).</p>
+
+  <h3>The regrouping trick</h3>
+  <p>Now put any operator \(\boldsymbol X\) between the two transformed states. A bracket product can be grouped in any way we like, so</p>
+  <div class="result"><span class="eq-label">Key identity · regroup the brackets</span>\[ \underbrace{\big(\langle\varphi|\,\mathcal U^\dagger\big)}_{\langle\varphi(t)|}\;\boldsymbol X\;\underbrace{\big(\mathcal U\,|\psi\rangle\big)}_{|\psi(t)\rangle} \;=\; \langle\varphi|\,\underbrace{\big(\mathcal U^\dagger\boldsymbol X\,\mathcal U\big)}_{\text{a new operator}}\,|\psi\rangle \]</div>
+  <p>On the left, both states have moved and \(\boldsymbol X\) is the old operator: this is \(\langle\varphi(t)|\boldsymbol X|\psi(t)\rangle\). On the right, the states are the old ones, \(\langle\varphi(t_0)|\) and \(|\psi(t_0)\rangle\), and the operator has been replaced by \(\mathcal U^\dagger\boldsymbol X\mathcal U\). Same number. This simple regrouping is the seed of the whole Heisenberg picture.</p>
+  <div class="plain"><p><strong>In short.</strong> Moving both states with \(\mathcal U\) gives exactly the same matrix elements as leaving the states alone and replacing every operator \(\boldsymbol X\) by \(\mathcal U^\dagger\boldsymbol X\,\mathcal U\).</p></div>
+</section>
+
+<!-- ============ 3. Two approaches ============ -->
+<section class="section">
+  <h2 id="two-approaches" data-toc="Two approaches">Two ways to make a unitary change</h2>
+  <p>The regrouping identity suggests two approaches to any unitary change \(\mathcal U\):</p>
+  <div class="compare">
+    <div><h4>Approach 1: change the kets</h4><div class="eq">\[ |\psi\rangle \to \mathcal U|\psi\rangle, \qquad \boldsymbol X \to \boldsymbol X \]</div><p>States move, operators stay.</p></div>
+    <div><h4>Approach 2: change the operators</h4><div class="eq">\[ |\psi\rangle \to |\psi\rangle, \qquad \boldsymbol X \to \mathcal U^\dagger\boldsymbol X\,\mathcal U \]</div><p>States stay, operators move.</p></div>
+  </div>
+
+  <h3>Example: a tiny translation</h3>
+  <p>Take the infinitesimal translation by \(\mathrm d\vec r'\), generated by the momentum \(\vec{\boldsymbol p}\):</p>
+  <div class="eq">\[ \mathcal T(\mathrm d\vec r') = \mathbb I - \frac{i\,\vec{\boldsymbol p}\cdot\mathrm d\vec r'}{\hbar}, \qquad \mathcal T^\dagger(\mathrm d\vec r') = \mathbb I + \frac{i\,\vec{\boldsymbol p}\cdot\mathrm d\vec r'}{\hbar} \quad (\vec{\boldsymbol p}\text{ is Hermitian}). \]</div>
+  <p><strong>Approach 1.</strong> \(\mathcal T\) acts on the state ket, <em>not</em> on the position operator:</p>
+  <div class="eq">\[ |\psi\rangle \to |\psi'\rangle = \Big(\mathbb I - \frac{i\,\vec{\boldsymbol p}\cdot\mathrm d\vec r'}{\hbar}\Big)|\psi\rangle, \qquad \vec{\boldsymbol r} \to \vec{\boldsymbol r}, \qquad \langle\vec{\boldsymbol r}\rangle \text{ is computed as } \langle\psi'|\vec{\boldsymbol r}|\psi'\rangle . \]</div>
+  <p><strong>Approach 2.</strong> The state stays \(|\psi\rangle\) and the position operator is sandwiched as \(\mathcal T^\dagger\vec{\boldsymbol r}\,\mathcal T\). Work it out to first order in \(\mathrm d\vec r'\):</p>
+  <ol class="steps">
+    <li><p>Write \(\epsilon \equiv \vec{\boldsymbol p}\cdot\mathrm d\vec r'/\hbar\), a small Hermitian operator. Then \(\mathcal T = \mathbb I - i\epsilon\) and \(\mathcal T^\dagger = \mathbb I + i\epsilon\).</p></li>
+    <li><p>Multiply out and drop the term of second order, \(\epsilon\,\vec{\boldsymbol r}\,\epsilon\):</p>
+      <div class="eq">\[ (\mathbb I + i\epsilon)\,\vec{\boldsymbol r}\,(\mathbb I - i\epsilon) \simeq \vec{\boldsymbol r} + i\epsilon\vec{\boldsymbol r} - i\vec{\boldsymbol r}\epsilon = \vec{\boldsymbol r} + i[\epsilon, \vec{\boldsymbol r}] = \vec{\boldsymbol r} + \frac{i}{\hbar}\big[\vec{\boldsymbol p}\cdot\mathrm d\vec r', \vec{\boldsymbol r}\big]. \]</div></li>
+    <li><p>Take the \(k\)-th component and use \([\boldsymbol p_j, \boldsymbol x_k] = -i\hbar\,\delta_{jk}\) (the <a href="position-momentum.html#ccr">canonical commutation relation</a>, flipped):</p>
+      <div class="eq">\[ \Big[\sum_j \boldsymbol p_j\,\mathrm dx'_j,\; \boldsymbol x_k\Big] = \sum_j \mathrm dx'_j\,[\boldsymbol p_j, \boldsymbol x_k] = \sum_j \mathrm dx'_j\,(-i\hbar\,\delta_{jk}) = -i\hbar\,\mathrm dx'_k . \]</div></li>
+    <li><p>So \(\frac{i}{\hbar}(-i\hbar\,\mathrm dx'_k) = \mathrm dx'_k\), and every component just gains the constant \(\mathrm dx'_k\):</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result · approach 2 shifts the position operator</span>\[ \vec{\boldsymbol r} \;\to\; \mathcal T^\dagger(\mathrm d\vec r')\,\vec{\boldsymbol r}\,\mathcal T(\mathrm d\vec r') \simeq \vec{\boldsymbol r} + \mathrm d\vec r'\,\mathbb I \]</div>
+  <p><strong>In both cases</strong> the average position moves by the same amount:</p>
+  <div class="eq">\[ \langle\vec{\boldsymbol r}\rangle \;\to\; \langle\vec{\boldsymbol r}\rangle + \langle\mathrm d\vec r'\,\mathbb I\rangle = \langle\vec{\boldsymbol r}\rangle + \mathrm d\vec r' . \]</div>
+  <p>Check for approach 1: \(\langle\psi'|\vec{\boldsymbol r}|\psi'\rangle = \langle\psi|\mathcal T^\dagger\vec{\boldsymbol r}\,\mathcal T|\psi\rangle = \langle\psi|(\vec{\boldsymbol r} + \mathrm d\vec r')|\psi\rangle = \langle\vec{\boldsymbol r}\rangle + \mathrm d\vec r'\). The two approaches agree, as the regrouping identity promised.</p>
+  <div class="plain"><p><strong>Looking ahead.</strong> Approach 1 is the template for the <strong>Schrödinger picture</strong> (states move). Approach 2 is the template for the <strong>Heisenberg picture</strong> (operators move).</p></div>
+  <div class="plain warn"><p><strong>Careful with the order.</strong> Approach 2 uses \(\mathcal U^\dagger\boldsymbol X\,\mathcal U\), with the dagger on the <em>left</em>. The other order, \(\mathcal T\vec{\boldsymbol r}\,\mathcal T^\dagger\), would give \(\vec{\boldsymbol r} - \mathrm d\vec r'\): the shift in the wrong direction.</p></div>
+
+  <div class="widget" id="hp-tr">
+    <div class="widget-head"><h3>Move the packet, or move the ruler</h3><span>Interactive · one dimension, lengths in nm</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Which approach?</p>
+        <div class="seg" id="hp-tr-mode" role="group" aria-label="Approach">
+          <button type="button" data-mode="1" aria-pressed="true">1: move the ket</button><button type="button" data-mode="2" aria-pressed="false">2: move the operator</button>
+        </div>
+        <div class="slider-row"><label for="hp-tr-a">shift</label><input type="range" id="hp-tr-a" min="-3" max="3" step="0.1" value="1.5"><output id="hp-tr-a-o">1.5</output></div>
+        <p class="widget-note">The ruler stands for the position operator \(\boldsymbol x\): it tells you which number belongs to each place. The packet starts centred at \(x_0 = 1\) nm.</p>
+        <p class="widget-note">The slider allows finite shifts. For a finite shift \(a\), \(\mathcal T(a) = e^{-i\boldsymbol p a/\hbar}\) and \(\mathcal T^\dagger\boldsymbol x\,\mathcal T = \boldsymbol x + a\,\mathbb I\) holds exactly.</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <canvas class="plot hp-stage" id="hp-tr-canvas" aria-label="A Gaussian wave packet above a ruler"></canvas>
+        <div class="out-label" style="margin-top:8px">Average position</div>
+        <div class="hp-formula" id="hp-tr-formula"></div>
+        <div class="big-number" id="hp-tr-exp">2.5 nm</div>
+        <p class="widget-note" id="hp-tr-note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. Pictures ============ -->
+<section class="section">
+  <h2 id="pictures" data-toc="The two pictures">The Schrödinger and Heisenberg pictures</h2>
+  <p>Let us return to the time-evolution operator \(\mathcal U(t,t_0)\). So far we have <em>only</em> asked how state kets evolve. The two approaches give two “pictures” of the same dynamics:</p>
+  <dl class="definition-list">
+    <dt><a href="glossary.html#schrodinger-picture">Schrödinger picture</a></dt><dd>State kets evolve with time. Observables are fixed in time.</dd>
+    <dt><a href="glossary.html#heisenberg-picture">Heisenberg picture</a></dt><dd>Observables vary with time. State kets are fixed at their value at some time \(t_0\).</dd>
+  </dl>
+  <p>For simplicity set \(t_0 = 0\). For a <a href="glossary.html#hamiltonian">Hamiltonian</a> \(\boldsymbol H\) that does not depend on time,</p>
+  <div class="eq">\[ \mathcal U(t,0) \equiv \mathcal U(t) = \exp\!\Big(-\frac{i\boldsymbol H t}{\hbar}\Big). \]</div>
+  <p>Inspired by approach 2 (\(\boldsymbol X \to \mathcal U^\dagger\boldsymbol X\,\mathcal U\)), we define the Heisenberg-picture version of an observable:</p>
+  <div class="result"><span class="eq-label">Definition · Heisenberg-picture observable</span>\[ \underbrace{\boldsymbol A^{(H)}}_{\text{Heisenberg}}(t) \;\equiv\; \mathcal U^\dagger(t)\;\underbrace{\boldsymbol A^{(S)}}_{\text{Schrödinger}}\;\mathcal U(t) \]</div>
+  <p>The superscript \((S)\) marks the fixed Schrödinger-picture operator, the one we have used all along (\(\boldsymbol x\), \(\boldsymbol p\), \(\boldsymbol S_z\), …).</p>
+  <div class="plain warn"><p><strong>Do not mix them up.</strong> The superscript \((H)\) means <em>Heisenberg</em>. It has nothing to do with the Hamiltonian \(\boldsymbol H\).</p></div>
+
+  <h3>The frozen state</h3>
+  <p>At \(t = 0\) the two pictures agree completely. Because \(\mathcal U(0) = \mathbb I\),</p>
+  <div class="eq">\[ \boldsymbol A^{(H)}(0) = \boldsymbol A^{(S)}, \]</div>
+  <p>and the state kets of the two pictures are also the same at \(t = 0\). After that they part ways:</p>
+  <div class="compare">
+    <div><h4>Heisenberg: the state is frozen</h4><div class="eq">\[ |\psi(t)\rangle_H = |\psi(0)\rangle \quad\text{for all } t \]</div></div>
+    <div><h4>Schrödinger: the state moves</h4><div class="eq">\[ |\psi(t)\rangle_S = \mathcal U(t)\,|\psi(0)\rangle \]</div></div>
+  </div>
+
+  <h3>Same predictions</h3>
+  <p>Compute an average value in the Schrödinger picture, insert \(|\psi(t)\rangle_S = \mathcal U|\psi(0)\rangle\), and regroup:</p>
+  <div class="result"><span class="eq-label">Key result · expectation values agree</span>\[ {}_S\langle\psi(t)|\,\boldsymbol A^{(S)}\,|\psi(t)\rangle_S = \langle\psi(0)|\,\mathcal U^\dagger(t)\,\boldsymbol A^{(S)}\,\mathcal U(t)\,|\psi(0)\rangle = \langle\psi(0)|\,\boldsymbol A^{(H)}(t)\,|\psi(0)\rangle \]</div>
+  <p>A probability is also an average value: the probability of an outcome is \(\langle\boldsymbol P\rangle\) for its <a href="glossary.html#projector">projector</a> \(\boldsymbol P\). So all probabilities agree as well. The pictures differ only in bookkeeping: which object carries the time dependence.</p>
+
+  <h3>Products and commutators carry over</h3>
+  <p>Insert \(\mathbb I = \mathcal U\mathcal U^\dagger\) between two operators:</p>
+  <div class="eq">\[ (\boldsymbol A\boldsymbol B)^{(H)} = \mathcal U^\dagger\boldsymbol A\boldsymbol B\,\mathcal U = \mathcal U^\dagger\boldsymbol A\,\mathcal U\,\mathcal U^\dagger\boldsymbol B\,\mathcal U = \boldsymbol A^{(H)}\boldsymbol B^{(H)} . \]</div>
+  <p>So any algebraic relation between operators at the <em>same</em> time survives. For example the <a href="glossary.html#commutator">commutator</a> \([\boldsymbol x^{(H)}(t), \boldsymbol p^{(H)}(t)] = \mathcal U^\dagger[\boldsymbol x,\boldsymbol p]\,\mathcal U = i\hbar\,\mathbb I\) at every time, and a function given by a power series obeys \(f(\boldsymbol A)^{(H)} = f(\boldsymbol A^{(H)})\). (Operators at <em>different</em> times are another story, as we will see for the free particle.)</p>
+  <details class="more"><summary>What if the Hamiltonian depends on time?</summary><div>
+    <p>Then \(\mathcal U(t)\) is no longer the simple exponential \(e^{-i\boldsymbol Ht/\hbar}\) (it is given by a Dyson series, see <a href="time-evolution.html">Time evolution</a>). Nothing on this page that uses only \(\mathcal U^\dagger\mathcal U = \mathbb I\) changes: the definition \(\boldsymbol A^{(H)} = \mathcal U^\dagger\boldsymbol A^{(S)}\mathcal U\), the frozen state and the equality of expectation values all still hold. Only the step “\(\mathcal U\) commutes with \(\boldsymbol H\)” in the next sections needs a time-independent \(\boldsymbol H\).</p>
+  </div></details>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="C">
+      <p>A student wants \(\langle\boldsymbol A\rangle\) at time \(t\) and computes \({}_S\langle\psi(t)|\,\boldsymbol A^{(H)}(t)\,|\psi(t)\rangle_S\): the moving state <em>and</em> the moving operator. For a time-independent \(\boldsymbol H\), what does this give?</p>
+      <ol>
+        <li>The correct \(\langle\boldsymbol A\rangle\) at time \(t\).</li>
+        <li>\(\langle\boldsymbol A\rangle\) at time 0, because the two motions cancel.</li>
+        <li>\(\langle\boldsymbol A\rangle\) at time \(2t\): the evolution is counted twice.</li>
+        <li>Zero.</li>
+      </ol>
+      <div class="why"><p>It equals \(\langle\psi(0)|\mathcal U^\dagger\,\mathcal U^\dagger\boldsymbol A\,\mathcal U\,\mathcal U|\psi(0)\rangle = \langle\psi(0)|\mathcal U^\dagger(2t)\,\boldsymbol A\,\mathcal U(2t)|\psi(0)\rangle\), since \(\mathcal U(t)\mathcal U(t) = \mathcal U(2t)\). Use the moving state <em>or</em> the moving operator, never both.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. Picture switch widget ============ -->
+<section class="section">
+  <h2 id="picture-switch" data-toc="Try it: one spin, two pictures">Try it: one spin, two pictures</h2>
+  <p>Here is a spin ½ in a magnetic field along \(z\), with \(\boldsymbol H = \omega\boldsymbol S_z\) (the system of <a href="stationary-states.html#precession">spin precession</a>). The state starts with its spin arrow in the \(xy\)-plane at angle \(\varphi_0\). We measure the spin along an axis \(\hat n\) in the \(xy\)-plane at angle \(\alpha\), that is, the observable \(\boldsymbol A = \hat n\cdot\boldsymbol S = \cos\alpha\,\boldsymbol S_x + \sin\alpha\,\boldsymbol S_y\).</p>
+  <ul>
+    <li><strong>Schrödinger:</strong> the spin arrow turns anticlockwise at rate \(\omega\); the axis \(\hat n\) stays put.</li>
+    <li><strong>Heisenberg:</strong> the arrow is frozen; the operator turns clockwise: \(\boldsymbol A^{(H)}(t) = \cos(\alpha - \omega t)\,\boldsymbol S_x + \sin(\alpha - \omega t)\,\boldsymbol S_y\) (we derive this <a href="#spin-example">below</a>).</li>
+  </ul>
+  <p>In both pictures \(\langle\boldsymbol A\rangle(t) = \frac{\hbar}{2}\cos(\varphi_0 + \omega t - \alpha)\).</p>
+  <div class="widget" id="hp-ps">
+    <div class="widget-head"><h3>Picture switch</h3><span>Interactive · \(\boldsymbol H = \omega\boldsymbol S_z\), top view of the \(xy\)-plane</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="btn-row"><button type="button" class="btn primary" id="hp-ps-play">Play</button><button type="button" class="btn" id="hp-ps-reset">Back to t = 0</button></div>
+        <div class="slider-row"><label for="hp-ps-t">\(\omega t\)</label><input type="range" id="hp-ps-t" min="0" max="12.566" step="0.01" value="0"><output id="hp-ps-t-o">0°</output></div>
+        <div class="slider-row"><label for="hp-ps-phi">\(\varphi_0\)</label><input type="range" id="hp-ps-phi" min="0" max="355" step="5" value="30"><output id="hp-ps-phi-o">30°</output></div>
+        <div class="slider-row"><label for="hp-ps-al">\(\alpha\)</label><input type="range" id="hp-ps-al" min="0" max="355" step="5" value="0"><output id="hp-ps-al-o">0°</output></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Schrödinger \(\langle\boldsymbol A\rangle\)</span><b id="hp-ps-es">0.866</b></div>
+          <div class="stat"><span class="out-label">Heisenberg \(\langle\boldsymbol A\rangle\)</span><b id="hp-ps-eh">0.866</b></div>
+        </div>
+        <p class="widget-note">Values in units of \(\hbar/2\).</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="hp-pair">
+          <canvas class="plot hp-half" id="hp-ps-s" aria-label="Schrödinger picture: moving state arrow and fixed measuring axis"></canvas>
+          <canvas class="plot hp-half" id="hp-ps-h" aria-label="Heisenberg picture: frozen state arrow and turning measuring axis"></canvas>
+        </div>
+        <div class="out-label" style="margin-top:8px">The Heisenberg operator right now</div>
+        <div class="hp-formula" id="hp-ps-op"></div>
+      </div>
+    </div>
+    <div class="hp-below">
+      <div class="out-label">\(\langle\boldsymbol A\rangle\) against time (one curve serves both pictures)</div>
+      <canvas class="plot short" id="hp-ps-plot" aria-label="Plot of the average of A against omega t"></canvas>
+    </div>
+  </div>
+  <h3>Things to try</h3>
+  <ul>
+    <li>Press Play and watch the angle between arrow and axis: it is the same in both panels at every moment.</li>
+    <li>Set \(\alpha = 90^\circ\) (measure \(\boldsymbol S_y\)) and \(\varphi_0 = 0^\circ\) (start along \(+x\)): you get \(\langle\boldsymbol S_y\rangle = \frac\hbar2\sin\omega t\).</li>
+    <li>After \(\omega t = 360^\circ\) both pictures are back where they started.</li>
+  </ul>
+</section>
+
+<!-- ============ 6. Heisenberg equation of motion ============ -->
+<section class="section">
+  <h2 id="eom" data-toc="Heisenberg equation of motion">The Heisenberg equation of motion</h2>
+  <p>In the Schrödinger picture the state obeys the Schrödinger equation. What equation do the moving operators obey in the Heisenberg picture? We differentiate the definition \(\boldsymbol A^{(H)} = \mathcal U^\dagger\boldsymbol A^{(S)}\mathcal U\).</p>
+  <p><strong>Assumption:</strong> \(\boldsymbol A^{(S)}\) does not depend on \(t\) explicitly (it is built from fixed operators such as \(\boldsymbol x\) and \(\boldsymbol p\), with no \(t\) written inside).</p>
+  <p><strong>Tools:</strong> the Schrödinger equation for the evolution operator and its dagger (\(\boldsymbol H^\dagger = \boldsymbol H\), and \(i^* = -i\)):</p>
+  <div class="eq">\[ i\hbar\frac{\mathrm d}{\mathrm dt}\mathcal U(t) = \boldsymbol H\,\mathcal U(t) \quad\Longrightarrow\quad \frac{\mathrm d\mathcal U}{\mathrm dt} = \frac{1}{i\hbar}\boldsymbol H\,\mathcal U, \qquad \frac{\mathrm d\mathcal U^\dagger}{\mathrm dt} = -\frac{1}{i\hbar}\,\mathcal U^\dagger\boldsymbol H . \]</div>
+  <ol class="steps">
+    <li><p>Product rule. The third term is zero by our assumption:</p>
+      <div class="eq">\[ \frac{\mathrm d\boldsymbol A^{(H)}}{\mathrm dt} = \frac{\mathrm d\mathcal U^\dagger}{\mathrm dt}\,\boldsymbol A^{(S)}\,\mathcal U + \mathcal U^\dagger\boldsymbol A^{(S)}\,\frac{\mathrm d\mathcal U}{\mathrm dt} + \underbrace{\mathcal U^\dagger\,\frac{\mathrm d\boldsymbol A^{(S)}}{\mathrm dt}\,\mathcal U}_{=\,0} . \]</div></li>
+    <li><p>Substitute the two derivatives:</p>
+      <div class="eq">\[ = -\frac{1}{i\hbar}\,\mathcal U^\dagger\boldsymbol H\boldsymbol A^{(S)}\mathcal U + \frac{1}{i\hbar}\,\mathcal U^\dagger\boldsymbol A^{(S)}\boldsymbol H\,\mathcal U . \]</div></li>
+    <li><p>Insert \(\mathbb I = \mathcal U\mathcal U^\dagger\) between \(\boldsymbol H\) and \(\boldsymbol A^{(S)}\) in the first term, and between \(\boldsymbol A^{(S)}\) and \(\boldsymbol H\) in the second:</p>
+      <div class="eq">\[ = -\frac{1}{i\hbar}\,\big(\mathcal U^\dagger\boldsymbol H\,\mathcal U\big)\underbrace{\big(\mathcal U^\dagger\boldsymbol A^{(S)}\mathcal U\big)}_{\boldsymbol A^{(H)}} + \frac{1}{i\hbar}\underbrace{\big(\mathcal U^\dagger\boldsymbol A^{(S)}\mathcal U\big)}_{\boldsymbol A^{(H)}}\big(\mathcal U^\dagger\boldsymbol H\,\mathcal U\big) . \]</div></li>
+    <li><p>Recognise a commutator:</p>
+      <div class="eq">\[ \frac{\mathrm d\boldsymbol A^{(H)}}{\mathrm dt} = \frac{1}{i\hbar}\big[\boldsymbol A^{(H)},\; \mathcal U^\dagger\boldsymbol H\,\mathcal U\big] . \]</div></li>
+    <li><p>For a time-independent \(\boldsymbol H\), \(\mathcal U = e^{-i\boldsymbol Ht/\hbar}\) is a function of \(\boldsymbol H\), so it commutes with \(\boldsymbol H\): \(\mathcal U^\dagger\boldsymbol H\,\mathcal U = \mathcal U^\dagger\mathcal U\boldsymbol H = \boldsymbol H\). In words: the Hamiltonian is the same in both pictures.</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result · Heisenberg equation of motion</span>\[ \boxed{\;\frac{\mathrm d\boldsymbol A^{(H)}}{\mathrm dt} = \frac{1}{i\hbar}\big[\boldsymbol A^{(H)}, \boldsymbol H\big]\;} \]</div>
+  <p>A Heisenberg operator changes at a rate set by its commutator with the Hamiltonian. Note \(\boldsymbol A\) comes first in the commutator: \([\boldsymbol H, \boldsymbol A]\) would flip the sign.</p>
+  <details class="more"><summary>If \(\boldsymbol A^{(S)}\) does depend on time explicitly</summary><div>
+    <p>Then the crossed-out term in step 1 survives, and with a possibly time-dependent Hamiltonian (\(\boldsymbol H^{(H)} \equiv \mathcal U^\dagger\boldsymbol H\,\mathcal U\)):</p>
+    <div class="eq">\[ \frac{\mathrm d\boldsymbol A^{(H)}}{\mathrm dt} = \frac{1}{i\hbar}\big[\boldsymbol A^{(H)}, \boldsymbol H^{(H)}\big] + \mathcal U^\dagger\,\frac{\partial\boldsymbol A^{(S)}}{\partial t}\,\mathcal U . \]</div>
+  </div></details>
+
+  <h3>Back to average values</h3>
+  <p>Take the expectation value of the equation in the frozen state \(|\psi(0)\rangle\). Since the state does not move, the time derivative can go outside:</p>
+  <div class="eq">\[ \frac{\mathrm d}{\mathrm dt}\langle\boldsymbol A\rangle = \frac{1}{i\hbar}\big\langle[\boldsymbol A, \boldsymbol H]\big\rangle . \]</div>
+  <p>This is exactly the formula found in the Schrödinger picture from \(i\hbar\,\mathrm d|\psi\rangle/\mathrm dt = \boldsymbol H|\psi\rangle\) and its dagger (see <a href="time-energy.html">Time–energy uncertainty</a>). Same physics, two routes.</p>
+
+  <h3>The classical look-alike</h3>
+  <p>Interestingly, the equation could have been guessed from classical physics. In classical mechanics a quantity \(A(q, p)\) with no explicit time dependence changes as</p>
+  <div class="eq">\[ \frac{\mathrm dA}{\mathrm dt} = [A, H]_{\text{classical}}, \qquad [A, B]_{\text{classical}} = \sum_s\Big(\frac{\partial A}{\partial q_s}\frac{\partial B}{\partial p_s} - \frac{\partial A}{\partial p_s}\frac{\partial B}{\partial q_s}\Big), \]</div>
+  <p>where \([\,\cdot\,,\cdot\,]_{\text{classical}}\) is the <a href="glossary.html#poisson-bracket">Poisson bracket</a>. Dirac's rule (see <a href="position-momentum.html#dirac">Chapter 1.11</a>) replaces \([\,\cdot\,,\cdot\,]_{\text{classical}} \to \frac{1}{i\hbar}[\,\cdot\,,\cdot\,]\), and the classical equation turns into the Heisenberg equation.</p>
+
+  <h3>Constants of the motion</h3>
+  <p>If \(\boldsymbol A\) commutes with \(\boldsymbol H\) (and has no explicit \(t\)), the right-hand side is zero: \(\boldsymbol A^{(H)}(t) = \boldsymbol A^{(H)}(0)\) for all time, and \(\langle\boldsymbol A\rangle\) is constant in every state. Such an observable is called a <a href="glossary.html#constant-of-motion">constant of the motion</a>. The Hamiltonian itself is always one (when it does not depend on time): energy is conserved.</p>
+
+  <h3 id="spin-example">Example: spin precession in the Heisenberg picture</h3>
+  <p>Take \(\boldsymbol H = \omega\boldsymbol S_z\) (in Sakurai, \(\omega = |e|B/m_ec\)). We need \([\boldsymbol S_x, \boldsymbol S_z] = -i\hbar\boldsymbol S_y\) and \([\boldsymbol S_y, \boldsymbol S_z] = i\hbar\boldsymbol S_x\) (see <a href="spin-half.html">Spin ½ operators</a>). These relations survive in the Heisenberg picture at equal times, so (dropping the superscript \((H)\)):</p>
+  <div class="eq">\[ \begin{aligned} \frac{\mathrm d\boldsymbol S_x}{\mathrm dt} &= \frac{\omega}{i\hbar}[\boldsymbol S_x, \boldsymbol S_z] = \frac{\omega}{i\hbar}(-i\hbar\boldsymbol S_y) = -\omega\,\boldsymbol S_y, \\ \frac{\mathrm d\boldsymbol S_y}{\mathrm dt} &= \frac{\omega}{i\hbar}[\boldsymbol S_y, \boldsymbol S_z] = \omega\,\boldsymbol S_x, \\ \frac{\mathrm d\boldsymbol S_z}{\mathrm dt} &= \frac{\omega}{i\hbar}[\boldsymbol S_z, \boldsymbol S_z] = 0 . \end{aligned} \]</div>
+  <p>These are the equations of a vector turning about \(z\). With the starting values \(\boldsymbol S_x^{(H)}(0) = \boldsymbol S_x\) and \(\boldsymbol S_y^{(H)}(0) = \boldsymbol S_y\):</p>
+  <div class="result"><span class="eq-label">Key result · precessing spin operators</span>\[ \boldsymbol S_x^{(H)}(t) = \boldsymbol S_x\cos\omega t - \boldsymbol S_y\sin\omega t, \qquad \boldsymbol S_y^{(H)}(t) = \boldsymbol S_y\cos\omega t + \boldsymbol S_x\sin\omega t, \qquad \boldsymbol S_z^{(H)}(t) = \boldsymbol S_z \]</div>
+  <p>Check: differentiating the first gives \(-\omega(\boldsymbol S_x\sin\omega t + \boldsymbol S_y\cos\omega t) = -\omega\,\boldsymbol S_y^{(H)}(t)\). ✓ For the frozen state \(|S_x;+\rangle\), where \(\langle\boldsymbol S_x\rangle_0 = \hbar/2\) and \(\langle\boldsymbol S_y\rangle_0 = 0\):</p>
+  <div class="eq">\[ \langle\boldsymbol S_x\rangle(t) = \frac{\hbar}{2}\cos\omega t, \qquad \langle\boldsymbol S_y\rangle(t) = \frac{\hbar}{2}\sin\omega t , \]</div>
+  <p>exactly the Schrödinger-picture result of <a href="stationary-states.html#precession">Chapter 2.2</a>, now found without ever touching the state.</p>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>With \(\boldsymbol H = \omega\boldsymbol S_z\), what is \(\mathrm d\boldsymbol S_z^{(H)}/\mathrm dt\), and what does it tell you?</p>
+      <ol>
+        <li>\(-\omega\boldsymbol S_y\): \(\boldsymbol S_z\) precesses like \(\boldsymbol S_x\).</li>
+        <li>\(0\): \(\boldsymbol S_z\) commutes with \(\boldsymbol H\), so it is a constant of the motion.</li>
+        <li>\(\omega\boldsymbol S_z\): it grows exponentially.</li>
+        <li>\(i\hbar\omega\,\mathbb I\).</li>
+      </ol>
+      <div class="why"><p>\(\frac{1}{i\hbar}[\boldsymbol S_z, \omega\boldsymbol S_z] = 0\). Any operator that commutes with \(\boldsymbol H\) is frozen in the Heisenberg picture, and its average is the same at all times in every state. The spin component along the field never changes.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. Building H ============ -->
+<section class="section">
+  <h2 id="hamiltonian" data-toc="Building the Hamiltonian">Building the quantum Hamiltonian</h2>
+  <p>To use the equation of motion we must first know the Hamiltonian operator \(\boldsymbol H\). Quantum mechanics does not hand it to us; we need a recipe.</p>
+  <div class="result"><span class="eq-label">Recipe (an assumption)</span><p style="margin:6px 0 0">For a system with a classical analogue, \(\boldsymbol H\) has the <strong>same form</strong> as the classical Hamiltonian (the energy written in terms of positions and momenta), but the classical numbers \(r_i\) and \(p_j\) are replaced by the operators \(\boldsymbol r_i\) and \(\boldsymbol p_j\).</p></div>
+  <p><strong>Ordering problem.</strong> Classically \(xp = px\). For operators the order matters, because \([\boldsymbol x, \boldsymbol p] = i\hbar\,\mathbb I\). If the recipe is ambiguous, choose the ordering that makes \(\boldsymbol H\) <a href="glossary.html#self-adjoint">self-adjoint</a> (<a href="glossary.html#hermitian">Hermitian</a>), as an energy must be:</p>
+  <div class="eq">\[ x\,p \;\longrightarrow\; \tfrac12\big(\boldsymbol x\boldsymbol p + \boldsymbol p\boldsymbol x\big). \]</div>
+  <p>Why not just \(\boldsymbol x\boldsymbol p\)? Because \((\boldsymbol x\boldsymbol p)^\dagger = \boldsymbol p^\dagger\boldsymbol x^\dagger = \boldsymbol p\boldsymbol x \neq \boldsymbol x\boldsymbol p\), so \(\boldsymbol x\boldsymbol p\) is not Hermitian. In fact \(\boldsymbol x\boldsymbol p = \frac12(\boldsymbol x\boldsymbol p + \boldsymbol p\boldsymbol x) + \frac{i\hbar}{2}\mathbb I\): it differs from the symmetric version by an imaginary constant. The symmetric average is its own dagger.</p>
+
+  <h3>Two handy commutator formulas</h3>
+  <p>We will often need the commutator of a position (or momentum) component with a function of the momenta (or positions). For any \(F\) and \(G\) that can be written as power series:</p>
+  <div class="result"><span class="eq-label">Commutator rules</span>\[ [\boldsymbol r_i, F(\vec{\boldsymbol p})] = i\hbar\,\frac{\partial F}{\partial\boldsymbol p_i}, \qquad [\boldsymbol p_i, G(\vec{\boldsymbol r})] = -i\hbar\,\frac{\partial G}{\partial\boldsymbol r_i} \]</div>
+  <p>In words: commuting with a position acts like \(i\hbar\) times a derivative with respect to the matching momentum, and commuting with a momentum acts like \(-i\hbar\) times a derivative with respect to the matching position.</p>
+  <details class="more"><summary>Show the derivation</summary><div>
+    <p>Start from \([\boldsymbol r_i, \boldsymbol p_j] = i\hbar\,\delta_{ij}\mathbb I\) and \([\boldsymbol p_i, \boldsymbol p_j] = 0\). The product rule for commutators, \([\boldsymbol A, \boldsymbol B\boldsymbol C] = [\boldsymbol A,\boldsymbol B]\boldsymbol C + \boldsymbol B[\boldsymbol A,\boldsymbol C]\), used \(n-1\) times gives</p>
+    <div class="eq">\[ [\boldsymbol r_i, \boldsymbol p_i^{\,n}] = \sum_{k=0}^{n-1}\boldsymbol p_i^{\,k}\,[\boldsymbol r_i, \boldsymbol p_i]\,\boldsymbol p_i^{\,n-1-k} = n\,i\hbar\,\boldsymbol p_i^{\,n-1} = i\hbar\,\frac{\partial(\boldsymbol p_i^{\,n})}{\partial\boldsymbol p_i}. \]</div>
+    <p>Powers of the other components \(\boldsymbol p_j\) (\(j\neq i\)) commute with \(\boldsymbol r_i\) and come out untouched. By linearity the rule holds for every power series \(F(\vec{\boldsymbol p})\). The second rule is the same calculation with \([\boldsymbol p_i, \boldsymbol r_i] = -i\hbar\,\mathbb I\).</p>
+  </div></details>
+  <p><strong>Examples.</strong></p>
+  <div class="eq">\[ [\boldsymbol x, \boldsymbol p_x^2] = 2i\hbar\,\boldsymbol p_x, \qquad [\boldsymbol p_x, \boldsymbol x^3] = -3i\hbar\,\boldsymbol x^2, \qquad [\boldsymbol x, \boldsymbol p_y^2] = 0 . \]</div>
+</section>
+
+<!-- ============ 8. Free particle ============ -->
+<section class="section">
+  <h2 id="free-particle">The free particle</h2>
+  <p>A free particle has only kinetic energy. By the recipe,</p>
+  <div class="eq">\[ H(\vec r, \vec p) = \frac{\vec p\cdot\vec p}{2m} \quad\longrightarrow\quad \boldsymbol H = \frac{\boldsymbol p_x^2 + \boldsymbol p_y^2 + \boldsymbol p_z^2}{2m} = \sum_k\frac{\boldsymbol p_k^2}{2m}. \]</div>
+  <p>Now apply the Heisenberg equation (we drop the superscript \((H)\); every operator below is a Heisenberg operator).</p>
+  <ol class="steps">
+    <li><p><strong>Momentum.</strong> All momentum components commute, \([\boldsymbol p_j, \boldsymbol p_k] = 0\), so \(\boldsymbol p_j\) commutes with \(\boldsymbol H\):</p>
+      <div class="eq">\[ \frac{\mathrm d\boldsymbol p_j}{\mathrm dt} = \frac{1}{i\hbar}[\boldsymbol p_j, \boldsymbol H] = \frac{1}{i\hbar}\,\frac{1}{2m}\sum_k[\boldsymbol p_j, \boldsymbol p_k^2] = 0 \quad\Longrightarrow\quad \boldsymbol p_j(t) = \boldsymbol p_j(0)\ \text{ for all } t \ge 0 . \]</div></li>
+    <li><p><strong>Position.</strong> Use \([\boldsymbol r_j, F(\vec{\boldsymbol p})] = i\hbar\,\partial F/\partial\boldsymbol p_j\) with \(F = \sum_k\boldsymbol p_k^2\), whose derivative is \(2\boldsymbol p_j\). The \(i\hbar\) cancels the \(1/i\hbar\):</p>
+      <div class="eq">\[ \frac{\mathrm d\boldsymbol r_j}{\mathrm dt} = \frac{1}{i\hbar}[\boldsymbol r_j, \boldsymbol H] = \frac{1}{i\hbar}\,\frac{1}{2m}\sum_k[\boldsymbol r_j, \boldsymbol p_k^2] = \frac{1}{i\hbar}\,\frac{1}{2m}\,i\hbar\,\frac{\partial}{\partial\boldsymbol p_j}\sum_k\boldsymbol p_k^2 = \frac{\boldsymbol p_j(t)}{m} = \frac{\boldsymbol p_j(0)}{m} . \]</div></li>
+    <li><p><strong>Integrate</strong> a constant velocity from 0 to \(t\):</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result · free particle, Heisenberg picture</span>\[ \boldsymbol p_j(t) = \boldsymbol p_j(0), \qquad \boldsymbol r_j(t) = \boldsymbol r_j(0) + \frac{\boldsymbol p_j(0)}{m}\,t \]</div>
+  <p>This looks <em>exactly</em> like the classical equation for uniform motion in a straight line at constant speed (等速直線運動). The difference is that these are <strong>operator</strong> equations. The momentum operator is a constant of the motion; the same holds for <em>any</em> \(\boldsymbol A^{(H)}\) that commutes with \(\boldsymbol H\). Taking expectation values gives the familiar \(\langle\boldsymbol x\rangle(t) = \langle\boldsymbol x\rangle_0 + \langle\boldsymbol p\rangle_0\,t/m\).</p>
+  <p>The picture below makes the operator equation \(\boldsymbol x(t) = \boldsymbol x(0) + \boldsymbol p(0)\,t/m\) visible. Think of the packet as a cloud of possible \((x, p)\) pairs. Each dot moves to the right by \(p\,t/m\): dots with larger \(p\) run ahead, dots with negative \(p\) fall behind. The cloud shears. Its spread in \(p\) never changes, but its spread in \(x\) keeps growing.</p>
+  <div class="widget" id="hp-sh">
+    <div class="widget-head"><h3>Phase-space shear</h3><span>Interactive · free particle, \(\hbar = m = 1\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="btn-row"><button type="button" class="btn primary" id="hp-sh-play">Play</button><button type="button" class="btn" id="hp-sh-reset">Back to t = 0</button></div>
+        <div class="slider-row"><label for="hp-sh-t">\(t\)</label><input type="range" id="hp-sh-t" min="0" max="8" step="0.05" value="0"><output id="hp-sh-t-o">0.00</output></div>
+        <div class="slider-row"><label for="hp-sh-w">\(\Delta x_0\)</label><input type="range" id="hp-sh-w" min="0.3" max="2" step="0.05" value="1"><output id="hp-sh-w-o">1.00</output></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">\(\Delta x(t)\) of the cloud</span><b id="hp-sh-dx">1.000</b></div>
+          <div class="stat"><span class="out-label">\(\Delta p\) (constant)</span><b id="hp-sh-dp">0.500</b></div>
+        </div>
+        <p class="widget-note" id="hp-sh-note"></p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <canvas class="plot hp-mid" id="hp-sh-canvas" aria-label="Cloud of points in the position-momentum plane that shears with time"></canvas>
+        <p class="widget-note">Dashed ellipse: the cloud at \(t = 0\) (two standard deviations). Orange bars: \(\langle x\rangle \pm \Delta x(t)\).</p>
+      </div>
+    </div>
+  </div>
+  <p class="smalltext">The dots start with \(\Delta p_0 = \hbar/(2\Delta x_0)\), a minimum-uncertainty packet. For a <em>free</em> Gaussian packet this dot picture gives exactly the right \(\Delta x(t)\) (it follows the quantum phase-space distribution, the Wigner function, which shears in exactly this way). In other potentials it is only a cartoon.</p>
+</section>
+
+<!-- ============ 9. Spreading ============ -->
+<section class="section">
+  <h2 id="spreading" data-toc="Free packets spread">A free wave packet spreads</h2>
+  <p>Position components at the <em>same</em> time commute: you can know \(x\) and \(y\) together,</p>
+  <div class="eq">\[ [\boldsymbol r_i(0), \boldsymbol r_j(0)] = 0 . \]</div>
+  <p>But the <em>same</em> component at two <em>different</em> times does not commute. The reason is that \(\boldsymbol r_i(t)\) contains \(\boldsymbol p_i(0)\), which does not commute with \(\boldsymbol r_i(0)\):</p>
+  <ol class="steps">
+    <li><p>Insert \(\boldsymbol r_i(t) = \boldsymbol r_i(0) + \boldsymbol p_i(0)\,t/m\):</p>
+      <div class="eq">\[ [\boldsymbol r_i(t), \boldsymbol r_i(0)] = \Big[\boldsymbol r_i(0) + \frac{\boldsymbol p_i(0)}{m}t,\; \boldsymbol r_i(0)\Big] . \]</div></li>
+    <li><p>\(\boldsymbol r_i(0)\) commutes with itself, so only the momentum term survives:</p>
+      <div class="eq">\[ = \Big[\frac{\boldsymbol p_i(0)}{m}t,\; \boldsymbol r_i(0)\Big] = \frac{t}{m}\,[\boldsymbol p_i(0), \boldsymbol r_i(0)] . \]</div></li>
+    <li><p>Use \([\boldsymbol p_i, \boldsymbol r_i] = -i\hbar\,\mathbb I\):</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result · position at two times</span>\[ [\boldsymbol r_i(t), \boldsymbol r_i(0)] = -\frac{i\hbar t}{m}\,\mathbb I \]</div>
+  <p>So position now and position at \(t = 0\) are <em>incompatible observables</em> (for \(t \neq 0\)). Now feed this into the Robertson <a href="glossary.html#uncertainty-relation">uncertainty relation</a> \(\langle(\Delta\boldsymbol A)^2\rangle\langle(\Delta\boldsymbol B)^2\rangle \ge \frac14|\langle[\boldsymbol A,\boldsymbol B]\rangle|^2\) (see <a href="uncertainty.html">Chapter 1.9</a>) with \(\boldsymbol A = \boldsymbol r_i(t)\) and \(\boldsymbol B = \boldsymbol r_i(0)\). Using \(\langle\mathbb I\rangle = 1\):</p>
+  <div class="eq">\[ \langle(\Delta\boldsymbol r_i)^2\rangle_t\,\langle(\Delta\boldsymbol r_i)^2\rangle_0 \;\ge\; \frac14\Big|\frac{-i\hbar t}{m}\Big|^2 = \frac{\hbar^2t^2}{4m^2} . \]</div>
+  <p>Writing \(\Delta x_t\) and \(\Delta x_0\) for the standard deviations (square roots of the <a href="glossary.html#variance">variances</a>):</p>
+  <div class="result"><span class="eq-label">Key result · free packets must spread</span>\[ \Delta x_t\,\Delta x_0 \;\ge\; \frac{\hbar\,t}{2m} \qquad\Longrightarrow\qquad \Delta x_t \;\ge\; \frac{\hbar\,t}{2m\,\Delta x_0} \]</div>
+  <p>The right-hand side grows with \(t\). So <em>even if</em> the particle is well localised at \(t = 0\), its position becomes more and more uncertain with time. And the <em>narrower</em> the start (small \(\Delta x_0\)), the <em>faster</em> the spreading, because a narrow packet contains a wide range of momenta.</p>
+  <figure class="figure">
+    <canvas class="plot" id="hp-fig-gauss" aria-label="Two Gaussian probability densities: a tall narrow one with standard deviation 1 and peak 0.4, and a wider lower one with standard deviation 2 and peak 0.2"></canvas>
+    <figcaption>Redrawn from the slide: the probability density of a free packet early on (standard deviation 1, peak about 0.40) and later (standard deviation 2, peak about 0.20). The area stays 1; the packet has simply spread out.</figcaption>
+  </figure>
+
+  <h3>The exact width of a Gaussian packet</h3>
+  <p>The Heisenberg picture gives more than a bound. Write \(\Delta\boldsymbol A \equiv \boldsymbol A - \langle\boldsymbol A\rangle\). Subtracting averages from \(\boldsymbol x(t) = \boldsymbol x(0) + \boldsymbol p(0)t/m\) gives \(\Delta\boldsymbol x(t) = \Delta\boldsymbol x(0) + \Delta\boldsymbol p(0)\,t/m\). Square it (keeping the order of the operators!) and take the average:</p>
+  <div class="eq">\[ \Delta x_t^2 = \Delta x_0^2 + \frac{t}{m}\big\langle \Delta\boldsymbol x\,\Delta\boldsymbol p + \Delta\boldsymbol p\,\Delta\boldsymbol x\big\rangle_0 + \frac{t^2}{m^2}\,\Delta p_0^2 . \]</div>
+  <p>For the Gaussian packet of <a href="wave-functions.html#gaussian">Wave functions and wave packets</a> (a plane wave times a real bell-shaped envelope) the middle term is zero, and the packet has minimum uncertainty, \(\Delta p_0 = \hbar/(2\Delta x_0)\). So</p>
+  <div class="result"><span class="eq-label">Key result · spreading Gaussian</span>\[ \Delta x(t) = \sqrt{\Delta x_0^2 + \Big(\frac{\hbar t}{2m\,\Delta x_0}\Big)^2} = \Delta x_0\sqrt{1 + \Big(\frac{t}{\tau}\Big)^2}, \qquad \tau = \frac{2m\,\Delta x_0^2}{\hbar} \]</div>
+  <p>Check against the bound: \(\Delta x_t\,\Delta x_0 = \Delta x_0^2\sqrt{1 + (t/\tau)^2} \ge \Delta x_0^2\,t/\tau = \hbar t/2m\). ✓ For \(t \gg \tau\) the Gaussian almost reaches the bound. The <em>spreading time</em> \(\tau\) is when the width has grown by a factor \(\sqrt 2\).</p>
+  <details class="more"><summary>Why is the middle term zero?</summary><div>
+    <p>Take \(\psi(x) = f(x)\,e^{ikx}\) with a real envelope \(f\). With \(\boldsymbol p = -i\hbar\,\mathrm d/\mathrm dx\) and an integration by parts (\(\int x f f'\,\mathrm dx = -\frac12\)):</p>
+    <div class="eq">\[ \langle\boldsymbol x\boldsymbol p\rangle = \frac{i\hbar}{2} + \hbar k\langle\boldsymbol x\rangle, \qquad \langle\boldsymbol p\boldsymbol x\rangle = \langle\boldsymbol x\boldsymbol p\rangle^* = -\frac{i\hbar}{2} + \hbar k\langle\boldsymbol x\rangle . \]</div>
+    <p>So \(\langle\boldsymbol x\boldsymbol p + \boldsymbol p\boldsymbol x\rangle = 2\hbar k\langle\boldsymbol x\rangle = 2\langle\boldsymbol x\rangle\langle\boldsymbol p\rangle\), which is exactly what makes \(\langle\Delta\boldsymbol x\,\Delta\boldsymbol p + \Delta\boldsymbol p\,\Delta\boldsymbol x\rangle = 0\). A packet with a position-dependent phase (a “chirp”) can have a non-zero middle term; it may even shrink for a while before it spreads.</p>
+  </div></details>
+
+  <div class="widget" id="hp-sp">
+    <div class="widget-head"><h3>Spreading lab</h3><span>Interactive · \(\hbar = 1\), packet at rest</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="hp-sp-m">\(m\)</label><input type="range" id="hp-sp-m" min="0.5" max="5" step="0.1" value="1"><output id="hp-sp-m-o">1.0</output></div>
+        <div class="slider-row"><label for="hp-sp-w">\(\Delta x_0\)</label><input type="range" id="hp-sp-w" min="0.3" max="3" step="0.05" value="1"><output id="hp-sp-w-o">1.00</output></div>
+        <div class="btn-row"><button type="button" class="btn primary" id="hp-sp-play">Play</button><button type="button" class="btn" id="hp-sp-reset">Back to t = 0</button></div>
+        <div class="slider-row"><label for="hp-sp-t">\(t\)</label><input type="range" id="hp-sp-t" min="0" max="10" step="0.05" value="0"><output id="hp-sp-t-o">0.00</output></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">\(\Delta x(t)\)</span><b id="hp-sp-dx">1.000</b></div>
+          <div class="stat"><span class="out-label">bound \(\hbar t/2m\Delta x_0\)</span><b id="hp-sp-bd">0.000</b></div>
+          <div class="stat"><span class="out-label">spreading time \(\tau\)</span><b id="hp-sp-tau">2.00</b></div>
+        </div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Probability density now (dashed: at \(t = 0\))</div>
+        <canvas class="plot short" id="hp-sp-dens" aria-label="Probability density of the packet now and at time zero"></canvas>
+        <div class="out-label" style="margin-top:8px">Width against time</div>
+        <canvas class="plot short" id="hp-sp-width" aria-label="Width of the packet against time with the lower bound"></canvas>
+        <p class="widget-note" id="hp-sp-note"></p>
+      </div>
+    </div>
+  </div>
+  <h3>Things to try</h3>
+  <ul>
+    <li>Halve \(\Delta x_0\): the packet spreads <em>faster</em> (\(\tau\) drops by a factor 4).</li>
+    <li>Make the particle heavier: it spreads more slowly (\(\tau \propto m\)).</li>
+    <li>Watch the dashed bound in the lower plot: the true width never goes below it, and hugs it for \(t \gg \tau\).</li>
+  </ul>
+
+  <h3>Real numbers</h3>
+  <p>For real particles the spreading time \(\tau = 2m\Delta x_0^2/\hbar\) ranges from absurdly short to absurdly long. An electron localised to \(1\) Å has \(\tau \approx 1.7\times10^{-16}\) s, so after just 1 fs it is already about 6 Å wide. A 1 g ball localised to 1 µm has \(\tau \approx 1.9\times10^{19}\) s, about \(6\times10^{11}\) years, or 40 times the age of the universe. From the bound alone, after one year its width need only be \(\ge \hbar t/(2m\Delta x_0) \approx 1.7\times10^{-18}\) m. Spreading is invisible for everyday objects.</p>
+  <div class="widget" id="hp-rw">
+    <div class="widget-head"><h3>Spreading calculator</h3><span>Interactive · SI units</span></div>
+    <div class="widget-grid">
+      <div>
+        <label class="control-label" for="hp-rw-part">Particle</label>
+        <select id="hp-rw-part">
+          <option value="9.1093837e-31">electron</option>
+          <option value="1.67262192e-27">proton</option>
+          <option value="1.19668e-24">C₆₀ molecule (720 u)</option>
+          <option value="1e-9">dust grain (1 µg)</option>
+          <option value="1e-3">ball (1 g)</option>
+        </select>
+        <label class="control-label" for="hp-rw-w" style="display:block;margin-top:12px">Starting width \(\Delta x_0\)</label>
+        <select id="hp-rw-w">
+          <option value="1e-10">1 Å</option>
+          <option value="1e-9">1 nm</option>
+          <option value="1e-6" selected>1 µm</option>
+          <option value="1e-3">1 mm</option>
+        </select>
+        <p class="widget-note">Uses \(\Delta x(t) = \Delta x_0\sqrt{1 + (t/\tau)^2}\) with \(\hbar = 1.0546\times10^{-34}\) J s.</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Spreading time \(\tau = 2m\Delta x_0^2/\hbar\)</div>
+        <div class="big-number" id="hp-rw-tau">—</div>
+        <div class="table-wrap"><table class="data hp-rw-table">
+          <thead><tr><th>after</th><th>width \(\Delta x(t)\)</th></tr></thead>
+          <tbody id="hp-rw-body"></tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-type="number" data-answer="1.414" data-tol="0.01">
+      <p>A free Gaussian packet at rest has width \(\Delta x_0\) at \(t = 0\). By what factor has its width grown at the spreading time \(t = \tau = 2m\Delta x_0^2/\hbar\)?</p>
+      <div class="why"><p>\(\Delta x(\tau) = \Delta x_0\sqrt{1 + (\tau/\tau)^2} = \sqrt2\,\Delta x_0 \approx 1.414\,\Delta x_0\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10. Ehrenfest ============ -->
+<section class="section">
+  <h2 id="ehrenfest" data-toc="Ehrenfest's theorem">Ehrenfest's theorem: Newton's law for averages</h2>
+  <p>Now add a potential energy \(V(\vec r)\). By the recipe,</p>
+  <div class="eq">\[ \boldsymbol H(\vec{\boldsymbol r}, \vec{\boldsymbol p}) = \frac{\boldsymbol p_x^2 + \boldsymbol p_y^2 + \boldsymbol p_z^2}{2m} + \boldsymbol V(\vec{\boldsymbol r}) . \]</div>
+  <ol class="steps">
+    <li><p><strong>Momentum.</strong> The kinetic part commutes with \(\boldsymbol p_j\). The potential part uses \([\boldsymbol p_i, G(\vec{\boldsymbol r})] = -i\hbar\,\partial G/\partial\boldsymbol r_i\):</p>
+      <div class="eq">\[ \frac{\mathrm d\boldsymbol p_j}{\mathrm dt} = \frac{1}{i\hbar}[\boldsymbol p_j, \boldsymbol H] = \frac{1}{i\hbar}[\boldsymbol p_j, \boldsymbol V(\vec{\boldsymbol r})] = -\frac{\partial\boldsymbol V(\vec{\boldsymbol r})}{\partial\boldsymbol r_j} . \]</div>
+      <p>Momentum is no longer constant: it changes at a rate equal to the force operator.</p></li>
+    <li><p><strong>Position.</strong> \(\boldsymbol r_j\) commutes with any function of the positions, because \([\boldsymbol r_i, \boldsymbol r_j] = 0\). So the new term \(\boldsymbol V\) drops out, and the result is the same as for the free particle:</p>
+      <div class="eq">\[ \frac{\mathrm d\boldsymbol r_j}{\mathrm dt} = \frac{1}{i\hbar}[\boldsymbol r_j, \boldsymbol H] = \frac{1}{i\hbar}\,\frac{1}{2m}\sum_k[\boldsymbol r_j, \boldsymbol p_k^2] = \frac{\boldsymbol p_j}{m} . \]</div></li>
+    <li><p><strong>Differentiate again</strong> and insert step 1:</p>
+      <div class="eq">\[ \frac{\mathrm d}{\mathrm dt}\Big(\frac{\mathrm d\boldsymbol r_j}{\mathrm dt}\Big) = \frac1m\,\frac{\mathrm d\boldsymbol p_j}{\mathrm dt} = -\frac1m\,\frac{\partial\boldsymbol V(\vec{\boldsymbol r})}{\partial\boldsymbol r_j} \quad\Longrightarrow\quad m\,\frac{\mathrm d^2\vec{\boldsymbol r}}{\mathrm dt^2} = -\nabla\boldsymbol V(\vec{\boldsymbol r}) . \]</div>
+      <p>This is the quantum version of Newton's second law (mass × acceleration = force), as an <em>operator</em> equation in the Heisenberg picture.</p></li>
+    <li><p><strong>Take the expectation value</strong> in the fixed Heisenberg state.</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result · Ehrenfest's theorem (1927)</span>\[ m\,\frac{\mathrm d^2}{\mathrm dt^2}\langle\vec{\boldsymbol r}\rangle = \frac{\mathrm d\langle\vec{\boldsymbol p}\rangle}{\mathrm dt} = -\big\langle\nabla\boldsymbol V(\vec{\boldsymbol r})\big\rangle \]</div>
+  <p>In words: the centre of the wave packet accelerates according to the <em>average</em> force over the packet. This is <a href="glossary.html#ehrenfest-theorem">Ehrenfest's theorem</a>, named after Paul Ehrenfest (1927).</p>
+</section>
+
+<!-- ============ 11. Validity ============ -->
+<section class="section">
+  <h2 id="ehrenfest-validity" data-toc="When is it classical?">When does the centre move classically?</h2>
+  <ul>
+    <li>In its <strong>expectation-value form</strong>, Ehrenfest's theorem holds whether we think in the Heisenberg or the Schrödinger picture, because expectation values are the same in both.</li>
+    <li>The <strong>operator form</strong> \(m\,\mathrm d^2\vec{\boldsymbol r}/\mathrm dt^2 = -\nabla\boldsymbol V(\vec{\boldsymbol r})\) is <em>only</em> meaningful in the Heisenberg picture. In the Schrödinger picture the operator \(\vec{\boldsymbol r}\) does not move at all.</li>
+    <li>Planck's constant \(\hbar\) does not appear. This suggests that the centre of a wave packet moves like a <em>classical</em> particle in the potential \(V(\vec r)\).</li>
+  </ul>
+  <p>But there is a catch, written by hand on the slide:</p>
+  <div class="result"><span class="eq-label">Careful</span>\[ -\big\langle\nabla\boldsymbol V(\vec{\boldsymbol r})\big\rangle \;\neq\; -\nabla V\big(\langle\vec{\boldsymbol r}\rangle\big) \quad\text{in general} \]</div>
+  <p>The average of the force is usually <em>not</em> the force at the average position. A classical particle sitting at \(\langle\vec{\boldsymbol r}\rangle\) would feel \(-\nabla V(\langle\vec{\boldsymbol r}\rangle)\), but the packet feels the average over its whole spread. So the centre follows a classical path only approximately.</p>
+  <h3>When is it exact?</h3>
+  <p>The two agree exactly when \(\nabla V\) is a <em>linear</em> function of \(\vec r\), because the average of a linear function is the function of the average. That means \(V\) is at most quadratic:</p>
+  <ul>
+    <li>free particle (\(V = 0\)),</li>
+    <li>constant force, like gravity near the ground (\(V = mgz\)),</li>
+    <li>the <a href="harmonic-oscillator.html">harmonic oscillator</a> (\(V = \frac12 m\omega^2x^2\)); see also <a href="coherent-states.html">coherent states</a>, whose centres swing exactly like a classical pendulum.</li>
+  </ul>
+  <p>For these, \(\langle\vec{\boldsymbol r}\rangle\) follows the classical trajectory exactly, for any packet.</p>
+  <h3>Otherwise: narrow packets behave almost classically</h3>
+  <p>In one dimension, expand \(V'(x)\) in a Taylor series about \(\langle x\rangle\) and average. The linear term averages to zero, so</p>
+  <div class="eq">\[ \langle V'(\boldsymbol x)\rangle \approx V'(\langle\boldsymbol x\rangle) + \tfrac12\,V'''(\langle\boldsymbol x\rangle)\,\langle(\Delta\boldsymbol x)^2\rangle . \]</div>
+  <p>The classical description is good when the packet is narrow compared to the distance over which the force changes. For example, for \(V = \lambda x^4\) and a symmetric packet, \(\langle 4\lambda\boldsymbol x^3\rangle = 4\lambda\big(\langle\boldsymbol x\rangle^3 + 3\langle\boldsymbol x\rangle\,\Delta x^2\big)\): the extra term \(12\lambda\langle\boldsymbol x\rangle\Delta x^2\) grows with the square of the width.</p>
+
+  <div class="widget" id="hp-eh">
+    <div class="widget-head"><h3>Ehrenfest tracker</h3><span>Interactive · exact numerical solution of the Schrödinger equation, \(\hbar = m = 1\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Potential</p>
+        <div class="seg" id="hp-eh-pot" role="group" aria-label="Potential">
+          <button type="button" data-pot="harm" aria-pressed="true">harmonic</button><button type="button" data-pot="quart" aria-pressed="false">quartic</button><button type="button" data-pot="dwell" aria-pressed="false">double well</button>
+        </div>
+        <p class="widget-note" id="hp-eh-vtext"></p>
+        <div class="slider-row"><label for="hp-eh-x0">\(x_0\)</label><input type="range" id="hp-eh-x0" min="0.5" max="4" step="0.1" value="2.5"><output id="hp-eh-x0-o">2.5</output></div>
+        <div class="slider-row"><label for="hp-eh-w">\(\Delta x_0\)</label><input type="range" id="hp-eh-w" min="0.3" max="1.5" step="0.05" value="0.5"><output id="hp-eh-w-o">0.50</output></div>
+        <div class="btn-row"><button type="button" class="btn primary" id="hp-eh-play">Play</button><button type="button" class="btn" id="hp-eh-reset">Back to t = 0</button></div>
+        <p class="widget-note">The packet and the classical particle both start at rest at \(x_0\).</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <canvas class="plot hp-stage" id="hp-eh-stage" aria-label="Potential curve, wave packet density, the average position and the classical particle"></canvas>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">\(t\)</span><b id="hp-eh-t">0.00</b></div>
+          <div class="stat"><span class="out-label">\(\langle x\rangle\)</span><b id="hp-eh-x">2.50</b></div>
+          <div class="stat"><span class="out-label">classical \(x\)</span><b id="hp-eh-xc">2.50</b></div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">average force \(-\langle V'\rangle\)</span><b id="hp-eh-f">—</b></div>
+          <div class="stat"><span class="out-label">\(-V'(\langle x\rangle)\)</span><b id="hp-eh-fc">—</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="hp-below">
+      <div class="out-label">Average position \(\langle x\rangle(t)\) of the packet and the classical path \(x(t)\)</div>
+      <canvas class="plot" id="hp-eh-plot" aria-label="Plot of the quantum average position and the classical position against time"></canvas>
+      <p class="widget-note" id="hp-eh-note"></p>
+    </div>
+  </div>
+  <h3>Things to try</h3>
+  <ul>
+    <li><strong>Harmonic:</strong> the two curves lie on top of each other for any \(x_0\) and any width, and the two force readouts always agree.</li>
+    <li><strong>Quartic:</strong> start with a narrow packet (\(\Delta x_0 = 0.3\)). The curves agree for a while, then the quantum average loses its swing while the classical particle keeps going. A wider packet parts company sooner.</li>
+    <li><strong>Double well:</strong> start at \(x_0 = 2.6\) (below the barrier top). The classical particle is trapped in the right-hand well, but part of the packet leaks across, and \(\langle x\rangle\) drifts toward the middle.</li>
+  </ul>
+</section>
+
+<!-- ============ 12. Base kets ============ -->
+<section class="section">
+  <h2 id="base-kets" data-toc="Base kets move backwards">Base kets versus state kets</h2>
+  <p>So far we have only followed how <em>state</em> kets evolve. It is a mistake to think that <em>all</em> kets move in the Schrödinger picture and stand still in the Heisenberg picture. <strong>Base kets</strong>, the eigenkets of an observable that we use as a <a href="glossary.html#basis">basis</a>, may behave differently from state kets.</p>
+  <p>Let \(\{|i\rangle\}\) be the eigenkets of an observable \(\boldsymbol A\) at \(t = 0\): \(\boldsymbol A(0)|i\rangle = \lambda_i|i\rangle\), where \(\boldsymbol A(0) = \boldsymbol A^{(S)} = \boldsymbol A^{(H)}(0)\).</p>
+  <ul>
+    <li><strong>Schrödinger picture:</strong> \(\boldsymbol A\) does not change, so neither do its eigenkets. The base kets are fixed.</li>
+    <li><strong>Heisenberg picture:</strong> \(\boldsymbol A^{(H)}(t)\) changes, so its eigenkets must change too. Which kets are they?</li>
+  </ul>
+  <ol class="steps">
+    <li><p>Start from the eigenvalue equation at \(t = 0\) and multiply on the left by \(\mathcal U^\dagger\):</p>
+      <div class="eq">\[ \lambda_i|i\rangle = \boldsymbol A(0)|i\rangle \quad\Longrightarrow\quad \lambda_i\,\mathcal U^\dagger|i\rangle = \mathcal U^\dagger\boldsymbol A(0)|i\rangle . \]</div></li>
+    <li><p>Insert \(\mathbb I = \mathcal U\mathcal U^\dagger\) between \(\boldsymbol A(0)\) and \(|i\rangle\):</p>
+      <div class="eq">\[ \lambda_i\,\mathcal U^\dagger|i\rangle = \underbrace{\mathcal U^\dagger\boldsymbol A(0)\,\mathcal U}_{\boldsymbol A^{(H)}(t)}\,\mathcal U^\dagger|i\rangle . \]</div></li>
+    <li><p>Read it off:</p>
+      <div class="eq">\[ \boldsymbol A^{(H)}(t)\,\big(\mathcal U^\dagger|i\rangle\big) = \lambda_i\,\big(\mathcal U^\dagger|i\rangle\big) . \]</div></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result · Heisenberg base kets</span>\[ |i(t)\rangle_H \equiv \mathcal U^\dagger(t)\,|i\rangle \quad\text{is an eigenket of } \boldsymbol A^{(H)}(t) \text{ with the same eigenvalue } \lambda_i \]</div>
+  <p>The <a href="glossary.html#eigenvalue">eigenvalues</a> never change: the possible results of a measurement cannot depend on which picture we use. As a check, build \(\boldsymbol A^{(H)}\) from its moving eigenkets with the <a href="glossary.html#spectral-decomposition">spectral decomposition</a>:</p>
+  <div class="eq">\[ \boldsymbol A^{(H)}(t) = \sum_i\lambda_i\,|i(t)\rangle_{H\;H}\langle i(t)| = \sum_i\lambda_i\,\mathcal U^\dagger|i\rangle\langle i|\,\mathcal U = \mathcal U^\dagger\Big(\sum_i\lambda_i|i\rangle\langle i|\Big)\mathcal U = \mathcal U^\dagger\boldsymbol A^{(S)}\,\mathcal U , \]</div>
+  <p>as expected.</p>
+
+  <h3>They move the opposite way: the “wrong-sign” Schrödinger equation</h3>
+  <p>So, <em>if</em> we keep using the eigenkets of the evolved observable as base kets, they evolve as \(\mathcal U^\dagger|i\rangle\): the opposite way to a Schrödinger state ket,</p>
+  <div class="eq">\[ |\psi(t)\rangle_S = \mathcal U\,|\psi(0)\rangle \qquad\text{versus}\qquad |i(t)\rangle_H = \mathcal U^\dagger\,|i\rangle . \]</div>
+  <ol class="steps">
+    <li><p>Multiplying \(i\hbar\,\frac{\mathrm d}{\mathrm dt}\mathcal U = \boldsymbol H\,\mathcal U\) on the right by \(|\psi(0)\rangle\) gives the usual Schrödinger equation \(i\hbar\,\frac{\mathrm d}{\mathrm dt}|\psi(t)\rangle = \boldsymbol H|\psi(t)\rangle\).</p></li>
+    <li><p>Take the dagger of the operator equation instead (\(\boldsymbol H^\dagger = \boldsymbol H\), \(i^* = -i\)):</p>
+      <div class="eq">\[ -i\hbar\,\frac{\mathrm d}{\mathrm dt}\mathcal U^\dagger(t) = \big[\boldsymbol H\,\mathcal U(t)\big]^\dagger = \mathcal U^\dagger(t)\,\boldsymbol H . \]</div></li>
+    <li><p>Multiply on the right by \(|i(0)\rangle \equiv |i\rangle\) and move the minus sign across:</p>
+      <div class="eq">\[ i\hbar\,\frac{\mathrm d}{\mathrm dt}\,\mathcal U^\dagger(t)|i\rangle = -\,\mathcal U^\dagger(t)\,\boldsymbol H\,|i\rangle . \]</div></li>
+    <li><p>Insert \(\mathbb I = \mathcal U\mathcal U^\dagger\) between \(\boldsymbol H\) and \(|i\rangle\):</p>
+      <div class="eq">\[ = -\big(\mathcal U^\dagger\boldsymbol H\,\mathcal U\big)\big(\mathcal U^\dagger|i\rangle\big) = -\boldsymbol H^{(H)}\,|i(t)\rangle_H . \]</div></li>
+    <li><p>For a time-independent \(\boldsymbol H\), \(\boldsymbol H^{(H)} = \boldsymbol H\).</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result · the wrong-sign Schrödinger equation</span>\[ i\hbar\,\frac{\mathrm d}{\mathrm dt}\,|i(t)\rangle_H = -\boldsymbol H\,|i(t)\rangle_H \]</div>
+
+  <h3>Rotate the vector, or rotate the axes</h3>
+  <p>The lecturer's sketch for this idea: a vector and a pair of axes \(x, y\), plus a second pair \(x', y'\) turned by a small angle. The components of the vector along the turned axes are the same as the components of the vector turned the <em>opposite</em> way along the old axes. Turning the state one way (Schrödinger) is the same as turning the basis the other way (Heisenberg). The widget below does this for a spin ½ with \(\boldsymbol H = \omega\boldsymbol S_y\). This Hamiltonian turns real kets into real kets, \(\mathcal U(t) = \begin{pmatrix}\cos\theta & -\sin\theta\\ \sin\theta & \cos\theta\end{pmatrix}\) with \(\theta = \omega t/2\) in the \(\{|+\rangle, |-\rangle\}\) basis, so the ket space can be drawn as an ordinary plane. (This is the space of kets, not the Bloch sphere: an angle \(\theta\) here is a turn of \(2\theta\) on the Bloch sphere.)</p>
+  <div class="widget" id="hp-bk">
+    <div class="widget-head"><h3>Rotate the vector or rotate the axes</h3><span>Interactive · real ket space, \(\boldsymbol H = \omega\boldsymbol S_y\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Picture</p>
+        <div class="seg" id="hp-bk-mode" role="group" aria-label="Picture">
+          <button type="button" data-mode="S" aria-pressed="true">Schrödinger</button><button type="button" data-mode="H" aria-pressed="false">Heisenberg</button>
+        </div>
+        <div class="btn-row"><button type="button" class="btn primary" id="hp-bk-play">Play</button><button type="button" class="btn" id="hp-bk-reset">Back to t = 0</button></div>
+        <div class="slider-row"><label for="hp-bk-t">\(\omega t\)</label><input type="range" id="hp-bk-t" min="0" max="12.566" step="0.01" value="0.9"><output id="hp-bk-t-o">52°</output></div>
+        <div class="slider-row"><label for="hp-bk-b">\(\beta\)</label><input type="range" id="hp-bk-b" min="0" max="180" step="5" value="20"><output id="hp-bk-b-o">20°</output></div>
+        <p class="widget-note">Starting state \(|\psi(0)\rangle = \cos\beta\,|+\rangle + \sin\beta\,|-\rangle\).</p>
+        <div class="out-label">Components (same in both pictures)</div>
+        <div id="hp-bk-rows"></div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <canvas class="plot hp-square" id="hp-bk-canvas" aria-label="A ket drawn as an arrow with two basis axes"></canvas>
+        <div class="hp-formula" id="hp-bk-formula"></div>
+        <p class="widget-note" id="hp-bk-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Expansion coefficients are the same in both pictures</h3>
+  <p>What about the expansion coefficients (components) \(c_i(t)\) of the state? In the Schrödinger picture we expand the moving state in the fixed base kets:</p>
+  <div class="eq">\[ |\psi(t)\rangle_S = \sum_i c_i(t)\,|i\rangle, \qquad c_i(t) = \underbrace{\langle i|}_{\text{base bra}}\cdot\underbrace{\big(\mathcal U|\psi(0)\rangle\big)}_{\text{state ket}} . \]</div>
+  <p>In the Heisenberg picture we expand the frozen state in the moving base kets. The bra of \(|i(t)\rangle_H = \mathcal U^\dagger|i\rangle\) is \({}_H\langle i(t)| = \langle i|\,\mathcal U\):</p>
+  <div class="eq">\[ |\psi(t)\rangle_H = \sum_i c_i(t)\,|i(t)\rangle_H = |\psi(0)\rangle, \qquad c_i(t) = \underbrace{\big(\langle i|\,\mathcal U\big)}_{\text{base bra}}\cdot\underbrace{|\psi(0)\rangle}_{\text{state ket}} . \]</div>
+  <p>Both give the same number \(c_i(t) = \langle i|\,\mathcal U\,|\psi(0)\rangle\). Only the bookkeeping of “which piece moves” differs. Check that the Heisenberg sum really is the frozen state, using <a href="glossary.html#completeness-relation">completeness</a> \(\sum_i|i\rangle\langle i| = \mathbb I\) and unitarity:</p>
+  <div class="eq">\[ \sum_i c_i(t)\,|i(t)\rangle_H = \sum_i\mathcal U^\dagger|i\rangle\langle i|\,\mathcal U|\psi(0)\rangle = \mathcal U^\dagger\,\mathcal U\,|\psi(0)\rangle = |\psi(0)\rangle . \ ✓ \]</div>
+  <div class="plain warn"><p><strong>Common mistake.</strong> Do not combine a moving base bra with a moving state ket: \((\langle i|\,\mathcal U)\cdot(\mathcal U|\psi(0)\rangle) = \langle i|\,\mathcal U(2t)\,|\psi(0)\rangle\) counts the evolution twice.</p></div>
+</section>
+
+<!-- ============ 13. Transition amplitude ============ -->
+<section class="section">
+  <h2 id="transition">Transition amplitudes</h2>
+  <p>Prepare the system at \(t = 0\) in an eigenstate \(|\lambda\rangle\) of some observable \(\boldsymbol A\), let it evolve, and at time \(t\) measure another observable \(\boldsymbol B\) with eigenkets \(\{|i\rangle\}\). The coefficient</p>
+  <div class="result"><span class="eq-label">Definition · transition amplitude</span>\[ c_i(t) = \langle i|\,\mathcal U(t,0)\,|\lambda\rangle \]</div>
+  <p>is the probability amplitude, called the <a href="glossary.html#transition-amplitude">transition amplitude</a> (變遷振幅), for the system to be found at time \(t\) in the eigenstate \(|i\rangle\). The probability is \(|c_i(t)|^2\) (the <a href="glossary.html#born-rule">Born rule</a>). Again, the value is independent of the picture chosen: read it as \(\langle i|\cdot(\mathcal U|\lambda\rangle)\) (Schrödinger) or \((\langle i|\,\mathcal U)\cdot|\lambda\rangle\) (Heisenberg).</p>
+  <h3>Example: a spin flipped by a field along \(x\)</h3>
+  <p>Take \(\boldsymbol H = \omega\boldsymbol S_x = \frac{\hbar\omega}{2}\sigma_x\) and start in \(|\lambda\rangle = |S_z;+\rangle\). Since \(\sigma_x^2 = \mathbb I\), the power series of the exponential splits into even and odd parts:</p>
+  <div class="eq">\[ \mathcal U(t) = e^{-i\omega t\,\sigma_x/2} = \cos\frac{\omega t}{2}\,\mathbb I - i\sin\frac{\omega t}{2}\,\sigma_x . \]</div>
+  <p>The transition amplitudes into the \(\boldsymbol S_z\) basis and their probabilities are</p>
+  <div class="eq">\[ \begin{aligned} c_+(t) &= \langle +|\,\mathcal U\,|+\rangle = \cos\frac{\omega t}{2}, & |c_+|^2 &= \cos^2\frac{\omega t}{2}, \\ c_-(t) &= \langle -|\,\mathcal U\,|+\rangle = -i\sin\frac{\omega t}{2}, & |c_-|^2 &= \sin^2\frac{\omega t}{2} . \end{aligned} \]</div>
+  <p>The spin flips back and forth between up and down (a Rabi oscillation), and the probabilities always add up to 1. With \(\boldsymbol H = \omega\boldsymbol S_y\), as in the widget above, you get the same probabilities but real amplitudes \(\cos\frac{\omega t}{2}\) and \(\sin\frac{\omega t}{2}\).</p>
+</section>
+
+<!-- ============ 14. Summary table + game ============ -->
+<section class="section">
+  <h2 id="at-a-glance" data-toc="The two pictures at a glance">The two pictures at a glance</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th></th><th>Schrödinger picture</th><th>Heisenberg picture</th></tr></thead>
+    <tbody>
+      <tr><td>State ket</td><td>moves: \(|\psi(t)\rangle = \mathcal U|\psi(0)\rangle\)</td><td>stationary: \(|\psi(0)\rangle\)</td></tr>
+      <tr><td>Observable</td><td>stationary: \(\boldsymbol A^{(S)}\)</td><td>moves: \(\boldsymbol A^{(H)}(t) = \mathcal U^\dagger(t)\boldsymbol A^{(S)}\mathcal U(t)\)</td></tr>
+      <tr><td>Base eigenket</td><td>stationary: \(|i\rangle\)</td><td>moves backwards: \(\mathcal U^\dagger|i\rangle\)</td></tr>
+      <tr><td>Equation of motion</td><td>\(i\hbar\,\frac{\mathrm d}{\mathrm dt}|\psi\rangle = \boldsymbol H|\psi\rangle\)</td><td>\(\frac{\mathrm d\boldsymbol A^{(H)}}{\mathrm dt} = \frac{1}{i\hbar}[\boldsymbol A^{(H)}, \boldsymbol H]\)</td></tr>
+      <tr><td>At \(t = 0\)</td><td colspan="2">identical (\(\mathcal U(0) = \mathbb I\))</td></tr>
+      <tr><td>Eigenvalues, expectation values, probabilities, transition amplitudes</td><td colspan="2">the same in both pictures</td></tr>
+    </tbody>
+  </table></div>
+  <p>The first three rows are the summary table on the lecturer's slide. Test yourself with the sorting game.</p>
+  <div class="widget" id="hp-so">
+    <div class="widget-head"><h3>Picture sorter</h3><span>Game · 16 cards</span></div>
+    <p style="margin:12px 0 0">Is each statement true only in the Schrödinger picture, only in the Heisenberg picture, or the same in both?</p>
+    <div class="hp-card" id="hp-so-card" aria-live="polite"></div>
+    <div class="hp-sort-btns">
+      <button type="button" class="btn" id="hp-so-s">Schrödinger</button>
+      <button type="button" class="btn" id="hp-so-h">Heisenberg</button>
+      <button type="button" class="btn" id="hp-so-b">Same in both</button>
+    </div>
+    <p class="widget-note" id="hp-so-fb" aria-live="polite"></p>
+    <div class="stat-grid">
+      <div class="stat"><span class="out-label">Card</span><b id="hp-so-n">1 / 16</b></div>
+      <div class="stat"><span class="out-label">Score</span><b id="hp-so-score">0</b></div>
+      <div class="stat"><span class="out-label">Streak</span><b id="hp-so-streak">0</b></div>
+    </div>
+    <div class="btn-row"><button type="button" class="btn primary" id="hp-so-next" disabled>Next card</button><button type="button" class="btn" id="hp-so-restart">Shuffle and restart</button></div>
+  </div>
+</section>
+
+<!-- ============ Quiz ============ -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="Schrödinger and Heisenberg pictures">
+    <div class="quiz-q" data-answer="B">
+      <p>How is the Heisenberg-picture observable defined (with \(t_0 = 0\))?</p>
+      <ol>
+        <li>\(\boldsymbol A^{(H)}(t) = \mathcal U(t)\,\boldsymbol A^{(S)}\,\mathcal U^\dagger(t)\)</li>
+        <li>\(\boldsymbol A^{(H)}(t) = \mathcal U^\dagger(t)\,\boldsymbol A^{(S)}\,\mathcal U(t)\)</li>
+        <li>\(\boldsymbol A^{(H)}(t) = \mathcal U(t)\,\boldsymbol A^{(S)}\)</li>
+        <li>\(\boldsymbol A^{(H)}(t) = \boldsymbol A^{(S)} + t\,\boldsymbol H\)</li>
+      </ol>
+      <div class="why"><p>It comes from regrouping \((\langle\psi(0)|\,\mathcal U^\dagger)\,\boldsymbol A^{(S)}\,(\mathcal U|\psi(0)\rangle)\) as \(\langle\psi(0)|\,(\mathcal U^\dagger\boldsymbol A^{(S)}\,\mathcal U)\,|\psi(0)\rangle\). Option A has the order the wrong way round (it would move the operator forwards instead of backwards).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Which statement about the two pictures is <strong>false</strong>?</p>
+      <ol>
+        <li>At \(t = 0\), \(\boldsymbol A^{(H)}(0) = \boldsymbol A^{(S)}\).</li>
+        <li>In the Heisenberg picture the state ket stays \(|\psi(0)\rangle\).</li>
+        <li>Expectation values differ between the two pictures for \(t &gt; 0\).</li>
+        <li>In the Schrödinger picture \(|\psi(t)\rangle_S = \mathcal U(t)|\psi(0)\rangle\).</li>
+      </ol>
+      <div class="why"><p>Expectation values are identical: \({}_S\langle\psi(t)|\boldsymbol A^{(S)}|\psi(t)\rangle_S = \langle\psi(0)|\boldsymbol A^{(H)}(t)|\psi(0)\rangle\). Only the bookkeeping differs.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>In deriving \(\frac{\mathrm d\boldsymbol A^{(H)}}{\mathrm dt} = \frac{1}{i\hbar}[\boldsymbol A^{(H)}, \boldsymbol H]\) we used \(\mathcal U^\dagger\boldsymbol H\,\mathcal U = \boldsymbol H\). Why is that true?</p>
+      <ol>
+        <li>Because \(\mathcal U\) is Hermitian.</li>
+        <li>Because \(\mathcal U = e^{-i\boldsymbol Ht/\hbar}\) is a function of \(\boldsymbol H\), so it commutes with \(\boldsymbol H\) (for time-independent \(\boldsymbol H\)).</li>
+        <li>Because \(\boldsymbol H = 0\) at \(t = 0\).</li>
+        <li>Because \(\mathcal U^\dagger = \mathcal U\).</li>
+      </ol>
+      <div class="why"><p>\([\boldsymbol H, \mathcal U] = 0\) gives \(\mathcal U^\dagger\boldsymbol H\,\mathcal U = \mathcal U^\dagger\mathcal U\boldsymbol H = \boldsymbol H\). \(\mathcal U\) is unitary, not Hermitian, so A and D are wrong.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>With \(\boldsymbol H = \omega\boldsymbol S_z\), the Heisenberg operator \(\boldsymbol S_x^{(H)}(t)\) is</p>
+      <ol>
+        <li>\(\boldsymbol S_x\cos\omega t - \boldsymbol S_y\sin\omega t\)</li>
+        <li>\(\boldsymbol S_x\cos\omega t + \boldsymbol S_y\sin\omega t\)</li>
+        <li>\(\boldsymbol S_x\,e^{-i\omega t}\)</li>
+        <li>\(\boldsymbol S_x\)</li>
+      </ol>
+      <div class="why"><p>\(\dot{\boldsymbol S}_x = \frac{\omega}{i\hbar}[\boldsymbol S_x, \boldsymbol S_z] = -\omega\boldsymbol S_y\) and \(\dot{\boldsymbol S}_y = \omega\boldsymbol S_x\). The solution with \(\boldsymbol S_x^{(H)}(0) = \boldsymbol S_x\) is A. (C is not even Hermitian.)</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>In approach 2, an infinitesimal translation \(\mathcal T(\mathrm d\vec r') = \mathbb I - i\vec{\boldsymbol p}\cdot\mathrm d\vec r'/\hbar\) leaves the state alone and turns the position operator into</p>
+      <ol>
+        <li>\(\vec{\boldsymbol r} - \mathrm d\vec r'\)</li>
+        <li>\(\vec{\boldsymbol r} + \mathrm d\vec r'\,\mathbb I\)</li>
+        <li>\(\vec{\boldsymbol r} + \frac{i}{\hbar}\vec{\boldsymbol p}\,|\mathrm d\vec r'|\)</li>
+        <li>\(\vec{\boldsymbol r}\) (unchanged)</li>
+      </ol>
+      <div class="why"><p>\(\mathcal T^\dagger\vec{\boldsymbol r}\,\mathcal T \simeq \vec{\boldsymbol r} + \frac{i}{\hbar}[\vec{\boldsymbol p}\cdot\mathrm d\vec r', \vec{\boldsymbol r}] = \vec{\boldsymbol r} + \mathrm d\vec r'\), using \([\boldsymbol p_j, \boldsymbol x_k] = -i\hbar\,\delta_{jk}\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>The classical product \(xp\) appears in a Hamiltonian. According to the lecture's rule, which operator should replace it?</p>
+      <ol>
+        <li>\(\boldsymbol x\boldsymbol p\)</li>
+        <li>\(\boldsymbol p\boldsymbol x\)</li>
+        <li>\(\frac12(\boldsymbol x\boldsymbol p + \boldsymbol p\boldsymbol x)\)</li>
+        <li>\(\boldsymbol x\boldsymbol p - \boldsymbol p\boldsymbol x\)</li>
+      </ol>
+      <div class="why"><p>Ordering ambiguities are settled by requiring \(\boldsymbol H\) to be self-adjoint. \((\boldsymbol x\boldsymbol p)^\dagger = \boldsymbol p\boldsymbol x\), so neither A nor B is Hermitian; the symmetric average is. (D equals \(i\hbar\,\mathbb I\), not Hermitian either.)</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="3" data-tol="0.01">
+      <p>Using \([\boldsymbol r_i, F(\vec{\boldsymbol p})] = i\hbar\,\partial F/\partial\boldsymbol p_i\), the commutator \([\boldsymbol x, \boldsymbol p_x^3]\) equals \(c\,i\hbar\,\boldsymbol p_x^2\). What is the number \(c\)?</p>
+      <div class="why"><p>\(\partial(\boldsymbol p_x^3)/\partial\boldsymbol p_x = 3\boldsymbol p_x^2\), so \([\boldsymbol x, \boldsymbol p_x^3] = 3i\hbar\,\boldsymbol p_x^2\) and \(c = 3\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>For a free particle, \([\boldsymbol x(t), \boldsymbol x(0)]\) in the Heisenberg picture equals</p>
+      <ol>
+        <li>\(0\)</li>
+        <li>\(+\dfrac{i\hbar t}{m}\,\mathbb I\)</li>
+        <li>\(-\dfrac{i\hbar t}{m}\,\mathbb I\)</li>
+        <li>\(-\dfrac{i\hbar m}{t}\,\mathbb I\)</li>
+      </ol>
+      <div class="why"><p>\(\boldsymbol x(t) = \boldsymbol x(0) + \boldsymbol p(0)t/m\), so the commutator is \(\frac{t}{m}[\boldsymbol p(0), \boldsymbol x(0)] = -\frac{i\hbar t}{m}\mathbb I\). Positions at different times are incompatible, which is why the packet spreads.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="58" data-tol="1.5">
+      <p>An electron is prepared with position spread \(\Delta x_0 = 1\) nm. According to \(\Delta x_t\,\Delta x_0 \ge \hbar t/2m\), what is the smallest possible \(\Delta x\) at \(t = 1\) ps, in nm? (Use \(\hbar/m_e \approx 1.16\times10^{-4}\ \mathrm{m^2/s}\).)</p>
+      <div class="why"><p>\(\hbar t/2m = (1.16\times10^{-4})(10^{-12})/2 \approx 5.8\times10^{-17}\ \mathrm{m^2}\). Divide by \(10^{-9}\) m: \(\Delta x_t \ge 5.8\times10^{-8}\) m \(\approx 58\) nm. In one picosecond the packet has become almost 60 times wider.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>For which potential does \(\langle x\rangle(t)\) follow the classical trajectory <em>exactly</em>, for any starting wave packet?</p>
+      <ol>
+        <li>\(V = \lambda x^4\)</li>
+        <li>\(V = \frac12 m\omega^2x^2\)</li>
+        <li>\(V = V_0\cos(x/a)\)</li>
+        <li>\(V = 0.1\,(x^2 - 4)^2\) (a double well)</li>
+      </ol>
+      <div class="why"><p>Ehrenfest gives \(m\,\mathrm d^2\langle x\rangle/\mathrm dt^2 = -\langle V'(\boldsymbol x)\rangle\). For the harmonic potential \(V'(x) = m\omega^2x\) is linear, so \(\langle V'(\boldsymbol x)\rangle = V'(\langle\boldsymbol x\rangle)\) and the equation is the classical one. For the others the average force differs from the force at the average position.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>If \(\boldsymbol A^{(S)}|i\rangle = \lambda_i|i\rangle\), what are the eigenkets and eigenvalues of \(\boldsymbol A^{(H)}(t) = \mathcal U^\dagger\boldsymbol A^{(S)}\,\mathcal U\)?</p>
+      <ol>
+        <li>\(\mathcal U|i\rangle\), with eigenvalues \(\lambda_i\)</li>
+        <li>\(\mathcal U^\dagger|i\rangle\), with eigenvalues \(\lambda_i\)</li>
+        <li>\(|i\rangle\), with eigenvalues \(\lambda_i\,e^{-iE_it/\hbar}\)</li>
+        <li>\(\mathcal U^\dagger|i\rangle\), with eigenvalues that change in time</li>
+      </ol>
+      <div class="why"><p>\(\boldsymbol A^{(H)}\,\mathcal U^\dagger|i\rangle = \mathcal U^\dagger\boldsymbol A^{(S)}\,\mathcal U\mathcal U^\dagger|i\rangle = \lambda_i\,\mathcal U^\dagger|i\rangle\). The base kets move “backwards”, and they obey the wrong-sign equation \(i\hbar\,\frac{\mathrm d}{\mathrm dt}|i(t)\rangle_H = -\boldsymbol H|i(t)\rangle_H\). Eigenvalues (possible measurement results) never change.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.75" data-tol="0.01">
+      <p>A spin ½ starts in \(|S_z;+\rangle\) with \(\boldsymbol H = \omega\boldsymbol S_x\). What is the probability \(|\langle S_z;-|\,\mathcal U(t,0)\,|S_z;+\rangle|^2\) of finding it in \(|S_z;-\rangle\) at the time \(\omega t = 2\pi/3\)?</p>
+      <div class="why"><p>\(\langle -|\,\mathcal U\,|+\rangle = -i\sin(\omega t/2)\), so the probability is \(\sin^2(\omega t/2) = \sin^2(\pi/3) = (\sqrt3/2)^2 = 0.75\). The transition amplitude is the same in either picture.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Summary ============ -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>Unitary operators keep inner products, and \((\langle\varphi|\,\mathcal U^\dagger)\,\boldsymbol X\,(\mathcal U|\psi\rangle) = \langle\varphi|\,(\mathcal U^\dagger\boldsymbol X\,\mathcal U)\,|\psi\rangle\). So a unitary change can be put on the kets (approach 1) or on the operators (approach 2). Example: \(\mathcal T^\dagger(\mathrm d\vec r')\,\vec{\boldsymbol r}\,\mathcal T(\mathrm d\vec r') = \vec{\boldsymbol r} + \mathrm d\vec r'\).</li>
+    <li><strong>Schrödinger picture:</strong> \(|\psi(t)\rangle_S = \mathcal U(t)|\psi(0)\rangle\), observables fixed. <strong>Heisenberg picture:</strong> \(|\psi(t)\rangle_H = |\psi(0)\rangle\), \(\boldsymbol A^{(H)}(t) = \mathcal U^\dagger(t)\boldsymbol A^{(S)}\mathcal U(t)\). They agree at \(t = 0\) and give the same expectation values at all times.</li>
+    <li><strong>Heisenberg equation of motion:</strong> \(\frac{\mathrm d\boldsymbol A^{(H)}}{\mathrm dt} = \frac{1}{i\hbar}[\boldsymbol A^{(H)}, \boldsymbol H]\) (time-independent \(\boldsymbol H\), no explicit \(t\) in \(\boldsymbol A\)), the quantum twin of \(\frac{\mathrm dA}{\mathrm dt} = [A, H]_{\text{classical}}\). Anything that commutes with \(\boldsymbol H\) is a constant of the motion.</li>
+    <li><strong>Building \(\boldsymbol H\):</strong> copy the classical Hamiltonian with \(r_i, p_j \to \boldsymbol r_i, \boldsymbol p_j\); symmetrise products such as \(xp \to \frac12(\boldsymbol x\boldsymbol p + \boldsymbol p\boldsymbol x)\). Handy: \([\boldsymbol r_i, F(\vec{\boldsymbol p})] = i\hbar\,\partial F/\partial\boldsymbol p_i\), \([\boldsymbol p_i, G(\vec{\boldsymbol r})] = -i\hbar\,\partial G/\partial\boldsymbol r_i\).</li>
+    <li><strong>Free particle:</strong> \(\boldsymbol p(t) = \boldsymbol p(0)\), \(\boldsymbol x(t) = \boldsymbol x(0) + \boldsymbol p(0)t/m\). Then \([\boldsymbol x(t), \boldsymbol x(0)] = -i\hbar t/m\) and \(\Delta x_t\,\Delta x_0 \ge \hbar t/2m\): free packets spread. A Gaussian has \(\Delta x(t) = \sqrt{\Delta x_0^2 + (\hbar t/2m\Delta x_0)^2}\).</li>
+    <li><strong>Ehrenfest's theorem:</strong> \(m\,\frac{\mathrm d^2}{\mathrm dt^2}\langle\vec{\boldsymbol r}\rangle = \frac{\mathrm d\langle\vec{\boldsymbol p}\rangle}{\mathrm dt} = -\langle\nabla\boldsymbol V\rangle\), which in general is \(\neq -\nabla V(\langle\vec{\boldsymbol r}\rangle)\). The centre moves exactly classically only when \(V\) is at most quadratic; otherwise approximately, for narrow packets.</li>
+    <li><strong>Base kets</strong> move the other way in the Heisenberg picture: \(|i(t)\rangle_H = \mathcal U^\dagger|i\rangle\), same eigenvalues, \(i\hbar\,\frac{\mathrm d}{\mathrm dt}|i(t)\rangle_H = -\boldsymbol H|i(t)\rangle_H\). Expansion coefficients \(c_i(t) = \langle i|\,\mathcal U\,|\psi(0)\rangle\) and <strong>transition amplitudes</strong> \(\langle i|\,\mathcal U(t,0)\,|\lambda\rangle\) are the same in both pictures.</li>
+    <li>Next: the <a href="harmonic-oscillator.html">harmonic oscillator</a>, where the Heisenberg picture gives \(\boldsymbol x(t)\) and \(\boldsymbol p(t)\) in closed form (<a href="coherent-states.html">Chapter 2.6</a>).</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

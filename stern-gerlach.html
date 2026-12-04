@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Stern–Gerlach experiment · Quantum Wiki</title>
+<meta name="description" content="Silver atoms fly through an uneven magnet and land in two spots, not a smear: the experiment that shows spin is quantised and that measuring one spin component erases another.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/stern-gerlach.js"></script>
+<style>
+  .fig .hatch { fill: var(--muted); opacity: .45; }
+  .fig .box { fill: var(--soft); stroke: var(--ink); stroke-width: 1.3; }
+  .fig .beam { stroke: var(--accent); stroke-width: 2.2; fill: none; }
+  .fig .beam2 { stroke: var(--accent2); stroke-width: 2.2; fill: none; }
+  .fig .thin { stroke-width: 1; }
+  .fig text.acc { fill: var(--accent); font-weight: 700; }
+  .fig text.acc2 { fill: var(--accent2); font-weight: 700; }
+  .fig text.b { font-weight: 700; }
+  .fig text.sm { font-size: 11.5px; }
+  .fig .soft-band { fill: var(--accent2); opacity: .22; }
+  .sg-config { display: grid; grid-template-columns: 78px minmax(0, 1fr) minmax(0, 1fr); gap: 6px 8px; align-items: center; font-size: 14px; margin: 6px 0 12px; }
+  .sg-config select { width: 100%; }
+  .sg-config .hd { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .sg-chain { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 4px 0 10px; }
+  .sg-node { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 13px; line-height: 1.35; min-width: 0; }
+  .sg-node b { display: block; color: var(--accent); font-size: 14px; }
+  .sg-arrow { align-self: center; color: var(--muted); font-size: 15px; }
+  .sg-loop-svg { display: block; width: 100%; max-width: 280px; height: auto; margin: 0 auto 6px; }
+  .sg-loop-svg text { font: 13px var(--sans); fill: var(--ink); }
+  .sg-readout { font-size: 14px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+  .sg-readout td { padding: 1px 6px 1px 0; vertical-align: top; }
+  .sg-readout td:first-child { color: var(--muted); white-space: nowrap; }
+  .sg-timeline td:first-child { white-space: nowrap; font-weight: 700; }
+  .sg-config-wrap { overflow-x: auto; }
+  .sg-nowrap td:nth-child(-n+2) { white-space: nowrap; }
+  @media (max-width: 420px) {
+    .sg-config { grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr); font-size: 13px; }
+  }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="stern-gerlach"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part I · Chapter 1.1</div>
+<h1>The Stern–Gerlach experiment</h1>
+<p class="lead">In 1922 Otto Stern and Walther Gerlach fired silver atoms through an uneven magnet. Classical physics said the atoms should spread into a smooth smear. Instead they landed in just <strong>two</strong> spots. This page explains the set-up step by step, why the result is so strange, and how a chain of these magnets shows that measuring one thing can wipe out what you knew about another.</p>
+<div class="meta"><span>Level: beginner</span><span>About 40 minutes</span><span>4 interactive widgets</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Fundamental Concepts 1</em> (the Stern–Gerlach and sequential Stern–Gerlach experiments) and the start of <em>Fundamental Concepts 2</em> (matching them with light filters). Sakurai &amp; Napolitano, <em>Modern Quantum Mechanics</em>, §1.1, Figs. 1.1–1.3.</p>
+
+<!-- ============ 1. Big idea ============ -->
+<section class="intro">
+  <div>
+    <h2 id="big-idea">The big idea</h2>
+    <p><strong>Quantum theory is a mathematical model of the physical world.</strong> It is not the world itself. It is a set of rules that predicts what we will see in experiments, and so far it has never been caught out.</p>
+    <p>We need these new rules because the old ones (classical physics) give wrong answers for atoms. The Stern–Gerlach experiment shows this in a very clean way. It also shows that we must <em>give up</em> some ways of thinking that feel completely natural, for example the idea that a measurement simply reads off a value that was already there.</p>
+  </div>
+  <div class="math-card">
+    <div class="eyebrow">The whole story in three lines</div>
+    \[F_z = \mu_z\,\frac{\partial B_z}{\partial z}\]
+    <p class="subnote">an uneven field pushes a tiny magnet</p>
+    \[S_z = \pm\tfrac{\hbar}{2}\]
+    <p class="subnote">only two values are ever found</p>
+    \[z{+}\ \to\ x{+}\ \to\ z{\pm}\]
+    <p class="subnote">measuring \(S_x\) erases \(S_z\)</p>
+  </div>
+</section>
+
+<h3>Who built quantum theory?</h3>
+<p>Many people, over about 30 years. The lecture shows ten of them. Here is what each is best known for in this story:</p>
+<div class="table-wrap"><table class="data sg-timeline">
+  <thead><tr><th>Year</th><th>Who</th><th>Main idea</th></tr></thead>
+  <tbody>
+    <tr><td>1900</td><td>Max Planck</td><td>Light energy comes in lumps (“quanta”) of size \(h\nu\).</td></tr>
+    <tr><td>1905</td><td>Albert Einstein</td><td>Light itself is made of quanta (photons).</td></tr>
+    <tr><td>1912</td><td>Henri Poincaré</td><td>Proved that the lumps are really needed to get the blackbody law.</td></tr>
+    <tr><td>1913</td><td>Niels Bohr</td><td>Model of the atom with fixed (quantised) orbits.</td></tr>
+    <tr><td>1924</td><td>Louis de Broglie</td><td>Matter (like electrons) also behaves as a wave.</td></tr>
+    <tr><td>1925</td><td>Heisenberg, Born, Jordan</td><td>Matrix mechanics: the first complete quantum theory.</td></tr>
+    <tr><td>1926</td><td>Erwin Schrödinger</td><td>The wave equation.</td></tr>
+    <tr><td>1932</td><td>John von Neumann</td><td>The clean mathematical form using vector spaces (Hilbert spaces), which this course uses.</td></tr>
+  </tbody>
+</table></div>
+<div class="plain"><p><strong>In short.</strong> Quantum theory is a set of mathematical rules. This page shows, with one experiment, why the old classical rules had to go.</p></div>
+
+<!-- ============ 2. Classical failures ============ -->
+<section class="section">
+  <h2 id="failures" data-toc="Where classical physics failed">Where classical physics failed</h2>
+  <p>“Classical physics” means Newton’s mechanics, Maxwell’s electromagnetism and thermodynamics. Around 1900–1925 several experiments gave results that these could not explain. These failures pushed people to invent quantum theory:</p>
+  <dl class="definition-list">
+    <dt>Blackbody radiation (1900)</dt>
+    <dd>A hot object (a “blackbody”, a perfect absorber) glows with a spectrum that depends only on its temperature. Classical physics (the Rayleigh–Jeans law) predicts more and more light at short wavelengths, without limit: the “ultraviolet catastrophe”. Planck fixed it by assuming energy comes in lumps.</dd>
+    <dt>Photoelectric effect (1905)</dt>
+    <dd>Light knocks electrons out of a metal. The electrons’ energy depends on the light’s <em>colour</em> (frequency), not its brightness: \(E_{\max} = h\nu - W\), where \(W\) is the energy needed to leave the metal. Einstein explained it with light quanta.</dd>
+    <dt>Specific heat of a solid (1907)</dt>
+    <dd>The heat needed to warm a solid by one degree. Classically it is the same at all temperatures (the Dulong–Petit law, \(C_V = 3Nk_B\)). Measured, it drops to zero when the solid gets very cold. Einstein, and later Debye, explained this with quantised vibrations.</dd>
+    <dt>Compton scattering (1923)</dt>
+    <dd>X-rays bounce off electrons and come out with a longer wavelength, \(\Delta\lambda = \frac{h}{m_e c}(1-\cos\theta)\). This only makes sense if light quanta carry momentum, like small particles.</dd>
+  </dl>
+  <p>The formulas for the two plots in the lecture are below (Planck’s law agrees with experiment; Rayleigh–Jeans is the classical prediction). You do not need to learn them for this course; they are here so you can see the failure with your own eyes in the widget.</p>
+  <div class="eq">\[ \begin{aligned} \text{Planck:}\quad & B_\lambda=\frac{2hc^2}{\lambda^5}\,\frac{1}{e^{hc/(\lambda k_B T)}-1} \\[4pt] \text{Rayleigh–Jeans:}\quad & B_\lambda^{\text{RJ}}=\frac{2ck_BT}{\lambda^4} \end{aligned} \]</div>
+  <div class="eq">\[ \begin{aligned} \text{classical:}\ & \frac{C_V}{3Nk_B} = 1 \\[4pt] \text{Einstein:}\ & \frac{C_V}{3Nk_B}=\left(\frac{T_E}{T}\right)^2\frac{e^{T_E/T}}{\left(e^{T_E/T}-1\right)^2} \\[4pt] \text{Debye:}\ & \frac{C_V}{3Nk_B}=3\left(\frac{T}{T_D}\right)^3 \\ & \qquad\times\int_0^{T_D/T}\frac{x^4e^x}{(e^x-1)^2}\,dx \end{aligned} \]</div>
+
+  <div class="widget">
+    <div class="widget-head"><h3>See classical physics fail</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="seg" id="sg-bb-mode" role="group" aria-label="Which experiment">
+          <button type="button" data-mode="bb" aria-pressed="true">Blackbody light</button><button type="button" data-mode="cv" aria-pressed="false">Specific heat</button>
+        </div>
+        <div id="sg-bb-ctrl-bb">
+          <div class="slider-row"><label for="sg-bb-T">T</label><input type="range" id="sg-bb-T" min="2000" max="7000" step="100" value="5000"><output id="sg-bb-T-out" for="sg-bb-T">5000 K</output></div>
+          <p class="widget-note">Solid curve: Planck’s law (what is measured). Dashed curve: the classical prediction at the same temperature. The coloured band marks visible light (0.4–0.75 μm).</p>
+        </div>
+        <div id="sg-bb-ctrl-cv" hidden>
+          <div class="slider-row"><label for="sg-bb-t">T/T<sub>D</sub></label><input type="range" id="sg-bb-t" min="0.05" max="1.5" step="0.05" value="0.3"><output id="sg-bb-t-out" for="sg-bb-t">0.30</output></div>
+          <p class="widget-note">Solid: Debye model. Dashed: Einstein model (here with \(T_E = 0.806\,T_D\)). Dotted line: the classical value 1.</p>
+        </div>
+        <div class="widget-out" aria-live="polite" id="sg-bb-out"></div>
+      </div>
+      <div><canvas class="plot" id="sg-bb-plot" aria-label="Plot comparing the classical prediction with experiment"></canvas></div>
+    </div>
+  </div>
+  <div class="plain"><p><strong>In short.</strong> Classical physics predicts infinite short-wavelength light and a specific heat that never drops. Both are wrong. The Stern–Gerlach experiment below shows the failure in an even more basic way.</p></div>
+</section>
+
+<!-- ============ 3. Set-up ============ -->
+<section class="section">
+  <h2 id="setup">The experiment: oven, slits, magnet, screen</h2>
+  <p>The set-up has four parts, in a line:</p>
+  <ol class="steps">
+    <li><p><strong>Oven</strong> (furnace). Silver (Ag) is heated until it evaporates. Some atoms escape through a small hole.</p></li>
+    <li><p><strong>Collimator</strong> (a pair of narrow slits). It lets through only atoms going straight ahead, so we get a thin, well-aimed beam.</p></li>
+    <li><p><strong>Magnet with an <em>inhomogeneous</em> field.</strong> Inhomogeneous means “not the same everywhere”: the field is stronger on one side than the other. One pole piece is shaped like a sharp knife edge and the other is flat (or grooved), so the field lines crowd together near the sharp pole.</p></li>
+    <li><p><strong>Screen</strong> (a glass plate). The atoms stick where they land, and we look at the pattern.</p></li>
+  </ol>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 560 236" role="img" aria-label="Side view: oven on the left, two collimator slits, a long magnet, and a screen on the right. The beam splits in the magnet into an upper and a lower branch that hit two spots; a dashed band on the screen shows the classical prediction.">
+      <rect x="10" y="92" width="66" height="56" rx="4" class="box"/>
+      <text x="43" y="170" text-anchor="middle">Oven</text>
+      <path d="M28 140 q4 -8 0 -16 q-4 -8 0 -16 M43 140 q4 -8 0 -16 q-4 -8 0 -16 M58 140 q4 -8 0 -16 q-4 -8 0 -16" class="accent2 thin"/>
+      <rect x="112" y="64" width="6" height="51" class="hatch"/><rect x="112" y="125" width="6" height="51" class="hatch"/>
+      <rect x="146" y="78" width="6" height="38" class="hatch"/><rect x="146" y="124" width="6" height="38" class="hatch"/>
+      <text x="132" y="196" text-anchor="middle">Collimator</text>
+      <line x1="76" y1="120" x2="206" y2="120" class="beam"/>
+      <path d="M200 34 H372 V92 L286 104 L200 92 Z" class="box"/>
+      <rect x="200" y="146" width="172" height="52" class="box"/>
+      <text x="286" y="64" text-anchor="middle" class="b">N (sharp edge)</text>
+      <text x="286" y="178" text-anchor="middle" class="b">S (flat)</text>
+      <text x="286" y="222" text-anchor="middle">Inhomogeneous magnet</text>
+      <path d="M206 120 Q 320 120 372 110 L 476 76" class="beam"/>
+      <path d="M206 120 Q 320 120 372 130 L 476 164" class="beam2"/>
+      <rect x="480" y="72" width="16" height="96" class="soft-band"/>
+      <line x1="478" y1="26" x2="478" y2="212" class="stroke" stroke-width="2"/>
+      <ellipse cx="488" cy="76" rx="7" ry="6" class="fill-accent"/>
+      <ellipse cx="488" cy="164" rx="7" ry="6" class="fill-accent2"/>
+      <text x="478" y="20" text-anchor="middle">Screen</text>
+      <text x="502" y="80" class="sm">observed</text>
+      <text x="502" y="124" class="sm muted">classical</text>
+      <text x="502" y="138" class="sm muted">band</text>
+      <text x="502" y="168" class="sm">observed</text>
+    </svg>
+    <figcaption>Side view (after Sakurai Fig. 1.1). The beam splits into an upper and a lower branch that hit two spots. The pale band shows the smooth smear that classical physics predicts.</figcaption>
+  </figure>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 360 170" style="max-width:380px" role="img" aria-label="Cross-section of the magnet: a pointed north pole on top and a flat south pole below; field lines bunch together near the pointed pole, so the field is stronger at the top.">
+      <path d="M60 10 H300 V40 L180 78 L60 40 Z" class="box"/>
+      <rect x="60" y="130" width="240" height="30" class="box"/>
+      <text x="180" y="32" text-anchor="middle" class="b">N</text>
+      <text x="180" y="151" text-anchor="middle" class="b">S</text>
+      <path d="M180 130 V80 M150 130 Q 152 100 170 76 M210 130 Q 208 100 190 76 M118 130 Q 122 95 160 70 M242 130 Q 238 95 200 70 M84 130 Q 95 85 140 64 M276 130 Q 265 85 220 64" class="accent" stroke-width="1.4"/>
+      <circle cx="180" cy="105" r="5" class="fill-accent2"/>
+      <text x="320" y="80" text-anchor="middle" class="sm">strong</text>
+      <text x="320" y="125" text-anchor="middle" class="sm">weak</text>
+      <path d="M320 87 V113" class="stroke"/>
+    </svg>
+    <figcaption>Looking along the beam (the dot is the beam). Field lines bunch up near the sharp pole, so the field strength changes with height \(z\). That change is what pushes the atoms.</figcaption>
+  </figure>
+  <div class="plain"><p><strong>In short.</strong> Make a thin beam of silver atoms, send it through a magnet whose field is stronger at the top than at the bottom, and see where the atoms land.</p></div>
+</section>
+
+<!-- ============ 4. Why silver ============ -->
+<section class="section">
+  <h2 id="silver">Why silver? One electron does all the work</h2>
+  <p>A silver atom has a nucleus and \(47 = 46 + 1\) electrons. Their arrangement (the electron configuration) is</p>
+  <div class="eq">\[ \underbrace{\underbrace{1s^2}_{2}\ \underbrace{2s^2\,2p^6}_{8}\ \underbrace{3s^2\,3p^6\,3d^{10}}_{18}\ \underbrace{4s^2\,4p^6\,4d^{10}}_{18}}_{46}\ \ 5s^1 \]</div>
+  <ul>
+    <li>The <strong>46 inner electrons</strong> fill complete shells. A full shell is perfectly round (spherically symmetric), and all its angular momenta cancel. So together they carry <em>no net</em> angular momentum and no magnetic moment.</li>
+    <li>The <strong>one outer 5s electron</strong> is in an s orbital, which has zero orbital angular momentum (\(\ell = 0\)). What it still has is its <a href="glossary.html#spin">spin</a>: a built-in angular momentum \(\mathbf S\) that does not come from moving around.</li>
+    <li>The <strong>nucleus</strong> also has a spin, but its magnetic effect is more than \(10^4\) times smaller (nuclear moments are measured in nuclear magnetons \(\mu_N = e\hbar/2m_p \approx \mu_B/1836\)). We ignore it.</li>
+  </ul>
+  <p>So the whole atom’s angular momentum is the spin of that single 5s electron. Its <a href="glossary.html#magnetic-moment">magnetic moment</a> \(\boldsymbol\mu\) (how strongly it acts like a tiny bar magnet) is therefore tied to that spin:</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \begin{gathered} \boldsymbol\mu \;\approx\; -2\,\frac{e\hbar}{2m_e}\,\frac{\mathbf S}{\hbar} \;=\; -2\mu_B\,\frac{\mathbf S}{\hbar} \\[6pt] \mu_B \equiv \frac{e\hbar}{2m_e} \approx 9.27\times 10^{-24}\ \text{J/T} \end{gathered} \]</div>
+  <p>Read it piece by piece:</p>
+  <ul>
+    <li>\(\mu_B\) is the <a href="glossary.html#bohr-magneton">Bohr magneton</a>, the natural unit of an electron’s magnetic moment.</li>
+    <li>The factor 2 is the electron’s <a href="glossary.html#g-factor">g-factor</a>. Measured precisely it is \(g_e \approx 2.0023\), so writing 2 is good to about 0.1–0.2 % (the slide says “to within 0.2 %”).</li>
+    <li>The <strong>minus sign</strong> is there because the electron’s charge is \(-e\). So \(\boldsymbol\mu\) points <em>opposite</em> to \(\mathbf S\). This sign matters for which way the atom moves.</li>
+  </ul>
+  <p>With \(S_z = +\hbar/2\) this gives \(\mu_z = -2\mu_B\cdot\tfrac12 = -\mu_B\); with \(S_z = -\hbar/2\) it gives \(\mu_z = +\mu_B\).</p>
+  <div class="plain"><p><strong>In short.</strong> A silver atom is a neat “carrier” for the spin of one electron. Measuring the atom’s magnetic moment is the same as measuring that electron’s spin.</p></div>
+</section>
+
+<!-- ============ 5. Current loop ============ -->
+<section class="section">
+  <h2 id="current-loop" data-toc="Moment of a spinning charge">Where \(\mu \propto L\) comes from: a charge going round</h2>
+  <p>Why should a magnetic moment be proportional to an angular momentum at all? The lecture gives a classical argument. Picture a charge \(Q\) of mass \(m\) going round a circle of radius \(r\) with speed \(v\). A charge going round is a tiny electric current loop, and a current loop is a magnet.</p>
+  <ol class="steps">
+    <li><p>The magnetic moment of a current loop is current times enclosed area:</p><div class="eq">\[ \mu = I A, \qquad A = \pi r^2 \]</div></li>
+    <li><p>The current is the charge that passes a point per unit time. One trip round takes the time \(T = 2\pi r/v\). So:</p><div class="eq">\[ I = \frac{Q}{T} = \frac{Q}{2\pi r/v} \]</div></li>
+    <li><p>Put them together:</p><div class="eq">\[ \mu = \frac{Q}{2\pi r/v}\times \pi r^2 = \frac{Q v r}{2} \]</div></li>
+    <li><p>Multiply top and bottom by the mass \(m\) and use \(L = m v r\) (angular momentum):</p><div class="eq">\[ \mu = \frac{Q\,v r\,m}{2m} = \frac{Q}{2m}\,L \]</div></li>
+    <li><p>Write \(L\) in units of \(\hbar\) (the natural unit of angular momentum, \(\hbar = h/2\pi \approx 1.055\times10^{-34}\) J·s):</p><div class="eq">\[ \mu = \frac{Q\hbar}{2m}\,\frac{L}{\hbar} \]</div></li>
+    <li><p>For an electron, \(Q = -e\) and \(m = m_e\). As vectors, \(\boldsymbol\mu\) points along \(\mathbf L\) for a positive charge and opposite to it for the electron:</p><div class="eq">\[ \boldsymbol\mu_{\text{orbit}} = -\frac{e\hbar}{2m_e}\,\frac{\mathbf L}{\hbar} = -\mu_B\,\frac{\mathbf L}{\hbar} \]</div></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result</span>\[ \begin{gathered} \frac{\mu}{L} = \frac{Q}{2m} \quad\text{(classical gyromagnetic ratio)} \\[6pt] \boldsymbol\mu_{\text{spin}} \approx -g\,\mu_B\,\frac{\mathbf S}{\hbar},\quad g \approx 2 \end{gathered} \]</div>
+  <p>The ratio \(\mu/L\) is called the <a href="glossary.html#gyromagnetic-ratio">gyromagnetic ratio</a>. For orbital motion it is \(Q/2m\), whatever the size or speed of the orbit. For spin, experiment (and Dirac’s relativistic theory) gives an <em>extra</em> factor \(g \approx 2\). This is the highlighted “2” on the slide. Spin is not really a little ball spinning, so we should not expect the classical ratio to hold exactly.</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>A charge going round</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Charge (mass is always \(m_e\))</p>
+        <div class="seg" id="sg-loop-q" role="group" aria-label="Sign of the charge">
+          <button type="button" data-q="-1" aria-pressed="true">−e (electron)</button><button type="button" data-q="1" aria-pressed="false">+e</button>
+        </div>
+        <div class="slider-row"><label for="sg-loop-r">r</label><input type="range" id="sg-loop-r" min="0.5" max="3" step="0.1" value="1"><output id="sg-loop-r-out" for="sg-loop-r">1.0 a₀</output></div>
+        <div class="slider-row"><label for="sg-loop-v">v</label><input type="range" id="sg-loop-v" min="0.5" max="4" step="0.01" value="2.19"><output id="sg-loop-v-out" for="sg-loop-v">2.19</output></div>
+        <p class="widget-note">\(r\) in Bohr radii \(a_0 = 0.529\times10^{-10}\) m; \(v\) in \(10^6\) m/s.</p>
+        <div class="btn-row"><button type="button" class="btn" id="sg-loop-bohr">Bohr’s first orbit</button></div>
+        <svg class="sg-loop-svg" id="sg-loop-svg" viewBox="0 0 260 200" role="img" aria-label="A charge moving on a circular orbit seen at an angle, with arrows for L and mu"></svg>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <table class="sg-readout"><tbody>
+          <tr><td>current \(I = Qv/2\pi r\)</td><td id="sg-loop-I"></td></tr>
+          <tr><td>area \(A = \pi r^2\)</td><td id="sg-loop-A"></td></tr>
+          <tr><td>moment \(\mu_z = IA\)</td><td id="sg-loop-mu"></td></tr>
+          <tr><td>ang. mom. \(L_z = mvr\)</td><td id="sg-loop-L"></td></tr>
+          <tr><td>ratio \(\mu_z/L_z\)</td><td id="sg-loop-ratio"></td></tr>
+          <tr><td>\(Q/2m\)</td><td id="sg-loop-q2m"></td></tr>
+        </tbody></table>
+        <p class="widget-note" id="sg-loop-note"></p>
+      </div>
+    </div>
+  </div>
+  <div class="plain"><p><strong>In short.</strong> Move \(r\) and \(v\): \(\mu\) and \(L\) both change, but their ratio stays \(Q/2m\). In Bohr’s first orbit, \(L = \hbar\) and \(\mu\) is exactly one Bohr magneton, which is why \(\mu_B\) is the natural unit.</p></div>
+</section>
+
+<!-- ============ 6. Force ============ -->
+<section class="section">
+  <h2 id="force">The force: only an uneven field pushes</h2>
+  <p>A magnet sitting in a magnetic field has an energy that depends on which way it points. The interaction energy is</p>
+  <div class="eq">\[ E_{\text{int}} = -\boldsymbol\mu\cdot\mathbf B \]</div>
+  <p>It is lowest when \(\boldsymbol\mu\) points along \(\mathbf B\). A force always pushes things “downhill” in energy: \(\mathbf F = -\nabla U\). Here is the calculation for the up–down (\(z\)) part of the force:</p>
+  <ol class="steps">
+    <li><p>The potential energy is the interaction energy:</p><div class="eq">\[ U = E_{\text{int}} = -\boldsymbol\mu\cdot\mathbf B \]</div></li>
+    <li><p>Take minus the \(z\)-slope:</p><div class="eq">\[ F_z = -\frac{\partial}{\partial z}E_{\text{int}} = \frac{\partial}{\partial z}\bigl(\boldsymbol\mu\cdot\mathbf B\bigr) \]</div></li>
+    <li><p>The atom’s moment \(\boldsymbol\mu\) does not depend on where the atom is, so only \(\mathbf B\) is differentiated:</p><div class="eq">\[ F_z = \mu_x\frac{\partial B_x}{\partial z} + \mu_y\frac{\partial B_y}{\partial z} + \mu_z\frac{\partial B_z}{\partial z} \]</div></li>
+    <li><p>The field (and its change) is mainly along \(z\). Keep only that part (as Sakurai does):</p><div class="eq">\[ F_z \simeq \mu_z\,\frac{\partial B_z}{\partial z} \]</div></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result</span>\[ F_z = \mu_z\,\frac{\partial B_z}{\partial z}, \qquad \frac{\partial B_z}{\partial z} = 0 \;\Rightarrow\; F_z = 0 \]</div>
+  <p>Two things follow:</p>
+  <ul>
+    <li><strong>A homogeneous (uniform) field does not deflect the atom.</strong> If the field is the same everywhere, the energy does not change as the atom moves, so there is no slope and no force. The atom travels straight on. (A uniform field only twists the moment; it makes it turn around \(\mathbf B\), which is called precession.) This is why the magnet must be inhomogeneous.</li>
+    <li><strong>The force is proportional to \(\mu_z\).</strong> So how far an atom is pushed tells us its \(\mu_z\), and hence (through \(\boldsymbol\mu \approx -2\mu_B\mathbf S/\hbar\)) its \(S_z\).</li>
+  </ul>
+  <details class="more"><summary>Why may we drop the \(x\) and \(y\) terms?</summary><div>
+    <p>A real magnetic field always has \(\nabla\cdot\mathbf B = 0\), so if \(B_z\) changes with \(z\), some other component must change too. Those extra terms are not exactly zero. But the field \(B_z\) is strong, so the sideways parts \(\mu_x\) and \(\mu_y\) of the moment spin (precess) very fast around the \(z\)-axis. Their average over the flight is zero, and only the \(\mu_z\,\partial B_z/\partial z\) term survives.</p>
+  </div></details>
+  <details class="more"><summary>How big is the effect? (numbers for the 1922 experiment)</summary><div>
+    <ol class="steps">
+      <li><p>Field gradient about \(10^3\) T/m (10 T per cm). Force on one Bohr magneton:</p><div class="eq">\[ F_z = \mu_B \times 10^3\ \text{T/m} \approx 9.3\times10^{-21}\ \text{N} \]</div></li>
+      <li><p>Silver atom mass \(M \approx 1.79\times10^{-25}\) kg, so the acceleration is</p><div class="eq">\[ a = F_z/M \approx 5.2\times 10^{4}\ \text{m/s}^2 \]</div></li>
+      <li><p>Speed \(v \approx 550\) m/s through a magnet of length \(\ell = 3.5\) cm takes \(t = \ell/v \approx 6.4\times10^{-5}\) s, so the sideways shift is</p><div class="eq">\[ \Delta z = \tfrac12 a t^2 \approx 0.1\ \text{mm} \]</div></li>
+    </ol>
+    <p>Each branch moves about 0.1 mm, so the two spots are about 0.2 mm apart. That is tiny, which is why the experiment was so hard. Stern and Gerlach saw the pattern only after the silver film on the plate was darkened (legend says by the sulphur in cigar smoke).</p>
+  </div></details>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="C">
+      <p>The magnet is replaced by one with a perfectly uniform field of 1 tesla, much stronger than before. What happens to the silver beam?</p>
+      <ol><li>It splits further apart, because the field is stronger.</li><li>It splits into two spots, as before.</li><li>It goes straight through without being deflected.</li><li>It spreads into a continuous band.</li></ol>
+      <div class="why"><p>The force is \(F_z = \mu_z\,\partial B_z/\partial z\). In a uniform field \(\partial B_z/\partial z = 0\), so there is no force at all, however strong the field. Only the <em>change</em> of the field matters.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. Direction and classical expectation ============ -->
+<section class="section">
+  <h2 id="direction" data-toc="Which way, and what classical physics expects">Which way does the atom go? What did classical physics expect?</h2>
+  <p>Suppose the magnet is made so that the field gets <em>weaker</em> going up: \(\partial B_z/\partial z &lt; 0\). Then \(F_z = \mu_z\,\partial B_z/\partial z\), together with \(\boldsymbol\mu \approx -2\mu_B\mathbf S/\hbar\) (moment opposite to spin), gives:</p>
+  <div class="table-wrap"><table class="data sg-nowrap">
+    <thead><tr><th>Spin</th><th>Moment</th><th>Force \(F_z\)</th><th>Goes</th></tr></thead>
+    <tbody>
+      <tr><td>\(S_z &gt; 0\)</td><td>\(\mu_z &lt; 0\)</td><td>\((-)\times(-) &gt; 0\)</td><td>up ↑</td></tr>
+      <tr><td>\(S_z &lt; 0\)</td><td>\(\mu_z &gt; 0\)</td><td>\((+)\times(-) &lt; 0\)</td><td>down ↓</td></tr>
+    </tbody>
+  </table></div>
+  <p>The size of the push is proportional to \(\mu_z\), and \(\mu_z\) is proportional to \(S_z\). So:</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \text{deflection} \;\propto\; F_z \;\propto\; \mu_z \;\propto\; S_z \]</div>
+  <p>The Stern–Gerlach magnet is a <strong>measuring device</strong> for the \(z\)-component of \(\boldsymbol\mu\), and hence of \(\mathbf S\) (up to a known factor). Where an atom lands tells you its \(S_z\).</p>
+  <div class="plain warn"><p><strong>Careful with the sign.</strong> Because the electron is negative, “spin up” (\(S_z &gt; 0\)) means “moment down” (\(\mu_z &lt; 0\)). If you flip the sign of the gradient, every atom goes the other way.</p></div>
+
+  <h3>The classical expectation: a smooth smear</h3>
+  <p>In the hot oven nothing picks out a direction. The atoms’ little magnets point every which way, at random. Classically each atom has a definite \(\boldsymbol\mu\) of fixed size \(|\boldsymbol\mu|\), and its \(z\)-part is \(\mu_z = |\boldsymbol\mu|\cos\theta\), where \(\theta\) is the angle from the \(z\)-axis. As \(\theta\) runs from 0 to 180°, \(\mu_z\) takes every value in between:</p>
+  <div class="eq">\[ -|\boldsymbol\mu| \;\le\; \mu_z \;\le\; +|\boldsymbol\mu| \]</div>
+  <p>So classically the atoms should land all along a continuous stripe on the screen.</p>
+  <details class="more"><summary>Show why the stripe should be evenly filled</summary><div>
+    <p>For directions spread evenly over a sphere, the chance that the arrow lies between angles \(\theta\) and \(\theta + d\theta\) is proportional to the area of that thin ring of the sphere, which is \(2\pi\sin\theta\,d\theta\). Out of the total area \(4\pi\):</p>
+    <div class="eq">\[ \begin{aligned} p(\theta)\,d\theta &= \frac{2\pi\sin\theta\,d\theta}{4\pi} \\ &= \frac{\sin\theta\,d\theta}{2} = -\frac{d(\cos\theta)}{2} \end{aligned} \]</div>
+    <p>So \(u = \cos\theta\) is <em>evenly</em> spread over \([-1, 1]\), with density \(\tfrac12\). (This is Archimedes’ “hat-box” fact: a sphere and the cylinder around it have equal area between any two horizontal cuts.) Since the landing spot is proportional to \(\mu_z = |\boldsymbol\mu|\,u\), the classical stripe is <em>flat</em>: equally full from top to bottom.</p>
+  </div></details>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>Now the magnet is turned around so that \(\partial B_z/\partial z &gt; 0\). Which way does an atom with \(S_z = +\hbar/2\) go?</p>
+      <ol><li>Up</li><li>Down</li><li>Straight on</li><li>It depends on the strength of the field</li></ol>
+      <div class="why"><p>\(S_z = +\hbar/2\) gives \(\mu_z = -\mu_B &lt; 0\). Then \(F_z = \mu_z\,\partial B_z/\partial z = (-)\times(+) &lt; 0\): the atom is pushed down. Flipping the gradient flips every deflection.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. Two spots + simulator ============ -->
+<section class="section">
+  <h2 id="two-spots">What was seen: two spots</h2>
+  <p>The experiment did <em>not</em> give a smooth stripe. The beam split into <strong>two distinct parts</strong>, one going up and one going down, with nothing in between.</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 480 190" role="img" aria-label="Three screen patterns: classical prediction is a tall continuous band; with the field off the beam leaves one thin line; with the field on the observed pattern is two branches that separate in the middle and meet at the ends, like lips.">
+      <rect x="20" y="20" width="130" height="130" rx="8" class="fill-soft"/>
+      <rect x="70" y="36" width="30" height="98" class="soft-band"/>
+      <text x="85" y="172" text-anchor="middle">Classical prediction</text>
+      <rect x="175" y="20" width="130" height="130" rx="8" class="fill-soft"/>
+      <line x1="195" y1="85" x2="285" y2="85" class="accent" stroke-width="5" stroke-linecap="round"/>
+      <text x="240" y="172" text-anchor="middle">Field off: one line</text>
+      <rect x="330" y="20" width="130" height="130" rx="8" class="fill-soft"/>
+      <path d="M350 85 Q 395 40 440 85" class="accent" stroke-width="5" stroke-linecap="round"/>
+      <path d="M350 85 Q 395 130 440 85" class="accent2" stroke-width="5" stroke-linecap="round"/>
+      <text x="395" y="172" text-anchor="middle">Field on: observed</text>
+    </svg>
+    <figcaption>Sketch of the famous 1922 result (after the photographs on the slide). The slit made a short horizontal ribbon of atoms. With the field off it leaves one line. With the field on, the line splits into two branches; they rejoin at the ends, where the field gradient is weak. Classical physics predicted a filled band instead.</figcaption>
+  </figure>
+  <p>So \(\mu_z\) can take only <strong>two</strong> values, and therefore so can \(S_z\). This was called <a href="glossary.html#space-quantisation">space quantisation</a>: the moment can only “point” in certain allowed ways relative to the field. Measured, the two values are</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ S_z = \pm\frac{\hbar}{2} \]</div>
+  <p>The two results are called \(S_z{+}\) (spin up, \(+\hbar/2\)) and \(S_z{-}\) (spin down, \(-\hbar/2\)).</p>
+  <p>Silver is a <strong>spin-½</strong> system: one measured spin component has exactly two possible results. Every atom gives one of them, never anything in between.</p>
+  <details class="more"><summary>A bit of history</summary><div>
+    <p>In 1922 nobody knew about electron spin. Stern and Gerlach thought they were seeing the quantised orbits of the older Bohr–Sommerfeld model. Electron spin was proposed only in 1925, by Uhlenbeck and Goudsmit, and the experiment was then understood as a measurement of spin. Gerlach sent Bohr a postcard with the photograph of the split line, congratulating him on the confirmation of his theory.</p>
+  </div></details>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Stern–Gerlach simulator</h3><span>Interactive</span></div>
+    <canvas class="plot tall" id="sg-sim-canvas" aria-label="Side view of the oven, magnet and screen, with atoms flying and a histogram of where they land"></canvas>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Model</p>
+        <div class="seg" id="sg-sim-model" role="group" aria-label="Model">
+          <button type="button" data-model="q" aria-pressed="true">Quantum (what is seen)</button><button type="button" data-model="c" aria-pressed="false">Classical</button>
+        </div>
+        <div class="slider-row" style="grid-template-columns: 72px minmax(0,1fr) 76px"><label for="sg-sim-grad">∂B<sub>z</sub>/∂z</label><input type="range" id="sg-sim-grad" min="-1500" max="1500" step="100" value="-1000"><output id="sg-sim-grad-out" for="sg-sim-grad">−1000 T/m</output></div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="sg-sim-1">Fire 1 atom</button>
+          <button type="button" class="btn primary" id="sg-sim-100">Fire 100</button>
+          <button type="button" class="btn" id="sg-sim-2000">Fire 2000</button>
+          <button type="button" class="btn" id="sg-sim-clear">Clear screen</button>
+        </div>
+        <p class="widget-note">Teal atoms have \(S_z &gt; 0\), orange atoms \(S_z &lt; 0\). Set the gradient to 0 for a homogeneous field. The up–down scale is stretched a lot: real spots are about 0.1 mm from the centre.</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">atoms on screen</span><b id="sg-sim-n">0</b></div>
+          <div class="stat"><span class="out-label">landed above centre</span><b id="sg-sim-up">–</b></div>
+          <div class="stat"><span class="out-label">landed below centre</span><b id="sg-sim-down">–</b></div>
+        </div>
+        <p class="sg-readout" id="sg-sim-dz"></p>
+        <p class="widget-note" id="sg-sim-note"></p>
+      </div>
+    </div>
+  </div>
+  <p>The simulator uses \(\Delta z = \dfrac{\mu_z}{2M}\,\dfrac{\partial B_z}{\partial z}\left(\dfrac{\ell}{v}\right)^2\) with \(\ell = 3.5\) cm, \(v \approx 550\) m/s (spread by about 10 %) and a beam about 0.02 mm wide. Classical atoms get \(\mu_z = \mu_B\cos\theta\) with \(\cos\theta\) evenly spread in \([-1,1]\); quantum atoms get \(\mu_z = -\mu_B\) or \(+\mu_B\) with chance ½ each.</p>
+  <div class="plain"><p><strong>In short.</strong> Classical physics says “every value of \(S_z\)”, nature says “only \(+\hbar/2\) or \(-\hbar/2\)”. A spin component is <em>quantised</em>.</p></div>
+</section>
+
+<!-- ============ 9. Sequential ============ -->
+<section class="section">
+  <h2 id="sequential">Sequential Stern–Gerlach experiments</h2>
+  <p>First, a fact: the two-spot result appears <em>whatever</em> direction the magnet points. Turn the magnet so its field changes along \(x\) and you measure \(S_x\): again only \(\pm\hbar/2\). Call such a device \(\text{SG}\hat z\) or \(\text{SG}\hat x\) after its axis.</p>
+  <p>Now chain several magnets, one after another. Between them, put a <strong>beam blocker</strong> (a stopper, drawn hatched) on one of the two outputs, so only one beam goes on. The three classic set-ups (Sakurai Fig. 1.3) are:</p>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 440 300" role="img" aria-label="Three sequential Stern-Gerlach set-ups. (a) Oven, SG z, keep plus, SG z: only S z plus comes out. (b) Oven, SG z keep plus, SG x: S x plus and S x minus, 50 percent each. (c) Oven, SG z keep plus, SG x keep plus, SG z: S z plus and S z minus, 50 percent each.">
+      <!-- row a -->
+      <text x="2" y="16" class="b">(a)</text>
+      <rect x="4" y="34" width="42" height="28" rx="4" class="box"/><text x="25" y="52" text-anchor="middle" class="sm">Oven</text>
+      <line x1="46" y1="48" x2="78" y2="48" class="beam"/>
+      <rect x="78" y="30" width="58" height="36" rx="4" class="box"/><text x="107" y="53" text-anchor="middle">SG z</text>
+      <line x1="136" y1="42" x2="186" y2="42" class="beam"/><text x="146" y="36" class="sm acc">+</text>
+      <path d="M136 56 L156 74" class="beam2"/><rect x="154" y="70" width="12" height="12" class="hatch"/>
+      <text x="196" y="22" class="sm muted">|↑z⟩</text>
+      <rect x="186" y="30" width="58" height="36" rx="4" class="box"/><text x="215" y="53" text-anchor="middle">SG z</text>
+      <path d="M244 42 L290 30" class="beam"/><text x="296" y="34" class="sm acc">Sz+ : 100%</text>
+      <path d="M244 56 L290 70" class="beam2 dash"/><text x="296" y="74" class="sm muted">no Sz− at all</text>
+      <!-- row b -->
+      <text x="2" y="114" class="b">(b)</text>
+      <rect x="4" y="132" width="42" height="28" rx="4" class="box"/><text x="25" y="150" text-anchor="middle" class="sm">Oven</text>
+      <line x1="46" y1="146" x2="78" y2="146" class="beam"/>
+      <rect x="78" y="128" width="58" height="36" rx="4" class="box"/><text x="107" y="151" text-anchor="middle">SG z</text>
+      <line x1="136" y1="140" x2="186" y2="140" class="beam"/><text x="146" y="134" class="sm acc">+</text>
+      <path d="M136 154 L156 172" class="beam2"/><rect x="154" y="168" width="12" height="12" class="hatch"/>
+      <text x="196" y="120" class="sm muted">|↑z⟩</text>
+      <rect x="186" y="128" width="58" height="36" rx="4" class="box"/><text x="215" y="151" text-anchor="middle">SG x</text>
+      <path d="M244 140 L290 128" class="beam"/><text x="296" y="132" class="sm acc">Sx+ : 50%</text>
+      <path d="M244 154 L290 168" class="beam2"/><text x="296" y="172" class="sm acc2">Sx− : 50%</text>
+      <!-- row c -->
+      <text x="2" y="212" class="b">(c)</text>
+      <rect x="4" y="230" width="42" height="28" rx="4" class="box"/><text x="25" y="248" text-anchor="middle" class="sm">Oven</text>
+      <line x1="46" y1="244" x2="66" y2="244" class="beam"/>
+      <rect x="66" y="226" width="54" height="36" rx="4" class="box"/><text x="93" y="249" text-anchor="middle">SG z</text>
+      <line x1="120" y1="238" x2="160" y2="238" class="beam"/><text x="126" y="232" class="sm acc">+</text>
+      <path d="M120 252 L136 268" class="beam2"/><rect x="134" y="264" width="12" height="12" class="hatch"/>
+      <rect x="160" y="226" width="54" height="36" rx="4" class="box"/><text x="187" y="249" text-anchor="middle">SG x</text>
+      <line x1="214" y1="238" x2="254" y2="238" class="beam"/><text x="220" y="232" class="sm acc">+</text>
+      <path d="M214 252 L230 268" class="beam2"/><rect x="228" y="264" width="12" height="12" class="hatch"/>
+      <text x="226" y="218" class="sm muted">|↑x⟩</text>
+      <rect x="254" y="226" width="54" height="36" rx="4" class="box"/><text x="281" y="249" text-anchor="middle">SG z</text>
+      <path d="M308 238 L340 226" class="beam"/><text x="344" y="230" class="sm acc">Sz+ : 50%</text>
+      <path d="M308 252 L340 264" class="beam2"/><text x="344" y="268" class="sm acc2">Sz− : 50%</text>
+    </svg>
+    <figcaption>The three sequential experiments (after Sakurai Fig. 1.3). Hatched squares are blockers. Percentages are of the atoms <em>entering</em> the last magnet. The labels \(|\uparrow_z\rangle\) and \(|\uparrow_x\rangle\) are the lecturer’s handwritten names for the state of the beam at that point.</figcaption>
+  </figure>
+
+  <h3>(a) Measure \(S_z\), then \(S_z\) again</h3>
+  <p>Keep only the \(S_z{+}\) beam and send it into a second \(\text{SG}\hat z\). <strong>Everything</strong> comes out as \(S_z{+}\); there is no \(S_z{-}\) at all. Measuring the same thing twice gives the same answer. The measurement is <em>repeatable</em>. Nothing strange yet.</p>
+
+  <h3>(b) Measure \(S_z\), then \(S_x\)</h3>
+  <p>Keep \(S_z{+}\) and send it into an \(\text{SG}\hat x\). It splits again: <strong>50 % \(S_x{+}\) and 50 % \(S_x{-}\)</strong>. Still not shocking: you might guess that half the \(S_z{+}\) atoms “also have” \(S_x{+}\) and half “also have” \(S_x{-}\).</p>
+
+  <h3>(c) Measure \(S_z\), then \(S_x\), then \(S_z\) again</h3>
+  <p>Keep \(S_z{+}\), then keep only \(S_x{+}\), then measure \(S_z\) once more. Classically the atoms should “remember” that they were \(S_z{+}\), so everything should come out \(S_z{+}\).</p>
+  <div class="plain warn"><p><strong>Surprise.</strong> Two beams come out of the last magnet, <strong>50 % \(S_z{+}\) and 50 % \(S_z{-}\)</strong>. We threw away every \(S_z{-}\) atom at the start, and yet \(S_z{-}\) atoms appear again!</p></div>
+  <p>Counting atoms makes it concrete. If \(N\) atoms leave the oven:</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Set-up</th><th>after 1st magnet (kept)</th><th>after 2nd magnet</th><th>out of 3rd magnet</th></tr></thead>
+    <tbody>
+      <tr><td>(a)</td><td>\(N/2\) as \(S_z{+}\)</td><td>\(N/2\) as \(S_z{+}\), 0 as \(S_z{-}\)</td><td>–</td></tr>
+      <tr><td>(b)</td><td>\(N/2\) as \(S_z{+}\)</td><td>\(N/4\) \(S_x{+}\), \(N/4\) \(S_x{-}\)</td><td>–</td></tr>
+      <tr><td>(c)</td><td>\(N/2\) as \(S_z{+}\)</td><td>\(N/4\) kept as \(S_x{+}\)</td><td>\(N/8\) \(S_z{+}\), \(N/8\) \(S_z{-}\)</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Sequential SG bench</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Classic set-ups</p>
+        <div class="btn-row">
+          <button type="button" class="btn" id="sg-seq-a">(a) z → z</button>
+          <button type="button" class="btn" id="sg-seq-b">(b) z → x</button>
+          <button type="button" class="btn" id="sg-seq-c">(c) z → x → z</button>
+        </div>
+        <p class="control-label">How atoms behave</p>
+        <div class="seg" id="sg-seq-mode" role="group" aria-label="Model of the atoms">
+          <button type="button" data-mode="q" aria-pressed="true">Nature (quantum)</button><button type="button" data-mode="c" aria-pressed="false">Fixed hidden labels</button>
+        </div>
+        <p class="control-label">Number of magnets</p>
+        <div class="seg" id="sg-seq-n" role="group" aria-label="Number of magnets">
+          <button type="button" data-n="2" aria-pressed="false">2</button><button type="button" data-n="3" aria-pressed="true">3</button>
+        </div>
+        <div class="sg-config" id="sg-seq-config">
+          <span class="hd">Magnet</span><span class="hd">Axis</span><span class="hd">Beam kept</span>
+          <span>1st</span>
+          <select id="sg-seq-ax0" aria-label="Axis of magnet 1"><option value="z">z</option><option value="x">x</option><option value="y">y</option></select>
+          <select id="sg-seq-k0" aria-label="Beam kept after magnet 1"><option value="1">+ (block −)</option><option value="-1">− (block +)</option></select>
+          <span>2nd</span>
+          <select id="sg-seq-ax1" aria-label="Axis of magnet 2"><option value="z">z</option><option value="x">x</option><option value="y">y</option></select>
+          <select id="sg-seq-k1" aria-label="Beam kept after magnet 2"><option value="1">+ (block −)</option><option value="-1">− (block +)</option></select>
+          <span id="sg-seq-l2">3rd</span>
+          <select id="sg-seq-ax2" aria-label="Axis of magnet 3"><option value="z">z</option><option value="x">x</option><option value="y">y</option></select>
+          <span class="smalltext muted" id="sg-seq-k2">last: both beams counted</span>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="sg-seq-100">Send 100</button>
+          <button type="button" class="btn" id="sg-seq-1000">Send 1000</button>
+          <button type="button" class="btn" id="sg-seq-10000">Send 10 000</button>
+          <button type="button" class="btn" id="sg-seq-reset">Reset</button>
+        </div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="sg-chain" id="sg-seq-chain"></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label" id="sg-seq-plus-lbl">last +</span><b id="sg-seq-plus">–</b></div>
+          <div class="stat"><span class="out-label" id="sg-seq-minus-lbl">last −</span><b id="sg-seq-minus">–</b></div>
+        </div>
+        <p class="sg-readout" id="sg-seq-exact"></p>
+        <p class="widget-note" id="sg-seq-note"></p>
+      </div>
+    </div>
+  </div>
+  <p>The “fixed hidden labels” model is the classical idea made precise: in the oven each atom gets a definite answer for \(S_z\), \(S_x\) and \(S_y\) (random \(+\) or \(-\)), and a magnet only <em>reads</em> the label without changing it. It gets (a) and (b) right. Try (c): it predicts 100 % \(S_z{+}\), but nature gives 50/50. No such model can fit all three experiments.</p>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-type="number" data-answer="0" data-tol="0.001">
+      <p>Set-up (a) again, but now the blocker after the <em>second</em> \(\text{SG}\hat z\) sits on the \(S_z{+}\) output, so only the \(S_z{-}\) channel is open. What fraction of the atoms entering the second magnet come out? (Give a number between 0 and 1.)</p>
+      <div class="why"><p>All the atoms entering are \(S_z{+}\), and a repeated \(S_z\) measurement always gives \(S_z{+}\) again. So nothing comes out of the \(S_z{-}\) channel: the fraction is 0. (In the light analogy below, this is an \(x\)-filter followed by a \(y\)-filter.)</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10. Lesson ============ -->
+<section class="section">
+  <h2 id="lesson" data-toc="What it teaches">What the sequential experiments teach</h2>
+  <p>In set-up (c), selecting the \(S_x{+}\) beam in the second magnet <strong>destroys all earlier information about \(S_z\)</strong>. After the \(S_x\) measurement, it no longer matters that the atom was \(S_z{+}\) before.</p>
+  <ul>
+    <li>We <strong>cannot</strong> think of a silver atom as carrying definite values of \(S_z\) and \(S_x\) at the same time, the way a spinning top has a definite axis. If it did, (c) would give only \(S_z{+}\).</li>
+    <li>\(S_z\) and \(S_x\) are <strong>incompatible</strong>: a sharp value of one rules out a sharp value of the other. Measuring one disturbs the other. (This idea is made exact in <a href="compatible.html">Chapter 1.8</a>.)</li>
+    <li>A measurement is not just “reading a label”. It leaves the atom in a new state, the state that belongs to the result (here \(|\uparrow_x\rangle\)). This is the state update rule of <a href="measurement.html">Chapter 1.6</a>.</li>
+  </ul>
+  <p>To describe this we need a new mathematical language: states as arrows (<a href="glossary.html#bra-ket">kets</a>) in a complex vector space. That is built up in <a href="kets.html">Chapter 1.3</a>, and the spin-½ case is worked out fully in <a href="spin-half.html">Chapter 1.7</a>.</p>
+
+  <h3>A look ahead: the same thing happens with light filters</h3>
+  <p>Polarised light behaves in exactly the same way when it goes through a chain of polarising filters. (The full story is on <a href="polarization.html">Chapter 1.2: Polarised light</a>.) Put the pictures side by side:</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Stern–Gerlach</th><th>Light filters</th><th>What comes out</th></tr></thead>
+    <tbody>
+      <tr><td>keep \(S_z{+}\), then \(\text{SG}\hat z\) keep \(S_z{+}\)</td><td>\(x\)-filter, then \(x\)-filter</td><td>everything</td></tr>
+      <tr><td>keep \(S_z{+}\), then \(\text{SG}\hat z\) keep \(S_z{-}\)</td><td>\(x\)-filter, then \(y\)-filter (crossed)</td><td>nothing</td></tr>
+      <tr><td>keep \(S_z{+}\), \(\text{SG}\hat x\) keep \(S_x{+}\), then keep \(S_z{-}\)</td><td>\(x\)-filter, 45° \(x'\)-filter, then \(y\)-filter</td><td>¼ of what passed the first stage</td></tr>
+    </tbody>
+  </table></div>
+  <p>In both cases, putting a “tilted” device in the middle makes something reappear that had been completely removed. This suggests the dictionary</p>
+  <div class="eq">\[ \begin{gathered} S_z{\pm}\ \text{atoms} \;\leftrightarrow\; x\text{-},\ y\text{-polarised light} \\[4pt] S_x{\pm}\ \text{atoms} \;\leftrightarrow\; x'\text{-},\ y'\text{-polarised light} \end{gathered} \]</div>
+  <p>where \(x'\) and \(y'\) are the axes turned by 45°. For light we know exactly what is going on, because the field directions are vectors:</p>
+  <div class="eq">\[ \begin{gathered} \hat x' = \tfrac{1}{\sqrt2}\,\hat x + \tfrac{1}{\sqrt2}\,\hat y \\[4pt] \hat y' = -\tfrac{1}{\sqrt2}\,\hat x + \tfrac{1}{\sqrt2}\,\hat y \end{gathered} \]</div>
+  <p>So the analogy hints that spin states are also vectors, with \(|S_x;\pm\rangle\) built from \(|S_z;+\rangle\) and \(|S_z;-\rangle\) in the same way. Note one difference: opposite spin directions (\(S_z{+}\) and \(S_z{-}\), 180° apart) correspond to polarisations only 90° apart, so a 45° filter matches a magnet turned by 90°.</p>
+  <div class="plain"><p><strong>In short.</strong> A measurement of \(S_x\) wipes out what we knew about \(S_z\), just as a 45° filter wipes out the earlier polarisation. Spin states must be vectors, and the quantum rules for them start in the next chapters.</p></div>
+</section>
+
+<!-- ============ 11. Game ============ -->
+<section class="section">
+  <h2 id="play">Play with it</h2>
+  <div class="cards">
+    <a class="card" href="sg-lab-game.html"><span class="tag">Minigame</span><h3>Stern–Gerlach Lab</h3><p>Build chains of magnets and blockers to deliver the beams each level asks for. You will need the “measurement erases” trick from set-up (c).</p><span class="go">Play →</span></a>
+    <a class="card" href="polarization.html"><span class="tag">Next chapter</span><h3>1.2 Polarised light</h3><p>The light-filter version of these experiments, and the first hint that complex numbers are needed.</p><span class="go">Read →</span></a>
+  </div>
+</section>
+
+<!-- ============ Quiz ============ -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="Stern–Gerlach quiz">
+    <div class="quiz-q" data-answer="A">
+      <p>The force on the atom in the Stern–Gerlach magnet comes from:</p>
+      <ol>
+        <li>\(F_z = -\partial E_{\text{int}}/\partial z\) with \(E_{\text{int}} = -\boldsymbol\mu\cdot\mathbf B\), giving \(F_z \simeq \mu_z\,\partial B_z/\partial z\)</li>
+        <li>the Lorentz force \(F = qvB\)</li>
+        <li>\(F_z = \mu_z B_z\)</li>
+        <li>\(F_z = -\mu_z\,\partial B_z/\partial z\)</li>
+      </ol>
+      <div class="why"><p>\(\mathbf F = -\nabla U\) with \(U = -\boldsymbol\mu\cdot\mathbf B\) gives \(F_z = \partial_z(\boldsymbol\mu\cdot\mathbf B) \simeq \mu_z\,\partial_z B_z\). The atom is neutral, so there is no Lorentz force. \(\mu_z B_z\) is an energy, not a force. Option D has the wrong sign.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Why are silver atoms well suited to the experiment?</p>
+      <ol>
+        <li>Their nucleus has a large magnetic moment.</li>
+        <li>Silver is not magnetic, so the beam goes straight.</li>
+        <li>46 electrons fill round, closed shells with no net angular momentum, so the moment comes from the spin of the single 5s electron.</li>
+        <li>They have no electrons outside the nucleus.</li>
+      </ol>
+      <div class="why"><p>Closed shells cancel out, the 5s electron has no orbital angular momentum, and the nuclear spin is tiny. So \(\boldsymbol\mu \propto \mathbf S\) of one electron.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="-1" data-tol="0.01">
+      <p>Using \(\boldsymbol\mu \approx -2\mu_B\,\mathbf S/\hbar\), what is \(\mu_z/\mu_B\) for a silver atom with \(S_z = +\hbar/2\)?</p>
+      <div class="why"><p>\(\mu_z = -2\mu_B\cdot(\hbar/2)/\hbar = -\mu_B\), so \(\mu_z/\mu_B = -1\). The minus sign comes from the electron’s negative charge.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>Suppose \(\partial B_z/\partial z &lt; 0\). An atom with \(S_z &gt; 0\) is deflected:</p>
+      <ol><li>up</li><li>down</li><li>not at all</li><li>sideways, along \(x\)</li></ol>
+      <div class="why"><p>\(S_z &gt; 0\) means \(\mu_z &lt; 0\). Then \(F_z = (-)\times(-) &gt; 0\): upwards, exactly as on the slide.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>What did classical physics predict for the pattern on the screen?</p>
+      <ol><li>Two spots</li><li>A single spot in the middle</li><li>Three evenly spaced spots</li><li>A continuous stripe, for all \(\mu_z\) between \(-|\boldsymbol\mu|\) and \(+|\boldsymbol\mu|\)</li></ol>
+      <div class="why"><p>The moments leave the oven pointing in random directions, so classically every value of \(\mu_z = |\boldsymbol\mu|\cos\theta\) occurs and the beam spreads out evenly.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>What was actually seen, and what does it mean?</p>
+      <ol>
+        <li>A continuous band: \(S_z\) can take any value.</li>
+        <li>Two separate spots: \(S_z\) takes only two values, \(\pm\hbar/2\).</li>
+        <li>One spot: silver has no magnetic moment.</li>
+        <li>Many spots: \(S_z\) takes all whole multiples of \(\hbar\).</li>
+      </ol>
+      <div class="why"><p>The beam splits into two distinct parts (“space quantisation”). So \(\mu_z\), and hence \(S_z\), has only two possible values; measured, \(S_z = \pm\hbar/2\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>The Bohr magneton \(\mu_B = e\hbar/2m_e\) is about:</p>
+      <ol><li>\(5.05\times10^{-27}\) J/T</li><li>\(1.60\times10^{-19}\) J/T</li><li>\(9.27\times10^{-24}\) J/T</li><li>\(9.27\times10^{-34}\) J/T</li></ol>
+      <div class="why"><p>\(\mu_B = (1.602\times10^{-19})(1.055\times10^{-34})/(2\times 9.109\times10^{-31}) \approx 9.27\times10^{-24}\) J/T. Option A is the nuclear magneton (proton mass instead of electron mass).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>A classical charge \(Q\) of mass \(m\) goes round a circle. Using \(\mu = IA\), its magnetic moment is:</p>
+      <ol><li>\(QL/m\)</li><li>\(QL/2m\)</li><li>\(2QL/m\)</li><li>\(Q/(2mL)\)</li></ol>
+      <div class="why"><p>\(I = Q/(2\pi r/v)\) and \(A = \pi r^2\), so \(\mu = Qvr/2 = Q(mvr)/2m = QL/2m\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>In \(\boldsymbol\mu \approx -2\,\dfrac{e\hbar}{2m_e}\,\dfrac{\mathbf S}{\hbar}\), what is the factor 2?</p>
+      <ol><li>The number of spin states</li><li>The electron’s g-factor, \(g_e \approx 2.0023\), which is why the formula holds “to within 0.2 %”</li><li>The number of magnets used</li><li>It comes from the \(\hbar/2\) in \(S_z\)</li></ol>
+      <div class="why"><p>The classical orbital ratio is \(Q/2m\). For spin there is an extra factor \(g_e \approx 2.0023 \approx 2\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>A beam that has been filtered to \(S_z{+}\) enters an \(\text{SG}\hat x\) device. What comes out?</p>
+      <ol><li>Only \(S_x{+}\)</li><li>Only \(S_x{-}\)</li><li>\(S_x{+}\) and \(S_x{-}\), 50 % each</li><li>\(S_z{+}\) and \(S_z{-}\), 50 % each</li></ol>
+      <div class="why"><p>This is set-up (b): the \(S_z{+}\) beam splits evenly in an \(x\)-magnet.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>In set-up (c) (\(\text{SG}\hat z\) keep \(+\), then \(\text{SG}\hat x\) keep \(+\), then \(\text{SG}\hat z\)), what comes out of the last magnet?</p>
+      <ol><li>Both \(S_z{+}\) and \(S_z{-}\), 50 % each</li><li>Only \(S_z{+}\), because the \(S_z{-}\) atoms were removed earlier</li><li>Nothing</li><li>Only \(S_x{+}\)</li></ol>
+      <div class="why"><p>The “surprise” of the lecture: selecting \(S_x{+}\) destroys the earlier information about \(S_z\), so \(S_z{-}\) appears again.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="100" data-tol="0.5">
+      <p>800 atoms leave the oven in set-up (c). On average, how many end up in the final \(S_z{-}\) beam?</p>
+      <div class="why"><p>800 → 400 kept as \(S_z{+}\) → 200 kept as \(S_x{+}\) → half of those, 100, come out as \(S_z{-}\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Summary ============ -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>Quantum theory is a mathematical model of the world. It was needed because classical physics failed for blackbody light (1900), the photoelectric effect (1905), the specific heat of solids (1907), Compton scattering (1923) and more.</li>
+    <li>Stern–Gerlach (1922): oven → collimator → <strong>inhomogeneous</strong> magnet → screen.</li>
+    <li>Silver’s moment comes from the spin of its single 5s electron (46 electrons are in closed shells): \(\boldsymbol\mu \approx -2\mu_B\,\mathbf S/\hbar\), with \(\mu_B = e\hbar/2m_e \approx 9.27\times10^{-24}\) J/T and \(g \approx 2\).</li>
+    <li>Classical current loop: \(\mu = IA = QL/2m\) (gyromagnetic ratio \(Q/2m\)).</li>
+    <li>\(E_{\text{int}} = -\boldsymbol\mu\cdot\mathbf B\) gives \(F_z \simeq \mu_z\,\partial B_z/\partial z\). A uniform field gives no force. With \(\partial B_z/\partial z &lt; 0\), \(S_z &gt; 0\) atoms go up.</li>
+    <li>Classical prediction: a continuous stripe. Observed: two spots, so \(S_z = \pm\hbar/2\) only (space quantisation).</li>
+    <li>Sequential experiments: (a) \(z\) then \(z\): 100 % repeatable. (b) \(z{+}\) then \(x\): 50/50. (c) \(z{+}\), \(x{+}\), then \(z\): 50/50 — the \(S_x\) measurement erased the \(S_z\) information.</li>
+    <li>\(S_z\) and \(S_x\) cannot both be sharp; spin states behave like vectors, just like light polarisation (\(S_z{\pm} \leftrightarrow x, y\); \(S_x{\pm} \leftrightarrow x', y'\)).</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

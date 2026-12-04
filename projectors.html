@@ -12,6 +12,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
 <script defer src="assets/projector-sim.js"></script>
 <style id="course-navigation-style">
 .course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
@@ -32,8 +33,8 @@
 <aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
 
 <main id="main">
-<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span>›</span><span>Topics</span><span>›</span><span>Projectors</span></nav>
-<div class="eyebrow">Topic 1 · Linear algebra for quantum physics</div>
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part I · Deep dive after Chapter 1.5</div>
 <h1>Projectors</h1>
 <p class="lead">A projector keeps one part of a quantum state and throws the rest away. This page shows what that means, how the <em>rank</em> measures the size of the part that is kept, and how projectors describe measurements.</p>
 <div class="meta"><span>Level: beginner</span><span>About 10 minutes</span><span>Has an interactive demo</span></div>
@@ -66,6 +67,7 @@
   <p>The <strong>rank</strong> of a projector is the number of independent directions it keeps. Pick states \(|\varphi_1\rangle, \dots, |\varphi_r\rangle\) that have length 1, are at right angles to each other, and together span the kept subspace. Then</p>
   <div class="eq">\[ P = \sum_{j=1}^{r} |\varphi_j\rangle\langle\varphi_j|, \qquad \operatorname{rank}(P) = \operatorname{Tr}(P) = r. \]</div>
   <p>So you can read the rank straight from the <a href="glossary.html#trace">trace</a> (the sum of the diagonal entries).</p>
+  <p class="smalltext">These sums of outer products \(|\varphi\rangle\langle\varphi|\) are the same ones you meet with eigenkets and orthonormal bases in <a href="eigenkets.html#projector">Chapter 1.5</a>. If you add them up over a whole basis you get \(I\) (the closure relation).</p>
 
   <h3>A picture in 3D</h3>
   <p>Take an arrow in ordinary 3D space. A rank-1 projector keeps its shadow on a line. Rank 2 keeps its shadow on a plane. Rank 3 keeps the whole arrow.</p>
@@ -93,7 +95,7 @@
 <!-- ============ 4. Measurement ============ -->
 <section class="section">
   <h2 id="measurement">Projectors in a measurement</h2>
-  <p>In a projective measurement, every possible outcome has its own projector. Let the state be \(|\psi\rangle\), normalised so that all its probabilities add up to 1.</p>
+  <p>In a projective measurement, every possible outcome has its own projector. (The full measurement rules, including the more general kind, are in <a href="measurement.html">Chapter 1.6 Measurement</a>.) Let the state be \(|\psi\rangle\), normalised so that all its probabilities add up to 1.</p>
 
   <h3>1. The chance of an outcome</h3>
   <p>The probability of the outcome that belongs to \(P\) is the squared length of the kept part. This is the <a href="glossary.html#born-rule">Born rule</a>:</p>
@@ -145,10 +147,65 @@
   <div class="plain"><p><strong>Key idea.</strong> If one kept subspace sits inside another, the projector with the larger rank gives a rougher answer. After the outcome, more possible states are still left over.</p></div>
   <dl class="definition-list">
     <dt>Rank is not the number of outcomes</dt><dd>The rank is the size of one kept subspace. A rank-2 projector can be just one of the two outcomes of a yes/no measurement.</dd>
-    <dt>Several states, one outcome</dt><dd>When you measure a quantity, all states with the same value share one projector (this is called <a href="glossary.html#degeneracy">degeneracy</a>). Its rank is how many such directions there are, and the measurement cannot tell them apart.</dd>
+    <dt>Several states, one outcome</dt><dd>When you measure a quantity, all states with the same value share one projector (this is called <a href="glossary.html#degeneracy">degeneracy</a>; see <a href="eigenkets.html">Chapter 1.5</a>). Its rank is how many such directions there are, and the measurement cannot tell them apart.</dd>
     <dt>Before vs. after</dt><dd>A rank-1 outcome fixes the state <em>after</em> the measurement (up to a phase). It does not tell you what the unknown state was <em>before</em>.</dd>
     <dt>“Less specific”</dt><dd>This is about the subspace that one outcome picks out. It is not a general rule about how much information every measurement can give.</dd>
   </dl>
+</section>
+
+<!-- ============ Quiz ============ -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <p>Test yourself. Click an answer, or type a number and press Check. Each answer comes with a short explanation.</p>
+  <div class="quiz" data-title="Projectors quiz">
+    <div class="quiz-q" data-answer="B">
+      <p>Which two rules together say that \(P\) is a projector?</p>
+      <ol><li>\(P^\dagger = P\) and \(P^2 = I\)</li><li>\(P^\dagger = P\) and \(P^2 = P\)</li><li>\(P^\dagger P = I\) and \(P^2 = P\)</li><li>\(\operatorname{Tr}(P) = 1\) and \(P^2 = P\)</li></ol>
+      <div class="why"><p>A projector is Hermitian (\(P^\dagger = P\)) and applying it twice changes nothing (\(P^2 = P\)). Option A describes a matrix like a Pauli matrix, option C forces \(P = I\), and option D only fits rank-1 projectors.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Which numbers can be eigenvalues of a projector?</p>
+      <ol><li>Any real number</li><li>Any number between 0 and 1</li><li>Only 0 and 1</li><li>Only \(+1\) and \(-1\)</li></ol>
+      <div class="why"><p>If \(P|v\rangle = \lambda|v\rangle\), then \(P^2|v\rangle = \lambda^2|v\rangle\). Since \(P^2 = P\), we need \(\lambda^2 = \lambda\), so \(\lambda = 0\) or \(1\): each direction is fully removed or fully kept.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="2" data-tol="0">
+      <p>In a system with four basis states, what is the rank of \(P = |0\rangle\langle 0| + |2\rangle\langle 2|\)?</p>
+      <div class="why"><p>The rank equals the trace: the diagonal is \((1, 0, 1, 0)\), so \(\operatorname{Tr}(P) = 2\). The projector keeps two directions, \(|0\rangle\) and \(|2\rangle\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.64" data-tol="0.005">
+      <p>A state is \(|\psi\rangle = 0.6\,|0\rangle + 0.8\,|1\rangle\). What is the probability of the outcome that belongs to \(P = |1\rangle\langle 1|\)? (Give a decimal.)</p>
+      <div class="why"><p>\(P|\psi\rangle = 0.8\,|1\rangle\), so \(p = \|P|\psi\rangle\|^2 = 0.8^2 = 0.64\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.5" data-tol="0.005">
+      <p>Take \(|\psi\rangle = \tfrac12\bigl(|0\rangle + |1\rangle + |2\rangle + |3\rangle\bigr)\) and the rank-2 projector \(P_2 = |0\rangle\langle 0| + |1\rangle\langle 1|\). What is the probability of this outcome?</p>
+      <div class="why"><p>\(p = |\alpha|^2 + |\beta|^2 = \tfrac14 + \tfrac14 = 0.5\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>Same state and projector as in the last question. The outcome happens. What is the state afterwards?</p>
+      <ol><li>\(\tfrac{1}{\sqrt2}\bigl(|0\rangle + |1\rangle\bigr)\)</li><li>\(\tfrac12\bigl(|0\rangle + |1\rangle\bigr)\)</li><li>\(|0\rangle\) or \(|1\rangle\), each with chance \(\tfrac12\)</li><li>It stays \(\tfrac12\bigl(|0\rangle + |1\rangle + |2\rangle + |3\rangle\bigr)\)</li></ol>
+      <div class="why"><p>The kept part is \(\tfrac12(|0\rangle + |1\rangle)\). Divide by \(\sqrt{p} = \tfrac{1}{\sqrt2}\) to get length 1. Option B is not normalised. Option C is wrong: the superposition of \(|0\rangle\) and \(|1\rangle\) survives, because a rank-2 outcome cannot tell them apart.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>What can you say about the outcome that belongs to \(P_4 = I\)?</p>
+      <ol><li>It never happens</li><li>It happens with chance \(\tfrac14\)</li><li>It always happens and sends the state to \(|0\rangle\)</li><li>It always happens and leaves the state as it was</li></ol>
+      <div class="why"><p>\(\langle\psi|I|\psi\rangle = 1\) for every normalised state, and \(I|\psi\rangle/1 = |\psi\rangle\). The “measurement” tells you nothing and changes nothing.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>If \(P\) is a projector, what is \(Q = I - P\)?</p>
+      <ol><li>Not a projector, because \(Q^2 = I - P^2\)</li><li>Also a projector; it keeps exactly what \(P\) removes, and \(PQ = 0\)</li><li>The inverse of \(P\)</li><li>Always the zero matrix</li></ol>
+      <div class="why"><p>\(Q^\dagger = Q\), and \(Q^2 = I - 2P + P^2 = I - P = Q\). Also \(PQ = P - P^2 = 0\). So \(P\) and \(I - P\) are the two outcomes of a yes/no measurement. (A projector other than \(I\) has no inverse, because it has eigenvalue 0.)</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Kept subspace \(A\) sits inside kept subspace \(B\) (so \(\operatorname{rank} P_A &lt; \operatorname{rank} P_B\)). Which statement is right?</p>
+      <ol><li>The outcome \(B\) tells you more about the state afterwards</li><li>The outcome \(B\) is less likely than the outcome \(A\)</li><li>The outcome \(B\) is less specific: more states are still possible afterwards</li><li>The ranks must add up to the dimension of the space</li></ol>
+      <div class="why"><p>A bigger kept subspace means every state inside it gives the same answer, so the answer is rougher. It is also at least as likely as \(A\) (\(\|P_B\psi\|^2 \ge \|P_A\psi\|^2\)), not less.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>An observable has the eigenvalue \(a\) twice (degenerate), with orthonormal eigenkets \(|a,1\rangle\) and \(|a,2\rangle\). Which projector belongs to the result \(a\)?</p>
+      <ol><li>\(|a,1\rangle\langle a,1| + |a,2\rangle\langle a,2|\), rank 2</li><li>\(|a,1\rangle\langle a,1|\) only, rank 1</li><li>\(|a,1\rangle\langle a,2|\)</li><li>\(\tfrac12\bigl(|a,1\rangle\langle a,1| + |a,2\rangle\langle a,2|\bigr)\)</li></ol>
+      <div class="why"><p>All states with the same value share one projector: the sum over an orthonormal basis of that eigenspace. Its rank is 2, and the measurement cannot tell \(|a,1\rangle\) from \(|a,2\rangle\). Option D has trace 1 but squares to half of itself, so it is not a projector.</p></div>
+    </div>
+  </div>
 </section>
 
 <!-- ============ 7. Reading ============ -->
@@ -160,10 +217,7 @@
   </ol>
 </section>
 
-<nav class="next-prev" aria-label="Next and previous pages">
-  <a href="index.html"><small>← Back</small>Home</a>
-  <a class="next" href="qubit-projectors.html"><small>Next →</small>Qubit projectors and the Bloch sphere</a>
-</nav>
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
 <footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
 </main>
 

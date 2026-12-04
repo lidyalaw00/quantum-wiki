@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quantum Circuit Challenge · Quantum Wiki</title>
+<meta name="description" content="A minigame: build small quantum circuits from X, H, Z, S, T and CNOT gates to make a target state, and learn what each gate does.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/circuit-game.js"></script>
+<style>
+  .cg-gates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 12px; }
+  .cg-gates .btn { padding: 7px 6px; font-family: var(--serif); font-size: 16px; }
+  .cg-seq { font-family: var(--serif); font-size: 17px; background: var(--soft); border-radius: 8px; padding: 8px 10px; margin: 6px 0 10px; min-height: 40px; overflow-x: auto; }
+  .cg-math { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  .cg-bloch { width: 100%; max-width: 320px; height: auto; display: block; margin: 4px auto 0; }
+  .cg-counts { font-variant-numeric: tabular-nums; }
+  .gate-table td { vertical-align: middle; }
+  .gate-table td:last-child { min-width: 11em; }
+  .cg-lab .widget-grid > div { min-width: 0; }
+  @media (max-width: 480px) { .cg-math .katex { font-size: 1em; } }
+  .gate-table .katex-display { margin: 0; }
+  .cg-figpair { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; }
+  .cg-figpair svg.fig { flex: 0 1 260px; width: 100%; max-width: 260px; height: auto; margin: 0; }
+  /* KaTeX hides a 1px-wide copy of each formula with position:absolute.
+     Inside a sideways-scrolling box that is not positioned, that copy
+     escapes the box and makes the whole phone page scroll sideways.
+     Positioning the scrolling boxes keeps it inside. */
+  .table-wrap, .katex-display, .cg-math, .cg-seq { position: relative; }
+  /* Game frame heights. The page script sets the exact height when it can;
+     these values fit the whole game at each screen width otherwise. */
+  .game-shell.circuit iframe { height: 1120px; }
+  @media (max-width: 1335px) { .game-shell.circuit iframe { height: 1620px; } }
+  @media (min-width: 1066px) and (max-width: 1120px) { .game-shell.circuit iframe { height: 1120px; } }
+  @media (min-width: 1014px) and (max-width: 1065px) { .game-shell.circuit iframe { height: 1310px; } }
+  @media (min-width: 734px) and (max-width: 780px) { .game-shell.circuit iframe { height: 1310px; } }
+  @media (max-width: 483px) { .game-shell.circuit iframe { height: 2010px; } }
+  @media (max-width: 340px) { .game-shell.circuit iframe { height: 2030px; } }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="circuit-game"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Minigame · QNFI</div>
+<h1>Quantum Circuit Challenge</h1>
+<p class="lead">A quantum computer works by sending qubits through a row of <em>gates</em>. In this game you get a target state and a box of gates. Line the gates up in the right order, check the result with a measurement, and make all twelve targets, from a simple bit flip to entangled Bell states.</p>
+<ul class="learn" aria-label="What you will learn"><li>Qubits and gates</li><li>Hadamard and phase gates</li><li>Measurement chances</li><li>Fidelity</li><li>CNOT and entanglement</li></ul>
+<div class="meta"><span>Level: beginner → intermediate</span><span>About 30 minutes</span><span>Game</span><span>Interactive</span><span>Quiz</span></div>
+<p class="source-note">The game is by the QNFI group at NCKU. The physics follows the lecture slides on spin ½ (<a href="spin-half.html">kets and spin operators</a>, the Hadamard change of basis in <em>Fundamental Concepts 9</em>) and on spin rotations (<em>Theory of Angular Momentum 2</em>).</p>
+
+<section>
+  <h2 id="play">Play</h2>
+  <div class="game-shell circuit">
+    <div class="game-bar"><span>Quantum Circuit Challenge</span><a href="games/circuit.html" target="_blank" rel="noopener">Open full screen ↗</a></div>
+    <iframe src="games/circuit.html" title="Quantum Circuit Challenge game"></iframe>
+  </div>
+  <p class="smalltext">Game from the QNFI group at NCKU. The formulas inside the game are drawn by MathJax, so they need an internet connection. Two small display changes were made for this wiki, with no change to the game's logic: a complex amplitude is now shown in brackets, like \((0.854+0.354i)|00\rangle\), so you can see which numbers belong together; and on narrow screens the Bloch spheres are drawn below the wires, so they no longer cover the gates.</p>
+</section>
+
+<section class="section">
+  <h2 id="how">How to play</h2>
+  <p>The game always starts from two qubits, \(q_0\) and \(q_1\), both in \(|0\rangle\). At the top you see the <strong>target</strong> state and a one-line hint. Your job is to build a circuit whose output is the target.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Control</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Apply next gate to \(q_0\) / \(q_1\)</strong></td><td>Picks the qubit (the wire) that the next one-qubit gate acts on. The choice stays until you change it. A new challenge sets it back to \(q_0\).</td></tr>
+      <tr><td><strong>X</strong> (bit flip)</td><td>Adds an X gate on the chosen qubit: swaps \(|0\rangle\) and \(|1\rangle\).</td></tr>
+      <tr><td><strong>H</strong> (superposition)</td><td>Adds a Hadamard gate: turns \(|0\rangle\) into \(|+\rangle\) and \(|1\rangle\) into \(|-\rangle\).</td></tr>
+      <tr><td><strong>Z</strong> (phase flip)</td><td>Puts a minus sign on the \(|1\rangle\) part: phase \(\pi\).</td></tr>
+      <tr><td><strong>S</strong> / <strong>S†</strong></td><td>Multiplies the \(|1\rangle\) part by \(e^{+i\pi/2} = i\) or by \(e^{-i\pi/2} = -i\).</td></tr>
+      <tr><td><strong>T</strong> / <strong>T†</strong></td><td>Multiplies the \(|1\rangle\) part by \(e^{+i\pi/4}\) or by \(e^{-i\pi/4}\).</td></tr>
+      <tr><td><strong>CNOT</strong> \(q_0\to q_1\)</td><td>A two-qubit gate. \(q_0\) is the <em>control</em>, \(q_1\) the <em>target</em>: it flips \(q_1\) only when \(q_0\) is 1. The qubit choice does not matter for this button.</td></tr>
+      <tr><td><strong>Measure 100 shots</strong></td><td>Runs the circuit 100 more times and measures both qubits each time. The counts add up over clicks. Adding or removing a gate clears them.</td></tr>
+      <tr><td><strong>Undo</strong></td><td>Removes the last gate.</td></tr>
+      <tr><td><strong>Reset</strong></td><td>Removes all gates (back to \(|00\rangle\)), keeps the same challenge.</td></tr>
+      <tr><td><strong>New challenge</strong></td><td>Jumps to a random <em>different</em> challenge out of the twelve and clears the circuit.</td></tr>
+      <tr><td><strong>Show solution</strong></td><td>Replaces your circuit by a stored answer. Often there are other correct answers too.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Reading the screen</h3>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Part of the screen</th><th>What it tells you</th></tr></thead>
+    <tbody>
+      <tr><td>Wires with gate boxes</td><td>Your circuit, read from left to right. The glowing dots run along the wires to show the qubits moving through. The picture shows only the last 5 gates (one-qubit challenges) or 8 gates (Bell challenges), and fewer on a phone; the strip “Your circuit” below shows all of them.</td></tr>
+      <tr><td>Two spheres (one-qubit challenges)</td><td><a href="glossary.html#bloch-sphere">Bloch spheres</a>. The cyan one shows \(q_0\) now, the pink one the target. \(|0\rangle\) is at the top, \(|1\rangle\) at the bottom, \(+X\) (that is \(|+\rangle\)) on the right. The \(y\) direction is drawn as a slant into the page. The number \(F\) between them is the fidelity.</td></tr>
+      <tr><td>“ENTANGLED” (Bell challenges)</td><td>Appears with a dashed loop joining the wires when the two qubits are entangled (see <a href="#bell">below</a>).</td></tr>
+      <tr><td><strong>Current state</strong></td><td>The two-qubit state with its amplitudes, rounded to 3 decimals (an amplitude of exactly 1 is written as 1, as in \(1|00\rangle\)). Terms with amplitude 0 are left out.</td></tr>
+      <tr><td><strong>Theoretical probabilities</strong></td><td>\(P(00), P(01), P(10), P(11)\): the chances of each measurement result, from the Born rule, rounded to 2 decimals.</td></tr>
+      <tr><td><strong>Fidelity</strong></td><td>How close your state is to the target, from 0 (orthogonal, as far apart as possible) to 1 (the same state). It turns green and the status says “Challenge solved” when \(F &gt; 0.9999\). Above 0.9 it says “Almost perfect”, above 0.65 “Getting closer”.</td></tr>
+      <tr><td>Four result boxes</td><td>Before you measure: the theoretical chances. After you measure: the share of shots that gave each result, and the number of detections.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section">
+  <h2 id="qubits">Qubits and the two wires</h2>
+  <p>A <a href="glossary.html#qubit">qubit</a> is any system with two basic states, \(|0\rangle\) and \(|1\rangle\). A spin ½ is one: \(|0\rangle = |S_z;+\rangle\) (spin up) and \(|1\rangle = |S_z;-\rangle\) (spin down). See <a href="spin-half.html">Spin ½ operators</a>. A qubit can also be in a <a href="glossary.html#superposition">superposition</a> of the two:</p>
+  <div class="eq">\[ |\psi\rangle = a\,|0\rangle + b\,|1\rangle \doteq \begin{pmatrix} a \\ b \end{pmatrix}, \qquad |a|^2 + |b|^2 = 1 . \]</div>
+  <p>The game has <strong>two</strong> qubits. Their joint state has four basic states, written \(|q_0 q_1\rangle\): the <em>left</em> digit is \(q_0\) (top wire), the <em>right</em> digit is \(q_1\) (bottom wire).</p>
+  <div class="eq">\[ |\Psi\rangle = c_{00}|00\rangle + c_{01}|01\rangle + c_{10}|10\rangle + c_{11}|11\rangle, \qquad \sum_{ab} |c_{ab}|^2 = 1 . \]</div>
+  <p>When the two qubits are independent, the joint state is a <em>product</em> (tensor product, \(\otimes\)) of two one-qubit states, for example \(|1\rangle\otimes|0\rangle = |10\rangle\). That is why the one-qubit targets are written as “something \(\otimes|0\rangle\)”: \(q_0\) must become the something, and \(q_1\) must stay in \(|0\rangle\).</p>
+  <div class="plain warn"><p><strong>Careful with the order.</strong> \(|10\rangle\) means \(q_0 = 1\) and \(q_1 = 0\). So an X on \(q_0\) moves all the chance to the box \(|10\rangle\), not \(|01\rangle\).</p></div>
+</section>
+
+<section class="section">
+  <h2 id="gates">The gates</h2>
+  <p>A gate is a <a href="glossary.html#unitary">unitary</a> matrix \(U\) (one with \(U^\dagger U = I\)), so it keeps the total chance equal to 1. A one-qubit gate is a \(2\times 2\) matrix. Its first column is what it does to \(|0\rangle\), its second column what it does to \(|1\rangle\).</p>
+
+  <h3>Cheat sheet</h3>
+  <div class="table-wrap"><table class="data gate-table">
+    <thead><tr><th>Gate</th><th>Matrix</th><th>On \(|0\rangle\)</th><th>On \(|1\rangle\)</th><th>On the Bloch sphere</th></tr></thead>
+    <tbody>
+      <tr><td><strong>X</strong></td><td>\(\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix}\)</td><td>\(|1\rangle\)</td><td>\(|0\rangle\)</td><td>half turn (\(\pi\)) about \(x\)</td></tr>
+      <tr><td><strong>H</strong></td><td>\(\tfrac{1}{\sqrt2}\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix}\)</td><td>\(|+\rangle\)</td><td>\(|-\rangle\)</td><td>half turn about the axis halfway between \(x\) and \(z\)</td></tr>
+      <tr><td><strong>Z</strong></td><td>\(\begin{pmatrix}1&amp;0\\0&amp;-1\end{pmatrix}\)</td><td>\(|0\rangle\)</td><td>\(-|1\rangle\)</td><td>half turn about \(z\)</td></tr>
+      <tr><td><strong>S</strong></td><td>\(\begin{pmatrix}1&amp;0\\0&amp;i\end{pmatrix}\)</td><td>\(|0\rangle\)</td><td>\(i|1\rangle\)</td><td>quarter turn (\(+\pi/2\)) about \(z\)</td></tr>
+      <tr><td><strong>S†</strong></td><td>\(\begin{pmatrix}1&amp;0\\0&amp;-i\end{pmatrix}\)</td><td>\(|0\rangle\)</td><td>\(-i|1\rangle\)</td><td>\(-\pi/2\) about \(z\)</td></tr>
+      <tr><td><strong>T</strong></td><td>\(\begin{pmatrix}1&amp;0\\0&amp;e^{i\pi/4}\end{pmatrix}\)</td><td>\(|0\rangle\)</td><td>\(e^{i\pi/4}|1\rangle\)</td><td>eighth of a turn (\(+\pi/4\)) about \(z\)</td></tr>
+      <tr><td><strong>T†</strong></td><td>\(\begin{pmatrix}1&amp;0\\0&amp;e^{-i\pi/4}\end{pmatrix}\)</td><td>\(|0\rangle\)</td><td>\(e^{-i\pi/4}|1\rangle\)</td><td>\(-\pi/4\) about \(z\)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Here \(|\pm\rangle = \tfrac{1}{\sqrt2}(|0\rangle \pm |1\rangle)\) (spin up and down along \(x\)) and \(|\pm i\rangle = \tfrac{1}{\sqrt2}(|0\rangle \pm i|1\rangle)\) (along \(y\)). X and Z are just the <a href="glossary.html#pauli">Pauli matrices</a> \(\sigma_x\) and \(\sigma_z\).</p>
+
+  <h3>X: the bit flip</h3>
+  <p>X swaps the two amplitudes: \(X(a|0\rangle + b|1\rangle) = b|0\rangle + a|1\rangle\). It is the quantum version of the classical NOT. On the sphere the arrow turns half a turn about the \(x\) axis, so the top and the bottom swap, \((x, y, z) \to (x, -y, -z)\).</p>
+
+  <h3>H: the Hadamard gate</h3>
+  <p>H makes an equal superposition out of \(|0\rangle\) or \(|1\rangle\):</p>
+  <div class="eq">\[ H|0\rangle = \frac{|0\rangle + |1\rangle}{\sqrt2} = |+\rangle, \qquad H|1\rangle = \frac{|0\rangle - |1\rangle}{\sqrt2} = |-\rangle . \]</div>
+  <p>You met this matrix in the lectures already: it is the change-of-basis matrix from the \(S_z\) basis \(\{|0\rangle,|1\rangle\}\) to the \(S_x\) basis \(\{|+\rangle,|-\rangle\}\), with entries \(U_{jk} = \langle j|k'\rangle\) (see <a href="change-of-basis.html">Change of basis</a>). It is real and symmetric, so it is its own inverse:</p>
+  <div class="result"><span class="eq-label">Key facts</span>\[ H = \frac{X + Z}{\sqrt2}, \qquad H = H^\dagger, \qquad H^2 = I . \]</div>
+  <p>On the sphere, H is a half turn about the axis \(\hat n = (\hat x + \hat z)/\sqrt2\). This swaps the \(x\) and \(z\) axes and flips \(y\): \((x, y, z) \to (z, -y, x)\). So H moves the top of the sphere to \(+x\) and back.</p>
+
+  <h3>Z, S, T: the phase gates</h3>
+  <p>All five pink buttons are the same kind of gate with a different angle \(\varphi\):</p>
+  <div class="eq">\[ \begin{gathered} P(\varphi) = \begin{pmatrix} 1 &amp; 0 \\ 0 &amp; e^{i\varphi} \end{pmatrix}, \\ P(\varphi)\bigl(a|0\rangle + b|1\rangle\bigr) = a|0\rangle + e^{i\varphi} b\,|1\rangle , \end{gathered} \]</div>
+  <p>with \(Z = P(\pi)\), \(S = P(\pi/2)\), \(S^\dagger = P(-\pi/2)\), \(T = P(\pi/4)\), \(T^\dagger = P(-\pi/4)\). Angles add when you stack them, \(P(\alpha)P(\beta) = P(\alpha + \beta)\), so</p>
+  <div class="eq">\[ \begin{gathered} T^2 = S, \qquad S^2 = Z, \qquad T^4 = Z, \\ S\,S^\dagger = T\,T^\dagger = I . \end{gathered} \]</div>
+  <p>A phase gate only changes the <a href="glossary.html#phase">relative phase</a> between \(|0\rangle\) and \(|1\rangle\). The sizes \(|a|\) and \(|b|\) stay the same, so <strong>the chances of 0 and 1 do not change</strong>. On a state like \(|0\rangle\) or \(|1\rangle\) a phase gate seems to do nothing at all.</p>
+
+  <details class="more"><summary>Why a phase gate is a turn about the \(z\) axis</summary><div>
+    <p>From the lectures on spin rotations, turning a spin ½ by an angle \(\varphi\) about \(z\) is done by</p>
+    <div class="eq">\[ \mathcal D_z(\varphi) = \exp\!\left(-\frac{i S_z \varphi}{\hbar}\right) \doteq \begin{pmatrix} e^{-i\varphi/2} &amp; 0 \\ 0 &amp; e^{i\varphi/2} \end{pmatrix} . \]</div>
+    <p>Take out the common factor \(e^{i\varphi/2}\):</p>
+    <div class="eq">\[ P(\varphi) = \begin{pmatrix} 1 &amp; 0 \\ 0 &amp; e^{i\varphi} \end{pmatrix} = e^{i\varphi/2}\begin{pmatrix} e^{-i\varphi/2} &amp; 0 \\ 0 &amp; e^{i\varphi/2} \end{pmatrix} = e^{i\varphi/2}\,\mathcal D_z(\varphi) . \]</div>
+    <p>An overall factor in front of a state (a <em>global phase</em>) changes no measurable number. So the phase gate is a rotation by \(\varphi\) about \(z\). In the same way, with \(\mathcal D(\hat n, \phi) = \cos\frac{\phi}{2}\,I - i\sin\frac{\phi}{2}\,\hat n\cdot\boldsymbol\sigma\), a half turn (\(\phi = \pi\)) is \(-i\,\hat n\cdot\boldsymbol\sigma\). Hence</p>
+    <div class="eq">\[ X = i\,\mathcal D_x(\pi), \qquad Z = i\,\mathcal D_z(\pi), \qquad H = \frac{X+Z}{\sqrt2} = i\,\mathcal D_{\hat n}(\pi),\ \ \hat n = \frac{\hat x + \hat z}{\sqrt2} . \]</div>
+    <p>See <a href="spin-rotations.html">Rotating a spin ½</a> for the rotation matrix.</p>
+  </div></details>
+
+  <figure class="figure">
+    <div class="cg-figpair">
+    <svg class="fig" viewBox="0 0 260 220" role="img" aria-label="Top view of the Bloch sphere: T, S and Z turn |+⟩ by 45, 90 and 180 degrees around the equator.">
+      <g transform="translate(130,118)">
+        <circle cx="0" cy="0" r="80" class="stroke"/>
+        <text x="0" y="-102" text-anchor="middle">top view: the equator</text>
+        <line x1="-80" y1="0" x2="80" y2="0" class="stroke dash"/>
+        <line x1="0" y1="-80" x2="0" y2="80" class="stroke dash"/>
+        <line x1="0" y1="0" x2="80" y2="0" class="accent" stroke-width="2.5"/>
+        <line x1="0" y1="0" x2="56.6" y2="-56.6" class="accent" stroke-width="2.5"/>
+        <line x1="0" y1="0" x2="0" y2="-80" class="accent" stroke-width="2.5"/>
+        <line x1="0" y1="0" x2="-80" y2="0" class="accent" stroke-width="2.5"/>
+        <circle cx="80" cy="0" r="4" class="fill-accent"/><circle cx="56.6" cy="-56.6" r="4" class="fill-accent"/><circle cx="0" cy="-80" r="4" class="fill-accent"/><circle cx="-80" cy="0" r="4" class="fill-accent"/>
+        <text x="84" y="18" text-anchor="middle">|+⟩</text><text x="62" y="-62">T|+⟩</text><text x="-6" y="-84" text-anchor="end">S|+⟩ = |+i⟩</text><text x="-76" y="20">Z|+⟩ = |−⟩</text>
+      </g>
+    </svg>
+    <svg class="fig" viewBox="0 0 260 220" role="img" aria-label="Side view of the Bloch sphere: H is a half turn about the slanted axis between x and z, which swaps |0⟩ and |+⟩.">
+      <g transform="translate(120,118)">
+        <circle cx="0" cy="0" r="80" class="stroke"/>
+        <text x="10" y="-102" text-anchor="middle">side view: H</text>
+        <line x1="-80" y1="0" x2="80" y2="0" class="stroke dash"/>
+        <line x1="0" y1="-80" x2="0" y2="80" class="stroke dash"/>
+        <line x1="-62" y1="62" x2="62" y2="-62" class="accent2 dash" stroke-width="1.6"/>
+        <line x1="0" y1="0" x2="0" y2="-80" class="accent" stroke-width="2.5"/><circle cx="0" cy="-80" r="4" class="fill-accent"/>
+        <line x1="0" y1="0" x2="80" y2="0" class="accent" stroke-width="2.5"/><circle cx="80" cy="0" r="4" class="fill-accent"/>
+        <path d="M 14 -60 A 58 58 0 0 1 60 -14" class="accent2" stroke-width="1.6"/>
+        <text x="-8" y="-84" text-anchor="end">|0⟩</text><text x="86" y="5">|+⟩</text>
+        <text x="66" y="-68" class="muted">axis of H</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption>Left: looking down on the sphere, \(T\), \(S\) and \(Z\) turn \(|+\rangle\) by \(45^\circ\), \(90^\circ\) and \(180^\circ\) around the equator. Right: H is a half turn about the slanted axis, which swaps the top \(|0\rangle\) and the point \(+x\) (\(|+\rangle\)).</figcaption>
+  </figure>
+
+  <h3>Relative phase and global phase</h3>
+  <dl class="definition-list">
+    <dt>Relative phase</dt><dd>The phase of the \(|1\rangle\) part compared with the \(|0\rangle\) part, the \(\varphi\) in \(a|0\rangle + e^{i\varphi}b|1\rangle\). It decides where the arrow sits around the equator. It does not change \(P(0)\) and \(P(1)\), but a later H turns it into a change of the chances.</dd>
+    <dt>Global phase</dt><dd>A factor \(e^{i\alpha}\) in front of the whole state. It changes nothing you can measure: \(|\psi\rangle\) and \(e^{i\alpha}|\psi\rangle\) are the same physical state, with the same arrow on the sphere and the same chances.</dd>
+  </dl>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="C">
+      <p>You make \(|+\rangle\) with H and then add an S gate. Which numbers in the game change?</p>
+      <ol><li>\(P(00)\) and \(P(10)\) both change</li><li>Only the fidelity changes</li><li>The amplitudes and the arrow on the sphere change, the probabilities do not</li><li>Nothing at all changes</li></ol>
+      <div class="why"><p>S turns \(\tfrac{1}{\sqrt2}(|0\rangle + |1\rangle)\) into \(\tfrac{1}{\sqrt2}(|0\rangle + i|1\rangle)\). The amplitude of \(|10\rangle\) becomes \(0.707i\) and the arrow turns from \(+x\) to \(+y\), but \(|0.707i|^2 = 0.5\), so both chances stay 50%.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="measure">Measuring in the computational basis</h2>
+  <p>At the end, the game measures both qubits in the basis \(\{|00\rangle, |01\rangle, |10\rangle, |11\rangle\}\), called the <em>computational basis</em>. For one spin this is just a Stern–Gerlach measurement of \(S_z\). The chance of each result is given by the <a href="glossary.html#born-rule">Born rule</a> (see <a href="measurement.html">Measurement</a>):</p>
+  <div class="result"><span class="eq-label">Born rule</span>\[ P(ab) = |\langle ab|\Psi\rangle|^2 = |c_{ab}|^2, \qquad a, b \in \{0, 1\} . \]</div>
+  <p>This is what the card <strong>Theoretical probabilities</strong> shows. For one qubit, \(P(0) = |a|^2 = \tfrac12(1 + z)\), where \(z\) is the height of the Bloch arrow.</p>
+
+  <h3>Shots: why the measured numbers wobble</h3>
+  <p>One measurement gives one result, chosen at random. To see the chances, you must prepare the same state many times and measure each copy. Each copy is one <em>shot</em>. <strong>Measure 100 shots</strong> does exactly that: it runs the circuit afresh 100 times and counts the results. (The game draws each result with a random number and the Born-rule chances.)</p>
+  <p>The measured shares are close to the chances, but not equal. With \(N\) shots and chance \(p\), the count spreads by about</p>
+  <div class="eq">\[ \Delta N \approx \sqrt{N\,p\,(1-p)} . \]</div>
+  <p>For \(N = 100\) and \(p = 0.5\) that is \(\sqrt{25} = 5\): getting anything from about 45 to 55 is normal. Click the button many times: the counts add up, and the shares settle down, because the spread of the <em>share</em> falls like \(1/\sqrt N\).</p>
+  <div class="plain"><p><strong>What measurement cannot see.</strong> \(|+\rangle\) and \(|-\rangle\) both give 50/50. So do \(|{+i}\rangle\) and \(|{-i}\rangle\). A computational-basis measurement only sees the sizes \(|c_{ab}|\), never the phases. To check the phase, the game uses the fidelity and the Bloch sphere instead.</p></div>
+</section>
+
+<section class="section">
+  <h2 id="fidelity">Fidelity: how close are you?</h2>
+  <p>The game compares your state \(|\Psi\rangle\) with the target \(|\Psi_{\rm t}\rangle\) by the <a href="glossary.html#fidelity">fidelity</a></p>
+  <div class="result"><span class="eq-label">Fidelity</span>\[ F = \bigl|\langle \Psi_{\rm t}|\Psi\rangle\bigr|^2 = \Bigl|\sum_{ab} c^{\rm t\,*}_{ab}\, c_{ab}\Bigr|^2, \qquad 0 \le F \le 1 . \]</div>
+  <ul>
+    <li>\(F = 1\) exactly when the two states are the same up to a global phase. That is why a correct circuit can show amplitudes that look different from the target and still win.</li>
+    <li>\(F = 0\) when the states are orthogonal, \(\langle\Psi_{\rm t}|\Psi\rangle = 0\): a well-chosen measurement could tell them apart every time. For one qubit, orthogonal states sit at opposite points of the Bloch sphere, like \(|+\rangle\) and \(|-\rangle\). (They can still give the same 50/50 counts in the computational basis.)</li>
+    <li>\(F\) is itself a chance: if you measured “is it the target state?”, you would get yes with chance \(F\).</li>
+  </ul>
+  <p><strong>Example.</strong> Target \(|1\rangle\otimes|0\rangle\), current state \(|+\rangle\otimes|0\rangle\): \(\langle 10|\Psi\rangle = 1/\sqrt2\), so \(F = 0.5\).</p>
+
+  <details class="more"><summary>How the game draws the Bloch arrow of \(q_0\)</summary><div>
+    <p>For one qubit \(a|0\rangle + b|1\rangle\) the Bloch vector is \(\mathbf r = \bigl(2\operatorname{Re}(a^*b),\ 2\operatorname{Im}(a^*b),\ |a|^2 - |b|^2\bigr)\). With two qubits the game uses the same formula after adding up over \(q_1\):</p>
+    <div class="eq">\[ \begin{aligned} x + i y &amp;= 2\bigl(c_{00}^*\,c_{10} + c_{01}^*\,c_{11}\bigr), \\ z &amp;= \bigl(|c_{00}|^2 + |c_{01}|^2\bigr) - \bigl(|c_{10}|^2 + |c_{11}|^2\bigr) = P(q_0{=}0) - P(q_0{=}1) . \end{aligned} \]</div>
+    <p>When \(q_1\) stays in \(|0\rangle\) this is just the usual Bloch vector of \(q_0\), with length 1. If \(q_0\) is entangled with \(q_1\), the arrow gets shorter (see <a href="density-operator.html">Mixed states</a>).</p>
+  </div></details>
+</section>
+
+<section class="section">
+  <h2 id="examples">Worked examples</h2>
+
+  <h3>Example 1: H, then measure</h3>
+  <ol class="steps">
+    <li><p>Start: \(|00\rangle\). Apply H on \(q_0\):</p><div class="eq">\[ (H\otimes I)|00\rangle = \frac{|0\rangle + |1\rangle}{\sqrt2}\otimes|0\rangle = 0.707\,|00\rangle + 0.707\,|10\rangle . \]</div></li>
+    <li><p>Born rule: \(P(00) = P(10) = (1/\sqrt2)^2 = 0.5\), \(P(01) = P(11) = 0\).</p></li>
+    <li><p>Measure 100 shots: about 50 in \(|00\rangle\), about 50 in \(|10\rangle\), give or take 5. This is challenge 2: the fidelity with \(|+\rangle\otimes|0\rangle\) is 1.</p></li>
+  </ol>
+
+  <h3>Example 2: H, phase \(\pi/2\), H</h3>
+  <ol class="steps">
+    <li><p>H takes \(|0\rangle\) to \(|+\rangle\) (arrow at \(+x\)).</p></li>
+    <li><p>S multiplies the \(|1\rangle\) part by \(i\): \(\tfrac{1}{\sqrt2}(|0\rangle + i|1\rangle) = |{+i}\rangle\) (arrow turned to \(+y\)). Chances still 50/50.</p></li>
+    <li><p>H again, using \(H|0\rangle = |+\rangle\), \(H|1\rangle = |-\rangle\):</p>
+      <div class="eq">\[ \begin{aligned} H|{+i}\rangle &amp;= \frac{1}{\sqrt2}\Bigl(|+\rangle + i|-\rangle\Bigr) = \frac{1}{2}\Bigl[(1 + i)|0\rangle + (1 - i)|1\rangle\Bigr] \\ &amp;= e^{i\pi/4}\,\frac{|0\rangle - i|1\rangle}{\sqrt2} = e^{i\pi/4}\,|{-i}\rangle . \end{aligned} \]</div>
+      <p>(Use \(1 + i = \sqrt2\,e^{i\pi/4}\) and \(1 - i = \sqrt2\,e^{-i\pi/4} = -i\sqrt2\,e^{i\pi/4}\).) H flips \(y\), so the arrow goes from \(+y\) to \(-y\).</p></li>
+    <li><p>Result: the game shows \((0.5+0.5i)|00\rangle + (0.5-0.5i)|10\rangle\), with \(P(00) = P(10) = 0.5\). Up to the global phase \(e^{i\pi/4}\), this is the target of challenge 5, \(\tfrac{1}{\sqrt2}(|0\rangle - i|1\rangle)\otimes|0\rangle\), which the stored solution makes with H then S†.</p></li>
+  </ol>
+  <p>As a matrix, \(HSH = \tfrac12\begin{pmatrix}1+i &amp; 1-i\\ 1-i &amp; 1+i\end{pmatrix} = e^{i\pi/4}\,\tfrac{1}{\sqrt2}\begin{pmatrix}1 &amp; -i\\ -i &amp; 1\end{pmatrix} = e^{i\pi/4}\,\mathcal D_x(\pi/2)\): a quarter turn about \(x\). Sandwiching between two H's turns a \(z\)-rotation into an \(x\)-rotation. Doing it twice gives \((HSH)^2 = H S^2 H = HZH = X\) (because \(H^2 = I\)), so HSH is a “square root of X”. This is why the lab below says HSH is not one of the basic gates: it is a quarter turn, and the basic gates on the list are half turns or turns about \(z\).</p>
+
+  <h3>Example 3: \(HZH = X\)</h3>
+  <p>A circuit is read left to right, but the matrices act right to left: the circuit H, Z, H means \(U = H\,Z\,H\) (the first H acts first). Multiply:</p>
+  <div class="eq">\[ \begin{aligned} Z H &amp;= \frac{1}{\sqrt2}\begin{pmatrix}1 &amp; 0\\ 0 &amp; -1\end{pmatrix}\begin{pmatrix}1 &amp; 1\\ 1 &amp; -1\end{pmatrix} = \frac{1}{\sqrt2}\begin{pmatrix}1 &amp; 1\\ -1 &amp; 1\end{pmatrix}, \\ H (Z H) &amp;= \frac{1}{2}\begin{pmatrix}1 &amp; 1\\ 1 &amp; -1\end{pmatrix}\begin{pmatrix}1 &amp; 1\\ -1 &amp; 1\end{pmatrix} = \frac12\begin{pmatrix}0 &amp; 2\\ 2 &amp; 0\end{pmatrix} = X . \end{aligned} \]</div>
+  <div class="result"><span class="eq-label">Key result</span>\[ \boxed{HZH = X}, \qquad \boxed{HXH = Z} . \]</div>
+  <p>In words: H swaps the \(x\) and \(z\) axes, so a half turn about \(z\) seen “through” H is a half turn about \(x\). Step by step on \(|0\rangle\): \(|0\rangle \xrightarrow{H} |+\rangle \xrightarrow{Z} |-\rangle \xrightarrow{H} |1\rangle\). So for challenge 1 the circuit H, Z, H works just as well as a single X. This is the same sum as the lecture's \(\mathbf U^\dagger \sigma_z \mathbf U = \sigma_x\) for the Hadamard change of basis.</p>
+
+  <h3>Example 4: H, T, H (challenge 8)</h3>
+  <p>With \(\omega = e^{i\pi/4}\):</p>
+  <div class="eq">\[ \begin{aligned} |0\rangle &amp;\xrightarrow{H} \frac{|0\rangle + |1\rangle}{\sqrt2} \xrightarrow{T} \frac{|0\rangle + \omega|1\rangle}{\sqrt2} \xrightarrow{H} \frac{1 + \omega}{2}|0\rangle + \frac{1 - \omega}{2}|1\rangle \\ &amp;= e^{i\pi/8}\Bigl(\cos\frac{\pi}{8}\,|0\rangle - i\sin\frac{\pi}{8}\,|1\rangle\Bigr) . \end{aligned} \]</div>
+  <p>(Use \(1 \pm e^{i\pi/4} = e^{i\pi/8}\bigl(e^{-i\pi/8} \pm e^{i\pi/8}\bigr)\), which is \(e^{i\pi/8}\,2\cos\frac{\pi}{8}\) or \(-e^{i\pi/8}\,2i\sin\frac{\pi}{8}\).) The game prints \((0.854+0.354i)|00\rangle + (0.146-0.354i)|10\rangle\), which looks nothing like \(\cos\frac{\pi}{8} = 0.924\). But it is the target times \(e^{i\pi/8}\), so \(F = 1\). The chances are \(P(00) = \cos^2\frac{\pi}{8} = 0.854\) and \(P(10) = \sin^2\frac{\pi}{8} = 0.146\): an <em>unequal</em> superposition made only from H and a phase.</p>
+</section>
+
+<section class="section">
+  <h2 id="lab">Gate sequence lab</h2>
+  <p>Try one-qubit circuits here, with the whole matrix shown. Click gates to add them (they act in the order you click). The lab tells you when your product is one of the basic gates up to a global phase, so you can test \(HZH = X\) and friends.</p>
+  <div class="widget cg-lab">
+    <div class="widget-head"><h3>One-qubit circuit lab</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Start state</p>
+        <div class="seg" id="cg-start" role="group" aria-label="Start state">
+          <button type="button" data-start="0" aria-pressed="true">|0⟩</button><button type="button" data-start="1" aria-pressed="false">|1⟩</button>
+        </div>
+        <p class="control-label">Add a gate</p>
+        <div class="cg-gates" id="cg-gates" role="group" aria-label="Gates">
+          <button type="button" class="btn" data-g="X">X</button><button type="button" class="btn" data-g="H">H</button><button type="button" class="btn" data-g="Z">Z</button><button type="button" class="btn" data-g="S">S</button>
+          <button type="button" class="btn" data-g="SDG">S†</button><button type="button" class="btn" data-g="T">T</button><button type="button" class="btn" data-g="TDG">T†</button><button type="button" class="btn" id="cg-undo" aria-label="Undo last gate" title="Undo last gate">↶</button>
+        </div>
+        <p class="control-label">Examples</p>
+        <div class="btn-row" id="cg-presets">
+          <button type="button" class="btn" data-p="H">H</button>
+          <button type="button" class="btn" data-p="H,S,H">H S H</button>
+          <button type="button" class="btn" data-p="H,Z,H">H Z H</button>
+          <button type="button" class="btn" data-p="H,T,H">H T H</button>
+          <button type="button" class="btn" data-p="">Clear</button>
+        </div>
+        <div class="cg-seq" id="cg-seq" aria-label="Circuit"></div>
+        <div class="out-label">Whole circuit as one matrix \(U\)</div>
+        <div class="cg-math" id="cg-matrix"></div>
+        <p class="widget-note" id="cg-ident"></p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Output state \(U|\text{start}\rangle\)</div>
+        <div class="cg-math" id="cg-state"></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">P(0)</span><b id="cg-p0">1.000</b></div>
+          <div class="stat"><span class="out-label">P(1)</span><b id="cg-p1">0.000</b></div>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="cg-bar"></div></div>
+        <svg class="fig cg-bloch" id="cg-bloch" viewBox="0 0 320 182" role="img" aria-label="Bloch arrow seen from the side and from the top"></svg>
+        <p class="widget-note" id="cg-vec"></p>
+        <div class="btn-row"><button type="button" class="btn primary" id="cg-shots">Measure 100 shots</button></div>
+        <p class="widget-note cg-counts" id="cg-counts">No shots yet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="bell">Two qubits: CNOT and Bell states</h2>
+  <p>The last four challenges need the <strong>CNOT</strong> (controlled-NOT) gate. It looks at \(q_0\) (control): if \(q_0 = 1\) it flips \(q_1\) (target), otherwise it does nothing.</p>
+  <div class="eq">\[ \text{CNOT}\,|a\,b\rangle = |a,\ b \oplus a\rangle, \qquad \text{CNOT} \doteq \begin{pmatrix} 1 &amp; 0 &amp; 0 &amp; 0 \\ 0 &amp; 1 &amp; 0 &amp; 0 \\ 0 &amp; 0 &amp; 0 &amp; 1 \\ 0 &amp; 0 &amp; 1 &amp; 0 \end{pmatrix} \]</div>
+  <p>in the order \(|00\rangle, |01\rangle, |10\rangle, |11\rangle\) (\(\oplus\) is adding mod 2). So \(|00\rangle \to |00\rangle\), \(|01\rangle \to |01\rangle\), \(|10\rangle \to |11\rangle\), \(|11\rangle \to |10\rangle\). A one-qubit gate \(G\) on \(q_0\) is the \(4\times4\) matrix \(G\otimes I\); on \(q_1\) it is \(I\otimes G\).</p>
+
+  <h3>Making \(|\Phi^+\rangle\): H then CNOT</h3>
+  <ol class="steps">
+    <li><p>H on \(q_0\): \(|00\rangle \to \tfrac{1}{\sqrt2}\bigl(|00\rangle + |10\rangle\bigr)\).</p></li>
+    <li><p>CNOT: the \(|00\rangle\) part stays, the \(|10\rangle\) part becomes \(|11\rangle\):</p>
+      <div class="eq">\[ |\Phi^+\rangle = \frac{|00\rangle + |11\rangle}{\sqrt2} . \]</div></li>
+    <li><p>Measure: only 00 and 11 ever appear, each about half the time. The two qubits always agree, though each one alone is a fair coin.</p></li>
+  </ol>
+
+  <h3>The four Bell states</h3>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Bell state</th><th>Results</th><th>Stored solution</th></tr></thead>
+    <tbody>
+      <tr><td>\(|\Phi^+\rangle = \tfrac{1}{\sqrt2}(|00\rangle + |11\rangle)\)</td><td>always equal, + sign</td><td>H on \(q_0\), CNOT</td></tr>
+      <tr><td>\(|\Phi^-\rangle = \tfrac{1}{\sqrt2}(|00\rangle - |11\rangle)\)</td><td>always equal, − sign</td><td>H on \(q_0\), CNOT, Z on \(q_0\)</td></tr>
+      <tr><td>\(|\Psi^+\rangle = \tfrac{1}{\sqrt2}(|01\rangle + |10\rangle)\)</td><td>always different, + sign</td><td>X on \(q_1\), H on \(q_0\), CNOT</td></tr>
+      <tr><td>\(|\Psi^-\rangle = \tfrac{1}{\sqrt2}(|01\rangle - |10\rangle)\)</td><td>always different, − sign (the singlet)</td><td>X on \(q_1\), H on \(q_0\), CNOT, Z on \(q_0\)</td></tr>
+    </tbody>
+  </table></div>
+  <p>\(|\Phi^+\rangle\) and \(|\Phi^-\rangle\) give exactly the same measurement counts; only the fidelity tells them apart. The same holds for \(|\Psi^\pm\rangle\).</p>
+
+  <h3>What “ENTANGLED” means</h3>
+  <p>Two qubits are <a href="glossary.html#entanglement">entangled</a> when their joint state cannot be written as a product of two one-qubit states. For a product,</p>
+  <div class="eq">\[ (a|0\rangle + b|1\rangle)\otimes(c|0\rangle + d|1\rangle) = ac\,|00\rangle + ad\,|01\rangle + bc\,|10\rangle + bd\,|11\rangle , \]</div>
+  <p>so \(c_{00}c_{11} = abcd = c_{01}c_{10}\). The game uses exactly this test: it shows “ENTANGLED” when</p>
+  <div class="result"><span class="eq-label">Entanglement test</span>\[ \bigl|c_{00}\,c_{11} - c_{01}\,c_{10}\bigr|^2 &gt; 10^{-6} . \]</div>
+  <p>For \(|\Phi^+\rangle\): \(c_{00}c_{11} - c_{01}c_{10} = \tfrac12 - 0 = \tfrac12\), so it is entangled (in fact as much as two qubits can be). For \(\tfrac{1}{\sqrt2}(|00\rangle + |10\rangle)\) before the CNOT: \(c_{00}c_{11} - c_{01}c_{10} = \tfrac{1}{\sqrt2}\cdot 0 - 0\cdot\tfrac{1}{\sqrt2} = 0\), not entangled. One-qubit gates alone can never create entanglement; you need the CNOT.</p>
+  <div class="plain"><p><strong>Why the spheres disappear.</strong> For a Bell state, the formula for the arrow of \(q_0\) gives \(\mathbf r = (0, 0, 0)\): the arrow has length 0. On its own, each qubit of a Bell state is a completely random mixture, and all the information sits in the <em>correlations</em> between the two. So a Bloch sphere per qubit would show nothing, and the game shows the entanglement loop instead. The <a href="chsh-game.html">CHSH Bell Test</a> shows how these correlations beat any classical explanation.</p></div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>You apply CNOT first and then H on \(q_0\), starting from \(|00\rangle\). What do you get?</p>
+      <ol><li>\(|\Phi^+\rangle\), the order does not matter</li><li>\(|+\rangle\otimes|0\rangle\), not entangled</li><li>\(|\Psi^+\rangle\)</li><li>\(|11\rangle\)</li></ol>
+      <div class="why"><p>On \(|00\rangle\) the control is 0, so CNOT does nothing. Then H gives \(\tfrac{1}{\sqrt2}(|00\rangle + |10\rangle) = |+\rangle\otimes|0\rangle\). The superposition must come <em>before</em> the CNOT.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="challenges">The twelve challenges</h2>
+  <p>The game picks challenges at random when you press <strong>New challenge</strong>; it starts with number 1. Try each one before you open the answer. Many have more than one solution.</p>
+  <ol class="challenges">
+    <li>\(|1\rangle\otimes|0\rangle\): flip \(q_0\).
+      <details><summary>Show answer</summary><p>X on \(q_0\). The state becomes \(|10\rangle\) and \(P(10) = 1\). H, Z, H on \(q_0\) also works, because \(HZH = X\).</p></details></li>
+    <li>\(\tfrac{1}{\sqrt2}(|0\rangle + |1\rangle)\otimes|0\rangle\): equal positive superposition.
+      <details><summary>Show answer</summary><p>H on \(q_0\). Amplitudes \(0.707\) for \(|00\rangle\) and \(|10\rangle\); the cyan arrow points to \(+X\).</p></details></li>
+    <li>\(\tfrac{1}{\sqrt2}(|0\rangle - |1\rangle)\otimes|0\rangle\): relative phase \(\pi\).
+      <details><summary>Show answer</summary><p>H then Z on \(q_0\) (arrow at \(-X\)). Also X then H works, since \(H|1\rangle = |-\rangle\). Note that the chances are 50/50, exactly as in challenge 2: only the fidelity shows the difference.</p></details></li>
+    <li>\(\tfrac{1}{\sqrt2}(|0\rangle + i|1\rangle)\otimes|0\rangle\): relative phase \(+\pi/2\).
+      <details><summary>Show answer</summary><p>H then S. Also H, T, T works, since \(T^2 = S\). The arrow points along \(+y\).</p></details></li>
+    <li>\(\tfrac{1}{\sqrt2}(|0\rangle - i|1\rangle)\otimes|0\rangle\): relative phase \(-\pi/2\).
+      <details><summary>Show answer</summary><p>H then S†. Other answers: H, Z, S (phase \(\pi + \pi/2 = 3\pi/2 \equiv -\pi/2\)), or H, S, H from Example 2 (up to a global phase).</p></details></li>
+    <li>\(\tfrac{1}{\sqrt2}(|0\rangle + e^{i\pi/4}|1\rangle)\otimes|0\rangle\): relative phase \(+\pi/4\).
+      <details><summary>Show answer</summary><p>H then T. The arrow sits on the equator, \(45^\circ\) from \(+x\) toward \(+y\).</p></details></li>
+    <li>\(\tfrac{1}{\sqrt2}(|0\rangle + e^{-i\pi/4}|1\rangle)\otimes|0\rangle\): relative phase \(-\pi/4\).
+      <details><summary>Show answer</summary><p>H then T†. (H then S, T† also gives phase \(\pi/2 - \pi/4 = \pi/4\), so it would solve challenge 6, not this one.)</p></details></li>
+    <li>\(\bigl(\cos\frac{\pi}{8}|0\rangle - i\sin\frac{\pi}{8}|1\rangle\bigr)\otimes|0\rangle\): unequal superposition with a complex phase.
+      <details><summary>Show answer</summary><p>H, T, H (see Example 4). The game shows \((0.854+0.354i)|00\rangle + (0.146-0.354i)|10\rangle\), which is the target times \(e^{i\pi/8}\), so \(F = 1\). The arrow is tilted \(45^\circ\) from the top toward \(-y\).</p></details></li>
+    <li>\(|\Phi^+\rangle = \tfrac{1}{\sqrt2}(|00\rangle + |11\rangle)\).
+      <details><summary>Show answer</summary><p>H on \(q_0\), then CNOT. Measuring gives only 00 and 11.</p></details></li>
+    <li>\(|\Phi^-\rangle = \tfrac{1}{\sqrt2}(|00\rangle - |11\rangle)\).
+      <details><summary>Show answer</summary><p>H on \(q_0\), CNOT, then Z on \(q_0\) (or Z on \(q_1\): both put the minus sign on \(|11\rangle\)). You can also put the Z before the CNOT: H, Z, CNOT, since \(|-\rangle\otimes|0\rangle \to |\Phi^-\rangle\).</p></details></li>
+    <li>\(|\Psi^+\rangle = \tfrac{1}{\sqrt2}(|01\rangle + |10\rangle)\).
+      <details><summary>Show answer</summary><p>Select \(q_1\), press X; select \(q_0\), press H; then CNOT. Or make \(|\Phi^+\rangle\) and finish with X on \(q_1\).</p></details></li>
+    <li>\(|\Psi^-\rangle = \tfrac{1}{\sqrt2}(|01\rangle - |10\rangle)\), the singlet.
+      <details><summary>Show answer</summary><p>X on \(q_1\), H on \(q_0\), CNOT, Z on \(q_0\). Check: \(|0\rangle|1\rangle \to \tfrac{1}{\sqrt2}(|01\rangle + |11\rangle) \to \tfrac{1}{\sqrt2}(|01\rangle + |10\rangle) \to \tfrac{1}{\sqrt2}(|01\rangle - |10\rangle)\). Z on \(q_1\) at the end would give \(-|\Psi^-\rangle\), which also counts (global phase).</p></details></li>
+  </ol>
+</section>
+
+<section class="section">
+  <h2 id="related">Related pages and credits</h2>
+  <ul>
+    <li><a href="spin-half.html">Spin ½ operators</a>: \(|0\rangle, |1\rangle, |\pm\rangle, |{\pm i}\rangle\) as spin states.</li>
+    <li><a href="spin-rotations.html">Rotating a spin ½</a>: why every one-qubit gate is a turn of the Bloch arrow.</li>
+    <li><a href="measurement.html">Measurement</a>: the Born rule behind the shot counts.</li>
+    <li><a href="bloch-sphere-game.html">Bloch Sphere Explorer</a>: move the arrow by hand.</li>
+    <li><a href="chsh-game.html">CHSH Bell Test</a>: what Bell states can do that classical coins cannot.</li>
+    <li><a href="minigames.html">All minigames</a>.</li>
+    <li>Credits: the Quantum Circuit Challenge game was made by the QNFI group at NCKU.</li>
+  </ul>
+</section>
+
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="Quantum circuits quiz">
+    <div class="quiz-q" data-type="number" data-answer="0.5" data-tol="0.01">
+      <p>Start from \(|00\rangle\) and apply H on \(q_0\). What is \(P(10)\)? (Give a number between 0 and 1.)</p>
+      <div class="why"><p>\(H|0\rangle = \tfrac{1}{\sqrt2}(|0\rangle + |1\rangle)\), so the amplitude of \(|10\rangle\) is \(1/\sqrt2\) and \(P(10) = 1/2\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>The state is \(|+\rangle\). Which gate changes the chances of measuring 0 and 1?</p>
+      <ol><li>Z</li><li>S</li><li>T†</li><li>H</li></ol>
+      <div class="why"><p>Z, S and T† are phase gates: they only change the phase of the \(|1\rangle\) part. H turns \(|+\rangle\) into \(|0\rangle\), so \(P(0)\) jumps from 0.5 to 1.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>What single gate is the circuit H, Z, H equal to?</p>
+      <ol><li>X</li><li>Z</li><li>H</li><li>The identity</li></ol>
+      <div class="why"><p>\(HZH = X\). H swaps the \(x\) and \(z\) axes of the Bloch sphere, so a half turn about \(z\) becomes a half turn about \(x\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>How many T gates in a row are needed to make a Z gate?</p>
+      <ol><li>2</li><li>3</li><li>4</li><li>8</li></ol>
+      <div class="why"><p>Each T adds a phase \(\pi/4\). Four of them give \(\pi\), which is Z. (Two give S.)</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="1" data-tol="0.001">
+      <p>The target is \(|+\rangle\otimes|0\rangle\) and your state is \(-|+\rangle\otimes|0\rangle\). What fidelity does the game show?</p>
+      <div class="why"><p>\(F = |\langle\Psi_{\rm t}|\Psi\rangle|^2 = |-1|^2 = 1\). A global sign (global phase) is not measurable, so the challenge counts as solved.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.854" data-tol="0.01">
+      <p>After H, T, H on \(q_0\), what is \(P(00)\)? (3 decimals.)</p>
+      <div class="why"><p>The state is \(e^{i\pi/8}(\cos\frac{\pi}{8}|0\rangle - i\sin\frac{\pi}{8}|1\rangle)\otimes|0\rangle\), so \(P(00) = \cos^2\frac{\pi}{8} = \tfrac12(1 + \cos\frac{\pi}{4}) = 0.854\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>You build \(|\Phi^+\rangle\) with H and CNOT and measure 1000 shots. What do you see?</p>
+      <ol><li>About 250 of each of 00, 01, 10, 11</li><li>About 500 of 00 and 500 of 11, never 01 or 10</li><li>1000 of 00</li><li>About 500 of 01 and 500 of 10</li></ol>
+      <div class="why"><p>\(|\Phi^+\rangle = \tfrac{1}{\sqrt2}(|00\rangle + |11\rangle)\) has chance \(\tfrac12\) for 00 and for 11, and 0 for the others. The qubits always agree.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Why does the game show no Bloch spheres in the Bell-state challenges?</p>
+      <ol><li>Because CNOT is not a unitary gate</li><li>Because the two qubits are measured at the same time</li><li>Because each qubit of a Bell state alone has a Bloch vector of length 0, so its arrow would show nothing</li><li>Because Bell states have no phase</li></ol>
+      <div class="why"><p>For \(|\Phi^+\rangle\) the reduced Bloch vector of \(q_0\) is \((0, 0, 0)\): each qubit alone is completely random. The information sits in the correlations, which the entanglement indicator shows instead.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>The game starts in \(|00\rangle = |q_0 q_1\rangle\); the left digit is \(q_0\).</li>
+    <li>X flips, H makes \(|\pm\rangle\), and Z, S, T (and S†, T†) are phase gates \(P(\varphi) = \operatorname{diag}(1, e^{i\varphi})\) with \(\varphi = \pi, \pm\pi/2, \pm\pi/4\): turns about \(z\) on the Bloch sphere.</li>
+    <li>Phase gates do not change measurement chances; an H afterwards turns phase into chances.</li>
+    <li>\(H^2 = I\), \(HZH = X\), \(HXH = Z\), \(T^2 = S\), \(S^2 = Z\).</li>
+    <li>Born rule: \(P(ab) = |c_{ab}|^2\). With 100 shots, counts wobble by about \(\sqrt{Np(1-p)}\).</li>
+    <li>Fidelity \(F = |\langle\Psi_{\rm t}|\Psi\rangle|^2\) ignores global phase; the challenge is solved when \(F &gt; 0.9999\).</li>
+    <li>H then CNOT makes the Bell state \(|\Phi^+\rangle\). A state is entangled when \(c_{00}c_{11} \ne c_{01}c_{10}\).</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Third-party minigames retain their original terms</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

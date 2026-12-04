@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Time evolution · Quantum Wiki</title>
+<meta name="description" content="How a quantum state changes in time: the unitary time-evolution operator, the Hamiltonian as its generator, the Schrödinger equation, and the three ways to solve it (constant H, commuting H(t), Dyson series).">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/time-evolution.js"></script>
+<style>
+  canvas.plot.te-square { height: 300px; }
+  canvas.plot.te-dials { height: 170px; }
+  @media (max-width: 600px) { canvas.plot.te-dials { height: 112px; } }
+  .te-mat { overflow-x: auto; overflow-y: hidden; font-size: 14px; margin: 4px 0 8px; }
+  .te-mat .katex-display { margin: 4px 0; }
+  .te-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 6px 0; }
+  .te-table th, .te-table td { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: right; }
+  .te-table th:first-child, .te-table td:first-child { text-align: left; }
+  .te-table tr.te-on td { color: var(--accent); font-weight: 700; }
+  .te-bar { height: 8px; background: var(--accent); border-radius: 4px; min-width: 1px; }
+  .te-sw { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+  .te-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); margin: 4px 0 8px; }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="time-evolution"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part II · Chapter 2.1</div>
+<h1>Time evolution</h1>
+<p class="lead">So far we described a quantum system at one moment. This chapter asks how the state changes as time passes. One operator, \(\mathcal{U}(t,t_0)\), does all the work. Three simple demands on it lead straight to the Hamiltonian and to the Schrödinger equation, and then to three recipes for actually solving it.</p>
+<div class="meta"><span>Level: beginner → intermediate</span><span>About 45 minutes</span><span>5 interactive widgets</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Quantum Dynamics 1</em> (time-evolution operator, Hamiltonian vs time evolution, Schrödinger's equation, Dyson series, energy eigenkets; Sakurai, <em>Modern Quantum Mechanics</em>, §2.1).</p>
+
+<!-- ============ 1. The question ============ -->
+<section>
+  <h2 id="big-idea">The big idea: how does a state change?</h2>
+  <p>Part I was a photograph: one state \(|\psi\rangle\), one moment. Now we want the film. We look at a <strong>closed system</strong>: a system that does not interact with anything else while we watch it. Nobody measures it and no environment disturbs it.</p>
+  <p>We call the state at the starting time \(|\psi(t_0)\rangle\) and the state at a <em>later</em> time \(t &gt; t_0\) simply \(|\psi(t)\rangle\). If we want to stress where it started, we write \(|\psi(t)_{|t_0}\rangle\): “the state at time \(t\) of a system that was in \(|\psi(t_0)\rangle\) at the earlier time \(t_0\)”.</p>
+  <h3>Time is a label, not an observable</h3>
+  <p>In quantum mechanics, position and momentum are operators. Time is <strong>not</strong>. There is no Hermitian “time operator” whose eigenvalues are times. Time is just a <strong>parameter</strong>: an ordinary number that labels the state, like the page number of a flip book. We also <em>assume</em> that time is <strong>continuous</strong>. So if hardly any time passes, the state hardly changes:</p>
+  <div class="eq">\[ \lim_{t\to t_0} |\psi(t)\rangle = |\psi(t_0)\rangle . \]</div>
+  <div class="plain"><p><strong>In short.</strong> We want a rule that takes the state at \(t_0\) and tells us the state at any later \(t\). Time is a smooth label, not something we measure with an operator.</p></div>
+</section>
+
+<!-- ============ 2. The operator ============ -->
+<section class="section">
+  <h2 id="operator">The time-evolution operator</h2>
+  <p>We want to understand how a state ket changes under a <strong>time displacement</strong> \(t_0 \to t\):</p>
+  <div class="eq">\[ |\psi(t_0)\rangle \;\xrightarrow{\ \text{time evolution}\ }\; |\psi(t)\rangle . \]</div>
+  <p>In <a href="position-momentum.html">Chapter 1.11</a> a shift in space was done by an operator, the <a href="glossary.html#translation-operator">translation operator</a> \(\mathcal{T}(\mathrm{d}\vec r)\). We now do the same for time. This is a <strong>postulate</strong> (a basic assumption of the theory, accepted because its predictions agree with experiment):</p>
+  <div class="result"><span class="eq-label">Postulate: the time-evolution operator</span>\[ |\psi(t)\rangle = \mathcal{U}(t,t_0)\,|\psi(t_0)\rangle , \qquad \mathcal{U}(t,t_0) \text{ is a } \textbf{linear} \text{ operator.} \]</div>
+  <p>\(\mathcal{U}(t,t_0)\) is called the <a href="glossary.html#time-evolution-operator">time-evolution operator</a>. Read the arguments as “to \(t\), from \(t_0\)”. If you know \(\mathcal{U}\), you know what happens to <em>every</em> starting state.</p>
+
+  <h3>Linearity: superpositions evolve term by term</h3>
+  <p>“Linear” means that a <a href="glossary.html#superposition">superposition</a> turns into the same superposition of the evolved pieces. If</p>
+  <div class="eq">\[ \mathcal{U}(t,t_0)|\psi(t_0)\rangle = |\psi(t)\rangle, \qquad \mathcal{U}(t,t_0)|\varphi(t_0)\rangle = |\varphi(t)\rangle, \]</div>
+  <p>then</p>
+  <div class="eq">\[ \mathcal{U}(t,t_0)\Big[\tfrac{1}{\sqrt2}\big(|\psi(t_0)\rangle + |\varphi(t_0)\rangle\big)\Big] = \tfrac{1}{\sqrt2}\big(|\psi(t)\rangle + |\varphi(t)\rangle\big). \]</div>
+
+  <details class="more"><summary>Aside: linearity forbids copying (the no-cloning theorem)</summary><div>
+    <p>Could some quantum process act as a photocopier, \(\Lambda|\psi\rangle = |\psi\rangle|\psi\rangle\) for <em>every</em> \(|\psi\rangle\)? No: a linear \(\Lambda\) like this cannot exist. This is the <a href="glossary.html#no-cloning">no-cloning theorem</a>.</p>
+    <ol class="steps">
+      <li><p>Suppose \(\Lambda\) is linear and copies two states: \(\Lambda|\psi\rangle = |\psi\rangle|\psi\rangle\) and \(\Lambda|\varphi\rangle = |\varphi\rangle|\varphi\rangle\).</p></li>
+      <li><p>Feed it the superposition \(|\chi\rangle = \tfrac{1}{\sqrt2}(|\psi\rangle + |\varphi\rangle)\). Linearity says</p>
+        <div class="eq">\[ \Lambda|\chi\rangle = \tfrac{1}{\sqrt2}\big(|\psi\rangle|\psi\rangle + |\varphi\rangle|\varphi\rangle\big). \]</div></li>
+      <li><p>But a true copier must give</p>
+        <div class="eq">\[ |\chi\rangle|\chi\rangle = \tfrac12\big(|\psi\rangle|\psi\rangle + |\psi\rangle|\varphi\rangle + |\varphi\rangle|\psi\rangle + |\varphi\rangle|\varphi\rangle\big). \]</div></li>
+      <li><p>If \(|\psi\rangle\) and \(|\varphi\rangle\) are linearly independent (for example orthogonal), the four product kets are independent too, and the two answers cannot match (\(\tfrac{1}{\sqrt2}\) versus \(\tfrac12\), and the cross terms). So no linear map, and hence no quantum time evolution, can copy an unknown state.</p></li>
+    </ol>
+  </div></details>
+
+  <h3>The coefficients change, but not all freely</h3>
+  <p>Expand the state in the eigenkets \(\{|i\rangle\}\) of some observable \(A\). The basis stays fixed; only the numbers in front carry the time dependence:</p>
+  <div class="eq">\[ |\psi(t_0)\rangle = \sum_i c_i(t_0)\,|i\rangle, \qquad |\psi(t)\rangle = \sum_i c_i(t)\,|i\rangle . \]</div>
+  <p>In general the sizes change: \(|c_i(t)| \neq |c_i(t_0)|\). So the probability \(|c_i|^2\) of getting outcome \(a_i\) can go up or down in time. But the <em>total</em> probability must stay 1. That single demand has big consequences, as we see next.</p>
+</section>
+
+<!-- ============ 3. Three properties ============ -->
+<section class="section">
+  <h2 id="properties" data-toc="Unitary, composable, continuous">Three rules: unitary, composable, continuous</h2>
+
+  <h3>1. Probability is conserved, so \(\mathcal{U}\) is unitary</h3>
+  <p>The probabilities of all outcomes must add up to 1 at every time:</p>
+  <div class="eq">\[ \langle\psi(t_0)|\psi(t_0)\rangle = \sum_i |c_i(t_0)|^2 = \sum_i |c_i(t)|^2 = \langle\psi(t)|\psi(t)\rangle = 1 . \]</div>
+  <p>So if the starting state is <a href="glossary.html#normalised">normalised</a>, the evolved state must be too, and this must hold for <em>every</em> starting state. Writing \(|\psi(t)\rangle = \mathcal{U}|\psi(t_0)\rangle\) and \(\langle\psi(t)| = \langle\psi(t_0)|\mathcal{U}^\dagger\):</p>
+  <ol class="steps">
+    <li><p>The demand reads</p><div class="eq">\[ \underbrace{\langle\psi(t_0)|\mathcal{U}^\dagger(t,t_0)}_{\langle\psi(t)|}\;\underbrace{\mathcal{U}(t,t_0)|\psi(t_0)\rangle}_{|\psi(t)\rangle} = 1 = \langle\psi(t_0)|\mathbb{I}|\psi(t_0)\rangle \quad \text{for all } |\psi(t_0)\rangle . \]</div></li>
+    <li><p>Subtract the two sides:</p><div class="eq">\[ \langle\psi(t_0)|\big[\mathcal{U}^\dagger(t,t_0)\,\mathcal{U}(t,t_0) - \mathbb{I}\big]|\psi(t_0)\rangle = 0 \quad \text{for all } |\psi(t_0)\rangle . \]</div></li>
+    <li><p>The operator in the bracket is <a href="glossary.html#hermitian">Hermitian</a>. A Hermitian operator whose “average” \(\langle v|X|v\rangle\) is zero for every \(|v\rangle\) must be the zero operator (write it in its own eigenbasis: every eigenvalue must be 0). So</p><div class="eq">\[ \mathcal{U}^\dagger(t,t_0)\,\mathcal{U}(t,t_0) = \mathbb{I} \quad\Longrightarrow\quad \mathcal{U}^\dagger(t,t_0) = \mathcal{U}^{-1}(t,t_0). \]</div></li>
+  </ol>
+  <p>An operator whose <a href="glossary.html#dagger">adjoint</a> is its inverse is called <a href="glossary.html#unitary">unitary</a>. (In finite dimensions \(\mathcal{U}^\dagger\mathcal{U}=\mathbb{I}\) also gives \(\mathcal{U}\mathcal{U}^\dagger=\mathbb{I}\).)</p>
+  <div class="plain warn"><p><strong>Careful.</strong> Unitarity keeps the <em>sum</em> \(\sum_i|c_i|^2\) fixed. Single probabilities \(|c_i(t)|^2\) are still free to change. Linearity alone would not be enough: many linear maps change the length of a vector.</p></div>
+
+  <h3>2. Composition: two steps make one step</h3>
+  <p>Going from \(t_0\) to \(t_1\) and then from \(t_1\) to \(t_2\) must be the same as going from \(t_0\) to \(t_2\) in one go:</p>
+  <div class="result"><span class="eq-label">Composition</span>\[ \mathcal{U}(t_2,t_0) = \mathcal{U}(t_2,t_1)\,\mathcal{U}(t_1,t_0) \quad\Longrightarrow\quad \mathcal{U}(t_0,t_1) = \mathcal{U}^{-1}(t_1,t_0) = \mathcal{U}^\dagger(t_1,t_0). \]</div>
+  <p>The rightmost operator acts first, as always. To get the second form, put \(t_2 = t_0\): then \(\mathbb{I} = \mathcal{U}(t_0,t_0) = \mathcal{U}(t_0,t_1)\,\mathcal{U}(t_1,t_0)\). Running the film backwards is the inverse, and by unitarity the inverse is just the adjoint.</p>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 560 175" role="img" aria-label="A time axis with marks t0, t1 and t2. Two short arrows go from t0 to t1 (labelled U of t1 t0) and from t1 to t2 (labelled U of t2 t1). One long arrow goes from t0 straight to t2 (labelled U of t2 t0).">
+      <line class="stroke" x1="30" y1="135" x2="525" y2="135" stroke-width="1.6"/>
+      <polygon class="fill-accent" points="535,135 523,130 523,140" opacity=".8"/>
+      <text class="muted" x="500" y="160">time</text>
+      <circle class="fill-accent2" cx="80" cy="135" r="5"/><text x="73" y="160">t₀</text>
+      <circle class="fill-accent2" cx="265" cy="135" r="5"/><text x="258" y="160">t₁</text>
+      <circle class="fill-accent2" cx="455" cy="135" r="5"/><text x="448" y="160">t₂</text>
+      <path class="accent" d="M84 125 Q172 70 260 125" stroke-width="2.2"/>
+      <path class="accent" d="M250 121 L260 125 L253 115" stroke-width="2.2"/>
+      <path class="accent" d="M270 125 Q362 70 450 125" stroke-width="2.2"/>
+      <path class="accent" d="M440 121 L450 125 L443 115" stroke-width="2.2"/>
+      <text x="172" y="118" text-anchor="middle">𝒰(t₁, t₀)</text>
+      <text x="360" y="118" text-anchor="middle">𝒰(t₂, t₁)</text>
+      <path class="accent2" d="M80 122 Q267 -10 455 122" stroke-width="2.2"/>
+      <path class="accent2" d="M444 115 L455 122 L446 107" stroke-width="2.2"/>
+      <text x="267" y="44" text-anchor="middle">𝒰(t₂, t₀) = 𝒰(t₂, t₁) 𝒰(t₁, t₀)</text>
+    </svg>
+    <figcaption>Two short trips equal one long trip. The later step stands on the <em>left</em> in the product.</figcaption>
+  </figure>
+
+  <h3>3. Continuity: zero time does nothing</h3>
+  <p>Because time is continuous, if no time passes, nothing changes:</p>
+  <div class="eq">\[ \lim_{t\to t_0} \mathcal{U}(t,t_0) = \mathbb{I}. \]</div>
+  <p>These three rules (unitarity, composition, continuity) are exactly the rules that the translation operator \(\mathcal{T}(\mathrm{d}\vec r)\) obeyed. That similarity will guide the next step.</p>
+
+  <div class="widget" id="te-comp">
+    <div class="widget-head"><h3>Composition checker</h3><span>Interactive · spin ½, \(\hbar = 1\), \(t_0 = 0\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Hamiltonian</p>
+        <div class="seg" id="te-comp-h" role="group" aria-label="Hamiltonian">
+          <button type="button" data-h="const" aria-pressed="true">Constant field</button><button type="button" data-h="rot" aria-pressed="false">Turning field</button>
+        </div>
+        <p class="widget-note" id="te-comp-hdesc" style="margin-top:-6px"></p>
+        <div class="slider-row"><label for="te-comp-t1">\(t_1\)</label><input type="range" id="te-comp-t1" min="0" max="8" step="0.05" value="2"><output id="te-comp-t1-o">2.00</output></div>
+        <div class="slider-row"><label for="te-comp-t2">\(t_2\)</label><input type="range" id="te-comp-t2" min="0" max="8" step="0.05" value="5"><output id="te-comp-t2-o">5.00</output></div>
+        <p class="widget-note">Try \(t_2 &lt; t_1\) (running backwards), and \(t_2 = 0\).</p>
+        <div class="out-label">Spin starts as \(|{+}\rangle\) (up along \(z\)). Probability of “up” over time:</div>
+        <canvas class="plot short" id="te-comp-plot" aria-label="Plot of the probability of spin up against time with markers at t1 and t2"></canvas>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Two steps: \(\mathcal{U}(t_2,t_1)\,\mathcal{U}(t_1,0)\)</div>
+        <div class="te-mat" id="te-comp-m1"></div>
+        <div class="out-label">One step: \(\mathcal{U}(t_2,0)\)</div>
+        <div class="te-mat" id="te-comp-m2"></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Largest difference</span><b id="te-comp-diff">0</b></div>
+          <div class="stat"><span class="out-label">\(\|\mathcal{U}^\dagger\mathcal{U}-\mathbb{I}\|\)</span><b id="te-comp-unit">0</b></div>
+        </div>
+        <div class="out-label">Same length of time, started at 0: \(\mathcal{U}(t_2-t_1,0)\) equals \(\mathcal{U}(t_2,t_1)\)?</div>
+        <p class="widget-note" id="te-comp-shift"></p>
+      </div>
+    </div>
+  </div>
+  <p>With a constant field, \(\mathcal{U}(t_2,t_1)\) depends only on the length \(t_2-t_1\). With a turning field it also depends on <em>when</em> the step happens, yet composition still holds exactly.</p>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="C">
+      <p>Using composition and \(\mathcal{U}(t_0,t_0)=\mathbb{I}\), what is \(\mathcal{U}(t_0,t_1)\), the operator that runs the system <em>back</em> from \(t_1\) to \(t_0\)?</p>
+      <ol><li>\(\mathcal{U}(t_1,t_0)\)</li><li>\(\mathbb{I}\)</li><li>\(\mathcal{U}^\dagger(t_1,t_0)\)</li><li>\(-\mathcal{U}(t_1,t_0)\)</li></ol>
+      <div class="why"><p>Put \(t_2 = t_0\) in \(\mathcal{U}(t_2,t_0)=\mathcal{U}(t_2,t_1)\mathcal{U}(t_1,t_0)\): \(\mathbb{I}=\mathcal{U}(t_0,t_1)\mathcal{U}(t_1,t_0)\), so \(\mathcal{U}(t_0,t_1)=\mathcal{U}^{-1}(t_1,t_0)=\mathcal{U}^\dagger(t_1,t_0)\) by unitarity.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. Generator ============ -->
+<section class="section">
+  <h2 id="generator" data-toc="The Hamiltonian as generator">Tiny steps: the Hamiltonian as generator</h2>
+  <p>Zoom in on a very short time step \(\mathrm{d}t\):</p>
+  <div class="eq">\[ |\psi(t_0+\mathrm{d}t)\rangle = \mathcal{U}(t_0+\mathrm{d}t,\,t_0)\,|\psi(t_0)\rangle . \]</div>
+  <p>By continuity, \(\mathcal{U}(t_0+\mathrm{d}t,t_0)\) is almost \(\mathbb{I}\). We expect the difference \(\mathcal{U}(t_0+\mathrm{d}t,t_0)-\mathbb{I}\) to be <strong>first order</strong> in \(\mathrm{d}t\) (proportional to \(\mathrm{d}t\)). All three rules are met by</p>
+  <div class="result"><span class="eq-label">Infinitesimal time evolution</span>\[ \mathcal{U}(t_0+\mathrm{d}t,\,t_0) = \mathbb{I} - i\,\Omega\,\mathrm{d}t, \qquad \Omega = \Omega^\dagger \ \ (\text{Hermitian}). \]</div>
+  <p>\(\Omega\) is called the <a href="glossary.html#generator">generator</a> of time evolution: it is the operator that “produces” a tiny step.</p>
+
+  <details class="more" open><summary>Check: this form obeys all three rules</summary><div>
+    <ol class="steps">
+      <li><p><strong>Unitarity.</strong> Keep terms up to first order in \(\mathrm{d}t\):</p>
+        <div class="eq">\[ \mathcal{U}^\dagger\mathcal{U} = (\mathbb{I} + i\Omega^\dagger\mathrm{d}t)(\mathbb{I} - i\Omega\,\mathrm{d}t) = \mathbb{I} + i(\Omega^\dagger - \Omega)\,\mathrm{d}t + O(\mathrm{d}t^2). \]</div>
+        <p>This is \(\mathbb{I}\) exactly when \(\Omega^\dagger = \Omega\). That is why the generator must be Hermitian.</p></li>
+      <li><p><strong>Composition.</strong> Two small steps in a row:</p>
+        <div class="eq">\[ (\mathbb{I} - i\Omega\,\mathrm{d}t_2)(\mathbb{I} - i\Omega\,\mathrm{d}t_1) \approx \mathbb{I} - i\Omega\,(\mathrm{d}t_1 + \mathrm{d}t_2), \]</div>
+        <p>the same form with the total step.</p></li>
+      <li><p><strong>Continuity.</strong> As \(\mathrm{d}t \to 0\) we get \(\mathbb{I}\).</p></li>
+    </ol>
+  </div></details>
+
+  <h3>Which operator is \(\Omega\)?</h3>
+  <p>Since \(\Omega\,\mathrm{d}t\) has no units, \(\Omega\) has the <strong>units of a frequency</strong> (1/time). Two hints fix it:</p>
+  <ul>
+    <li>The <strong>Planck–Einstein relation</strong> \(E = \hbar\omega\): energy is \(\hbar\) times a frequency.</li>
+    <li>In classical mechanics the <a href="glossary.html#hamiltonian">Hamiltonian</a> (the energy function) is what generates motion in time.</li>
+  </ul>
+  <p>So the natural choice is the Hamiltonian operator divided by \(\hbar\). This is a well-motivated <em>choice</em> (another postulate), not a proof:</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \Omega = \frac{H}{\hbar} \qquad\Longrightarrow\qquad \boxed{\;\mathcal{U}(t_0+\mathrm{d}t,\,t_0) = \mathbb{I} - \frac{i H\,\mathrm{d}t}{\hbar}\;} \]</div>
+
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th></th><th>Shift in space</th><th>Shift in time</th></tr></thead>
+    <tbody>
+      <tr><td>Small step</td><td>\(\mathcal{T}(\mathrm{d}\vec r) = \mathbb{I} - i\vec{K}\cdot\mathrm{d}\vec r\)</td><td>\(\mathcal{U}(t_0+\mathrm{d}t,t_0) = \mathbb{I} - i\Omega\,\mathrm{d}t\)</td></tr>
+      <tr><td>Generator</td><td>\(\vec K = \vec p/\hbar\) (momentum)</td><td>\(\Omega = H/\hbar\) (energy)</td></tr>
+      <tr><td>Rules</td><td colspan="2">unitary · composable · continuous</td></tr>
+    </tbody>
+  </table></div>
+  <div class="plain"><p><strong>In short.</strong> Momentum generates shifts in space; energy (the Hamiltonian) generates shifts in time. The generator must be Hermitian so that probability is kept.</p></div>
+
+  <div class="widget" id="te-norm">
+    <div class="widget-head"><h3>Norm keeper: why the generator must be Hermitian</h3><span>Interactive · two levels, \(\hbar = 1\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Generator \(\Omega = \begin{pmatrix} a - i\gamma &amp; b \\ b + \kappa &amp; d \end{pmatrix}\)</p>
+        <div class="slider-row"><label for="te-norm-a">\(a\)</label><input type="range" id="te-norm-a" min="-2" max="2" step="0.05" value="0.5"><output id="te-norm-a-o">0.50</output></div>
+        <div class="slider-row"><label for="te-norm-d">\(d\)</label><input type="range" id="te-norm-d" min="-2" max="2" step="0.05" value="-0.5"><output id="te-norm-d-o">−0.50</output></div>
+        <div class="slider-row"><label for="te-norm-b">\(b\)</label><input type="range" id="te-norm-b" min="0" max="2" step="0.05" value="1"><output id="te-norm-b-o">1.00</output></div>
+        <p class="control-label">Parts that break Hermiticity</p>
+        <div class="slider-row"><label for="te-norm-g">\(\gamma\)</label><input type="range" id="te-norm-g" min="-0.3" max="0.3" step="0.01" value="0"><output id="te-norm-g-o">0.00</output></div>
+        <div class="slider-row"><label for="te-norm-k">\(\kappa\)</label><input type="range" id="te-norm-k" min="-1" max="1" step="0.05" value="0"><output id="te-norm-k-o">0.00</output></div>
+        <div class="btn-row"><button type="button" class="btn primary" id="te-norm-fix">Make it Hermitian</button></div>
+        <p class="widget-note">Start: \(|\psi(0)\rangle = |1\rangle\). The widget solves \(\tfrac{\mathrm{d}}{\mathrm{d}t}|\psi\rangle = -i\Omega|\psi\rangle\) for \(0 \le t \le 10\).</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="te-legend"><span><i class="te-sw" style="background:var(--accent)"></i>norm \(\langle\psi|\psi\rangle\)</span><span><i class="te-sw" style="background:var(--accent2)"></i>\(|c_1|^2\)</span><span><i class="te-sw" style="background:var(--diagram)"></i>\(|c_2|^2\)</span></div>
+        <canvas class="plot" id="te-norm-plot" aria-label="Plot of the norm and the two probabilities against time"></canvas>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Hermitian?</span><b id="te-norm-herm">yes</b></div>
+          <div class="stat"><span class="out-label">Norm at \(t=10\)</span><b id="te-norm-end">1.000</b></div>
+        </div>
+        <p class="widget-note" id="te-norm-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="D">
+      <p>The small step \(\mathbb{I} - i\Omega\,\mathrm{d}t\) keeps every norm (to first order in \(\mathrm{d}t\)) exactly when</p>
+      <ol><li>\(\Omega^\dagger = -\Omega\)</li><li>\(\Omega^2 = \mathbb{I}\)</li><li>\(\Omega\) commutes with every observable</li><li>\(\Omega^\dagger = \Omega\)</li></ol>
+      <div class="why"><p>\((\mathbb{I}+i\Omega^\dagger\mathrm{d}t)(\mathbb{I}-i\Omega\,\mathrm{d}t) = \mathbb{I} + i(\Omega^\dagger-\Omega)\mathrm{d}t + O(\mathrm{d}t^2)\). The first-order term vanishes only if \(\Omega\) is Hermitian. With \(\Omega^\dagger=-\Omega\) the norm would grow or shrink.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. Schrödinger equation for U ============ -->
+<section class="section">
+  <h2 id="schrodinger-u" data-toc="Schrödinger equation for 𝒰">The Schrödinger equation for \(\mathcal{U}\)</h2>
+  <p>Now we can write the quantum version of Newton's law \(F = ma\): an equation that says how things change from one moment to the next. The trick: go from \(t_0\) to \(t\) (any length of time, not small), then add one more tiny step \(\mathrm{d}t\).</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 520 110" role="img" aria-label="A time axis with a mark at t0 on the left and two close marks t and t plus dt on the right, joined by a small brace labelled dt">
+      <line class="stroke" x1="30" y1="70" x2="480" y2="70" stroke-width="1.6"/>
+      <polygon class="fill-accent" points="492,70 480,65 480,75" opacity=".8"/>
+      <text class="muted" x="452" y="95">time</text>
+      <line class="stroke" x1="70" y1="62" x2="70" y2="78" stroke-width="2"/><text x="63" y="96">t₀</text>
+      <line class="stroke" x1="360" y1="62" x2="360" y2="78" stroke-width="2"/><text x="355" y="96">t</text>
+      <line class="stroke" x1="392" y1="62" x2="392" y2="78" stroke-width="2"/><text x="380" y="96">t+dt</text>
+      <path class="accent" d="M360 55 Q360 47 368 47 L372 47 Q376 47 376 41 Q376 47 380 47 L384 47 Q392 47 392 55" stroke-width="1.8"/>
+      <text x="368" y="34">dt</text>
+      <path class="accent2" d="M72 58 Q215 10 358 58" stroke-width="2"/>
+      <text x="215" y="30" text-anchor="middle">finite step 𝒰(t, t₀)</text>
+    </svg>
+    <figcaption>Only the last step is tiny. The step from \(t_0\) to \(t\) can be as long as we like.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li><p>Use composition with \(t_2 = t + \mathrm{d}t\) and \(t_1 = t\):</p>
+      <div class="eq">\[ \mathcal{U}(t+\mathrm{d}t,\,t_0) = \mathcal{U}(t+\mathrm{d}t,\,t)\,\mathcal{U}(t,t_0) = \Big(\mathbb{I} - \frac{iH\,\mathrm{d}t}{\hbar}\Big)\,\mathcal{U}(t,t_0). \]</div></li>
+    <li><p>Move \(\mathcal{U}(t,t_0)\) to the left side. The change of \(\mathcal{U}\) over \(\mathrm{d}t\) is</p>
+      <div class="eq">\[ \mathrm{d}\mathcal{U}(t,t_0) := \mathcal{U}(t+\mathrm{d}t,\,t_0) - \mathcal{U}(t,t_0) = -\frac{iH}{\hbar}\,\mathrm{d}t\;\mathcal{U}(t,t_0). \]</div></li>
+    <li><p>Divide by \(\mathrm{d}t\), then multiply by \(i\hbar\):</p>
+      <div class="eq">\[ \frac{\mathrm{d}\,\mathcal{U}(t,t_0)}{\mathrm{d}t} = -\frac{iH}{\hbar}\,\mathcal{U}(t,t_0) \quad\Longrightarrow\quad i\hbar\,\frac{\partial}{\partial t}\mathcal{U}(t,t_0) = H\,\mathcal{U}(t,t_0). \]</div></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result: Schrödinger equation for the time-evolution operator</span>\[ \boxed{\; i\hbar\,\frac{\partial}{\partial t}\,\mathcal{U}(t,t_0) = H\,\mathcal{U}(t,t_0) \;} \qquad\Longrightarrow\qquad H = i\hbar\,\Big[\frac{\partial}{\partial t}\,\mathcal{U}(t,t_0)\Big]\,\mathcal{U}^\dagger(t,t_0). \]</div>
+  <p>The second form comes from multiplying on the right by \(\mathcal{U}^\dagger = \mathcal{U}^{-1}\). It shows how to read off \(H\) if you already know \(\mathcal{U}\). <em>Everything</em> about how a closed system develops in time follows from this one equation.</p>
+  <div class="plain"><p><strong>Note.</strong> In step 1 the Hamiltonian is the one acting at time \(t\). If \(H\) depends on time, the same equation holds with \(H(t)\): \(i\hbar\,\partial_t\mathcal{U} = H(t)\,\mathcal{U}\). We use this below.</p></div>
+</section>
+
+<!-- ============ 6. Schrödinger equation for kets ============ -->
+<section class="section">
+  <h2 id="schrodinger-ket" data-toc="Schrödinger equation for kets">The Schrödinger equation for state kets</h2>
+  <p>Let both sides act on a fixed starting ket \(|\psi(t_0)\rangle\). That ket does <strong>not</strong> depend on \(t\), so it can move inside the time derivative:</p>
+  <div class="eq">\[ i\hbar\,\frac{\partial}{\partial t}\,\mathcal{U}(t,t_0)|\psi(t_0)\rangle = H\,\mathcal{U}(t,t_0)|\psi(t_0)\rangle \quad\Longrightarrow\quad \boxed{\; i\hbar\,\frac{\partial}{\partial t}|\psi(t)\rangle = H\,|\psi(t)\rangle \;} \]</div>
+  <p>This is the familiar Schrödinger equation. It works for time-dependent \(H(t)\) too. Put a position bra \(\langle x'|\) in front of both sides and you get the <a href="glossary.html#wave-function">wave-function</a> form. For \(H = p^2/2m + V(x)\):</p>
+  <div class="eq">\[ i\hbar\,\frac{\partial}{\partial t}\langle x'|\psi(t)\rangle = \langle x'|H|\psi(t)\rangle \quad\Longrightarrow\quad i\hbar\,\frac{\partial\psi(x',t)}{\partial t} = -\frac{\hbar^2}{2m}\frac{\partial^2\psi(x',t)}{\partial x'^2} + V(x')\,\psi(x',t). \]</div>
+  <p>(<a href="wave-equation.html">Chapter 2.7</a> studies this wave equation in detail.)</p>
+
+  <h3>Why we solve for \(\mathcal{U}\) instead</h3>
+  <p><em>If</em> we know \(\mathcal{U}(t,t_0)\), we get \(|\psi(t)\rangle\) for <em>any</em> starting state and <em>any</em> later time just by multiplying. No need to solve the equation again for each state. So we look for <strong>formal solutions</strong> (closed formulas, even if not always easy to evaluate) of the equation for \(\mathcal{U}\). They depend on how \(H\) depends on time. There are three cases:</p>
+  <ol>
+    <li>\(H\) is <strong>independent of time</strong>: \(H(t) = H\).</li>
+    <li>\(H(t)\) changes, but its values at different times <strong>commute</strong>: \([H(t),H(t')] = 0\).</li>
+    <li>\(H(t)\) at different times do <strong>not</strong> commute.</li>
+  </ol>
+  <p>Here \([A,B] = AB - BA\) is the <a href="glossary.html#commutator">commutator</a>; zero means the order does not matter. A spin in a magnetic field shows all three cases, since \(H = -\vec\mu\cdot\vec B \propto \vec S\cdot\vec B\) (\(\vec\mu\) is the spin's tiny bar-magnet strength, proportional to \(\vec S\)):</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 600 205" role="img" aria-label="Three panels. Case 1: field arrows of the same length always pointing up. Case 2: field arrows always pointing up but with different lengths at different times. Case 3: field arrows pointing along z, then x, then y at times t0, t1, t2.">
+      <rect class="fill-soft" x="5" y="5" width="188" height="195" rx="10"/>
+      <rect class="fill-soft" x="206" y="5" width="188" height="195" rx="10"/>
+      <rect class="fill-soft" x="407" y="5" width="188" height="195" rx="10"/>
+      <text x="99" y="26" text-anchor="middle">Case 1: constant</text>
+      <text x="300" y="26" text-anchor="middle">Case 2: same direction</text>
+      <text x="501" y="26" text-anchor="middle">Case 3: turning</text>
+      <!-- case 1 -->
+      <g stroke-width="3">
+        <line class="accent" x1="50" y1="150" x2="50" y2="70"/><polygon class="fill-accent" points="50,60 44,73 56,73"/>
+        <line class="accent" x1="100" y1="150" x2="100" y2="70"/><polygon class="fill-accent" points="100,60 94,73 106,73"/>
+        <line class="accent" x1="150" y1="150" x2="150" y2="70"/><polygon class="fill-accent" points="150,60 144,73 156,73"/>
+      </g>
+      <text class="muted" x="50" y="172" text-anchor="middle">t₀</text><text class="muted" x="100" y="172" text-anchor="middle">t₁</text><text class="muted" x="150" y="172" text-anchor="middle">t₂</text>
+      <text class="muted" x="99" y="192" text-anchor="middle">H(t) = H</text>
+      <!-- case 2 -->
+      <g stroke-width="3">
+        <line class="accent" x1="251" y1="150" x2="251" y2="112"/><polygon class="fill-accent" points="251,102 245,115 257,115"/>
+        <line class="accent" x1="301" y1="150" x2="301" y2="62"/><polygon class="fill-accent" points="301,52 295,65 307,65"/>
+        <line class="accent" x1="351" y1="150" x2="351" y2="90"/><polygon class="fill-accent" points="351,80 345,93 357,93"/>
+      </g>
+      <text class="muted" x="251" y="172" text-anchor="middle">t₀</text><text class="muted" x="301" y="172" text-anchor="middle">t₁</text><text class="muted" x="351" y="172" text-anchor="middle">t₂</text>
+      <text class="muted" x="300" y="192" text-anchor="middle">H(t) ∝ B(t) S_z</text>
+      <!-- case 3 -->
+      <g stroke-width="3">
+        <line class="accent" x1="445" y1="150" x2="445" y2="75"/><polygon class="fill-accent" points="445,65 439,78 451,78"/>
+        <line class="accent2" x1="478" y1="112" x2="535" y2="112"/><polygon class="fill-accent2" points="545,112 532,106 532,118"/>
+        <line class="accent2" x1="528" y1="150" x2="568" y2="95"/><polygon class="fill-accent2" points="574,87 562,94 571,101"/>
+      </g>
+      <text x="455" y="70">z</text><text x="547" y="106">x</text><text x="560" y="84">y</text>
+      <text class="muted" x="445" y="172" text-anchor="middle">t₀</text><text class="muted" x="505" y="172" text-anchor="middle">t₁</text><text class="muted" x="555" y="172" text-anchor="middle">t₂</text>
+      <text class="muted" x="501" y="192" text-anchor="middle">S_z, then S_x, then S_y</text>
+    </svg>
+    <figcaption>The magnetic field \(\vec B\) at three moments in each case.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ 7. Case 1 ============ -->
+<section class="section">
+  <h2 id="case-1" data-toc="Case 1: constant H">Case 1: a Hamiltonian that does not change</h2>
+  <p>Example: a spin in a magnetic field that is constant in both direction and strength, \(H = -\vec\mu\cdot\vec B\). Even as \(t\) runs on, \(H\) stays the same. The answer is an exponential:</p>
+  <div class="result"><span class="eq-label">Key result: constant \(H\)</span>\[ \mathcal{U}(t,t_0) = \exp\!\Big[-\frac{iH(t-t_0)}{\hbar}\Big], \qquad \text{where } \exp(A) = \sum_{n=0}^{\infty}\frac{A^n}{n!}. \]</div>
+  <p>The exponential of an operator is <em>defined</em> by its power series (the same series as for \(e^x\), with powers of the operator). There are two ways to see that this is right.</p>
+
+  <h3>Way 1: compound many tiny steps</h3>
+  <p>Cut the interval \(\Delta t = t - t_0\) into \(N\) equal pieces of length \(\Delta t/N\). For large \(N\) each piece is tiny, so each is \(\mathbb{I} - iH\Delta t/(N\hbar)\). Because \(H\) never changes, all \(N\) step operators are the same. By composition, multiply them:</p>
+  <div class="eq">\[ \mathcal{U}(t,t_0) = \lim_{N\to\infty}\Big[\mathcal{U}\big(t_0 + \tfrac{t-t_0}{N},\,t_0\big)\Big]^N = \lim_{N\to\infty}\Big(\mathbb{I} - \frac{iH\,\Delta t}{N\hbar}\Big)^N = \exp\!\Big(-\frac{iH\,\Delta t}{\hbar}\Big). \]</div>
+  <p>The last step is the “compound interest” limit \(\lim_{N\to\infty}(1 + x/N)^N = e^x\). It also works for operators here, because only one operator, \(H\), appears, so everything commutes.</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 520 90" role="img" aria-label="A time axis from t0 to t divided into many small equal steps; the first step is labelled (t minus t0) over N">
+      <line class="stroke" x1="40" y1="50" x2="480" y2="50" stroke-width="1.6"/>
+      <g class="stroke" stroke-width="1.2">
+        <line x1="60" y1="43" x2="60" y2="57"/><line x1="82" y1="45" x2="82" y2="55"/><line x1="104" y1="45" x2="104" y2="55"/><line x1="126" y1="45" x2="126" y2="55"/><line x1="148" y1="45" x2="148" y2="55"/><line x1="170" y1="45" x2="170" y2="55"/><line x1="192" y1="45" x2="192" y2="55"/><line x1="214" y1="45" x2="214" y2="55"/><line x1="236" y1="45" x2="236" y2="55"/><line x1="258" y1="45" x2="258" y2="55"/><line x1="280" y1="45" x2="280" y2="55"/><line x1="302" y1="45" x2="302" y2="55"/><line x1="324" y1="45" x2="324" y2="55"/><line x1="346" y1="45" x2="346" y2="55"/><line x1="368" y1="45" x2="368" y2="55"/><line x1="390" y1="45" x2="390" y2="55"/><line x1="412" y1="45" x2="412" y2="55"/><line x1="434" y1="45" x2="434" y2="55"/><line x1="456" y1="43" x2="456" y2="57"/>
+      </g>
+      <text x="53" y="75">t₀</text><text x="452" y="75">t</text>
+      <path class="accent" d="M60 38 L60 32 L82 32 L82 38" stroke-width="1.6"/>
+      <text x="64" y="22">(t − t₀)/N</text>
+      <text class="muted" x="200" y="82">N equal steps, each 𝕀 − iH(t − t₀)/(Nħ)</text>
+    </svg>
+    <figcaption>Compounding: many identical tiny steps multiply into one finite evolution.</figcaption>
+  </figure>
+
+  <h3>Way 2: check the power series</h3>
+  <ol class="steps">
+    <li><p>Write the series and split off the \(k=0\) term (which is \(\mathbb{I}\) and does not depend on \(t\)):</p>
+      <div class="eq">\[ \mathcal{U}(t,t_0) = \sum_{k=0}^{\infty}\frac{1}{k!}\Big[\frac{-iH(t-t_0)}{\hbar}\Big]^k = \mathbb{I} + \sum_{k=1}^{\infty}\frac{1}{k!}\Big[\frac{-iH(t-t_0)}{\hbar}\Big]^k . \]</div></li>
+    <li><p>Differentiate term by term:</p>
+      <div class="eq">\[ \frac{\partial}{\partial t}\mathcal{U}(t,t_0) = \sum_{k=1}^{\infty}\frac{k}{k!}\Big[\frac{-iH(t-t_0)}{\hbar}\Big]^{k-1}\Big(\frac{-iH}{\hbar}\Big). \]</div></li>
+    <li><p>Use \(k/k! = 1/(k-1)!\) and rename \(k-1 \to k\):</p>
+      <div class="eq">\[ \frac{\partial}{\partial t}\mathcal{U}(t,t_0) = -\frac{iH}{\hbar}\sum_{k=0}^{\infty}\frac{1}{k!}\Big[\frac{-iH(t-t_0)}{\hbar}\Big]^k = -\frac{iH}{\hbar}\,\mathcal{U}(t,t_0). \]</div>
+      <p>This is exactly the Schrödinger equation for \(\mathcal{U}\).</p></li>
+    <li><p>Starting value: at \(t = t_0\) every term with \(k \ge 1\) vanishes, so \(\mathcal{U}(t_0,t_0) = \mathbb{I}\), as continuity demands.</p></li>
+  </ol>
+
+  <div class="widget" id="te-cmp">
+    <div class="widget-head"><h3>Compound it: building \(e^{-i\theta}\)</h3><span>Interactive · one energy level, \(\theta = E\Delta t/\hbar\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="widget-note" style="margin-top:0">On an energy eigenket, \(H\) is just the number \(E\), so \(\mathcal{U}\) is just the number \(e^{-i\theta}\): a point on the unit circle. Build it two ways.</p>
+        <p class="control-label">Method</p>
+        <div class="seg" id="te-cmp-mode" role="group" aria-label="Method">
+          <button type="button" data-m="steps" aria-pressed="true">Tiny steps</button><button type="button" data-m="series" aria-pressed="false">Power series</button>
+        </div>
+        <div class="slider-row"><label for="te-cmp-th">\(\theta\)</label><input type="range" id="te-cmp-th" min="0" max="6.28" step="0.01" value="2"><output id="te-cmp-th-o">2.00</output></div>
+        <div class="slider-row" id="te-cmp-nrow"><label for="te-cmp-n">\(N\)</label><input type="range" id="te-cmp-n" min="1" max="200" step="1" value="4"><output id="te-cmp-n-o">4</output></div>
+        <div class="slider-row" id="te-cmp-krow" hidden><label for="te-cmp-k">\(K\)</label><input type="range" id="te-cmp-k" min="0" max="20" step="1" value="3"><output id="te-cmp-k-o">3</output></div>
+        <p class="widget-note" id="te-cmp-formula"></p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <canvas class="plot te-square" id="te-cmp-canvas" aria-label="Complex plane with the unit circle, the exact point e to the minus i theta, and the approximate path"></canvas>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Approximation</span><b id="te-cmp-val">0</b></div>
+          <div class="stat"><span class="out-label">Its length</span><b id="te-cmp-mod">1</b></div>
+          <div class="stat"><span class="out-label">Distance to \(e^{-i\theta}\)</span><b id="te-cmp-err">0</b></div>
+        </div>
+        <p class="widget-note" id="te-cmp-note"></p>
+      </div>
+    </div>
+  </div>
+  <p>Notice that each finite step \(1 - i\theta/N\) has length \(\sqrt{1+\theta^2/N^2} \approx 1 + \tfrac12(\theta/N)^2\), a little more than 1: a finite step is not exactly unitary. The extra length per step is of <em>second</em> order in \(\theta/N\). After \(N\) steps the total length is \((1+\theta^2/N^2)^{N/2} \approx 1 + \theta^2/(2N)\), which goes to 1 as \(N\to\infty\). This matches the first-order check of unitarity above.</p>
+
+  <h3>Example: a spin in a constant field</h3>
+  <p>For an electron in a field \(\vec B = B\hat z\), the Hamiltonian is \(H = \omega S_z\) with \(\omega = |e|B/m_e\) (about \(1.76\times10^{11}\,\mathrm{s^{-1}}\) per tesla). In the basis \(\{|+\rangle, |-\rangle\}\) of \(S_z\) (see <a href="spin-half.html">Chapter 1.7</a>), \(S_z = \tfrac{\hbar}{2}\operatorname{diag}(1,-1)\), so</p>
+  <div class="eq">\[ \mathcal{U}(t,0) = \exp\!\Big(-\frac{i\omega t\,S_z}{\hbar}\Big) = \begin{pmatrix} e^{-i\omega t/2} &amp; 0 \\ 0 &amp; e^{+i\omega t/2} \end{pmatrix}. \]</div>
+  <p>Start with spin along \(+x\), \(|S_x;+\rangle = \tfrac{1}{\sqrt2}(|+\rangle + |-\rangle)\):</p>
+  <div class="eq">\[ |\psi(t)\rangle = \tfrac{1}{\sqrt2}\big(e^{-i\omega t/2}|+\rangle + e^{+i\omega t/2}|-\rangle\big), \qquad |\langle\pm|\psi(t)\rangle|^2 = \tfrac12, \qquad |\langle S_x;+|\psi(t)\rangle|^2 = \cos^2\!\frac{\omega t}{2}. \]</div>
+  <p>The \(S_z\) probabilities never change, but the chance of finding the spin along \(+x\) goes up and down: the spin turns around the field axis at angular frequency \(\omega\). This is <a href="glossary.html#spin-precession">spin precession</a>, the main topic of <a href="stationary-states.html">Chapter 2.2</a>. More generally, for spin ½, \(\exp(-i\phi\,\hat n\cdot\boldsymbol\sigma/2) = \cos\frac{\phi}{2}\,\mathbb{I} - i\sin\frac{\phi}{2}\,\hat n\cdot\boldsymbol\sigma\), which turns the <a href="glossary.html#bloch-vector">Bloch vector</a> by angle \(\phi\) about the axis \(\hat n\).</p>
+</section>
+
+<!-- ============ 8. Energy eigenkets ============ -->
+<section class="section">
+  <h2 id="energy-eigenkets" data-toc="Energy eigenkets">Energy eigenkets: phases that turn</h2>
+  <p>Stay with a constant \(H\). To see what \(\mathcal{U}\) does to <em>any</em> state, it is enough to see what it does to a <a href="glossary.html#basis">basis</a>. The best basis is made of the eigenkets of \(H\) itself, the <strong>energy eigenkets</strong>:</p>
+  <div class="eq">\[ H|i\rangle = E_i\,|i\rangle . \]</div>
+  <p>On an energy eigenket, \(H\) acts like the plain number \(E_i\). Take \(t_0 = 0\) for simplicity and follow four steps:</p>
+  <ol class="steps">
+    <li><p>Insert the <a href="glossary.html#completeness-relation">completeness relation</a> \(\sum_i|i\rangle\langle i| = \mathbb{I}\) to the right of the exponential:</p>
+      <div class="eq">\[ \mathcal{U}(t,0) = \exp\!\Big(-\frac{iHt}{\hbar}\Big) = \sum_i \exp\!\Big(-\frac{iHt}{\hbar}\Big)|i\rangle\langle i| . \]</div></li>
+    <li><p>Expand the exponential as its power series:</p>
+      <div class="eq">\[ = \sum_i \sum_{n=0}^{\infty}\frac{1}{n!}\Big(-\frac{iHt}{\hbar}\Big)^n |i\rangle\langle i| . \]</div></li>
+    <li><p>Use \(H^n|i\rangle = E_i^n|i\rangle\) (apply \(H|i\rangle = E_i|i\rangle\) \(n\) times) to replace the operator by a number:</p>
+      <div class="eq">\[ = \sum_i \sum_{n=0}^{\infty}\frac{1}{n!}\Big(-\frac{iE_it}{\hbar}\Big)^n |i\rangle\langle i| . \]</div></li>
+    <li><p>Sum the ordinary number series back into an exponential.</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result: spectral form of \(\mathcal{U}\)</span>\[ \boxed{\;\mathcal{U}(t,0) = \sum_i e^{-iE_it/\hbar}\;|i\rangle\langle i|\;} \]</div>
+  <p>Each energy component just picks up its own turning <a href="glossary.html#phase">phase</a> factor \(e^{-iE_it/\hbar}\). This is the <a href="glossary.html#spectral-decomposition">spectral decomposition</a> of \(\mathcal{U}\): a sum of <a href="glossary.html#projector">projectors</a> \(|i\rangle\langle i|\), each with a clock attached.</p>
+
+  <h3>What this means for a state</h3>
+  <p>Write the start state in the energy basis, \(|\psi(0)\rangle = \sum_i c_i(0)|i\rangle\) with \(c_i(0) = \langle i|\psi(0)\rangle\). Then</p>
+  <div class="eq">\[ |\psi(t)\rangle = \sum_i c_i(0)\,e^{-iE_it/\hbar}\,|i\rangle, \qquad c_i(t) = c_i(0)\,e^{-iE_it/\hbar}. \]</div>
+  <ul>
+    <li>In the <em>energy</em> basis, \(|c_i(t)| = |c_i(0)|\): only phases turn. (In another basis the sizes can change, as we saw earlier.)</li>
+    <li>An energy eigenstate \(|j\rangle\) becomes \(e^{-iE_jt/\hbar}|j\rangle\): only an overall phase, nothing measurable changes. This is a <a href="glossary.html#stationary-state">stationary state</a> (<a href="stationary-states.html">Chapter 2.2</a>).</li>
+    <li>In a superposition, the <a href="glossary.html#relative-phase">relative phases</a> \(e^{-i(E_i-E_j)t/\hbar}\) change, and that is what makes measurable things change. For two levels the pattern repeats with period \(T = 2\pi\hbar/|E_1-E_2|\).</li>
+    <li>Unitarity check: \(\mathcal{U}^\dagger\mathcal{U} = \sum_{i,j}e^{iE_it/\hbar}e^{-iE_jt/\hbar}|i\rangle\langle i|j\rangle\langle j| = \sum_i|i\rangle\langle i| = \mathbb{I}\). This uses real \(E_i\), that is, a Hermitian \(H\).</li>
+    <li>With <a href="glossary.html#degeneracy">degeneracy</a> (several eigenkets with the same energy) the formula still holds for any orthonormal eigenbasis; the whole eigenspace shares one phase.</li>
+  </ul>
+
+  <div class="widget" id="te-two">
+    <div class="widget-head"><h3>Two-level evolution: phasors and probabilities</h3><span>Interactive · \(\hbar = 1\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Hamiltonian \(H = \begin{pmatrix} \varepsilon &amp; \Delta \\ \Delta &amp; -\varepsilon \end{pmatrix}\) in the basis \(\{|1\rangle, |2\rangle\}\)</p>
+        <div class="slider-row"><label for="te-two-e">\(\varepsilon\)</label><input type="range" id="te-two-e" min="-2" max="2" step="0.05" value="0"><output id="te-two-e-o">0.00</output></div>
+        <div class="slider-row"><label for="te-two-d">\(\Delta\)</label><input type="range" id="te-two-d" min="0" max="2" step="0.05" value="1"><output id="te-two-d-o">1.00</output></div>
+        <p class="control-label">Starting state</p>
+        <div class="seg" id="te-two-start" role="group" aria-label="Starting state">
+          <button type="button" data-s="one" aria-pressed="true">\(|1\rangle\)</button><button type="button" data-s="sup" aria-pressed="false">Equal mix</button><button type="button" data-s="eig" aria-pressed="false">Energy eigenket</button>
+        </div>
+        <p class="widget-note" style="margin-top:-6px">Equal mix means \((|1\rangle+|2\rangle)/\sqrt2\). Energy eigenket means the eigenket of \(H\) with the lower energy.</p>
+        <div class="btn-row"><button type="button" class="btn primary" id="te-two-play">Play</button><button type="button" class="btn" id="te-two-reset">Back to t = 0</button></div>
+        <div class="slider-row"><label for="te-two-t">\(t\)</label><input type="range" id="te-two-t" min="0" max="12.57" step="0.01" value="0"><output id="te-two-t-o">0.00</output></div>
+        <div class="out-label">\(|c_1(t)|^2\) over time (dashed line: now)</div>
+        <canvas class="plot short" id="te-two-plot" aria-label="Plot of the probability of level 1 against time"></canvas>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Amplitudes as arrows in the complex plane. Left: \(c_1, c_2\) (basis \(|1\rangle, |2\rangle\)). Right: \(a_\pm = \langle E_\pm|\psi\rangle\) (energy basis).</div>
+        <canvas class="plot te-dials" id="te-two-dials" aria-label="Four dials: the amplitudes in the basis 1, 2 and in the energy basis"></canvas>
+        <div class="state-row"><span>\(|c_1|^2\)</span><div class="bar-bg"><div class="bar-fill" id="te-two-b1"></div></div><output id="te-two-p1">1.00</output></div>
+        <div class="state-row"><span>\(|c_2|^2\)</span><div class="bar-bg"><div class="bar-fill" id="te-two-b2"></div></div><output id="te-two-p2">0.00</output></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Norm</span><b id="te-two-norm">1.000</b></div>
+          <div class="stat"><span class="out-label">\(E_\pm\)</span><b id="te-two-en">±1.00</b></div>
+          <div class="stat"><span class="out-label">Period \(2\pi/(E_+-E_-)\)</span><b id="te-two-per">3.14</b></div>
+        </div>
+        <p class="widget-note" id="te-two-note"></p>
+      </div>
+    </div>
+  </div>
+  <h3>Things to try</h3>
+  <ul>
+    <li>With \(\varepsilon = 0\), \(\Delta = 1\) and start \(|1\rangle\): \(|c_1|^2 = \cos^2 t\). At \(t = \pi/4 \approx 0.79\) it is exactly \(0.5\).</li>
+    <li>Press <strong>Energy eigenket</strong>. The two right-hand arrows: one has length 0, the other just turns. The bars stand still.</li>
+    <li>Set \(\Delta = 0\). Now \(|1\rangle\) and \(|2\rangle\) are themselves energy eigenkets, so no probability ever moves.</li>
+    <li>Whatever you do, the norm stays 1, and the energy-basis arrows never change length.</li>
+  </ul>
+</section>
+
+<!-- ============ 9. Case 2 ============ -->
+<section class="section">
+  <h2 id="case-2" data-toc="Case 2: commuting H(t)">Case 2: a changing \(H(t)\) that commutes with itself</h2>
+  <p>Sometimes \(H\) changes in time, but only in “how much”, not in “which way”. Example: a field that always points along \(z\) but whose strength goes up and down, \(\vec B(t) = B(t)\hat z\). Then \(H(t) \propto B(t)\,S_z\), and all these operators commute with each other. The answer is the exponential of the accumulated Hamiltonian:</p>
+  <div class="result"><span class="eq-label">Key result: \([H(t),H(t')]=0\)</span>\[ \mathcal{U}(t,t_0) = \exp\!\Big[-\frac{i}{\hbar}\int_{t_0}^{t}\mathrm{d}t'\,H(t')\Big]. \]</div>
+  <p>Here \(t'\) is just the integration variable: it runs over all times between \(t_0\) and \(t\), and the integral adds up the Hamiltonian over that whole stretch. Case 1 is the special case \(H(t') = H\), where the integral is just \(H(t-t_0)\).</p>
+  <details class="more"><summary>Show why it works (and why it needs commuting)</summary><div>
+    <ol class="steps">
+      <li><p>Call the exponent \(A(t) = -\frac{i}{\hbar}\int_{t_0}^t \mathrm{d}t'\,H(t')\). Then \(\dot A(t) = -\frac{i}{\hbar}H(t)\).</p></li>
+      <li><p>If all \(H(t)\) commute, then \(A\) and \(\dot A\) commute, so every ordering is the same and \(\frac{\mathrm{d}}{\mathrm{d}t}A^n = n\,\dot A\,A^{n-1}\). Differentiating \(e^{A} = \sum_n A^n/n!\) term by term gives</p>
+        <div class="eq">\[ \frac{\mathrm{d}}{\mathrm{d}t}e^{A} = \dot A\,e^{A} = -\frac{i}{\hbar}H(t)\,e^{A}, \]</div>
+        <p>which is the Schrödinger equation for \(\mathcal{U}\).</p></li>
+      <li><p>At \(t = t_0\), \(A = 0\), so \(\mathcal{U} = \mathbb{I}\).</p></li>
+      <li><p>Without commuting, \(\frac{\mathrm{d}}{\mathrm{d}t}A^2 = \dot A A + A\dot A \neq 2\dot A A\), and the formula fails.</p></li>
+    </ol>
+  </div></details>
+  <h3>Example: a field that grows steadily</h3>
+  <p>Take \(H(t) = \omega(t)\,S_z\). Then \(\mathcal{U}(t,0) = \exp[-i\Phi(t)S_z/\hbar]\) with \(\Phi(t) = \int_0^t\omega(t')\,\mathrm{d}t'\): the spin turns about \(z\) by the total angle \(\Phi(t)\). For a steady ramp \(\omega(t) = \alpha t\):</p>
+  <div class="eq">\[ \Phi(t) = \int_0^t \alpha t'\,\mathrm{d}t' = \frac{\alpha t^2}{2}, \qquad \mathcal{U}(t,0) = \exp\!\Big(-\frac{i\alpha t^2 S_z}{2\hbar}\Big). \]</div>
+  <p>Only the <em>area</em> under \(\omega(t)\) matters, not the shape of the pulse.</p>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>A spin has \(H(t) = \alpha t\,S_z\) with constant \(\alpha\). What is \(\mathcal{U}(t,0)\)?</p>
+      <ol><li>\(\exp(-i\alpha t^2 S_z/\hbar)\)</li><li>\(\exp(-i\alpha t^2 S_z/2\hbar)\)</li><li>\(\exp(-i\alpha t\,S_z/\hbar)\)</li><li>It can only be written as a Dyson series</li></ol>
+      <div class="why"><p>All the \(H(t)\) are multiples of \(S_z\), so they commute (case 2). \(\int_0^t\alpha t'\,\mathrm{d}t' = \alpha t^2/2\), so \(\mathcal{U} = \exp(-i\alpha t^2S_z/2\hbar)\). Option A forgets the 1/2; option C uses \(H\) at one time only.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10. Case 3 ============ -->
+<section class="section">
+  <h2 id="dyson" data-toc="Case 3: the Dyson series">Case 3: non-commuting \(H(t)\) and the Dyson series</h2>
+  <p>In general the field may also change <em>direction</em>: along \(z\) at \(t_0\), along \(x\) at \(t_1\), along \(y\) at \(t_2\). Then \(H(t_0) \propto S_z\), \(H(t_1) \propto S_x\), \(H(t_2) \propto S_y\). Spin components along different axes do not commute, for example \([S_x, S_y] = i\hbar S_z\). So \(H(t_1)\) and \(H(t_2)\) do not commute either. The order of the “kicks” now matters, and the simple exponential of the integral is <strong>wrong</strong> (it cannot tell which kick came first).</p>
+  <p>The correct formal solution is called the <a href="glossary.html#dyson-series">Dyson series</a> (after Freeman Dyson, who used it in quantum electrodynamics in 1949):</p>
+  <div class="result"><span class="eq-label">Key result: the Dyson series</span>\[ \mathcal{U}(t,t_0) = \mathbb{I} + \sum_{n=1}^{\infty}\Big(\frac{-i}{\hbar}\Big)^{n}\int_{t_0}^{t}\mathrm{d}t_1\int_{t_0}^{t_1}\mathrm{d}t_2\cdots\int_{t_0}^{t_{n-1}}\mathrm{d}t_n\;H(t_1)\,H(t_2)\cdots H(t_n). \]</div>
+  <p>Read it as a sum over “how many times \(H\) acts”: 0 times (\(\mathbb{I}\)), once, twice, and so on. The limits force \(t \ge t_1 \ge t_2 \ge \dots \ge t_n \ge t_0\), so <strong>later times stand on the left</strong>. This is the same ordering as in the composition law. The written-out first terms are</p>
+  <div class="eq">\[ \mathcal{U}(t,t_0) = \mathbb{I} \;-\; \frac{i}{\hbar}\int_{t_0}^{t}\mathrm{d}t_1\,H(t_1) \;+\; \Big(\frac{-i}{\hbar}\Big)^2\int_{t_0}^{t}\mathrm{d}t_1\int_{t_0}^{t_1}\mathrm{d}t_2\,H(t_1)H(t_2) \;+\;\cdots \]</div>
+
+  <details class="more"><summary>Show the derivation of the Dyson series</summary><div>
+    <ol class="steps">
+      <li><p>Integrate \(i\hbar\,\partial_t\mathcal{U} = H(t)\,\mathcal{U}\) from \(t_0\) to \(t\), using \(\mathcal{U}(t_0,t_0) = \mathbb{I}\):</p>
+        <div class="eq">\[ \mathcal{U}(t,t_0) = \mathbb{I} - \frac{i}{\hbar}\int_{t_0}^{t}\mathrm{d}t_1\,H(t_1)\,\mathcal{U}(t_1,t_0). \]</div></li>
+      <li><p>The unknown \(\mathcal{U}\) appears again inside. Put the same formula in for \(\mathcal{U}(t_1,t_0)\):</p>
+        <div class="eq">\[ \mathcal{U}(t,t_0) = \mathbb{I} - \frac{i}{\hbar}\int_{t_0}^{t}\mathrm{d}t_1\,H(t_1) + \Big(\frac{-i}{\hbar}\Big)^2\int_{t_0}^{t}\mathrm{d}t_1\int_{t_0}^{t_1}\mathrm{d}t_2\,H(t_1)H(t_2)\,\mathcal{U}(t_2,t_0). \]</div></li>
+      <li><p>Repeat forever. Each round adds one more \(H\) and one more nested integral: this is the Dyson series.</p></li>
+      <li><p>Check: differentiating with respect to \(t\) only touches the outermost upper limit, which gives \(-\frac{i}{\hbar}H(t)\) times the whole series, so \(i\hbar\,\partial_t\mathcal{U} = H(t)\,\mathcal{U}\). At \(t=t_0\) every integral vanishes, so \(\mathcal{U} = \mathbb{I}\).</p></li>
+      <li><p>Back to case 2: if all \(H(t_i)\) commute, the ordered region \(t \ge t_1 \ge \dots \ge t_n \ge t_0\) is one of \(n!\) equally good orderings of the times. So the \(n\)-th term equals \(\frac{1}{n!}\big(\frac{-i}{\hbar}\big)^n\big(\int_{t_0}^t H(t')\,\mathrm{d}t'\big)^n\), and the series adds up to \(\exp\big[-\frac{i}{\hbar}\int_{t_0}^t H(t')\,\mathrm{d}t'\big]\).</p></li>
+    </ol>
+    <p>A compact name for the whole series is the <strong>time-ordered exponential</strong>, \(\mathcal{U}(t,t_0) = \mathcal{T}\exp\big[-\frac{i}{\hbar}\int_{t_0}^t \mathrm{d}t'\,H(t')\big]\), where \(\mathcal{T}\) means “put later times to the left”. In practice one keeps only the first few terms; this is the starting point of time-dependent perturbation theory later in the course.</p>
+  </div></details>
+
+  <h3>Example: order matters</h3>
+  <p>A spin ½ starts along \(+z\). Apply a field along \(x\) for a time \(\tau\), then a field along \(y\) for a time \(\tau\), each strong enough to turn the spin by \(90^\circ\). For piecewise-constant fields the exact answer is just the time-ordered product of the pieces:</p>
+  <div class="eq">\[ \begin{aligned} \text{“}x\text{ then }y\text{”}:&amp;\quad \mathcal{U} = e^{-i\frac{\pi}{2}S_y/\hbar}\,e^{-i\frac{\pi}{2}S_x/\hbar}, \quad \text{spin ends along } -\hat y, \\ \text{“}y\text{ then }x\text{”}:&amp;\quad \mathcal{U} = e^{-i\frac{\pi}{2}S_x/\hbar}\,e^{-i\frac{\pi}{2}S_y/\hbar}, \quad \text{spin ends along } +\hat x . \end{aligned} \]</div>
+  <p>Two different final states. The naive formula \(\exp[-\frac{i}{\hbar}\int H]\) gives the <em>same</em> answer for both orders, so it cannot be right. In general, for piecewise-constant \(H\): \(\mathcal{U} = e^{-iH_N\tau_N/\hbar}\cdots e^{-iH_1\tau_1/\hbar}\).</p>
+
+  <div class="widget" id="te-dys">
+    <div class="widget-head"><h3>Dyson explorer: order by order</h3><span>Interactive · spin ½, \(\hbar = 1\), start \(|{+}z\rangle\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Field history \(H(t) = \tfrac{1}{2}\vec\omega(t)\cdot\boldsymbol\sigma\)</p>
+        <div class="seg" id="te-dys-p" role="group" aria-label="Field history">
+          <button type="button" data-p="xy" aria-pressed="true">x then y</button><button type="button" data-p="yx" aria-pressed="false">y then x</button><button type="button" data-p="rot" aria-pressed="false">Turning</button><button type="button" data-p="ramp" aria-pressed="false">Ramp along x</button>
+        </div>
+        <p class="widget-note" id="te-dys-desc" style="margin-top:-6px"></p>
+        <p class="widget-note">\(\omega\) sets the field strength (turning speed), \(T\) the total time, and \(n\) the highest Dyson order kept.</p>
+        <div class="slider-row"><label for="te-dys-w">\(\omega\)</label><input type="range" id="te-dys-w" min="0" max="3" step="0.01" value="1.57"><output id="te-dys-w-o">1.57</output></div>
+        <div class="slider-row"><label for="te-dys-T">\(T\)</label><input type="range" id="te-dys-T" min="0.5" max="4" step="0.05" value="2"><output id="te-dys-T-o">2.00</output></div>
+        <div class="slider-row"><label for="te-dys-n">\(n\)</label><input type="range" id="te-dys-n" min="0" max="8" step="1" value="2"><output id="te-dys-n-o">2</output></div>
+        <div class="te-legend"><span><i class="te-sw" style="background:var(--accent)"></i>exact</span><span><i class="te-sw" style="background:var(--accent2)"></i>Dyson up to order \(n\)</span><span><i class="te-sw" style="background:var(--muted)"></i>naive \(e^{-i\int H}\)</span></div>
+        <div class="out-label">\(\langle\sigma_z\rangle\) over time</div>
+        <canvas class="plot short" id="te-dys-plot" aria-label="Plot of the z component of the spin against time for the exact solution, the truncated Dyson series and the naive exponential"></canvas>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Error of the truncated series, \(\max|\,\mathcal{U}_n - \mathcal{U}\,|\) at \(t = T\)</div>
+        <table class="te-table" id="te-dys-table"><thead><tr><th>keep terms up to</th><th>error</th><th></th></tr></thead><tbody></tbody></table>
+        <div class="out-label">Final spin direction (Bloch vector) at \(t = T\)</div>
+        <table class="te-table" id="te-dys-bloch"><thead><tr><th></th><th>x</th><th>y</th><th>z</th><th>norm</th></tr></thead><tbody></tbody></table>
+        <p class="widget-note" id="te-dys-note"></p>
+      </div>
+    </div>
+  </div>
+  <h3>Things to try</h3>
+  <ul>
+    <li>Default (\(\omega = 1.57 \approx \pi/2\), \(T = 2\)): “x then y” ends at \((0,-1,0)\), “y then x” at \((1,0,0)\). The naive exponential gives the same wrong answer for both.</li>
+    <li>Raise the order \(n\). The error shrinks fast, roughly like \((\omega T/2)^{n+1}/(n+1)!\). A truncated series is not exactly unitary: watch its “norm” column.</li>
+    <li>Pick <strong>Ramp along x</strong> (case 2). Now the naive exponential is exact, because all \(H(t)\) commute.</li>
+    <li>Make \(\omega T\) small. Then even order 1 is good: this is why truncating the Dyson series works for weak, short disturbances.</li>
+  </ul>
+</section>
+
+<!-- ============ 11. Big picture ============ -->
+<section class="section">
+  <h2 id="overview" data-toc="All three cases at a glance">All three cases at a glance</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Case</th><th>Condition</th><th>\(\mathcal{U}(t,t_0)\)</th><th>Spin in \(\vec B\)</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>\(H\) independent of time</td><td>\(\exp[-iH(t-t_0)/\hbar]\)</td><td>\(\vec B\) constant in direction and strength</td></tr>
+      <tr><td>2</td><td>\([H(t),H(t')] = 0\)</td><td>\(\exp\big[-\frac{i}{\hbar}\int_{t_0}^{t}\mathrm{d}t'\,H(t')\big]\)</td><td>\(\vec B\) fixed direction, changing strength</td></tr>
+      <tr><td>3</td><td>\([H(t),H(t')] \neq 0\)</td><td>Dyson series (time-ordered)</td><td>\(\vec B\) changes direction (\(z \to x \to y\))</td></tr>
+    </tbody>
+  </table></div>
+  <p>The whole chapter in one chain:</p>
+  <div class="eq">\[ \begin{aligned} &amp; \text{linear } \mathcal{U}(t,t_0) \;\xrightarrow{\text{probability}}\; \text{unitary} \;+\; \text{composition} \;+\; \text{continuity} \\ &amp; \Longrightarrow\; \mathcal{U}(t_0+\mathrm{d}t,t_0) = \mathbb{I} - i\Omega\,\mathrm{d}t,\ \ \Omega=\Omega^\dagger \;\Longrightarrow\; \Omega = H/\hbar \\ &amp; \Longrightarrow\; i\hbar\,\partial_t\mathcal{U} = H\,\mathcal{U} \;\Longrightarrow\; i\hbar\,\partial_t|\psi(t)\rangle = H|\psi(t)\rangle \\ &amp; \Longrightarrow\; \text{three formal solutions} \;\Longrightarrow\; \mathcal{U}(t,0) = \textstyle\sum_i e^{-iE_it/\hbar}|i\rangle\langle i| . \end{aligned} \]</div>
+  <p>Where next: <a href="stationary-states.html">Chapter 2.2</a> uses the spectral form for stationary states and spin precession; <a href="time-energy.html">Chapter 2.3</a> asks how fast a state can change; <a href="heisenberg-picture.html">Chapter 2.4</a> moves the time dependence from the kets onto the operators.</p>
+</section>
+
+<!-- ============ Quiz ============ -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="Time evolution quiz">
+    <div class="quiz-q" data-answer="B">
+      <p>In quantum mechanics as presented in this chapter, time is</p>
+      <ol><li>a Hermitian operator with eigenkets \(|t\rangle\)</li><li>a continuous parameter, not an operator</li><li>an eigenvalue of the Hamiltonian</li><li>an operator with \([t, H] = i\hbar\)</li></ol>
+      <div class="why"><p>Time is just a label on the state. It is assumed to be continuous, and there is no time operator in this formalism.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Why must \(\mathcal{U}(t,t_0)\) be unitary?</p>
+      <ol><li>Because \(H\) is time-independent</li><li>Because linearity alone forces it</li><li>Because the norm of every state (the total probability) must stay 1</li><li>Because observables have real eigenvalues</li></ol>
+      <div class="why"><p>Demanding \(\langle\psi(t_0)|\mathcal{U}^\dagger\mathcal{U}|\psi(t_0)\rangle = 1\) for every normalised start state gives \(\mathcal{U}^\dagger\mathcal{U} = \mathbb{I}\). Linearity alone allows maps that stretch or shrink vectors.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>A state is written as \(|\psi(t)\rangle = \sum_i c_i(t)|i\rangle\) in the eigenbasis of some observable \(A\) (not necessarily the energy). In general:</p>
+      <ol><li>\(\sum_i|c_i(t)|^2\) is constant, but single \(|c_i(t)|\) may change</li><li>every \(|c_i(t)|\) is constant</li><li>every \(c_i(t)\) is constant</li><li>\(\sum_i c_i(t)\) is constant</li></ol>
+      <div class="why"><p>Unitarity fixes only the total probability. Only in the <em>energy</em> eigenbasis of a constant \(H\) are all \(|c_i|\) fixed (then just phases turn).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>What are the SI units of the generator \(\Omega = H/\hbar\)?</p>
+      <ol><li>joule</li><li>joule · second</li><li>no units</li><li>1/second (a frequency)</li></ol>
+      <div class="why"><p>\(\Omega\,\mathrm{d}t\) must have no units, so \(\Omega\) is a frequency: joule divided by joule·second gives 1/second.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>If you know \(\mathcal{U}(t,t_0)\), how do you get the Hamiltonian back?</p>
+      <ol><li>\(H = i\hbar\,[\partial_t\mathcal{U}]\,\mathcal{U}^\dagger\)</li><li>\(H = \frac{1}{i\hbar}[\partial_t\mathcal{U}]\,\mathcal{U}^\dagger\)</li><li>\(H = \hbar\,\partial_t\mathcal{U}\)</li><li>\(H = \mathcal{U}^\dagger\mathcal{U}\)</li></ol>
+      <div class="why"><p>Multiply \(i\hbar\,\partial_t\mathcal{U} = H\mathcal{U}\) on the right by \(\mathcal{U}^\dagger = \mathcal{U}^{-1}\). Option D is just \(\mathbb{I}\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="1.25" data-tol="0.01">
+      <p>Compounding with only \(N = 2\) steps: what is the length \(|(1 - i\theta/N)^N|\) for \(\theta = 1\)? (The exact \(e^{-i\theta}\) has length 1.)</p>
+      <div class="why"><p>\((1 - i/2)^2 = 1 - i - 1/4 = 0.75 - i\), whose length is \(\sqrt{0.5625 + 1} = 1.25\). In general the length is \((1+\theta^2/N^2)^{N/2}\), which tends to 1 as \(N\to\infty\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Spin ½ with \(H = \omega S_z\) (\(\omega\) constant). In the basis \(\{|+\rangle, |-\rangle\}\), \(\mathcal{U}(t,0)\) is</p>
+      <ol><li>\(\operatorname{diag}(e^{-i\omega t},\,e^{+i\omega t})\)</li><li>\(\begin{pmatrix}\cos\frac{\omega t}{2} &amp; -i\sin\frac{\omega t}{2} \\ -i\sin\frac{\omega t}{2} &amp; \cos\frac{\omega t}{2}\end{pmatrix}\)</li><li>\(\operatorname{diag}(e^{-i\omega t/2},\,e^{+i\omega t/2})\)</li><li>\(\operatorname{diag}(e^{-i\omega t/2},\,e^{-i\omega t/2})\)</li></ol>
+      <div class="why"><p>The energies are \(E_\pm = \pm\hbar\omega/2\), and \(\mathcal{U} = \sum_i e^{-iE_it/\hbar}|i\rangle\langle i|\). Option B would be a field along \(x\); option D is only a global phase.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.25" data-tol="0.01">
+      <p>Same spin, \(H = \omega S_z\), starting in \(|S_x;+\rangle\). What is the probability of finding \(S_x = +\hbar/2\) at the time when \(\omega t = 2\pi/3\)?</p>
+      <div class="why"><p>\(\langle S_x;+|\psi(t)\rangle = \tfrac12(e^{-i\omega t/2} + e^{i\omega t/2}) = \cos(\omega t/2)\), so the probability is \(\cos^2(\pi/3) = 0.25\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Constant \(H\) with energy eigenkets \(|1\rangle, |2\rangle\). If \(|\psi(0)\rangle = c_1|1\rangle + c_2|2\rangle\), then \(|\psi(t)\rangle =\)</p>
+      <ol><li>\(c_1e^{+iE_1t/\hbar}|1\rangle + c_2e^{+iE_2t/\hbar}|2\rangle\)</li><li>\(c_1e^{-iE_1t/\hbar}|1\rangle + c_2e^{-iE_2t/\hbar}|2\rangle\)</li><li>\(e^{-i(E_1+E_2)t/2\hbar}(c_1|1\rangle + c_2|2\rangle)\)</li><li>\(c_1e^{-iE_2t/\hbar}|1\rangle + c_2e^{-iE_1t/\hbar}|2\rangle\)</li></ol>
+      <div class="why"><p>\(\mathcal{U}(t,0) = \sum_i e^{-iE_it/\hbar}|i\rangle\langle i|\) gives each energy component its own phase with a minus sign in the exponent.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>A field points along \(x\) at time \(t_1\) and along \(y\) at time \(t_2\). Why is \(\exp[-\frac{i}{\hbar}\int H(t')\,\mathrm{d}t']\) no longer correct?</p>
+      <ol><li>Because \(H\) is no longer Hermitian</li><li>Because the field strength changes</li><li>Because energy is not defined for changing fields</li><li>Because \(S_x\) and \(S_y\) do not commute, so \(H(t_1)\) and \(H(t_2)\) do not commute</li></ol>
+      <div class="why"><p>\([S_x,S_y] = i\hbar S_z \neq 0\). The order of the kicks matters, and only the time-ordered Dyson series keeps track of it.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>In the \(n\)-th Dyson term \(\int_{t_0}^{t}\mathrm{d}t_1\int_{t_0}^{t_1}\mathrm{d}t_2\cdots H(t_1)H(t_2)\cdots H(t_n)\), the operators are ordered so that</p>
+      <ol><li>the latest time stands on the left (\(t_1 \ge t_2 \ge \dots \ge t_n\))</li><li>the earliest time stands on the left</li><li>the order does not matter</li><li>the strongest field stands on the left</li></ol>
+      <div class="why"><p>The limits force \(t \ge t_1 \ge \dots \ge t_n \ge t_0\). Later kicks act after earlier ones, so they stand to the left, just as in \(\mathcal{U}(t_2,t_0) = \mathcal{U}(t_2,t_1)\,\mathcal{U}(t_1,t_0)\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>No linear operator \(\Lambda\) can satisfy \(\Lambda|\psi\rangle = |\psi\rangle|\psi\rangle\) for every \(|\psi\rangle\). What does this mean?</p>
+      <ol><li>Time evolution must be nonlinear</li><li>Superpositions cannot be prepared</li><li>No quantum process can copy an unknown state (no-cloning)</li><li>\(\mathcal{U}\) must be Hermitian</li></ol>
+      <div class="why"><p>Linearity sends \(\tfrac{1}{\sqrt2}(|\psi\rangle + |\varphi\rangle)\) to \(\tfrac{1}{\sqrt2}(|\psi\psi\rangle + |\varphi\varphi\rangle)\), which is not the copy \(|\chi\rangle|\chi\rangle\) of the superposition. Since time evolution is linear, it cannot clone.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Summary ============ -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>Time is a continuous parameter, not an operator. A closed system evolves by a linear operator: \(|\psi(t)\rangle = \mathcal{U}(t,t_0)|\psi(t_0)\rangle\) (a postulate). Linearity forbids cloning.</li>
+    <li>Probability conservation makes \(\mathcal{U}\) unitary; composition \(\mathcal{U}(t_2,t_0) = \mathcal{U}(t_2,t_1)\mathcal{U}(t_1,t_0)\) gives \(\mathcal{U}(t_0,t_1) = \mathcal{U}^\dagger(t_1,t_0)\); continuity gives \(\mathcal{U}\to\mathbb{I}\) as \(t\to t_0\).</li>
+    <li>Small step: \(\mathcal{U}(t_0+\mathrm{d}t,t_0) = \mathbb{I} - iH\,\mathrm{d}t/\hbar\). The Hermitian Hamiltonian generates time evolution, like momentum generates translations.</li>
+    <li>Schrödinger equation: \(i\hbar\,\partial_t\mathcal{U} = H\,\mathcal{U}\), and for kets \(i\hbar\,\partial_t|\psi(t)\rangle = H|\psi(t)\rangle\).</li>
+    <li>Constant \(H\): \(\mathcal{U} = e^{-iH(t-t_0)/\hbar}\). Commuting \(H(t)\): \(\mathcal{U} = \exp[-\frac{i}{\hbar}\int_{t_0}^t H(t')\,\mathrm{d}t']\). Non-commuting: the time-ordered Dyson series.</li>
+    <li>In the energy eigenbasis: \(\mathcal{U}(t,0) = \sum_i e^{-iE_it/\hbar}|i\rangle\langle i|\); each energy component only turns its phase.</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spin Pilot · Quantum Wiki</title>
+<meta name="description" content="A minigame: steer a spin ½ around the Bloch sphere with magnetic-field pulses. Each pulse makes the spin precess about the field, which is the rotation exp(−iS·n̂ωt/ħ). Learn Larmor precession, rotation operators, spin echo and the 4π spinor sign.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/precession-game.js"></script>
+<style>
+.sp-game { position: relative; }
+.sp-game [hidden] { display: none !important; }
+.sp-levels button { min-width: 0; padding: 6px 4px; line-height: 1.2; }
+.sp-levels button small { display: block; font-size: 11px; color: var(--accent2); letter-spacing: 1px; font-weight: 400; min-height: 13px; }
+.sp-brief { background: var(--soft); border-radius: 9px; padding: 10px 14px; margin: 0 0 12px; }
+.sp-brief p { margin: 4px 0 0; font-size: 15px; }
+.sp-brief b { font-size: 16px; }
+#sp-sphere { height: 380px; touch-action: pan-y; cursor: grab; scroll-margin-top: 72px; }
+#sp-sphere:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sp-hint-line { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+.sp-group { margin: 0 0 12px; }
+.sp-axis button { font-weight: 600; }
+.sp-axis button:disabled { opacity: .35; cursor: not-allowed; }
+.sp-hold { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; }
+.sp-hold button { padding: 10px 4px; font-size: 15px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.sp-hold button.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+.sp-hold small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+.sp-stars-live { font-size: 22px; color: var(--accent2); letter-spacing: 3px; }
+.widget-grid > div { min-width: 0; }
+.slider-row.sp-wl { grid-template-columns: auto minmax(0, 1fr) 60px; }
+.stat b.sp-mono { font-family: var(--mono); font-size: 14px; line-height: 1.4; word-break: break-word; }
+.sp-op { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.sp-overlay { position: absolute; inset: 0; z-index: 5; display: flex; align-items: flex-start; justify-content: center; padding: 70px 12px 12px; border-radius: 12px; background: color-mix(in srgb, var(--bg) 78%, transparent); }
+.sp-card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; max-width: 460px; width: 100%; text-align: center; box-shadow: var(--shadow); }
+.sp-card h3 { margin: 0 0 4px; }
+.sp-card p { font-size: 15px; margin: 8px 0; }
+.sp-big-stars { font-size: 40px; color: var(--accent2); letter-spacing: 6px; line-height: 1.2; }
+.sp-card .btn-row { justify-content: center; }
+@media (max-width: 640px) { #sp-sphere { height: 310px; } .sp-overlay { padding-top: 30px; } }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="precession-game"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Minigame · Parts II–III</div>
+<h1>Spin Pilot</h1>
+<p class="lead">You fly a spin ½. Your only engine is a magnetic field: switch it on along some direction and the spin's arrow turns around that direction, like a spinning top. Use as few pulses as you can to land the arrow on the target. Along the way you will meet Larmor precession, rotation operators, a spin echo and the strange fact that a spin must turn twice to come back to itself.</p>
+<ul class="learn" aria-label="What you will learn"><li>Larmor precession</li><li>Pulses are rotations</li><li>The rotation operator</li><li>Fidelity</li><li>Spin echo</li><li>The 4π spinor sign</li></ul>
+<div class="meta"><span>Level: intermediate</span><span>About 25 minutes</span><span>Game · 8 levels</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Quantum Dynamics 2</em> (spin precession) and <em>Theory of Angular Momentum 2</em> (rotation operators, spin-½ rotations, the 2π sign), Sakurai, <em>Modern Quantum Mechanics</em>, §2.1 and §3.1–3.2. Background pages: <a href="stationary-states.html">2.2 Stationary states and spin precession</a>, <a href="rotations.html">3.1 Rotations and angular momentum</a> and <a href="spin-rotations.html">3.2 Rotating a spin ½</a>.</p>
+
+<!-- ================= PLAY ================= -->
+<section>
+  <h2 id="play">Play</h2>
+  <p>The sphere is the <a href="glossary.html#bloch-sphere">Bloch sphere</a>. The teal arrow is your spin's <a href="glossary.html#bloch-vector">Bloch vector</a>; the orange ring is the target. Pick a field direction and a pulse angle \(\varphi = \omega t\), then fire. While the field is on, the arrow turns about the field direction: anticlockwise when you look back at the sphere from the tip of the field arrow (the right-hand rule: thumb along the field, fingers show the turn). Drag the sphere to look at it from another side.</p>
+
+  <div class="widget sp-game" id="sp-game">
+    <div class="widget-head"><h3>Spin Pilot</h3><span id="sp-total">Stars 0 / 24 · Score 0</span></div>
+    <div class="seg sp-levels" id="sp-levels" role="group" aria-label="Choose a level" style="margin-top:14px"></div>
+    <div class="sp-brief"><b id="sp-lvl-name">Level 1</b><p id="sp-lvl-goal"></p></div>
+    <canvas id="sp-sphere" class="stage" tabindex="0" role="img" aria-label="Bloch sphere with your spin arrow and the target. Keyboard: X, Y, Z choose the field direction, left and right arrows change the pulse angle, Enter or Space fires the pulse, U undoes, R resets."></canvas>
+    <p class="sp-hint-line" id="sp-keys">Keyboard: click the sphere, then <span class="kbd">X</span> <span class="kbd">Y</span> <span class="kbd">Z</span> choose the field, <span class="kbd">←</span> <span class="kbd">→</span> change the angle by 15°, <span class="kbd">Enter</span> fires, <span class="kbd">U</span> undoes, <span class="kbd">R</span> resets.</p>
+    <div class="widget-grid">
+      <div>
+        <div class="sp-group" id="sp-pulse-group">
+          <p class="control-label">Field direction \(\hat n\)</p>
+          <div class="seg sp-axis" id="sp-axis" role="group" aria-label="Field direction">
+            <button type="button" data-axis="x" aria-pressed="false">along x</button><button type="button" data-axis="y" aria-pressed="true">along y</button><button type="button" data-axis="z" aria-pressed="false">along z</button>
+          </div>
+          <div class="slider-row sp-wl"><label for="sp-angle">Angle \(\varphi=\omega t\)</label><input type="range" id="sp-angle" min="15" max="720" step="15" value="90"><output id="sp-angle-out" for="sp-angle">90°</output></div>
+          <div class="btn-row">
+            <button type="button" class="btn" id="sp-minus">−15°</button>
+            <button type="button" class="btn" id="sp-plus">+15°</button>
+            <button type="button" class="btn primary" id="sp-fire">Fire pulse</button>
+          </div>
+        </div>
+        <div class="sp-group" id="sp-live-group" hidden>
+          <p class="control-label">Hold a button to switch the field on</p>
+          <div class="sp-hold" id="sp-hold" role="group" aria-label="Hold to apply a field">
+            <button type="button" class="btn" data-n="1,0,0">+x<small>key Q</small></button>
+            <button type="button" class="btn" data-n="0,1,0">+y<small>key W</small></button>
+            <button type="button" class="btn" data-n="0,0,1">+z<small>key E</small></button>
+            <button type="button" class="btn" data-n="-1,0,0">−x<small>key A</small></button>
+            <button type="button" class="btn" data-n="0,-1,0">−y<small>key S</small></button>
+            <button type="button" class="btn" data-n="0,0,-1">−z<small>key D</small></button>
+          </div>
+          <div class="btn-row"><button type="button" class="btn primary" id="sp-live-start">Start the clock</button></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="sp-undo">Undo pulse</button>
+          <button type="button" class="btn" id="sp-reset">Reset level</button>
+        </div>
+        <p class="widget-note" id="sp-pulse-info"></p>
+        <div class="sp-op" id="sp-op" aria-label="The rotation matrix of the chosen pulse"></div>
+        <details class="more" id="sp-hint-box"><summary>Hint</summary><div><p id="sp-hint"></p></div></details>
+      </div>
+      <div class="widget-out">
+        <div class="out-label" id="sp-main-label">Fidelity with the target</div>
+        <div class="big-number" id="sp-fid">0.500</div>
+        <div class="bar-bg"><div class="bar-fill" id="sp-fid-bar" style="width:50%"></div></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Pulses used</span><b id="sp-pulses">0 / 3</b></div>
+          <div class="stat"><span class="out-label">Stars now</span><b id="sp-stars-now" class="sp-stars-live">☆☆☆</b></div>
+          <div class="stat"><span class="out-label" id="sp-s3-label">Bloch vector r</span><b id="sp-s3" class="sp-mono">(0, 0, 1)</b></div>
+          <div class="stat"><span class="out-label" id="sp-s4-label">Spinor (c₀, c₁)</span><b id="sp-s4" class="sp-mono">(1, 0)</b></div>
+        </div>
+        <div id="sp-int-box" hidden>
+          <div class="out-label">Interferometer: brightness at the detector</div>
+          <div class="bar-bg"><div class="bar-fill" id="sp-int-bar" style="width:100%"></div></div>
+          <p class="widget-note" id="sp-int-note"></p>
+        </div>
+        <p class="widget-note" id="sp-msg" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="sp-overlay" id="sp-overlay" hidden>
+      <div class="sp-card" role="dialog" aria-modal="false" aria-labelledby="sp-ov-title">
+        <h3 id="sp-ov-title">Level complete</h3>
+        <div class="sp-big-stars" id="sp-ov-stars" aria-label="stars">★★★</div>
+        <p id="sp-ov-score"></p>
+        <p id="sp-ov-why"></p>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="sp-ov-next">Next level</button>
+          <button type="button" class="btn" id="sp-ov-retry">Play again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW TO PLAY ================= -->
+<section class="section">
+  <h2 id="how">How to play</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Control</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Field direction</strong> (x, y or z)</td><td>Chooses the axis \(\hat n\) of the magnetic field. Some levels lock some directions.</td></tr>
+      <tr><td><strong>Angle</strong> \(\varphi = \omega t\)</td><td>How far the spin turns. A longer pulse (bigger \(t\)) or a stronger field (bigger \(\omega\)) both mean a bigger angle. The note under the buttons tells you how long the pulse would last for an electron in a 1 T field.</td></tr>
+      <tr><td><strong>Fire pulse</strong> (<span class="kbd">Enter</span> or <span class="kbd">Space</span>)</td><td>Switches the field on for that time. You watch the arrow precess.</td></tr>
+      <tr><td><strong>Undo</strong> / <strong>Reset</strong></td><td>Take back the last pulse, or start the level again (on level 5 this also gives a new target).</td></tr>
+      <tr><td><strong>Drag</strong> the sphere</td><td>Turns your view. It does not change the spin.</td></tr>
+      <tr><td>Level 7 hold buttons</td><td>The field stays on only while you hold the button (or the key). The arrow turns at 90° per second.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Stars and score</h3>
+  <p>A level is cleared when the <a href="#fidelity">fidelity</a> with the target reaches the goal (usually 0.98) within the pulse budget. You get ★ for clearing it, a second ★ for using no more pulses than the best possible number ("par"), and a third ★ for a perfect landing (fidelity at least 0.999). Points: \(1000\times\) fidelity, minus 150 for each pulse over par. On the timed level (level 7) stars and points come from the time you have left: ★ for catching all three targets, ★★ with at least 8 s left, ★★★ with at least 18 s left.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Level</th><th>Goal</th><th>What it teaches</th></tr></thead>
+    <tbody>
+      <tr><td>1 · Tip it over</td><td>\(|0\rangle \to |+\rangle\) (up to +x), field only along y</td><td>A field along y turns z into x: a 90° (“π/2”) pulse.</td></tr>
+      <tr><td>2 · Spin flip</td><td>\(|0\rangle \to |1\rangle\)</td><td>The π pulse. A z field does nothing to \(|0\rangle\): it is a <a href="stationary-states.html">stationary state</a>.</td></tr>
+      <tr><td>3 · Only x and z</td><td>\(|0\rangle \to |{+i}\rangle\) (up to +y) with fields along x or z only</td><td>Turning 270° one way is the same arrow as 90° the other way.</td></tr>
+      <tr><td>4 · Free precession</td><td>Move around a cone with a z field</td><td>A z field changes only the azimuth \(\phi\); the tilt \(\theta\) stays fixed.</td></tr>
+      <tr><td>5 · Any target</td><td>A random target in exactly two pulses, no preview</td><td>Tilt by \(\theta\) about y, then turn by \(\phi\) about z: the recipe for every spin state.</td></tr>
+      <tr><td>6 · Spin echo</td><td>Five spins with slightly different speeds have spread out. Bring them back together.</td><td>A π pulse reverses the spreading.</td></tr>
+      <tr><td>7 · Live steering</td><td>Catch three targets in 30 seconds by holding field buttons</td><td>The right-hand rule of precession, in real time.</td></tr>
+      <tr><td>8 · Bonus: 4π</td><td>Make an interferometer go dark, then bright again, with the arrow back home</td><td>A 360° turn multiplies the ket by −1; only 720° brings it back.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= LARMOR ================= -->
+<section class="section">
+  <h2 id="larmor">Larmor precession: why the arrow turns</h2>
+  <p><strong>The idea in words.</strong> An electron's spin makes it a tiny magnet. A magnet in a magnetic field feels a twist. A spinning top that feels a twist does not fall over; it swings round in a circle. This slow swinging of the axis is called <strong>precession</strong>. The spin does the same: its arrow circles around the field direction at a fixed speed \(\omega\), always keeping the same angle to the field. This is <a href="glossary.html#larmor-precession">Larmor precession</a>.</p>
+
+  <h3>The Hamiltonian of a spin in a field</h3>
+  <p>Put the field along \(z\): \(\vec B = B\hat z\), constant in time and the same everywhere. The energy of a magnetic moment \(\boldsymbol\mu\) in a field is \(-\boldsymbol\mu\cdot\vec B\). For the electron \(\boldsymbol\mu \approx -\frac{e}{m_e}\mathbf S\) (the minus sign is because the electron's charge is negative; \(e \approx 1.602\times10^{-19}\,\mathrm C\) is the positive elementary charge). So</p>
+  <div class="eq">\[ \boldsymbol H = -\boldsymbol\mu\cdot\vec B = \frac{eB}{m_e}\,\mathbf S_z . \]</div>
+  <p>Because \(\boldsymbol H\) is just a number times \(\mathbf S_z\), the two commute, \([\boldsymbol H,\mathbf S_z]=0\), and they share eigenkets. The energy levels are the \(\mathbf S_z\) eigenvalues \(\pm\hbar/2\) times \(eB/m_e\):</p>
+  <div class="eq">\[ \begin{aligned} E_\pm &= \pm\frac{eB}{m_e}\,\frac{\hbar}{2}, \\ \omega &\equiv \frac{E_+ - E_-}{\hbar} = \frac{eB}{m_e}, \qquad \boldsymbol H = \omega\,\mathbf S_z . \end{aligned} \]</div>
+  <p>The time-evolution operator for this time-independent \(\boldsymbol H\) is</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \begin{aligned} \mathcal U(t,0) &= \exp\!\left(-\frac{i\boldsymbol H t}{\hbar}\right) = \exp\!\left(-\frac{i\omega\,\mathbf S_z\,t}{\hbar}\right), \\ |\psi(t)\rangle &= \mathcal U(t,0)\,|\psi(0)\rangle . \end{aligned} \]</div>
+  <div class="plain warn"><p><strong>Two notes on names and signs.</strong> The angle-per-second \(\omega = eB/m_e\) is often called the Larmor frequency of the electron spin (\(\omega = \gamma B\) with \(\gamma \approx e/m_e\)). It is twice the classical orbital Larmor frequency \(eB/2m_e\); the factor 2 is the electron's \(g \approx 2\) (the measured \(g \approx 2.0023\) makes the true value about 0.1% larger). The angular-momentum slides write the same thing as \(\boldsymbol H = -\frac{eB}{m_e}\mathbf S_z\) with \(e &lt; 0\), and \(\omega = |e|B/m_e\); in both versions \(\boldsymbol H = \omega\mathbf S_z\) with \(\omega &gt; 0\). In the game we simply say “a field along \(\hat n\)” for \(\boldsymbol H = \omega\,\mathbf S\cdot\hat n\).</p></div>
+
+  <h3>What the evolution does to the two components</h3>
+  <ol class="steps">
+    <li><p>Write \(\mathbf S_z\) with its eigenkets \(|0\rangle = |{\uparrow_z}\rangle\) and \(|1\rangle = |{\downarrow_z}\rangle\):</p>
+      <div class="eq">\[ \mathbf S_z = \frac{\hbar}{2}|0\rangle\langle 0| - \frac{\hbar}{2}|1\rangle\langle 1| . \]</div></li>
+    <li><p>A function of \(\mathbf S_z\) acts on each eigenket through its eigenvalue, so the \(\hbar\)'s cancel:</p>
+      <div class="eq">\[ \begin{aligned} \mathcal U(t,0) &= e^{-i\omega t/2}\,|0\rangle\langle 0| + e^{+i\omega t/2}\,|1\rangle\langle 1| \\ &\doteq \begin{pmatrix} e^{-i\omega t/2} & 0 \\ 0 & e^{i\omega t/2}\end{pmatrix}. \end{aligned} \]</div></li>
+    <li><p>Act on a general start \(|\psi(0)\rangle = c_0|0\rangle + c_1|1\rangle\):</p>
+      <div class="eq">\[ |\psi(t)\rangle = c_0\,e^{-i\omega t/2}\,|0\rangle + c_1\,e^{+i\omega t/2}\,|1\rangle . \]</div>
+      <p>Each coefficient only gets a phase; its size never changes. The up part turns its phase one way, the down part the other way.</p></li>
+  </ol>
+  <p><strong>Start in \(|0\rangle\).</strong> Then \(c_1 = 0\) and \(|\psi(t)\rangle = e^{-i\omega t/2}|0\rangle\): only an overall phase. Nothing you can measure changes. \(|0\rangle\) is an energy eigenket, a <a href="glossary.html#stationary-state">stationary state</a>. That is why, in level 2, a field along z cannot move the arrow away from the north pole.</p>
+  <p><strong>Start along +x.</strong> With \(|+\rangle = \tfrac{1}{\sqrt2}(|0\rangle + |1\rangle)\), \(c_0 = c_1 = \tfrac{1}{\sqrt2}\):</p>
+  <div class="eq">\[ \begin{aligned} |\psi(t)\rangle &= \frac{1}{\sqrt2}\Bigl[e^{-i\omega t/2}|0\rangle + e^{i\omega t/2}|1\rangle\Bigr] \\ &= \frac{e^{-i\omega t/2}}{\sqrt2}\Bigl[|0\rangle + e^{i\omega t}|1\rangle\Bigr]. \end{aligned} \]</div>
+  <p>The relative phase between \(|1\rangle\) and \(|0\rangle\) is \(\omega t\). On the Bloch sphere the relative phase is the azimuth, so the arrow swings round the equator. A mix of two energy eigenkets like this is called a <strong>nonstationary state</strong>: its averages oscillate at the <em>Bohr frequency</em> \((E_+ - E_-)/\hbar\), which here is just \(\omega\).</p>
+  <details class="more"><summary>Show the probabilities and the average spin</summary><div>
+    <p>Use \(\langle\pm| = \tfrac{1}{\sqrt2}(\langle 0| \pm \langle 1|)\) and Euler's formula \(e^{\pm i\theta} = \cos\theta \pm i\sin\theta\):</p>
+    <div class="eq">\[ \begin{aligned} |\langle\pm|\psi(t)\rangle|^2 &= \left|\tfrac12\Bigl[e^{-i\omega t/2} \pm e^{i\omega t/2}\Bigr]\right|^2, \\[4pt] |\langle +|\psi(t)\rangle|^2 &= \cos^2\frac{\omega t}{2}, \\[4pt] |\langle -|\psi(t)\rangle|^2 &= \sin^2\frac{\omega t}{2}. \end{aligned} \]</div>
+    <p>Here \(|\pm\rangle = |S_x;\pm\rangle\) are the two \(\mathbf S_x\) eigenkets. (Because \(e^{-i\theta}+e^{i\theta} = 2\cos\theta\) and \(e^{-i\theta}-e^{i\theta} = -2i\sin\theta\).) The two add to 1. An average value is “each outcome times its chance”, \(\langle\mathbf A\rangle = \sum_i \lambda_i\,\mathrm{Prob}(i|\psi)\), so</p>
+    <div class="eq">\[ \langle\mathbf S_x\rangle = \frac{\hbar}{2}\cos^2\frac{\omega t}{2} - \frac{\hbar}{2}\sin^2\frac{\omega t}{2} = \frac{\hbar}{2}\cos\omega t . \]</div>
+    <p>For \(\mathbf S_y\) use \(|S_y;\pm\rangle = \tfrac{1}{\sqrt2}(|0\rangle \pm i|1\rangle)\): \(|\langle S_y;\pm|\psi(t)\rangle|^2 = \tfrac12(1 \pm \sin\omega t)\), so \(\langle\mathbf S_y\rangle = \tfrac{\hbar}{2}\sin\omega t\). And \(\langle\mathbf S_z\rangle = \tfrac{\hbar}{2}(|c_0|^2 - |c_1|^2) = 0\) for all time, because \(\mathbf S_z\) commutes with \(\boldsymbol H\).</p>
+  </div></details>
+  <div class="result"><span class="eq-label">Spin precession</span>\[ \boxed{\;\begin{aligned} \langle\mathbf S_x\rangle &= \frac{\hbar}{2}\cos\omega t, \\ \langle\mathbf S_y\rangle &= \frac{\hbar}{2}\sin\omega t, \\ \langle\mathbf S_z\rangle &= 0 . \end{aligned}\;} \]</div>
+  <p>The average spin goes round the \(xy\)-plane at angular speed \(\omega\), anticlockwise seen from \(+z\). Note: the arrow turns by the full \(\omega t\), even though the ket has half angles \(\omega t/2\) in it.</p>
+  <p><strong>Any starting direction.</strong> A spin pointing at polar angle \(\theta\) and azimuth \(\phi\) is \(\cos\tfrac{\theta}{2}|0\rangle + e^{i\phi}\sin\tfrac{\theta}{2}|1\rangle\). It evolves to \(e^{-i\omega t/2}\bigl[\cos\tfrac{\theta}{2}|0\rangle + e^{i(\phi+\omega t)}\sin\tfrac{\theta}{2}|1\rangle\bigr]\), so</p>
+  <div class="eq">\[ \begin{aligned} \langle\mathbf S\rangle = \frac{\hbar}{2}\bigl(&\sin\theta\cos(\phi+\omega t), \\ &\sin\theta\sin(\phi+\omega t),\ \cos\theta\bigr). \end{aligned} \]</div>
+  <p>The arrow sweeps a cone around the field. The tilt \(\theta\) never changes. That is level 4.</p>
+
+  <h3>How fast? Real numbers</h3>
+  <p>For an electron, \(e/m_e \approx 1.759\times10^{11}\ \mathrm{C/kg}\). In a field of 1 tesla:</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Quantity</th><th>Formula</th><th>Value at \(B = 1\ \mathrm T\)</th></tr></thead>
+    <tbody>
+      <tr><td>Angular frequency</td><td>\(\omega = eB/m_e\)</td><td>\(1.76\times10^{11}\ \mathrm{rad/s}\)</td></tr>
+      <tr><td>Frequency</td><td>\(f = \omega/2\pi\)</td><td>\(28.0\ \mathrm{GHz}\)</td></tr>
+      <tr><td>One full turn of the arrow</td><td>\(T = 2\pi/\omega\)</td><td>\(35.7\ \mathrm{ps}\)</td></tr>
+      <tr><td>A 90° pulse</td><td>\(t = (\pi/2)/\omega\)</td><td>\(8.93\ \mathrm{ps}\)</td></tr>
+      <tr><td>Level splitting</td><td>\(\hbar\omega\)</td><td>\(1.16\times10^{-4}\ \mathrm{eV}\)</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Precession lab</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Starting spin</p>
+        <div class="seg" id="sp-lab-start" role="group" aria-label="Starting spin">
+          <button type="button" data-t="90" data-p="0" aria-pressed="true">\(|+\rangle\)</button><button type="button" data-t="90" data-p="90" aria-pressed="false">\(|{+i}\rangle\)</button><button type="button" data-t="45" data-p="0" aria-pressed="false">tilted 45°</button><button type="button" data-t="0" data-p="0" aria-pressed="false">\(|0\rangle\)</button>
+        </div>
+        <div class="slider-row sp-wl"><label for="sp-lab-b">Field B</label><input type="range" id="sp-lab-b" min="0.1" max="2" step="0.1" value="1"><output id="sp-lab-b-out" for="sp-lab-b">1.0 T</output></div>
+        <div class="slider-row sp-wl"><label for="sp-lab-t">Time t</label><input type="range" id="sp-lab-t" min="0" max="80" step="0.5" value="8.5"><output id="sp-lab-t-out" for="sp-lab-t">8.5 ps</output></div>
+        <p class="widget-note">Curves: \(\langle S_x\rangle\), \(\langle S_y\rangle\), \(\langle S_z\rangle\) in units of \(\hbar/2\). The dashed line is your time.</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <canvas class="plot short" id="sp-lab-plot" aria-label="Average spin components against time"></canvas>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">ω</span><b id="sp-lab-w">—</b></div>
+          <div class="stat"><span class="out-label">Period 2π/ω</span><b id="sp-lab-T">—</b></div>
+          <div class="stat"><span class="out-label">Angle turned ωt</span><b id="sp-lab-ang">—</b></div>
+          <div class="stat"><span class="out-label">P(S_x = +ħ/2)</span><b id="sp-lab-px">—</b></div>
+        </div>
+        <p class="widget-note" id="sp-lab-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <h3>How alike are the start and the end?</h3>
+  <p>The lecture measures how similar the state at time \(t\) is to the start with the <strong>correlation amplitude</strong></p>
+  <div class="eq">\[ \begin{aligned} C(t) \equiv \langle\psi(0)|\psi(t)\rangle &= \langle\psi(0)|\mathcal U(t,0)|\psi(0)\rangle \\ &= \sum_i |c_i|^2\,e^{-iE_i t/\hbar}. \end{aligned} \]</div>
+  <p>For an energy eigenket \(|C(t)| = 1\) forever. For the \(|+\rangle\) start, \(C(t) = \tfrac12 e^{-i\omega t/2} + \tfrac12 e^{i\omega t/2} = \cos(\omega t/2)\), and \(|C|^2 = \cos^2(\omega t/2)\) is exactly the chance of still finding \(|+\rangle\). It first hits 0 at \(t = \pi/\omega\), when the spin points along \(-x\). The game's score uses the same kind of overlap, but with the target instead of the start: see <a href="#fidelity">fidelity</a> below.</p>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="C">
+      <p>A spin precesses in a field along \(z\). Which of these stays exactly the same the whole time?</p>
+      <ol><li>\(\langle\mathbf S_x\rangle\)</li><li>\(\langle\mathbf S_y\rangle\)</li><li>\(\langle\mathbf S_z\rangle\)</li><li>The ket \(|\psi(t)\rangle\) itself</li></ol>
+      <div class="why"><p>\(\mathbf S_z\) commutes with \(\boldsymbol H = \omega\mathbf S_z\), so \(|c_0|^2\) and \(|c_1|^2\) never change and \(\langle\mathbf S_z\rangle = \tfrac{\hbar}{2}(|c_0|^2 - |c_1|^2)\) is constant. The arrow keeps its height and circles round: it stays on its cone. The ket does change (its components get phases).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PULSES = ROTATIONS ================= -->
+<section class="section">
+  <h2 id="rotations" data-toc="Pulses are rotations">Every pulse is a rotation</h2>
+  <p><strong>The idea in words.</strong> Compare two things. (1) Let time run for \(t\) with a field along \(\hat n\). (2) Rotate the spin by the angle \(\varphi = \omega t\) about \(\hat n\). Quantum mechanics says they are <em>the same operator</em>. So a magnetic pulse is a rotation knob for spins. This is what makes the game work, and it is how real spin qubits are controlled.</p>
+
+  <h3>Rotations are built from tiny rotations</h3>
+  <p>Rotations form a group (doing two rotations gives a rotation, each one can be undone, “do nothing” is one of them, and grouping does not matter). As with translations and time evolution, a tiny operation is “identity minus \(i\epsilon\) times a <a href="glossary.html#hermitian">Hermitian</a> operator \(\boldsymbol G\)”, the <strong>generator</strong>: \(\boldsymbol U_\epsilon = \mathbb I - i\epsilon\boldsymbol G\). For translations \(\boldsymbol G = \boldsymbol p_x/\hbar\); for time evolution \(\boldsymbol G = \boldsymbol H/\hbar\). For rotations the generator is angular momentum, and this is how \(\boldsymbol J\) is <em>defined</em>:</p>
+  <div class="eq">\[ \begin{aligned} \boldsymbol{\mathcal D}(\hat n,\mathrm d\varphi) &= \mathbb I - i\,\frac{\boldsymbol J\cdot\hat n}{\hbar}\,\mathrm d\varphi, \\ \boldsymbol J\cdot\hat n &= n_x\boldsymbol J_x + n_y\boldsymbol J_y + n_z\boldsymbol J_z . \end{aligned} \]</div>
+  <p>Since \(\boldsymbol J\) is Hermitian, this is <a href="glossary.html#unitary">unitary</a> to first order: \(\boldsymbol{\mathcal D}^\dagger\boldsymbol{\mathcal D} = \mathbb I + i\bigl[(\boldsymbol J\cdot\hat n)^\dagger - \boldsymbol J\cdot\hat n\bigr]\,\mathrm d\varphi/\hbar + O(\mathrm d\varphi^2) = \mathbb I + O(\mathrm d\varphi^2)\). A finite rotation is \(N\) tiny ones about the same axis, with \(N \to \infty\):</p>
+  <div class="eq">\[ \begin{aligned} \boldsymbol{\mathcal D}(\hat n,\varphi) &= \lim_{N\to\infty}\left[\mathbb I - i\,\frac{\boldsymbol J\cdot\hat n}{\hbar}\,\frac{\varphi}{N}\right]^N \\ &= \exp\!\left(-\,\frac{i\,\boldsymbol J\cdot\hat n\,\varphi}{\hbar}\right). \end{aligned} \]</div>
+  <p>For a spin ½ the spin operators \(\mathbf S_k\) obey the same rules as any angular momentum, \([\mathbf S_i,\mathbf S_j] = i\hbar\,\epsilon_{ijk}\mathbf S_k\), so \(\exp(-i\,\mathbf S\cdot\hat n\,\varphi/\hbar)\) is a genuine <a href="glossary.html#rotation-operator">rotation operator</a> for spin states. (For the full story see <a href="rotations.html">3.1 Rotations and angular momentum</a>.)</p>
+
+  <h3>Time evolution in a field is a rotation</h3>
+  <p>With a field along \(\hat n\) the Hamiltonian is \(\boldsymbol H = \omega\,\mathbf S\cdot\hat n\). Put this into \(\mathcal U = e^{-i\boldsymbol H t/\hbar}\) and compare with \(\boldsymbol{\mathcal D}\):</p>
+  <div class="result"><span class="eq-label">The rule of the game</span>\[ \boxed{\;\begin{aligned} \mathcal U(t,0) &= \exp\!\left(-\,\frac{i\,\mathbf S\cdot\hat n\;\omega t}{\hbar}\right) \\ &= \boldsymbol{\mathcal D}(\hat n,\ \varphi = \omega t) \end{aligned}\;} \]</div>
+  <p>A pulse along \(\hat n\) for a time \(t\) rotates the spin by \(\varphi = \omega t\) about \(\hat n\). For the field along \(z\), this is \(\mathcal U(t,0) = \boldsymbol{\mathcal D}_z(\omega t)\), the precession we just met.</p>
+
+  <h3>The spin-½ rotation matrix</h3>
+  <p>With \(\mathbf S_k \doteq \tfrac{\hbar}{2}\sigma_k\) (the <a href="glossary.html#pauli">Pauli matrices</a>) the exponential becomes \(\exp(-i\,\boldsymbol\sigma\cdot\hat n\,\varphi/2)\). One identity does all the work:</p>
+  <ol class="steps">
+    <li><p>For any real vectors, \((\vec a\cdot\boldsymbol\sigma)(\vec b\cdot\boldsymbol\sigma) = \vec a\cdot\vec b\,\mathbb I_2 + i(\vec a\times\vec b)\cdot\boldsymbol\sigma\). With \(\vec a = \vec b = \hat n\), the cross product is zero and \(|\hat n| = 1\):</p>
+      <div class="eq">\[ (\hat n\cdot\boldsymbol\sigma)^2 = \mathbb I_2 . \]</div></li>
+    <li><p>So in the power series all even powers are \(\mathbb I_2\) and all odd powers are \(\hat n\cdot\boldsymbol\sigma\):</p>
+      <div class="eq">\[ \begin{aligned} &e^{-i\boldsymbol\sigma\cdot\hat n\,\varphi/2} = \sum_{k=0}^{\infty} \frac{1}{k!}\left(\frac{-i\varphi}{2}\right)^{k}(\boldsymbol\sigma\cdot\hat n)^k \\[4pt] &\quad= \mathbb I_2\left[1 - \frac{1}{2!}\left(\frac{\varphi}{2}\right)^2 + \cdots\right] \\ &\qquad - i\,\hat n\cdot\boldsymbol\sigma\left[\frac{\varphi}{2} - \frac{1}{3!}\left(\frac{\varphi}{2}\right)^3 + \cdots\right]. \end{aligned} \]</div></li>
+    <li><p>The brackets are the cosine and sine series of the <em>half</em> angle:</p>
+      <div class="result"><span class="eq-label">Key result</span>\[ \boxed{\boldsymbol{\mathcal D}(\hat n,\varphi) \doteq \cos\frac{\varphi}{2}\,\mathbb I_2 - i\sin\frac{\varphi}{2}\,\hat n\cdot\boldsymbol\sigma} \]<p>Written out as a matrix, with the short names \(c = \cos\frac{\varphi}{2}\) and \(s = \sin\frac{\varphi}{2}\):</p>\[ \begin{pmatrix} c - i n_z s & -(i n_x + n_y)\,s \\[4pt] (-i n_x + n_y)\,s & c + i n_z s \end{pmatrix} \]</div></li>
+  </ol>
+  <p>The three pulses of the game are:</p>
+  <div class="eq">\[ \begin{gathered} \boldsymbol{\mathcal D}_x(\varphi) \doteq \begin{pmatrix} \cos\frac{\varphi}{2} & -i\sin\frac{\varphi}{2} \\[4pt] -i\sin\frac{\varphi}{2} & \cos\frac{\varphi}{2}\end{pmatrix}, \\[8pt] \boldsymbol{\mathcal D}_y(\varphi) \doteq \begin{pmatrix} \cos\frac{\varphi}{2} & -\sin\frac{\varphi}{2} \\[4pt] \sin\frac{\varphi}{2} & \cos\frac{\varphi}{2}\end{pmatrix}, \\[8pt] \boldsymbol{\mathcal D}_z(\varphi) \doteq \begin{pmatrix} e^{-i\varphi/2} & 0 \\ 0 & e^{i\varphi/2}\end{pmatrix}. \end{gathered} \]</div>
+  <p>The game shows the matrix of your chosen pulse under the buttons. Each one is unitary with determinant \(\cos^2\frac{\varphi}{2} + \sin^2\frac{\varphi}{2} = 1\) (it belongs to the group SU(2)).</p>
+
+  <h3>The arrow turns like an ordinary arrow</h3>
+  <p>The ket has half angles in it, but the average spin turns by the full angle. Rotating the state by \(\varphi\) about \(z\) changes the averages like this:</p>
+  <div class="eq">\[ \begin{aligned} \langle\mathbf S_x\rangle &\to \langle\mathbf S_x\rangle\cos\varphi - \langle\mathbf S_y\rangle\sin\varphi, \\ \langle\mathbf S_y\rangle &\to \langle\mathbf S_y\rangle\cos\varphi + \langle\mathbf S_x\rangle\sin\varphi, \\ \langle\mathbf S_z\rangle &\to \langle\mathbf S_z\rangle . \end{aligned} \]</div>
+  <p>That is exactly the ordinary \(3\times3\) rotation matrix \(R_z(\varphi)\) acting on the vector \((\langle\mathbf S_x\rangle, \langle\mathbf S_y\rangle, \langle\mathbf S_z\rangle)\), anticlockwise seen from \(+z\). With \(\varphi = \omega t\) it gives the precession formulas above.</p>
+  <details class="more"><summary>Show the derivation (Baker–Hausdorff lemma)</summary><div>
+    <p>In the rotated state, \(\langle\mathbf S_x\rangle\) becomes \(\langle\psi|\boldsymbol{\mathcal D}_z^\dagger(\varphi)\,\mathbf S_x\,\boldsymbol{\mathcal D}_z(\varphi)|\psi\rangle = \langle\psi|e^{i\mathbf S_z\varphi/\hbar}\mathbf S_x e^{-i\mathbf S_z\varphi/\hbar}|\psi\rangle\). The Baker–Hausdorff lemma says</p>
+    <div class="eq">\[ \begin{aligned} e^{i\boldsymbol G\lambda}\boldsymbol A e^{-i\boldsymbol G\lambda} = \boldsymbol A &+ i\lambda[\boldsymbol G,\boldsymbol A] \\ &+ \frac{i^2\lambda^2}{2!}[\boldsymbol G,[\boldsymbol G,\boldsymbol A]] + \cdots \end{aligned} \]</div>
+    <p>Take \(\boldsymbol G = \mathbf S_z\), \(\boldsymbol A = \mathbf S_x\), \(\lambda = \varphi/\hbar\). The commutators cycle: \([\mathbf S_z,\mathbf S_x] = i\hbar\mathbf S_y\), \([\mathbf S_z,[\mathbf S_z,\mathbf S_x]] = \hbar^2\mathbf S_x\), \([\mathbf S_z,[\mathbf S_z,[\mathbf S_z,\mathbf S_x]]] = i\hbar^3\mathbf S_y\), … So</p>
+    <div class="eq">\[ \begin{aligned} e^{i\mathbf S_z\varphi/\hbar}\mathbf S_x e^{-i\mathbf S_z\varphi/\hbar} &= \mathbf S_x\left(1 - \frac{\varphi^2}{2!} + \cdots\right) \\ &\quad - \mathbf S_y\left(\varphi - \frac{\varphi^3}{3!} + \cdots\right) \\ &= \mathbf S_x\cos\varphi - \mathbf S_y\sin\varphi . \end{aligned} \]</div>
+    <p>Only the commutation relations were used, so this holds for any angular momentum, not only spin ½.</p>
+  </div></details>
+
+  <h3>The levels, worked out</h3>
+  <ul>
+    <li><strong>Level 1.</strong> \(\boldsymbol{\mathcal D}_y(\pi/2)|0\rangle = \bigl(\cos 45^\circ,\ \sin 45^\circ\bigr)^{\mathrm T} = \tfrac{1}{\sqrt2}(|0\rangle + |1\rangle) = |+\rangle\). A field along \(y\) tips \(+z\) towards \(+x\).</li>
+    <li><strong>Level 2.</strong> \(\boldsymbol{\mathcal D}_x(\pi) \doteq -i\sigma_x\), so \(|0\rangle \to -i|1\rangle\): the arrow points down. A 180° pulse is called a <strong>π pulse</strong>. A \(z\) pulse only gives \(|0\rangle\) a phase.</li>
+    <li><strong>Level 3.</strong> A field along \(x\) turns \(+z\) towards \(-y\) (right-hand rule). So go the long way round: \(\boldsymbol{\mathcal D}_x(270^\circ)|0\rangle = \cos 135^\circ|0\rangle - i\sin 135^\circ|1\rangle = -\tfrac{1}{\sqrt2}(|0\rangle + i|1\rangle) = -|{+i}\rangle\). Up to an overall sign this is \(|{+i}\rangle\), the arrow along \(+y\).</li>
+    <li><strong>Level 4.</strong> A \(z\) pulse of angle \(\varphi\) adds \(\varphi\) to the azimuth and leaves the tilt alone, so you need \(\varphi = \phi_{\text{target}} - \phi_{\text{start}}\).</li>
+    <li><strong>Level 5.</strong> Every direction \((\theta,\phi)\) is reached from \(|0\rangle\) by tilting about \(y\), then turning about \(z\):
+      <div class="eq">\[ \begin{aligned} \chi &= e^{-i\sigma_z\phi/2}\,e^{-i\sigma_y\theta/2}\begin{pmatrix}1\\0\end{pmatrix} \\ &= \begin{pmatrix} e^{-i\phi/2} & 0 \\ 0 & e^{i\phi/2}\end{pmatrix}\begin{pmatrix} \cos\frac{\theta}{2} & -\sin\frac{\theta}{2} \\ \sin\frac{\theta}{2} & \cos\frac{\theta}{2}\end{pmatrix}\begin{pmatrix}1\\0\end{pmatrix} \\ &= e^{-i\phi/2}\begin{pmatrix} \cos\frac{\theta}{2} \\ e^{i\phi}\sin\frac{\theta}{2}\end{pmatrix}. \end{aligned} \]</div>
+      The order matters: a \(z\) pulse first does nothing to \(|0\rangle\). Rotations about different axes do not commute; that is the meaning of \([\mathbf S_i,\mathbf S_j] = i\hbar\epsilon_{ijk}\mathbf S_k\).</li>
+  </ul>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>The spin points along \(+x\). You fire a pulse along \(y\) with \(\varphi = 90^\circ\). Where does the arrow end up?</p>
+      <ol><li>\(+z\)</li><li>\(-z\)</li><li>\(+y\)</li><li>It stays at \(+x\)</li></ol>
+      <div class="why"><p>Right-hand rule: thumb along \(+y\), fingers curl from \(+z\) to \(+x\), and on from \(+x\) to \(-z\). In formulas, \(R_y(\varphi)\) sends \((1,0,0)\) to \((\cos\varphi, 0, -\sin\varphi)\), which is \((0,0,-1)\) at 90°.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FIDELITY ================= -->
+<section class="section">
+  <h2 id="fidelity">Scoring: fidelity</h2>
+  <p>How close is your spin \(|\psi\rangle\) to the target \(|\chi\rangle\)? The game uses the <a href="glossary.html#fidelity">fidelity</a>: the chance that a measurement asking “are you \(|\chi\rangle\)?” says yes.</p>
+  <div class="result"><span class="eq-label">Fidelity</span>\[ F = |\langle\chi|\psi\rangle|^2 = \frac{1 + \mathbf a\cdot\mathbf r}{2} = \cos^2\frac{\gamma}{2} \]</div>
+  <p>Here \(\mathbf r\) and \(\mathbf a\) are the Bloch vectors of your spin and of the target, and \(\gamma\) is the angle between the two arrows on the sphere.</p>
+  <details class="more"><summary>Show why</summary><div>
+    <p>Write \(F = \langle\psi|\chi\rangle\langle\chi|\psi\rangle = \operatorname{Tr}\bigl(|\chi\rangle\langle\chi|\,|\psi\rangle\langle\psi|\bigr)\) and use the Bloch form of a <a href="glossary.html#projector">projector</a>, \(|\psi\rangle\langle\psi| = \tfrac12(\mathbb I + \mathbf r\cdot\boldsymbol\sigma)\) (see <a href="qubit-projectors.html">qubit projectors</a>):</p>
+    <div class="eq">\[ \begin{aligned} F &= \tfrac14\operatorname{Tr}\bigl[(\mathbb I + \mathbf a\cdot\boldsymbol\sigma)(\mathbb I + \mathbf r\cdot\boldsymbol\sigma)\bigr] \\ &= \tfrac14\operatorname{Tr}\bigl[\mathbb I + \mathbf a\cdot\boldsymbol\sigma + \mathbf r\cdot\boldsymbol\sigma \\ &\qquad + (\mathbf a\cdot\mathbf r)\,\mathbb I + i(\mathbf a\times\mathbf r)\cdot\boldsymbol\sigma\bigr] \\ &= \tfrac14\,(2 + 2\,\mathbf a\cdot\mathbf r) = \tfrac12(1 + \mathbf a\cdot\mathbf r). \end{aligned} \]</div>
+    <p>The Pauli matrices have zero trace, and \(\operatorname{Tr}\mathbb I_2 = 2\). With \(\mathbf a\cdot\mathbf r = \cos\gamma\), \(\tfrac12(1+\cos\gamma) = \cos^2(\gamma/2)\).</p>
+  </div></details>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Miss angle \(\gamma\)</th><th>0°</th><th>15°</th><th>30°</th><th>60°</th><th>90°</th><th>180°</th></tr></thead>
+    <tbody><tr><td>Fidelity \(F\)</td><td>1</td><td>0.983</td><td>0.933</td><td>0.75</td><td>0.5</td><td>0</td></tr></tbody>
+  </table></div>
+  <p>So one notch (15°) off still clears most levels (goal 0.98), but you lose the “perfect” star. Two opposite points of the sphere, like \(|0\rangle\) and \(|1\rangle\), have \(F = 0\): they are <a href="glossary.html#orthonormal">orthogonal</a> states.</p>
+  <div class="plain"><p><strong>An overall phase does not count.</strong> \(F\) uses \(|\langle\chi|\psi\rangle|^2\), so \(|\psi\rangle\) and \(-|\psi\rangle\) (or \(e^{i\alpha}|\psi\rangle\)) score the same. In level 3 you land on \(-|{+i}\rangle\) and still get \(F = 1\). Only the bonus level can “see” that sign, because there the rotated spin interferes with one that was not rotated.</p></div>
+</section>
+
+<!-- ================= ECHO ================= -->
+<section class="section">
+  <h2 id="echo">Spin echo: undoing a spread</h2>
+  <p>This part goes a little beyond the slides, but it uses only the rules above. In a real sample the field is never perfectly even, so each spin \(k\) precesses at its own speed \(\omega_k = \omega(1+\delta_k)\). Start them all along \(+x\) and wait a time \(\tau\): spin \(k\) has turned by \(\omega_k\tau\), and the spins fan out round the equator. Their average arrow gets short; the signal fades. This is called <strong>dephasing</strong>.</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 600 190" role="img" aria-label="Three panels: spins fanning out, a pi pulse about x mirroring them, and the spins coming back together">
+      <g transform="translate(100,95)">
+        <circle r="62" class="stroke" fill="none" stroke-width="1.5"/>
+        <line x1="-72" y1="0" x2="72" y2="0" class="stroke dash" stroke-width="1"/>
+        <line x1="0" y1="0" x2="60" y2="-15" stroke="var(--accent)" stroke-width="3"/>
+        <line x1="0" y1="0" x2="48" y2="-38" stroke="var(--accent)" stroke-width="3"/>
+        <line x1="0" y1="0" x2="62" y2="0" stroke="var(--accent)" stroke-width="3"/>
+        <line x1="0" y1="0" x2="60" y2="15" stroke="var(--accent)" stroke-width="3"/>
+        <line x1="0" y1="0" x2="48" y2="38" stroke="var(--accent)" stroke-width="3"/>
+        <text x="66" y="5" font-size="13">x</text>
+        <text x="-80" y="-74" font-size="14">1. Fan out for τ</text>
+      </g>
+      <g transform="translate(300,95)">
+        <circle r="62" class="stroke" fill="none" stroke-width="1.5"/>
+        <line x1="-72" y1="0" x2="72" y2="0" class="stroke dash" stroke-width="1"/>
+        <line x1="0" y1="0" x2="60" y2="15" stroke="var(--accent2)" stroke-width="3"/>
+        <line x1="0" y1="0" x2="48" y2="38" stroke="var(--accent2)" stroke-width="3"/>
+        <line x1="0" y1="0" x2="62" y2="0" stroke="var(--accent2)" stroke-width="3"/>
+        <line x1="0" y1="0" x2="60" y2="-15" stroke="var(--accent2)" stroke-width="3"/>
+        <line x1="0" y1="0" x2="48" y2="-38" stroke="var(--accent2)" stroke-width="3"/>
+        <text x="66" y="5" font-size="13">x</text>
+        <text x="-88" y="-74" font-size="14">2. π pulse about x</text>
+      </g>
+      <g transform="translate(500,95)">
+        <circle r="62" class="stroke" fill="none" stroke-width="1.5"/>
+        <line x1="-72" y1="0" x2="72" y2="0" class="stroke dash" stroke-width="1"/>
+        <line x1="0" y1="0" x2="62" y2="0" stroke="var(--accent)" stroke-width="5"/>
+        <text x="66" y="5" font-size="13">x</text>
+        <text x="-84" y="-74" font-size="14">3. Wait τ: echo!</text>
+      </g>
+      <text x="300" y="186" font-size="12" text-anchor="middle" class="muted">Seen from above (+z). Fast spins are ahead; after the flip they are behind, and catch up exactly.</text>
+    </svg>
+    <figcaption>The Hahn spin echo. A π pulse about \(x\) mirrors every arrow in the \(x\)-axis, so the spin that was furthest ahead is now furthest behind.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li><p>After the wait, spin \(k\) sits on the equator at azimuth \(\phi_k = \omega_k\tau\).</p></li>
+    <li><p>A π pulse about \(x\) (strong and short, the same for every spin) sends \((x, y, z) \to (x, -y, -z)\). On the equator that is \(\phi_k \to -\phi_k\).</p></li>
+    <li><p>Wait the same time \(\tau\) again. Each spin adds its own \(\omega_k\tau\):</p>
+      <div class="eq">\[ -\omega_k\tau + \omega_k\tau = 0 \quad\text{for every } k . \]</div>
+      <p>All the spins are back together along \(+x\), whatever their speeds were. The signal comes back: an <strong>echo</strong>.</p></li>
+  </ol>
+  <p>In level 6 the five spins have \(\delta_k = -0.1, -0.05, 0, 0.05, 0.1\) and have already drifted for \(\omega\tau = 720^\circ\). Your x pulses act the same on all of them; your z pulses are “waiting” and act with each spin's own speed. The score is the average fidelity of the five spins with \(+x\). (A π pulse about \(y\) also works, but it sends the echo to \(-x\).) Spin echoes are used every day in MRI scanners.</p>
+</section>
+
+<!-- ================= 4 PI ================= -->
+<section class="section">
+  <h2 id="four-pi" data-toc="The 4π spinor sign">The 4π surprise: turning twice to come home</h2>
+  <p>Turn an ordinary arrow by 360° and it is back where it started. Now put \(\varphi = 2\pi\) into the spin-½ rotation matrix:</p>
+  <div class="eq">\[ \begin{aligned} \boldsymbol{\mathcal D}(\hat n, 2\pi) &\doteq \cos\pi\,\mathbb I_2 - i\sin\pi\,\hat n\cdot\boldsymbol\sigma \\ &= -\mathbb I_2 \neq \mathbb I_2 \quad\text{for any } \hat n ! \end{aligned} \]</div>
+  <p>So \(|\psi\rangle \to -|\psi\rangle\). The Bloch arrow is back home, but the ket has a minus sign. Objects that do this are called <a href="glossary.html#spinor">spinors</a>. Only a 720° (\(4\pi\)) turn gives \(\boldsymbol{\mathcal D}(\hat n, 4\pi) \doteq +\mathbb I_2\). The same happens in plain precession: starting from \(|+\rangle\), after one period \(t = 2\pi/\omega\) the ket is \(-|+\rangle\), and only after \(4\pi/\omega\) is it \(+|+\rangle\) again.</p>
+  <p>On its own, the sign cannot be seen: every probability and every average uses \(\langle\psi|\cdots|\psi\rangle\), where two minus signs cancel. (That is why the average spin still turns like an ordinary vector.) But it <em>can</em> be seen if the rotated spin is compared with one that was not rotated. In 1975 two groups (H. Rauch and co-workers, and S. A. Werner and co-workers) did this with neutrons: a neutron beam is split in two, one path goes through a magnetic field where the spin precesses by \(\varphi\), and the paths are brought together again.</p>
+  <ol class="steps">
+    <li><p>The two paths carry \(|\psi_0\rangle\) and \(\boldsymbol{\mathcal D}(\hat n,\varphi)|\psi_0\rangle\). At the output port they add, each with amplitude \(\tfrac{1}{\sqrt2}\cdot\tfrac{1}{\sqrt2}\):</p>
+      <div class="eq">\[ \begin{aligned} I &= \left\| \tfrac12\bigl(|\psi_0\rangle + \boldsymbol{\mathcal D}|\psi_0\rangle\bigr)\right\|^2 \\ &= \tfrac12\Bigl(1 + \operatorname{Re}\langle\psi_0|\boldsymbol{\mathcal D}|\psi_0\rangle\Bigr). \end{aligned} \]</div></li>
+    <li><p>Since \(\langle\psi_0|\boldsymbol{\mathcal D}(\hat n,\varphi)|\psi_0\rangle = \cos\frac{\varphi}{2} - i\sin\frac{\varphi}{2}\,\hat n\cdot\mathbf r_0\), the real part is \(\cos\frac{\varphi}{2}\):</p>
+      <div class="result"><span class="eq-label">Interference with a 4π period</span>\[ I(\varphi) = \frac{1 + \cos(\varphi/2)}{2} = \cos^2\frac{\varphi}{4} . \]</div></li>
+  </ol>
+  <p>At \(\varphi = 360^\circ\) the detector is dark (\(I = 0\)); only at \(720^\circ\) is it bright again. The experiments saw exactly this \(4\pi\) period. That is the bonus level: first make the detector dark while leaving the arrow at home, then make it bright again.</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Neutron interferometer</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row sp-wl"><label for="sp-int-phi">Precession φ</label><input type="range" id="sp-int-phi" min="0" max="1080" step="15" value="360"><output id="sp-int-phi-out" for="sp-int-phi">360°</output></div>
+        <p class="widget-note">Solid: the spinor prediction \(\cos^2(\varphi/4)\), period 720°. Dashed: what you would get if the ket came back after 360°, \(\cos^2(\varphi/2)\).</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <canvas class="plot short" id="sp-int-plot" aria-label="Detector brightness against precession angle"></canvas>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Brightness I</span><b id="sp-int-i">—</b></div>
+          <div class="stat"><span class="out-label">Re⟨ψ₀|𝒟|ψ₀⟩ = cos(φ/2)</span><b id="sp-int-k" class="sp-mono">—</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="plain"><p><strong>In short.</strong> The rotation matrices of a spin ½ form the group SU(2). Each ordinary rotation corresponds to <em>two</em> of them, \(\pm\boldsymbol{\mathcal D}\); people say SU(2) is a “double cover” of the rotation group SO(3). The game's arrow lives in SO(3); the ket lives in SU(2). More in <a href="spin-rotations.html">3.2 Rotating a spin ½</a>.</p></div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="The physics behind Spin Pilot">
+    <div class="quiz-q" data-answer="A">
+      <p>A spin starts along \(+x\) in a field along \(+z\) (\(\boldsymbol H = \omega\mathbf S_z\), \(\omega &gt; 0\)). Where does the Bloch arrow point when \(\omega t = 90^\circ\)?</p>
+      <ol><li>\(+y\)</li><li>\(-y\)</li><li>\(+z\)</li><li>\(-x\)</li></ol>
+      <div class="why"><p>\(\langle\mathbf S_x\rangle = \tfrac{\hbar}{2}\cos\omega t = 0\) and \(\langle\mathbf S_y\rangle = \tfrac{\hbar}{2}\sin\omega t = \tfrac{\hbar}{2}\): the arrow has turned a quarter turn anticlockwise (seen from \(+z\)) to \(+y\). The state is \(\propto|0\rangle + i|1\rangle\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Which single pulse takes \(|0\rangle\) to \(|1\rangle\) (up to a phase)?</p>
+      <ol><li>Field along \(z\), \(\varphi = 180^\circ\)</li><li>Field along \(x\), \(\varphi = 90^\circ\)</li><li>Field along \(y\), \(\varphi = 180^\circ\)</li><li>Field along \(x\), \(\varphi = 360^\circ\)</li></ol>
+      <div class="why"><p>\(\boldsymbol{\mathcal D}_y(\pi) \doteq \begin{pmatrix}0&-1\\1&0\end{pmatrix}\) sends \((1,0)^{\mathrm T}\) to \((0,1)^{\mathrm T}\). A z pulse only gives \(|0\rangle\) a phase; 90° about x only reaches the equator; 360° about x gives \(-|0\rangle\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="8.93" data-tol="0.2">
+      <p>An electron sits in a field \(B = 1\ \mathrm T\), so \(\omega = eB/m_e \approx 1.759\times10^{11}\ \mathrm{rad/s}\). How long (in picoseconds) must the field stay on for a 90° pulse?</p>
+      <div class="why"><p>\(t = \varphi/\omega = (\pi/2)/(1.759\times10^{11}\ \mathrm{s^{-1}}) \approx 8.93\times10^{-12}\ \mathrm s = 8.93\ \mathrm{ps}\). A full turn takes four times as long, about 35.7 ps.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>In level 2, why can a pulse along \(z\) never move the arrow away from \(|0\rangle\)?</p>
+      <ol><li>Because the z field is too weak</li><li>Because \(|0\rangle\) is an eigenket of \(\omega\mathbf S_z\): it is a stationary state and only picks up a phase \(e^{-i\omega t/2}\)</li><li>Because \(\mathbf S_z\) is not Hermitian</li><li>Because rotations about z need 720° to do anything</li></ol>
+      <div class="why"><p>\(\mathcal U(t,0)|0\rangle = e^{-i\omega t/2}|0\rangle\). An overall phase changes no probability, so the arrow stays at the north pole. Geometrically: rotating about z leaves a point on the z-axis where it is.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>For a spin ½, the rotation operator \(\boldsymbol{\mathcal D}(\hat n,\varphi) = \exp(-i\,\mathbf S\cdot\hat n\,\varphi/\hbar)\) is the matrix</p>
+      <ol><li>\(\cos\frac{\varphi}{2}\,\mathbb I_2 - i\sin\frac{\varphi}{2}\,\hat n\cdot\boldsymbol\sigma\)</li><li>\(\cos\varphi\,\mathbb I_2 - i\sin\varphi\,\hat n\cdot\boldsymbol\sigma\)</li><li>\(\cos\frac{\varphi}{2}\,\mathbb I_2 + \sin\frac{\varphi}{2}\,\hat n\cdot\boldsymbol\sigma\)</li><li>\(e^{-i\varphi}\,\mathbb I_2\)</li></ol>
+      <div class="why"><p>\(\mathbf S = \tfrac{\hbar}{2}\boldsymbol\sigma\) turns the exponent into \(-i\,\hat n\cdot\boldsymbol\sigma\,\varphi/2\), and \((\hat n\cdot\boldsymbol\sigma)^2 = \mathbb I_2\) splits the series into \(\cos(\varphi/2)\) and \(-i\sin(\varphi/2)\,\hat n\cdot\boldsymbol\sigma\). B forgets the half angle; C is not unitary.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.75" data-tol="0.01">
+      <p>Your arrow ends up 60° away from the target arrow on the Bloch sphere. What is the fidelity \(F\)?</p>
+      <div class="why"><p>\(F = \tfrac12(1 + \cos 60^\circ) = \tfrac12(1 + 0.5) = 0.75\), the same as \(\cos^2 30^\circ\). Angles on the sphere are twice the angles between kets.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>A spin is rotated by 360° about the x-axis. What has happened?</p>
+      <ol><li>Nothing at all: ket and arrow are unchanged</li><li>The arrow points the other way</li><li>The ket became \(i|\psi\rangle\)</li><li>The arrow is back, but the ket is \(-|\psi\rangle\); this sign shows up in interference</li></ol>
+      <div class="why"><p>\(\boldsymbol{\mathcal D}(\hat x, 2\pi) \doteq \cos\pi\,\mathbb I_2 = -\mathbb I_2\). The minus sign cancels in all probabilities of this spin alone, but in a neutron interferometer it turns a bright output dark. Only 720° gives back \(+|\psi\rangle\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Spins with slightly different precession speeds have spread out for a time \(\tau\) after starting along \(+x\). Which sequence brings them back together?</p>
+      <ol><li>Wait another \(\tau\)</li><li>A π pulse about \(x\), then wait \(\tau\)</li><li>A π/2 pulse about \(z\), then wait \(\tau\)</li><li>Nothing can: the spread is permanent</li></ol>
+      <div class="why"><p>The π pulse about \(x\) maps each azimuth \(\phi_k = \omega_k\tau\) to \(-\phi_k\). Waiting \(\tau\) more adds \(\omega_k\tau\) to each, giving 0 for every spin: a spin echo along \(+x\). Waiting alone only spreads them further; a z pulse acts like more waiting.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SUMMARY ================= -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>An electron spin in a field \(B\hat z\) has \(\boldsymbol H = \frac{eB}{m_e}\mathbf S_z = \omega\mathbf S_z\), levels \(E_\pm = \pm\hbar\omega/2\), and \(\mathcal U(t,0) = e^{-i\omega\mathbf S_z t/\hbar}\).</li>
+    <li>The components evolve as \(c_0 e^{-i\omega t/2}|0\rangle + c_1 e^{i\omega t/2}|1\rangle\); \(|0\rangle\) and \(|1\rangle\) are stationary, everything else precesses: \(\langle\mathbf S_x\rangle = \tfrac{\hbar}{2}\cos\omega t\), \(\langle\mathbf S_y\rangle = \tfrac{\hbar}{2}\sin\omega t\) for a \(+x\) start. At 1 T, one turn takes 35.7 ps.</li>
+    <li>Angular momentum generates rotations: \(\boldsymbol{\mathcal D}(\hat n,\varphi) = \exp(-i\,\boldsymbol J\cdot\hat n\,\varphi/\hbar)\). A field pulse along \(\hat n\) for time \(t\) is the rotation \(\exp(-i\,\mathbf S\cdot\hat n\,\omega t/\hbar) = \boldsymbol{\mathcal D}(\hat n,\omega t)\).</li>
+    <li>For spin ½: \(\boldsymbol{\mathcal D}(\hat n,\varphi) \doteq \cos\frac{\varphi}{2}\mathbb I_2 - i\sin\frac{\varphi}{2}\,\hat n\cdot\boldsymbol\sigma\). The average spin turns like an ordinary vector by the full angle \(\varphi\).</li>
+    <li>Two pulses (tilt \(\theta\) about y, turn \(\phi\) about z) reach any state from \(|0\rangle\). Order matters.</li>
+    <li>Fidelity \(F = |\langle\chi|\psi\rangle|^2 = \tfrac12(1 + \mathbf a\cdot\mathbf r)\); a global phase does not change it.</li>
+    <li>A π pulse between two equal waits refocuses spins with different speeds (spin echo).</li>
+    <li>\(\boldsymbol{\mathcal D}(\hat n, 2\pi) = -\mathbb I_2\): spinors need \(4\pi\) to come back; neutron interferometers see \(I = \cos^2(\varphi/4)\).</li>
+  </ul>
+  <p>Where next: <a href="stationary-states.html">2.2 Stationary states and spin precession</a> · <a href="rotations.html">3.1 Rotations</a> · <a href="spin-rotations.html">3.2 Rotating a spin ½</a> · <a href="bloch-sphere-game.html">Bloch Sphere Explorer</a> · <a href="minigames.html">All minigames</a>.</p>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oscillator motion and coherent states · Quantum Wiki</title>
+<meta name="description" content="How the operators of a quantum harmonic oscillator swing in time, why energy eigenstates never move, and how coherent states swing like a classical mass on a spring.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/coherent-states.js"></script>
+<style>
+  canvas.plot.cs-phase { height: 300px; cursor: default; }
+  canvas.plot.cs-game { height: 320px; cursor: crosshair; }
+  .cs-terms { font-size: 14px; max-height: 210px; overflow-y: auto; overflow-x: auto; margin: 6px 0 0; padding-left: 0; list-style: none; }
+  .cs-terms li { margin: 3px 0; white-space: nowrap; }
+  .cs-prompt { font-size: 16px; margin: 4px 0 10px; overflow-x: auto; overflow-y: hidden; }
+  .cs-below { margin-top: 18px; }
+  .cs-small { font-size: 13px; color: var(--muted); }
+  #cs-sup-preset button, #cs-lab-mode button { flex: 1 1 auto; white-space: nowrap; }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="coherent-states"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part II · Chapter 2.6</div>
+<h1>Oscillator motion and coherent states</h1>
+<p class="lead">In the last chapter we found the energy levels of the quantum harmonic oscillator, but nothing moved. Here we switch on time. We will see that the operators \(x\) and \(p\) swing exactly like a classical mass on a spring, why the averages still stand still in an energy eigenstate, and which special state — the <em>coherent state</em> — swings back and forth like a classical ball without ever spreading out.</p>
+<div class="meta"><span>Level: intermediate</span><span>About 45 minutes</span><span>5 interactive widgets</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Quantum Dynamics 6</em> (slides 3–10) and <em>Quantum Dynamics 7</em> (slides 2–3) (Sakurai, <em>Modern Quantum Mechanics</em>, §2.3). The excited-state wave functions from the start of <em>Quantum Dynamics 6</em> are on the <a href="harmonic-oscillator.html">harmonic oscillator page</a>.</p>
+
+<!-- ============ 1. Big idea ============ -->
+<section>
+  <h2 id="big-idea">The big idea</h2>
+  <p>Pull a mass on a spring to one side and let go. It swings back and forth forever, with angular frequency \(\omega\). Its position is a cosine, its momentum a sine. If you draw position against momentum, the point goes round and round a circle (an ellipse, if you do not rescale the axes).</p>
+  <p>The quantum oscillator should do the same thing in some way. This page answers three questions:</p>
+  <ol>
+    <li><strong>How do the operators move?</strong> In the <a href="heisenberg-picture.html">Heisenberg picture</a> the operators carry the time dependence. We will find that \(x(t)\) and \(p(t)\) obey exactly the classical spring equations.</li>
+    <li><strong>Why do the averages sometimes stand still?</strong> In an energy eigenstate \(|n\rangle\) the average position is zero at all times. Motion needs a <a href="glossary.html#superposition">superposition</a> of different energies.</li>
+    <li><strong>Which state moves most like the classical mass?</strong> The <em>coherent state</em> \(|\alpha\rangle\). Its wave packet keeps its shape, its average position and momentum follow the classical path exactly, and its spread is the smallest that quantum mechanics allows.</li>
+  </ol>
+  <h3>What we need from the last chapter</h3>
+  <p>Everything below uses these results from <a href="harmonic-oscillator.html">Chapter 2.5</a>. The lowering operator \(a\) and the raising operator \(a^\dagger\) (also called annihilation and creation operators) are</p>
+  <div class="eq">\[ \begin{aligned} H &= \frac{p^2}{2m} + \frac{m\omega^2 x^2}{2} = \hbar\omega\Big(N + \tfrac12\Big), \qquad N = a^\dagger a, \qquad [a, a^\dagger] = 1, \\[4pt] a &= \sqrt{\frac{m\omega}{2\hbar}}\Big(x + \frac{ip}{m\omega}\Big), \qquad a^\dagger = \sqrt{\frac{m\omega}{2\hbar}}\Big(x - \frac{ip}{m\omega}\Big), \\[4pt] x &= \sqrt{\frac{\hbar}{2m\omega}}\,(a + a^\dagger), \qquad p = -i\sqrt{\frac{m\hbar\omega}{2}}\,(a - a^\dagger), \\[4pt] |n\rangle &= \frac{(a^\dagger)^n}{\sqrt{n!}}|0\rangle, \qquad a|n\rangle = \sqrt{n}\,|n-1\rangle, \qquad a^\dagger|n\rangle = \sqrt{n+1}\,|n+1\rangle, \\[4pt] E_n &= \Big(n + \tfrac12\Big)\hbar\omega, \qquad x_0 \equiv \sqrt{\frac{\hbar}{m\omega}} \ \text{(the width of the ground-state Gaussian)}. \end{aligned} \]</div>
+  <div class="plain"><p><strong>Units in the widgets.</strong> All widgets on this page use \(\hbar = m = \omega = 1\). Then \(x_0 = 1\), one full swing (one period) takes \(t = 2\pi\), and energies are in units of \(\hbar\omega\).</p></div>
+</section>
+
+<!-- ============ 2. Heisenberg equations ============ -->
+<section class="section">
+  <h2 id="heisenberg-eqs">Heisenberg equations for the oscillator</h2>
+  <p>So far we have only found the energy levels; we have not let the oscillator evolve. Let us work in the Heisenberg picture, where states stay fixed and every operator moves according to the <strong>Heisenberg equation of motion</strong>:</p>
+  <div class="eq">\[ \frac{dA^{(H)}}{dt} = \frac{1}{i\hbar}\big[A^{(H)}, H\big]. \]</div>
+  <p>Here \(H\) needs no label “(H)”: the Hamiltonian commutes with the time-evolution operator \(\mathcal U(t) = e^{-iHt/\hbar}\), so \(H^{(H)} = \mathcal U^\dagger H\,\mathcal U = H\). We also need two commutator rules from <a href="position-momentum.html">Chapter 1.11</a>:</p>
+  <div class="eq">\[ [x, F(p)] = i\hbar\,\frac{\partial F}{\partial p}, \qquad [p, G(x)] = -i\hbar\,\frac{\partial G}{\partial x}. \]</div>
+
+  <h3>Position and momentum: Newton's equations come back</h3>
+  <ol class="steps">
+    <li><p>For \(x\), only the kinetic part of \(H\) matters, because \([x, x^2] = 0\). With \([x, p^2] = 2i\hbar p\):</p>
+      <div class="eq">\[ \frac{dx}{dt} = \frac{1}{i\hbar}[x, H] = \frac{1}{2im\hbar}[x, p^2] = \frac{1}{2im\hbar}\,i\hbar\,(2p) = \frac{p}{m}. \]</div>
+      <p>This is the quantum version of “velocity = momentum / mass”.</p></li>
+    <li><p>For \(p\), only the potential part matters, because \([p, p^2] = 0\). With \([p, x^2] = -2i\hbar x\):</p>
+      <div class="eq">\[ \frac{dp}{dt} = \frac{1}{i\hbar}[p, H] = \frac{m\omega^2}{2i\hbar}[p, x^2] = \frac{m\omega^2}{2i\hbar}(-i\hbar)(2x) = -m\omega^2 x. \]</div>
+      <p>This is Hooke's law, force \(= -kx\), with spring constant \(k = m\omega^2\).</p></li>
+    <li><p>Put them together: \(\dfrac{d^2x}{dt^2} = \dfrac1m\dfrac{dp}{dt} = -\omega^2 x\). The <em>operator</em> \(x\) obeys the classical spring equation.</p></li>
+  </ol>
+
+  <h3>Uncoupling the equations with \(a\) and \(a^\dagger\)</h3>
+  <p>The two equations are <strong>coupled</strong>: the change of \(x\) involves \(p\), and the change of \(p\) involves \(x\). The ladder operators untangle them. Differentiate the definition of \(a^\dagger\) and use the two results above:</p>
+  <div class="eq">\[ \begin{aligned} \frac{da^\dagger}{dt} &= \sqrt{\frac{m\omega}{2\hbar}}\Big(\frac{dx}{dt} - \frac{i}{m\omega}\frac{dp}{dt}\Big) = \sqrt{\frac{m\omega}{2\hbar}}\Big[\frac{p}{m} - \frac{i}{m\omega}(-m\omega^2 x)\Big] \\ &= \sqrt{\frac{m\omega}{2\hbar}}\Big[\frac{p}{m} + i\omega x\Big] = i\omega\sqrt{\frac{m\omega}{2\hbar}}\Big[x - \frac{ip}{m\omega}\Big] = i\omega\, a^\dagger, \\[6pt] \frac{da}{dt} &= \sqrt{\frac{m\omega}{2\hbar}}\Big(\frac{dx}{dt} + \frac{i}{m\omega}\frac{dp}{dt}\Big) = \sqrt{\frac{m\omega}{2\hbar}}\Big[\frac{p}{m} - i\omega x\Big] = -i\omega\sqrt{\frac{m\omega}{2\hbar}}\Big[x + \frac{ip}{m\omega}\Big] = -i\omega\, a. \end{aligned} \]</div>
+  <div class="result"><span class="eq-label">Key result</span>\[ \frac{da}{dt} = -i\omega\, a, \qquad \frac{da^\dagger}{dt} = +i\omega\, a^\dagger \]</div>
+  <p>Each equation now involves only one unknown. They are <strong>uncoupled</strong>.</p>
+  <details class="more"><summary>A quicker check with the commutator \([a, H]\)</summary><div>
+    <p>Since \(H = \hbar\omega(a^\dagger a + \tfrac12)\) and \([a, a^\dagger a] = [a, a^\dagger]\,a = a\), we get \([a, H] = \hbar\omega\, a\). So</p>
+    <div class="eq">\[ \frac{da}{dt} = \frac{1}{i\hbar}\,\hbar\omega\, a = -i\omega\, a. \]</div>
+  </div></details>
+</section>
+
+<!-- ============ 3. Operator solutions ============ -->
+<section class="section">
+  <h2 id="operator-motion" data-toc="Solving: a(t), N(t), x(t), p(t)">Solving for \(a(t)\), \(N(t)\), \(x(t)\) and \(p(t)\)</h2>
+  <p>An equation like \(da/dt = -i\omega a\) is solved by an exponential, just as \(dy/dt = -ky\) is:</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ a(t) = a(0)\,e^{-i\omega t}, \qquad a^\dagger(t) = a^\dagger(0)\,e^{i\omega t} \]</div>
+  <p>The lowering operator just picks up a turning phase \(e^{-i\omega t}\); the raising operator turns the other way.</p>
+
+  <h3>The number operator does not change</h3>
+  <p>First, the Heisenberg version of a product is the product of the Heisenberg versions. Insert \(1 = \mathcal U\,\mathcal U^\dagger\) in the middle:</p>
+  <div class="eq">\[ N(t) = \mathcal U^\dagger a^\dagger a\, \mathcal U = \big(\mathcal U^\dagger a^\dagger \mathcal U\big)\big(\mathcal U^\dagger a\, \mathcal U\big) = a^\dagger(t)\, a(t). \]</div>
+  <p>Then the two phases cancel:</p>
+  <div class="eq">\[ N(t) = a^\dagger(0)e^{i\omega t}\,a(0)e^{-i\omega t} = a^\dagger(0)\,a(0) = N(0). \]</div>
+  <p>So \(N\), and with it \(H = \hbar\omega(N + \tfrac12)\), is <strong>time-independent even in the Heisenberg picture</strong>. Energy is conserved, as it should be.</p>
+
+  <h3>Back to position and momentum</h3>
+  <p>Multiply \(a(t) = a(0)e^{-i\omega t}\) by \(\sqrt{2\hbar/m\omega}\) and use the definition of \(a\). Do the same for the adjoint:</p>
+  <div class="eq">\[ \begin{aligned} \sqrt{\frac{2\hbar}{m\omega}}\,a(t) &= x(t) + \frac{ip(t)}{m\omega} = \Big[x(0) + \frac{ip(0)}{m\omega}\Big]e^{-i\omega t}, \\ \sqrt{\frac{2\hbar}{m\omega}}\,a^\dagger(t) &= x(t) - \frac{ip(t)}{m\omega} = \Big[x(0) - \frac{ip(0)}{m\omega}\Big]e^{i\omega t}. \end{aligned} \]</div>
+  <ol class="steps">
+    <li><p><strong>Add</strong> the two lines. The \(p(t)\) terms cancel on the left:</p>
+      <div class="eq">\[ 2x(t) = x(0)\big(e^{i\omega t} + e^{-i\omega t}\big) + \frac{ip(0)}{m\omega}\big(e^{-i\omega t} - e^{i\omega t}\big) = 2x(0)\cos\omega t + \frac{2p(0)}{m\omega}\sin\omega t, \]</div>
+      <p>using \(e^{i\omega t} + e^{-i\omega t} = 2\cos\omega t\) and \(i\,(e^{-i\omega t} - e^{i\omega t}) = i\,(-2i\sin\omega t) = 2\sin\omega t\).</p></li>
+    <li><p><strong>Subtract</strong> the second line from the first. Now the \(x(t)\) terms cancel:</p>
+      <div class="eq">\[ \frac{2ip(t)}{m\omega} = x(0)\big(e^{-i\omega t} - e^{i\omega t}\big) + \frac{ip(0)}{m\omega}\big(e^{-i\omega t} + e^{i\omega t}\big) = -2i\sin(\omega t)\,x(0) + \frac{2i\cos(\omega t)\,p(0)}{m\omega}. \]</div></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result · the operators oscillate like their classical analogues</span>\[ \begin{aligned} x(t) &= x(0)\cos\omega t + \frac{p(0)}{m\omega}\sin\omega t, \\ p(t) &= -m\omega\, x(0)\sin\omega t + p(0)\cos\omega t. \end{aligned} \]</div>
+  <p>These are exactly the formulas for a classical mass on a spring that starts at position \(x(0)\) with momentum \(p(0)\). You can check that \(p(t) = m\,dx(t)/dt\).</p>
+  <div class="plain"><p><strong>A picture.</strong> Rescale momentum to \(p/(m\omega)\) so both have units of length. Then the pair \(\big(x,\ p/m\omega\big)\) is turned by a rotation matrix: \(\begin{pmatrix} x(t) \\ p(t)/m\omega \end{pmatrix} = \begin{pmatrix} \cos\omega t & \sin\omega t \\ -\sin\omega t & \cos\omega t \end{pmatrix}\begin{pmatrix} x(0) \\ p(0)/m\omega \end{pmatrix}\). In the plane with \(x\) to the right and \(p\) upwards, this is a <em>clockwise</em> rotation at angular speed \(\omega\).</p></div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="A">
+      <p>Which is the Heisenberg position operator of the oscillator?</p>
+      <ol>
+        <li>\(x(t) = x(0)\cos\omega t + \dfrac{p(0)}{m\omega}\sin\omega t\)</li>
+        <li>\(x(t) = x(0)\cos\omega t - m\omega\, p(0)\sin\omega t\)</li>
+        <li>\(x(t) = x(0) + \dfrac{p(0)}{m}\,t\)</li>
+        <li>\(x(t) = x(0)\,e^{-i\omega t}\)</li>
+      </ol>
+      <div class="why"><p>Add \(\sqrt{2\hbar/m\omega}\,a(t)\) and its adjoint. Option C is the free particle (no spring), and D is how \(a\) moves, not \(x\). In B the units do not even match: \(m\omega\,p\) is not a length.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. Baker–Hausdorff ============ -->
+<section class="section">
+  <h2 id="baker-hausdorff">A second route: the Baker–Hausdorff lemma</h2>
+  <p>Instead of solving differential equations, we can compute the Heisenberg operator straight from its definition, \(x(t) = \mathcal U^\dagger x(0)\,\mathcal U\):</p>
+  <div class="eq">\[ x(t) = \exp\Big(\frac{iHt}{\hbar}\Big)\, x(0)\, \exp\Big(\frac{-iHt}{\hbar}\Big). \]</div>
+  <p>A tool for such “sandwiches” is the <strong>Baker–Hausdorff lemma</strong>. For a <a href="glossary.html#self-adjoint">self-adjoint</a> operator \(G\) (equal to its own adjoint) and a real number \(\lambda\):</p>
+  <div class="result"><span class="eq-label">Baker–Hausdorff lemma</span>\[ e^{iG\lambda} A\, e^{-iG\lambda} = A + i\lambda[G, A] + \frac{i^2\lambda^2}{2!}[G, [G, A]] + \cdots + \frac{i^n\lambda^n}{n!}\underbrace{[G, [G, [G, \ldots [G}_{n\ \text{times}}, A]]] \ldots] + \cdots \]</div>
+  <p>In words: a unitary sandwich equals a power series in \(\lambda\) whose coefficients are <em>nested</em> <a href="glossary.html#commutator">commutators</a> (commutators inside commutators).</p>
+  <details class="more"><summary>Why the lemma is true (a short proof)</summary><div>
+    <p>Let \(f(\lambda) = e^{iG\lambda} A\, e^{-iG\lambda}\). Differentiate (the derivative of \(e^{iG\lambda}\) is \(iG\,e^{iG\lambda}\), and \(G\) commutes with its own exponential):</p>
+    <div class="eq">\[ f'(\lambda) = e^{iG\lambda}\big(iGA - iAG\big)e^{-iG\lambda} = i\,e^{iG\lambda}[G, A]\,e^{-iG\lambda}. \]</div>
+    <p>So differentiating once is the same as replacing \(A\) by \(i[G, A]\) inside the sandwich. Doing it \(n\) times and setting \(\lambda = 0\):</p>
+    <div class="eq">\[ f^{(n)}(0) = i^n\,[G, [G, \ldots [G, A] \ldots]] \quad (n \text{ nested commutators}). \]</div>
+    <p>The Taylor series \(f(\lambda) = \sum_n \frac{\lambda^n}{n!} f^{(n)}(0)\) is the lemma. (The identity is pure algebra and also holds for other operators and complex \(\lambda\) when the series converges; with \(G\) self-adjoint and \(\lambda\) real, \(e^{iG\lambda}\) is unitary.)</p>
+  </div></details>
+
+  <h3>Using it for the oscillator</h3>
+  <p>Match the sandwich to the lemma: \(A \to x(0)\), \(G \to H\), \(\lambda \to t/\hbar\). Then</p>
+  <div class="eq">\[ x(t) = x(0) + \frac{it}{\hbar}[H, x(0)] + \frac{i^2t^2}{2!\,\hbar^2}[H, [H, x(0)]] + \cdots \]</div>
+  <p>Every commutator can be reduced from the inside out by using one of two rules again and again:</p>
+  <div class="eq">\[ [H, x(0)] = \frac{-i\hbar\, p(0)}{m} \qquad\text{or}\qquad [H, p(0)] = i\hbar m\omega^2\, x(0). \]</div>
+  <p>Each commutator with \(H\) swaps \(x \leftrightarrow p\) and multiplies by a constant. The pattern repeats every two steps:</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>\(n\)</th><th>Nested commutator</th><th>Term in the series</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>\(x\)</td><td>\(x(0)\)</td></tr>
+      <tr><td>1</td><td>\([H, x] = -i\hbar\, p/m\)</td><td>\(\dfrac{it}{\hbar}\cdot\dfrac{-i\hbar p}{m} = \dfrac{p(0)\,t}{m}\)</td></tr>
+      <tr><td>2</td><td>\([H, [H, x]] = -\dfrac{i\hbar}{m}[H, p] = -\dfrac{i\hbar}{m}\, i\hbar m\omega^2 x = \hbar^2\omega^2 x\)</td><td>\(\dfrac{-t^2}{2\hbar^2}\,\hbar^2\omega^2 x = -\dfrac{1}{2!}\,t^2\omega^2\, x(0)\)</td></tr>
+      <tr><td>3</td><td>\(\hbar^2\omega^2[H, x] = -i\hbar^3\omega^2\, p/m\)</td><td>\(\dfrac{-it^3}{3!\,\hbar^3}\cdot\dfrac{-i\hbar^3\omega^2 p}{m} = -\dfrac{1}{3!}\,\dfrac{t^3\omega^2\, p(0)}{m}\)</td></tr>
+      <tr><td>\(2k\)</td><td>\((\hbar\omega)^{2k}\, x\)</td><td>\(\dfrac{(-1)^k(\omega t)^{2k}}{(2k)!}\, x(0)\)</td></tr>
+      <tr><td>\(2k+1\)</td><td>\((\hbar\omega)^{2k}\,(-i\hbar\, p/m)\)</td><td>\(\dfrac{(-1)^k(\omega t)^{2k+1}}{(2k+1)!}\,\dfrac{p(0)}{m\omega}\)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Now group the even and the odd terms. They are exactly the Taylor series of cosine and sine:</p>
+  <div class="eq">\[ \begin{aligned} x(t) &= x(0) + \frac{p(0)\,t}{m} - \frac{1}{2!}\,t^2\omega^2 x(0) - \frac{1}{3!}\,\frac{t^3\omega^2 p(0)}{m} + \cdots \\ &= x(0)\Big[1 - \frac{(\omega t)^2}{2!} + \frac{(\omega t)^4}{4!} - \cdots\Big] + \frac{p(0)}{m\omega}\Big[\omega t - \frac{(\omega t)^3}{3!} + \cdots\Big] \\ &= x(0)\cos\omega t + \frac{p(0)}{m\omega}\sin\omega t. \end{aligned} \]</div>
+  <p>Same answer as before, without solving a single differential equation.</p>
+
+  <div class="widget" id="cs-bh">
+    <div class="widget-head"><h3>Summing the Baker–Hausdorff series</h3><span>Interactive · keep the first terms only</span></div>
+    <div class="widget-grid">
+      <div>
+        <p>Keep only the terms up to \(n = K\) nested commutators. The coefficient of \(x(0)\) should become \(\cos\omega t\) and the coefficient of \(p(0)/m\omega\) should become \(\sin\omega t\). Watch how many terms you need for large \(\omega t\).</p>
+        <div class="slider-row"><label for="cs-bh-k">\(K\)</label><input type="range" id="cs-bh-k" min="0" max="40" step="1" value="3"><output id="cs-bh-k-o">3</output></div>
+        <div class="slider-row"><label for="cs-bh-t">\(\omega t\)</label><input type="range" id="cs-bh-t" min="0" max="12.566" step="0.01" value="1.571"><output id="cs-bh-t-o">1.57</output></div>
+        <p class="control-label">Terms kept</p>
+        <ul class="cs-terms" id="cs-bh-terms"></ul>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Exact (solid) and partial sums (dashed) for \(0 \le \omega t \le 4\pi\)</div>
+        <canvas class="plot" id="cs-bh-plot" aria-label="Plot of cosine and sine and their partial Taylor sums"></canvas>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">coef. of x(0): partial / exact</span><b id="cs-bh-c">0</b></div>
+          <div class="stat"><span class="out-label">coef. of p(0)/mω: partial / exact</span><b id="cs-bh-s">0</b></div>
+        </div>
+        <p class="widget-note" id="cs-bh-note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. Averages ============ -->
+<section class="section">
+  <h2 id="averages">Do the averages oscillate?</h2>
+  <p>We found that the operators \(x(t)\) and \(p(t)\) swing with frequency \(\omega\). Does this mean that the measured averages \(\langle x(t)\rangle\) and \(\langle p(t)\rangle\) <em>always</em> swing? <strong>No!</strong></p>
+  <h3>Energy eigenstates do not move</h3>
+  <p>Write \(x(t)\) with ladder operators, using \(a(t) = a(0)e^{-i\omega t}\):</p>
+  <div class="eq">\[ \langle n|x(t)|n\rangle = \sqrt{\frac{\hbar}{2m\omega}}\,\langle n|\,a(0)e^{-i\omega t} + a^\dagger(0)e^{i\omega t}\,|n\rangle = 0. \]</div>
+  <p>The reason: \(a|n\rangle \propto |n-1\rangle\) and \(a^\dagger|n\rangle \propto |n+1\rangle\), and both are <a href="glossary.html#orthogonal">orthogonal</a> to \(|n\rangle\). The same happens for \(p\):</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \langle n|x(t)|n\rangle = \langle n|p(t)|n\rangle = 0 \quad \text{for all } |n\rangle \text{ and all } t. \]</div>
+  <p>This is no surprise: \(|n\rangle\) is a <a href="stationary-states.html">stationary state</a> in <em>both</em> pictures. In the Schrödinger picture it only picks up a global phase, which changes no measurable number.</p>
+
+  <h3>Superpositions do move</h3>
+  <p>For a general state \(|\psi\rangle = \sum_n c_n|n\rangle\), the averages do vary with time (in general):</p>
+  <div class="eq">\[ \langle\psi|x(t)|\psi\rangle \neq 0, \qquad \langle\psi|p(t)|\psi\rangle \neq 0. \]</div>
+  <p>A neat way to see exactly what happens: since \(\langle a(t)\rangle = \langle a(0)\rangle e^{-i\omega t}\) and \(x = \sqrt{\hbar/2m\omega}\,(a + a^\dagger)\),</p>
+  <div class="eq">\[ \langle x(t)\rangle = \sqrt{\frac{2\hbar}{m\omega}}\;\mathrm{Re}\big[\langle a(0)\rangle\,e^{-i\omega t}\big], \qquad \langle a(0)\rangle = \sum_{n\ge1}\sqrt{n}\;c_{n-1}^*\,c_n. \]</div>
+  <p>Only products of <em>neighbouring</em> levels \(c_{n-1}^* c_n\) appear, and the frequency is always exactly \(\omega\).</p>
+
+  <h3>Worked example: \(|\psi\rangle = (|0\rangle + |1\rangle)/\sqrt2\)</h3>
+  <p>Here \(\langle a(0)\rangle = \tfrac12\langle 0|a|1\rangle = \tfrac12\). So</p>
+  <div class="eq">\[ \langle x(t)\rangle = \sqrt{\frac{\hbar}{2m\omega}}\Big(\tfrac12 e^{-i\omega t} + \tfrac12 e^{i\omega t}\Big) = \sqrt{\frac{\hbar}{2m\omega}}\,\cos\omega t, \qquad \langle p(t)\rangle = -\sqrt{\frac{m\hbar\omega}{2}}\,\sin\omega t. \]</div>
+  <div class="plain warn"><p><strong>Careful.</strong> “Superposition” is not enough on its own. In \((|0\rangle + |2\rangle)/\sqrt2\) the two levels are not neighbours, so \(\langle x(t)\rangle = \langle p(t)\rangle = 0\) at all times. The packet still changes: its width \(\langle x^2\rangle\) “breathes” at frequency \(2\omega\). Try it below.</p></div>
+
+  <div class="widget" id="cs-sup">
+    <div class="widget-head"><h3>Does ⟨x⟩ move?</h3><span>Interactive · \(\hbar = m = \omega = 1\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">State</p>
+        <div class="seg" id="cs-sup-preset" role="group" aria-label="Choose a state">
+          <button type="button" data-p="n" aria-pressed="false">|n⟩</button><button type="button" data-p="01" aria-pressed="true">|0⟩+|1⟩</button><button type="button" data-p="02" aria-pressed="false">|0⟩+|2⟩</button><button type="button" data-p="12" aria-pressed="false">|1⟩+|2⟩</button><button type="button" data-p="coh" aria-pressed="false">coherent</button>
+        </div>
+        <div class="slider-row"><label for="cs-sup-n">\(n\)</label><input type="range" id="cs-sup-n" min="0" max="6" step="1" value="1"><output id="cs-sup-n-o">1</output></div>
+        <p class="cs-small">The \(n\) slider is used by the \(|n\rangle\) state. The two-level states have equal weights \(1/\sqrt2\). The coherent state has \(\alpha = 1.5\).</p>
+        <div class="cs-prompt" id="cs-sup-ket"></div>
+        <div class="btn-row"><button type="button" class="btn primary" id="cs-sup-play">Play</button><button type="button" class="btn" id="cs-sup-reset">Back to t = 0</button></div>
+        <div class="slider-row"><label for="cs-sup-t">\(t\)</label><input type="range" id="cs-sup-t" min="0" max="12.566" step="0.01" value="0"><output id="cs-sup-t-o">0.00</output></div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Probability density \(|\psi(x,t)|^2\) in the parabola (dotted line: ⟨x⟩)</div>
+        <canvas class="plot" id="cs-sup-dens" aria-label="Probability density of the chosen state inside the oscillator potential"></canvas>
+        <div class="out-label" style="margin-top:10px">⟨x⟩(t) and the width Δx(t) over two periods</div>
+        <canvas class="plot short" id="cs-sup-trace" aria-label="Average position and width against time"></canvas>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">⟨x⟩ now</span><b id="cs-sup-x">0</b></div>
+          <div class="stat"><span class="out-label">Δx now</span><b id="cs-sup-dx">0</b></div>
+          <div class="stat"><span class="out-label">⟨a(0)⟩</span><b id="cs-sup-a">0</b></div>
+        </div>
+        <p class="widget-note" id="cs-sup-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-type="number" data-answer="0.707" data-tol="0.01">
+      <p>For \(|\psi\rangle = (|0\rangle + |1\rangle)/\sqrt2\), the average position swings as \(\langle x(t)\rangle = A\cos\omega t\). What is the amplitude \(A\) in units of \(x_0 = \sqrt{\hbar/m\omega}\)? (Give a decimal.)</p>
+      <div class="why"><p>\(A = \sqrt{\hbar/2m\omega} = x_0/\sqrt2 \approx 0.707\,x_0\). It comes from \(\langle a(0)\rangle = \tfrac12\) and \(\langle x\rangle = \sqrt{2\hbar/m\omega}\,\mathrm{Re}[\tfrac12 e^{-i\omega t}]\). In the widget (\(x_0 = 1\)) the dotted line swings between \(-0.707\) and \(+0.707\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. Coherent state ============ -->
+<section class="section">
+  <h2 id="coherent">The coherent state</h2>
+  <p>Can we find a state that closely imitates the classical oscillator — a wave packet that bounces back and forth <em>without</em> spreading out? It turns out that the <strong><a href="glossary.html#coherent-state">coherent state</a></strong> does just that. It is defined as an <a href="glossary.html#eigenvalue">eigenstate</a> of the <em>lowering</em> operator:</p>
+  <div class="result"><span class="eq-label">Definition</span>\[ a|\alpha\rangle = \alpha|\alpha\rangle, \qquad \alpha \in \mathbb{C} \ \text{(in general a complex number)}. \]</div>
+  <p>Its label \(\alpha\) is complex. We will see that its real part tells you the average position and its imaginary part the average momentum.</p>
+
+  <h3>Finding the state in the energy basis</h3>
+  <ol class="steps">
+    <li><p>Expand \(|\alpha\rangle = \sum_n c_n|n\rangle\) and apply \(a\), using \(a|n\rangle = \sqrt n\,|n-1\rangle\):</p>
+      <div class="eq">\[ a|\alpha\rangle = \sum_{n\ge1} c_n\sqrt{n}\,|n-1\rangle = \sum_{n\ge0} c_{n+1}\sqrt{n+1}\,|n\rangle. \]</div></li>
+    <li><p>Set this equal to \(\alpha\sum_n c_n|n\rangle\) and compare the coefficients of each \(|n\rangle\):</p>
+      <div class="eq">\[ c_{n+1} = \frac{\alpha}{\sqrt{n+1}}\,c_n \quad\Longrightarrow\quad c_n = \frac{\alpha^n}{\sqrt{n!}}\,c_0. \]</div></li>
+    <li><p>Normalise. The sum is the exponential series:</p>
+      <div class="eq">\[ \sum_n |c_n|^2 = |c_0|^2\sum_n \frac{|\alpha|^{2n}}{n!} = |c_0|^2\, e^{|\alpha|^2} = 1 \quad\Longrightarrow\quad c_0 = e^{-|\alpha|^2/2} \ \text{(chosen real and positive)}. \]</div></li>
+    <li><p>Use \(|n\rangle = (a^\dagger)^n|0\rangle/\sqrt{n!}\) and recognise \(\sum_n (\alpha a^\dagger)^n/n! = e^{\alpha a^\dagger}\).</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result · the coherent state</span>\[ |\alpha\rangle = \sum_{n=0}^{\infty} e^{-|\alpha|^2/2}\,\frac{\alpha^n}{\sqrt{n!}}\,|n\rangle = \sum_{n=0}^{\infty} e^{-|\alpha|^2/2}\,\frac{\alpha^n (a^\dagger)^n}{n!}\,|0\rangle = e^{\alpha a^\dagger - |\alpha|^2/2}\,|0\rangle \]</div>
+  <p><strong>Example.</strong> For \(\alpha = 0\) only \(c_0 = 1\) survives: the ground state \(|0\rangle\) is itself a coherent state (\(a|0\rangle = 0 = 0\cdot|0\rangle\)).</p>
+  <p><strong>History.</strong> This state, which describes the light of a laser, was first found by Schrödinger (1926) and rediscovered by Glauber (1963), who used it to build the quantum theory of optical coherence (Nobel Prize 2005).</p>
+  <div class="plain warn"><p><strong>Careful.</strong> \(a\) is <em>not</em> <a href="glossary.html#hermitian">Hermitian</a>, so the usual rules for eigenstates of observables do not apply. Its eigenvalues can be any complex number, and coherent states with different labels are <em>not</em> orthogonal: \(|\langle\beta|\alpha\rangle|^2 = e^{-|\alpha-\beta|^2}\). They only become nearly orthogonal when \(\alpha\) and \(\beta\) are far apart. And \(a^\dagger\) has no normalisable eigenstates at all.</p></div>
+</section>
+
+<!-- ============ 7. Displacement ============ -->
+<section class="section">
+  <h2 id="displacement">The displacement operator and the BCH formula</h2>
+  <p>There is a neater way to write the coherent state: one unitary operator acting on the ground state,</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ |\alpha\rangle = D(\alpha)|0\rangle, \qquad D(\alpha) := e^{\alpha a^\dagger - \alpha^* a} \quad \text{(the displacement operator)}. \]</div>
+  <p>The <a href="glossary.html#displacement-operator">displacement operator</a> moves the ground state around in phase space; we will see why below. To prove it, we must split the exponential of a sum into a product of exponentials. For numbers \(e^{x+y} = e^x e^y\), but for operators that do not commute this is false. The fix is the <strong>Baker–Campbell–Hausdorff (BCH) formula</strong>: \(e^X e^Y = e^Z\) with</p>
+  <div class="eq">\[ Z = X + Y + \frac12[X, Y] + \frac{1}{12}[X, [X, Y]] - \frac{1}{12}[Y, [X, Y]] + \cdots \]</div>
+  <p>If the commutator is just a number, \([X, Y] = c\,\mathbb{I}\) (a “c-number”, which commutes with everything), all the nested terms vanish and</p>
+  <div class="result"><span class="eq-label">BCH, special case</span>\[ [X, Y] = c\,\mathbb{I} \quad\Longrightarrow\quad e^X e^Y = e^{X + Y + \frac{c}{2}\mathbb{I}}. \]</div>
+  <h3>The proof</h3>
+  <ol class="steps">
+    <li><p>Take \(X = \alpha a^\dagger\) and \(Y = -\alpha^* a\). Their commutator is a number:</p>
+      <div class="eq">\[ [\alpha a^\dagger, -\alpha^* a] = -|\alpha|^2[a^\dagger, a] = |\alpha|^2\,\mathbb{I}, \qquad\text{so } c = |\alpha|^2. \]</div></li>
+    <li><p>The special BCH formula gives</p>
+      <div class="eq">\[ e^{\alpha a^\dagger}e^{-\alpha^* a} = e^{\alpha a^\dagger - \alpha^* a + \frac{|\alpha|^2}{2}} \quad\Longrightarrow\quad e^{\alpha a^\dagger - \alpha^* a} = e^{-|\alpha|^2/2}\,e^{\alpha a^\dagger}\,e^{-\alpha^* a}. \]</div></li>
+    <li><p>Act on \(|0\rangle\). Since \(a|0\rangle = 0\), every term of the series except the first dies:</p>
+      <div class="eq">\[ e^{-\alpha^* a}|0\rangle = \Big[\mathbb{I} - \alpha^* a + \frac{(\alpha^* a)^2}{2!} - \cdots\Big]|0\rangle = |0\rangle. \]</div></li>
+    <li><p>So \(D(\alpha)|0\rangle = e^{-|\alpha|^2/2}e^{\alpha a^\dagger}|0\rangle\), which is exactly the form \(e^{\alpha a^\dagger - |\alpha|^2/2}|0\rangle\) found above. \(\blacksquare\)</p></li>
+  </ol>
+
+  <h3>Why “displacement”?</h3>
+  <p>Compare with the <a href="position-momentum.html">translation operator</a> \(e^{-ipd/\hbar}\), which shifts a state by a distance \(d\). Insert \(p = -i\sqrt{m\hbar\omega/2}\,(a - a^\dagger)\):</p>
+  <div class="eq">\[ \exp\Big[-\frac{id}{\hbar}(-i)\sqrt{\frac{m\hbar\omega}{2}}\,(a - a^\dagger)\Big] = \exp\Big[\underbrace{\sqrt{\frac{m\omega}{2\hbar}}\,d}_{\alpha}\,(a^\dagger - a)\Big]. \]</div>
+  <p>So a plain shift by \(d\) is \(D(\alpha)\) with a <em>real</em> \(\alpha = \sqrt{m\omega/2\hbar}\;d = d/(\sqrt2\,x_0)\). A complex \(\alpha\) also gives the state a push in momentum. In general \(D(\alpha)\) shifts position by \(\sqrt2\,x_0\,\mathrm{Re}\,\alpha\) and momentum by \(\sqrt2\,(\hbar/x_0)\,\mathrm{Im}\,\alpha\).</p>
+  <div class="plain"><p><strong>In short.</strong> A coherent state is the ground-state Gaussian “displaced” by a finite amount \(\alpha\) in phase space (the plane of position and momentum).</p></div>
+  <p>Some more facts about \(D(\alpha)\): it is unitary, \(D^\dagger(\alpha) = D(-\alpha)\), and by the Baker–Hausdorff lemma \(D^\dagger(\alpha)\,a\,D(\alpha) = a + \alpha\).</p>
+
+  <h3>A second proof that \(a|\alpha\rangle = \alpha|\alpha\rangle\)</h3>
+  <p>We can also check directly that the displaced ground state is an eigenstate of \(a\). We need a special case of the Baker–Hausdorff lemma:</p>
+  <div class="result"><span class="eq-label">BH lemma, special case</span>\[ [A, e^B] = [A, B]\,e^B \qquad \text{if } [[A, B], B] = 0. \]</div>
+  <details class="more"><summary>Why the special case holds</summary><div>
+    <p>In the Baker–Hausdorff series put \(\lambda = 1\) and \(iG \to -B\): \(e^{-B}Ae^{B} = A + [A, B] + \frac{1}{2!}[[A, B], B] + \cdots = A + [A, B]\), because every higher nested commutator contains \([[A, B], B] = 0\). Multiply on the left by \(e^B\): \(Ae^B = e^BA + e^B[A, B]\). Since \([A, B]\) commutes with \(B\), it commutes with \(e^B\), so \(Ae^B - e^BA = [A, B]\,e^B\).</p>
+  </div></details>
+  <ol class="steps">
+    <li><p>Write \(a\,e^B = [a, e^B] + e^B a\) with \(B = \alpha a^\dagger - \alpha^* a\):</p>
+      <div class="eq">\[ a|\alpha\rangle = a\,D(\alpha)|0\rangle = \big\{[a, e^{B}] + e^{B}a\big\}|0\rangle. \]</div>
+      <p>The second term vanishes, because \(a|0\rangle = 0\).</p></li>
+    <li><p>Here \(A = a\) and \([A, B] = [a, \alpha a^\dagger - \alpha^* a] = \alpha[a, a^\dagger] = \alpha\,\mathbb{I}\) (and \([a, a] = 0\)). A multiple of the identity commutes with \(B\), so the special lemma applies:</p>
+      <div class="eq">\[ a|\alpha\rangle = [a, \alpha a^\dagger - \alpha^* a]\;e^{\alpha a^\dagger - \alpha^* a}|0\rangle = \alpha\,\mathbb{I}\;e^{\alpha a^\dagger - \alpha^* a}|0\rangle = \alpha|\alpha\rangle. \ \blacksquare \]</div></li>
+  </ol>
+</section>
+
+<!-- ============ 8. Counting ============ -->
+<section class="section">
+  <h2 id="counting">Counting quanta: the Poisson distribution</h2>
+  <p>How many energy quanta \(\hbar\omega\) are in a coherent state? For a laser, the quanta are photons, so this is the question “how many photons are in the beam?”.</p>
+  <h3>The mean number</h3>
+  <p>Use \(a|\alpha\rangle = \alpha|\alpha\rangle\) and its adjoint \(\langle\alpha|a^\dagger = \alpha^*\langle\alpha|\):</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \bar n \equiv \langle N\rangle_{|\alpha\rangle} = \langle\alpha|a^\dagger a|\alpha\rangle = \alpha^*\alpha\,\langle\alpha|\alpha\rangle = |\alpha|^2 \]</div>
+  <p>In quantum optics this is the mean photon number of the laser field.</p>
+  <h3>The whole distribution</h3>
+  <p>The probability of finding the oscillator in the energy eigenstate \(|n\rangle\) (that is, of counting \(n\) quanta) is</p>
+  <div class="result"><span class="eq-label">Key result · Poisson distribution</span>\[ \mathrm{Prob}(n|\alpha) = |\langle n|\alpha\rangle|^2 = \left|\frac{\alpha^n}{\sqrt{n!}}\,e^{-|\alpha|^2/2}\right|^2 = \frac{\bar n^{\,n}}{n!}\,e^{-\bar n}. \]</div>
+  <p>This is the <strong><a href="glossary.html#poisson-distribution">Poisson distribution</a></strong> with mean \(\bar n\): the same statistics as independent random events, like raindrops landing on a tile in one second. (\(\mathrm{Prob}(n|\alpha)\) reads “the probability of \(n\), given the state \(|\alpha\rangle\)”.)</p>
+  <h3>The spread</h3>
+  <p>A Poisson distribution has variance equal to its mean. So we expect \(\langle(\Delta N)^2\rangle = \langle N\rangle\). Let us check this directly with the ladder algebra:</p>
+  <ol class="steps">
+    <li><p>In \(\langle\alpha|a^\dagger a\,a^\dagger a|\alpha\rangle\), let the outer \(a^\dagger\) act to the left and the outer \(a\) to the right: they give \(\alpha^*\) and \(\alpha\).</p>
+      <div class="eq">\[ \langle N^2\rangle = \langle\alpha|a^\dagger a\,a^\dagger a|\alpha\rangle = |\alpha|^2\,\langle\alpha|a\,a^\dagger|\alpha\rangle. \]</div></li>
+    <li><p>Reorder the middle using the commutator: \(a\,a^\dagger = [a, a^\dagger] + a^\dagger a = 1 + N\).</p>
+      <div class="eq">\[ \langle N^2\rangle = |\alpha|^2\,\langle\alpha|\big([a, a^\dagger] + a^\dagger a\big)|\alpha\rangle = |\alpha|^2(1 + |\alpha|^2) = \langle N\rangle + \langle N\rangle^2. \]</div></li>
+    <li><p>So the variance is</p>
+      <div class="eq">\[ \langle(\Delta N)^2\rangle = \langle N^2\rangle - \langle N\rangle^2 = |\alpha|^2 = \langle N\rangle. \]</div></li>
+  </ol>
+  <p><strong>Numbers.</strong> For \(|\alpha| = 2\): \(\bar n = 4\), \(\Delta N = 2\), \(\mathrm{Prob}(0) = e^{-4} \approx 0.018\), and \(\mathrm{Prob}(3) = \mathrm{Prob}(4) = \frac{4^4}{4!}e^{-4} \approx 0.195\) (the two most likely counts). For \(|\alpha|^2 = 1\): \(\mathrm{Prob}(0) = \mathrm{Prob}(1) = e^{-1} \approx 0.368\) and \(\mathrm{Prob}(2) \approx 0.184\).</p>
+  <div class="plain"><p><strong>More classical for large \(|\alpha|\).</strong> The relative spread is \(\Delta N/\bar n = |\alpha|/|\alpha|^2 = 1/|\alpha|\). A bright laser with \(\bar n = 10^{6}\) photons has a relative spread of only \(0.1\%\): the energy looks sharp, like a classical wave.</p></div>
+
+  <div class="widget" id="cs-poi">
+    <div class="widget-head"><h3>Photon counter</h3><span>Interactive · Poisson statistics</span></div>
+    <div class="widget-grid">
+      <div>
+        <p>Choose \(|\alpha|\). The bars show \(\mathrm{Prob}(n|\alpha)\). Then “measure” the number of quanta many times and compare the counts (dots) with the theory.</p>
+        <div class="slider-row"><label for="cs-poi-a">\(|\alpha|\)</label><input type="range" id="cs-poi-a" min="0" max="4" step="0.05" value="2"><output id="cs-poi-a-o">2.00</output></div>
+        <div class="btn-row"><button type="button" class="btn primary" id="cs-poi-100">Count 100 times</button><button type="button" class="btn" id="cs-poi-1000">Count 1000 times</button><button type="button" class="btn" id="cs-poi-clear">Clear</button></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">mean n̄ = |α|²</span><b id="cs-poi-mean">4.00</b></div>
+          <div class="stat"><span class="out-label">ΔN = |α|</span><b id="cs-poi-sd">2.00</b></div>
+          <div class="stat"><span class="out-label">Prob(0)</span><b id="cs-poi-p0">0.018</b></div>
+        </div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Prob(n): bars = theory, dots = measured fraction</div>
+        <canvas class="plot" id="cs-poi-plot" aria-label="Bar chart of the Poisson distribution with measured counts"></canvas>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">shots</span><b id="cs-poi-shots">0</b></div>
+          <div class="stat"><span class="out-label">sample mean</span><b id="cs-poi-smean">–</b></div>
+          <div class="stat"><span class="out-label">sample variance</span><b id="cs-poi-svar">–</b></div>
+          <div class="stat"><span class="out-label">variance / mean</span><b id="cs-poi-fano">–</b></div>
+        </div>
+        <p class="widget-note" id="cs-poi-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-type="number" data-answer="0.195" data-tol="0.003">
+      <p>A coherent state has \(|\alpha| = 2\). What is the probability of counting exactly \(n = 4\) quanta? (Three decimals.)</p>
+      <div class="why"><p>\(\bar n = |\alpha|^2 = 4\), so \(\mathrm{Prob}(4) = \frac{4^4}{4!}e^{-4} = \frac{256}{24}\times 0.0183 \approx 0.195\). (\(\mathrm{Prob}(3) = \frac{64}{6}e^{-4}\) has the same value.) Check it with the photon counter at \(|\alpha| = 2\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. Evolution ============ -->
+<section class="section">
+  <h2 id="evolution">How a coherent state evolves</h2>
+  <p>Suppose the oscillator starts in \(|\alpha\rangle\) at \(t = 0\). Let it evolve with the oscillator Hamiltonian. Each energy component picks up its own phase \(e^{-iE_nt/\hbar}\), because \(\mathcal U(t) = e^{-iHt/\hbar} = \sum_m e^{-iE_mt/\hbar}|m\rangle\langle m|\) (the <a href="glossary.html#spectral-decomposition">spectral decomposition</a> of \(H\)). Because the levels are equally spaced, these phases fit together perfectly:</p>
+  <div class="eq">\[ \begin{aligned} |\alpha(t)\rangle &= \mathcal U(t)|\alpha\rangle = e^{-iHt/\hbar}\sum_{n=0}^\infty e^{-|\alpha|^2/2}\frac{\alpha^n}{\sqrt{n!}}|n\rangle = \sum_{n=0}^\infty e^{-|\alpha|^2/2}\frac{\alpha^n}{\sqrt{n!}}\,e^{-iE_nt/\hbar}|n\rangle \\ &= \sum_{n=0}^\infty e^{-|\alpha|^2/2}\frac{\alpha^n}{\sqrt{n!}}\exp\Big[\frac{-i(n+\frac12)\hbar\omega t}{\hbar}\Big]|n\rangle \\ &= e^{-i\omega t/2}\sum_{n=0}^\infty e^{-|\alpha|^2/2}\,\frac{(\alpha e^{-i\omega t})^n}{\sqrt{n!}}\,|n\rangle. \end{aligned} \]</div>
+  <p>In the last line we split \(e^{-i(n+\frac12)\omega t} = e^{-i\omega t/2}\,(e^{-i\omega t})^n\) and moved \((e^{-i\omega t})^n\) into \(\alpha^n\). Since \(|\alpha e^{-i\omega t}| = |\alpha|\), the prefactor \(e^{-|\alpha|^2/2}\) is also \(e^{-|\alpha e^{-i\omega t}|^2/2}\). So the sum is exactly the coherent state with label \(\alpha e^{-i\omega t}\):</p>
+  <div class="result"><span class="eq-label">Key result · a coherent state stays coherent</span>\[ |\alpha(t)\rangle = e^{-i\omega t/2}\,\big|\alpha\,e^{-i\omega t}\big\rangle, \qquad \alpha(t) \equiv \alpha\,e^{-i\omega t}. \]</div>
+  <p>The factor \(e^{-i\omega t/2}\) is a global phase from the zero-point energy \(\tfrac12\hbar\omega\); it has no effect on anything we can measure. The label \(\alpha(t)\) simply turns <em>clockwise</em> round a circle of radius \(|\alpha|\) in the complex plane.</p>
+
+  <h3>The averages follow the classical orbit</h3>
+  <p>Now use \(a|\alpha(t)\rangle = \alpha(t)|\alpha(t)\rangle\) and \(\langle\alpha(t)|a^\dagger = \alpha^*(t)\langle\alpha(t)|\):</p>
+  <div class="eq">\[ \begin{aligned} \langle x\rangle_{|\alpha(t)\rangle} &= \sqrt{\frac{\hbar}{2m\omega}}\,\langle\alpha(t)|a + a^\dagger|\alpha(t)\rangle = \sqrt{\frac{\hbar}{2m\omega}}\big(\alpha(t) + \alpha^*(t)\big) = \sqrt{\frac{2\hbar}{m\omega}}\,\mathrm{Re}[\alpha(t)], \\ \langle p\rangle_{|\alpha(t)\rangle} &= -i\sqrt{\frac{m\hbar\omega}{2}}\big(\alpha(t) - \alpha^*(t)\big) = -i\sqrt{\frac{m\hbar\omega}{2}}\;2i\,\mathrm{Im}[\alpha(t)] = \sqrt{2m\hbar\omega}\,\mathrm{Im}[\alpha(t)]. \end{aligned} \]</div>
+  <div class="result"><span class="eq-label">Key result</span>\[ \langle x(t)\rangle_{|\alpha\rangle} = \langle x\rangle_{|\alpha(t)\rangle} = \sqrt{\frac{2\hbar}{m\omega}}\,\mathrm{Re}[\alpha(t)], \qquad \langle p(t)\rangle_{|\alpha\rangle} = \langle p\rangle_{|\alpha(t)\rangle} = \sqrt{2m\hbar\omega}\,\mathrm{Im}[\alpha(t)] \]</div>
+  <p>The left-hand forms are the Heisenberg-picture averages (operator moves, state \(|\alpha\rangle\) fixed); the middle forms are Schrödinger-picture averages (state moves). They agree, as they must.</p>
+  <p>Write \(\alpha = |\alpha|e^{i\theta}\). Then \(\alpha(t) = |\alpha|e^{i\theta}e^{-i\omega t} = |\alpha|e^{-i(\omega t - \theta)}\), and</p>
+  <div class="eq">\[ \langle x\rangle_{|\alpha(t)\rangle} = \sqrt{\frac{2\hbar}{m\omega}}\,|\alpha|\cos(\omega t - \theta), \qquad \langle p\rangle_{|\alpha(t)\rangle} = \sqrt{2m\hbar\omega}\,|\alpha|\sin(\theta - \omega t). \]</div>
+  <p>This is classical simple harmonic motion with amplitude \(\sqrt{2\hbar/m\omega}\,|\alpha| = \sqrt2\,x_0|\alpha|\) and starting phase \(\theta\). You can check \(\langle p\rangle = m\,d\langle x\rangle/dt\).</p>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 520 250" role="img" aria-label="A mass on a spring next to a ball going round a circle; the height of the mass equals the height of the ball">
+      <line x1="40" y1="20" x2="140" y2="20" class="stroke" stroke-width="2"/>
+      <path d="M90 20 L90 34 L72 42 L108 52 L72 62 L108 72 L72 82 L108 92 L72 102 L108 112 L90 120 L90 128" class="stroke" stroke-width="2"/>
+      <rect x="68" y="128" width="44" height="30" rx="5" class="fill-accent2"/>
+      <line x1="30" y1="143" x2="470" y2="143" class="accent2 dash" stroke-width="1.4"/>
+      <line x1="40" y1="40" x2="40" y2="220" class="stroke" stroke-width="1.3"/>
+      <path d="M35 48 L40 38 L45 48" class="stroke" stroke-width="1.3"/>
+      <text x="22" y="50">x</text>
+      <circle cx="350" cy="125" r="80" class="accent" stroke-width="2"/>
+      <line x1="350" y1="125" x2="428" y2="143" class="stroke" stroke-width="1.2" opacity="0.6"/>
+      <circle cx="350" cy="125" r="3" class="fill-accent"/>
+      <circle cx="428" cy="143" r="11" class="fill-accent"/>
+      <path d="M420 70 A 80 80 0 0 1 431 104" class="stroke" stroke-width="1.6" fill="none"/>
+      <path d="M424 98 L431 106 L434 95" class="stroke" stroke-width="1.6" fill="none"/>
+      <text x="438" y="80">ω</text>
+      <text x="260" y="240" class="muted" text-anchor="middle">Same height at every moment</text>
+      <text x="350" y="30" class="muted" text-anchor="middle">uniform motion on a circle</text>
+    </svg>
+    <figcaption>Simple harmonic motion is the shadow of uniform circular motion. In the quantum version, the ball is the label \(\alpha(t)\) going round a circle of radius \(|\alpha|\) in the complex plane, and the average position \(\langle x\rangle \propto \mathrm{Re}\,\alpha(t)\) is its projection. (In the lecture, the projection is onto the vertical; on this page position runs along the horizontal axis.)</figcaption>
+  </figure>
+  <h3>Three more facts</h3>
+  <ul>
+    <li><strong>The energy is constant:</strong> \(\langle H\rangle = \hbar\omega(|\alpha|^2 + \tfrac12)\) at all times.</li>
+    <li><strong>The wave packet is a moving Gaussian:</strong> it is the ground-state Gaussian, shifted to \(\langle x\rangle_t\) and pushed to momentum \(\langle p\rangle_t\):
+      <div class="eq">\[ \langle x|\alpha(t)\rangle = \Big(\frac{m\omega}{\pi\hbar}\Big)^{1/4}\exp\Big[-\frac{(x - \langle x\rangle_t)^2}{2x_0^2} + \frac{i\langle p\rangle_t\, x}{\hbar} + i\varphi(t)\Big], \]</div>
+      where \(\varphi(t)\) is a phase that depends only on time. Its shape never changes. Compare with the free <a href="wave-functions.html">wave packet</a>, which spreads.</li>
+    <li><strong>Direction:</strong> with \(\mathrm{Re}\,\alpha \propto x\) to the right and \(\mathrm{Im}\,\alpha \propto p\) upwards, \(\alpha(t)\) goes clockwise — the same way as a classical phase-space orbit.</li>
+  </ul>
+</section>
+
+<!-- ============ 10. Minimum uncertainty ============ -->
+<section class="section">
+  <h2 id="min-uncertainty">Minimum uncertainty</h2>
+  <p>We know where the coherent state is on average. How spread out is it? Recall the <a href="uncertainty.html">uncertainty relation</a> and the <a href="glossary.html#variance">variance</a>, “mean of the square minus square of the mean”:</p>
+  <div class="eq">\[ \langle(\Delta x)^2\rangle\,\langle(\Delta p)^2\rangle \ge \frac{\hbar^2}{4}, \qquad \langle(\Delta x)^2\rangle = \langle x^2\rangle - \langle x\rangle^2. \]</div>
+  <ol class="steps">
+    <li><p>Square \(x\) with ladder operators. Order matters, since \(a\) and \(a^\dagger\) do not commute:</p>
+      <div class="eq">\[ \langle x^2\rangle_{|\alpha(t)\rangle} = \frac{\hbar}{2m\omega}\langle\alpha(t)|(a + a^\dagger)^2|\alpha(t)\rangle = \frac{\hbar}{2m\omega}\langle\alpha(t)|\big[a^2 + (a^\dagger)^2 + a a^\dagger + a^\dagger a\big]|\alpha(t)\rangle. \]</div></li>
+    <li><p>Put \(a a^\dagger\) in “normal order” (all \(a^\dagger\) to the left): \(a a^\dagger = a^\dagger a + [a, a^\dagger] = a^\dagger a + 1\). The bracket becomes \(a^2 + (a^\dagger)^2 + 2a^\dagger a + 1\).</p></li>
+    <li><p>Replace each operator by its eigenvalue: \(a^2|\alpha(t)\rangle = \alpha^2|\alpha(t)\rangle\), \(\langle\alpha(t)|(a^\dagger)^2 = (\alpha^*)^2\langle\alpha(t)|\), \(\langle a^\dagger a\rangle = |\alpha|^2\) (writing \(\alpha\) for \(\alpha(t)\)):</p>
+      <div class="eq">\[ \langle x^2\rangle = \frac{\hbar}{2m\omega}\big\{\alpha^2 + \alpha^{*2} + 1 + 2|\alpha|^2\big\} = \frac{\hbar}{2m\omega}\big\{1 + (\alpha + \alpha^*)^2\big\} = \frac{\hbar}{2m\omega}\big\{1 + 4(\mathrm{Re}\,\alpha)^2\big\}. \]</div></li>
+    <li><p>The same steps for \(p^2 = -\frac{m\hbar\omega}{2}(a - a^\dagger)^2 = -\frac{m\hbar\omega}{2}\big[a^2 + (a^\dagger)^2 - 2a^\dagger a - 1\big]\) give</p>
+      <div class="eq">\[ \langle p^2\rangle = -\frac{m\hbar\omega}{2}\big\{\alpha^2 + \alpha^{*2} - 1 - 2|\alpha|^2\big\} = \frac{m\hbar\omega}{2}\big\{1 - (\alpha - \alpha^*)^2\big\} = \frac{m\hbar\omega}{2}\big\{1 + 4(\mathrm{Im}\,\alpha)^2\big\}, \]</div>
+      <p>since \(\alpha - \alpha^* = 2i\,\mathrm{Im}\,\alpha\) and \((2i\,\mathrm{Im}\,\alpha)^2 = -4(\mathrm{Im}\,\alpha)^2\). (The lecture slide prints \(1 - 4(\mathrm{Im}\,\alpha)^2\) in the last form; the minus sign is a typo. The first form on the slide, with \(-1 - 2|\alpha|^2\) inside the braces, is right and gives the plus sign.)</p></li>
+    <li><p>Subtract the squared means \(\langle x\rangle^2 = \frac{2\hbar}{m\omega}(\mathrm{Re}\,\alpha)^2\) and \(\langle p\rangle^2 = 2m\hbar\omega(\mathrm{Im}\,\alpha)^2\). Everything that depends on \(\alpha\) cancels:</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result · minimum uncertainty, at all times</span>\[ \langle(\Delta x)^2\rangle_{|\alpha(t)\rangle} = \frac{\hbar}{2m\omega}, \qquad \langle(\Delta p)^2\rangle_{|\alpha(t)\rangle} = \frac{m\hbar\omega}{2}, \qquad \langle(\Delta x)^2\rangle\langle(\Delta p)^2\rangle = \frac{\hbar^2}{4}. \]</div>
+  <p>These are the same spreads as in the ground state \(|0\rangle\), for every \(\alpha\) and every \(t\). The uncertainty relation holds with equality: a coherent state is a <strong>minimum-uncertainty state</strong>. That is why the packet never spreads.</p>
+  <div class="plain warn"><p><strong>Do not forget the “+1”.</strong> It comes from the commutator \([a, a^\dagger] = 1\). If you dropped it, you would get \(\langle(\Delta x)^2\rangle = 0\), a perfectly sharp position, which the uncertainty principle forbids.</p></div>
+  <p><strong>Example.</strong> For \(\alpha = 3 + 4i\): \(\langle x^2\rangle = \frac{\hbar}{2m\omega}(1 + 36) = \frac{37\hbar}{2m\omega}\), \(\langle x\rangle^2 = \frac{2\hbar}{m\omega}\cdot 9 = \frac{36\hbar}{2m\omega}\), so \(\langle(\Delta x)^2\rangle = \frac{\hbar}{2m\omega}\), as promised.</p>
+
+  <h3>Quadratures: equal spreads</h3>
+  <p>Rescale position and momentum into dimensionless <strong>field quadratures</strong> (a name from quantum optics, where the oscillator is one mode of the light field):</p>
+  <div class="eq">\[ X \equiv \sqrt{\frac{m\omega}{2\hbar}}\,x = \tfrac12(a + a^\dagger), \qquad P \equiv \sqrt{\frac{1}{2\hbar m\omega}}\,p = \tfrac{1}{2i}(a - a^\dagger), \qquad [X, P] = \tfrac{i}{2}. \]</div>
+  <p>In these units the uncertainty relation reads \(\langle(\Delta X)^2\rangle\langle(\Delta P)^2\rangle \ge \tfrac{1}{16}\), and the coherent state gives</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \langle(\Delta X)^2\rangle_{|\alpha\rangle} = \frac{m\omega}{2\hbar}\langle(\Delta x)^2\rangle_{|\alpha\rangle} = \langle(\Delta P)^2\rangle_{|\alpha\rangle} = \frac{1}{2\hbar m\omega}\langle(\Delta p)^2\rangle_{|\alpha\rangle} = \frac14. \]</div>
+  <p>The coherent state reaches the minimum <em>and</em> splits it equally between the two quadratures. Also \(\langle X\rangle = \mathrm{Re}\,\alpha(t)\) and \(\langle P\rangle = \mathrm{Im}\,\alpha(t)\).</p>
+</section>
+
+<!-- ============ 11. Phase-space ball ============ -->
+<section class="section">
+  <h2 id="phase-space">The phase-space ball</h2>
+  <p>Put the last two sections together into one picture. Draw a plane with \(\langle X\rangle\) to the right and \(\langle P\rangle\) upwards (this is <a href="glossary.html#phase-space">phase space</a>, the same as the complex \(\alpha\)-plane). The coherent state is a small round <strong>ball</strong>:</p>
+  <ul>
+    <li>its centre is at \(\big(\mathrm{Re}\,\alpha(t),\ \mathrm{Im}\,\alpha(t)\big)\), with \(\alpha(t) = |\alpha|e^{i(\theta - \omega t)}\);</li>
+    <li>its size is set by the spreads: diameter \(2\sigma_X = 2\sqrt{\langle(\Delta X)^2\rangle} = 2\sqrt{1/4} = 1\), so “radius” \(\tfrac12\);</li>
+    <li>the centre goes clockwise round a circle of radius \(|\alpha|\) at angular speed \(\omega\);</li>
+    <li>the size of the ball does <em>not</em> depend on \(t\), nor on the starting \(\alpha\).</li>
+  </ul>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 420 300" role="img" aria-label="Phase-space picture: a ball of diameter 1 at angle theta minus omega t, its projections Re alpha and Im alpha, rotating clockwise">
+      <line x1="40" y1="250" x2="400" y2="250" class="stroke" stroke-width="1.4"/>
+      <path d="M392 245 L402 250 L392 255" class="stroke" stroke-width="1.4"/>
+      <line x1="80" y1="290" x2="80" y2="20" class="stroke" stroke-width="1.4"/>
+      <path d="M75 28 L80 18 L85 28" class="stroke" stroke-width="1.4"/>
+      <text x="380" y="272">⟨X⟩</text>
+      <text x="90" y="24">⟨P⟩</text>
+      <path d="M80 70 A 180 180 0 0 1 260 250" class="accent dash" stroke-width="1.4"/>
+      <line x1="80" y1="250" x2="236" y2="160" class="stroke" stroke-width="1.6"/>
+      <line x1="236" y1="160" x2="236" y2="250" class="accent2 dash" stroke-width="1.4"/>
+      <line x1="236" y1="160" x2="80" y2="160" class="accent2 dash" stroke-width="1.4"/>
+      <circle cx="236" cy="160" r="30" class="fill-bg"/>
+      <circle cx="236" cy="160" r="30" class="accent" stroke-width="2"/>
+      <circle cx="236" cy="160" r="3" class="fill-accent"/>
+      <path d="M130 250 A 50 50 0 0 0 123 225" class="stroke" stroke-width="1.2"/>
+      <text x="136" y="238">θ − ωt</text>
+      <text x="200" y="275">Re α(t)</text>
+      <text x="14" y="164">Im α(t)</text>
+      <line x1="206" y1="118" x2="266" y2="118" class="stroke" stroke-width="1.2"/>
+      <line x1="206" y1="113" x2="206" y2="123" class="stroke" stroke-width="1.2"/>
+      <line x1="266" y1="113" x2="266" y2="123" class="stroke" stroke-width="1.2"/>
+      <text x="196" y="108">2σ_X = 1</text>
+      <path d="M285 150 A 50 50 0 0 1 283 190" class="accent" stroke-width="1.8"/>
+      <path d="M277 184 L283 192 L289 183" class="accent" stroke-width="1.8"/>
+      <text x="294" y="178">ω</text>
+    </svg>
+    <figcaption>The coherent state as a ball in phase space. The centre sits at angle \(\theta - \omega t\) on a circle of radius \(|\alpha|\) and turns clockwise. The dashed lines drop to \(\mathrm{Re}\,\alpha(t) = \langle X\rangle\) and \(\mathrm{Im}\,\alpha(t) = \langle P\rangle\). The ball's diameter \(2\sigma_X = 1\) never changes.</figcaption>
+  </figure>
+  <p><strong>Compare with a number state</strong> \(|n\rangle\). It has \(\langle X\rangle = \langle P\rangle = 0\) and \(\langle(\Delta X)^2\rangle = \langle(\Delta P)^2\rangle = \frac{2n+1}{4}\). It is not a displaced ball but a ring around the origin (of radius about \(\sqrt{n + 1/2}\)). The ring has no special angle, so nothing can go round: the state is stationary. Its uncertainty product \(\Delta x\,\Delta p = (n + \tfrac12)\hbar\) is the minimum only for \(n = 0\).</p>
+
+  <div class="widget" id="cs-lab">
+    <div class="widget-head"><h3>Coherent-state lab</h3><span>Interactive · \(\hbar = m = \omega = 1\), so \(x_0 = 1\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">State</p>
+        <div class="seg" id="cs-lab-mode" role="group" aria-label="Choose the state">
+          <button type="button" data-m="coh" aria-pressed="true">Coherent |α⟩</button><button type="button" data-m="num" aria-pressed="false">Number state |n⟩</button>
+        </div>
+        <div class="slider-row"><label for="cs-lab-r">\(|\alpha|\)</label><input type="range" id="cs-lab-r" min="0" max="3" step="0.05" value="2"><output id="cs-lab-r-o">2.00</output></div>
+        <div class="slider-row"><label for="cs-lab-th">\(\theta\)</label><input type="range" id="cs-lab-th" min="-180" max="180" step="5" value="0"><output id="cs-lab-th-o">0°</output></div>
+        <div class="btn-row"><button type="button" class="btn primary" id="cs-lab-play">Play</button><button type="button" class="btn" id="cs-lab-reset">Back to t = 0</button></div>
+        <div class="slider-row"><label for="cs-lab-t">\(\omega t\)</label><input type="range" id="cs-lab-t" min="0" max="12.566" step="0.01" value="0"><output id="cs-lab-t-o">0.00</output></div>
+        <div class="out-label">Phase space \((\langle X\rangle, \langle P\rangle)\)</div>
+        <canvas class="plot cs-phase" id="cs-lab-phase" aria-label="Phase-space plane with the coherent-state ball going round a circle"></canvas>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">\(|\psi(x,t)|^2\) in the parabola; orange dot: a classical ball with the same start</div>
+        <canvas class="plot" id="cs-lab-dens" aria-label="Wave packet inside the parabola with a classical ball"></canvas>
+        <div class="out-label" style="margin-top:10px">⟨x⟩(t) (solid) and the classical path (dashed)</div>
+        <canvas class="plot short" id="cs-lab-trace" aria-label="Average position against time compared with the classical path"></canvas>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">⟨N⟩</span><b id="cs-lab-n">4.00</b></div>
+          <div class="stat"><span class="out-label">ΔN</span><b id="cs-lab-dn">2.00</b></div>
+          <div class="stat"><span class="out-label">⟨x⟩</span><b id="cs-lab-x">0</b></div>
+          <div class="stat"><span class="out-label">⟨p⟩</span><b id="cs-lab-p">0</b></div>
+          <div class="stat"><span class="out-label">Δx·Δp (units of ħ)</span><b id="cs-lab-unc">0.50</b></div>
+        </div>
+        <p class="widget-note" id="cs-lab-note"></p>
+      </div>
+    </div>
+  </div>
+  <h3>Things to try</h3>
+  <ul>
+    <li>Press <strong>Play</strong>. The ball goes clockwise, the packet slides back and forth inside the parabola without changing shape, and the orange classical ball stays exactly on top of \(\langle x\rangle\).</li>
+    <li>Set \(\theta = 90^\circ\): the packet starts at \(x = 0\) with a push to the right (\(\langle p\rangle &gt; 0\)), like a mass kicked from rest.</li>
+    <li>Switch to <strong>Number state</strong> (it uses \(n\) = the nearest whole number to \(|\alpha|^2\), so the energy is about the same). The density stands still and has \(n\) zeros, \(\langle x\rangle = 0\), while a classical ball with the same energy keeps swinging.</li>
+    <li>Watch \(\Delta x\cdot\Delta p\): always \(0.50\) for every coherent state, but \(n + \tfrac12\) for \(|n\rangle\).</li>
+  </ul>
+  <p>Want to climb the ladder yourself? Try the <a href="oscillator-game.html">Ladder Climber</a> game.</p>
+</section>
+
+<!-- ============ 12. Game ============ -->
+<section class="section">
+  <h2 id="clock-game" data-toc="Challenge: phase-space clock">Challenge: the phase-space clock</h2>
+  <p>You are given the starting label \(\alpha\) and the time that passes. Click where the centre of the ball will be. Remember: \(\alpha(t) = \alpha\,e^{-i\omega t}\), so it turns <em>clockwise</em> by the angle \(\omega t\). Landing inside the ball (within \(\tfrac12\) of the true centre) counts as a hit. Five rounds.</p>
+  <div class="widget" id="cs-game">
+    <div class="widget-head"><h3>Phase-space clock</h3><span>Mini challenge · 5 rounds</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="cs-prompt" id="cs-game-prompt"></div>
+        <canvas class="plot cs-game" id="cs-game-canvas" aria-label="Phase-space plane. Click where the ball will be."></canvas>
+        <div class="btn-row"><button type="button" class="btn primary" id="cs-game-next">Next round</button><button type="button" class="btn" id="cs-game-restart">Start again</button></div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Round</span><b id="cs-game-round">1 / 5</b></div>
+          <div class="stat"><span class="out-label">Score</span><b id="cs-game-score">0</b></div>
+          <div class="stat"><span class="out-label">Hits</span><b id="cs-game-hits">0</b></div>
+        </div>
+        <p class="widget-note" id="cs-game-note">Click on the plane to place your guess.</p>
+        <div class="cs-prompt" id="cs-game-answer"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Quiz ============ -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="Oscillator motion and coherent states">
+    <div class="quiz-q" data-answer="B">
+      <p>In the Heisenberg picture for the oscillator, the lowering operator satisfies</p>
+      <ol>
+        <li>\(da/dt = i\omega a\), so \(a(t) = a(0)e^{i\omega t}\)</li>
+        <li>\(da/dt = -i\omega a\), so \(a(t) = a(0)e^{-i\omega t}\)</li>
+        <li>\(da/dt = -\omega^2 a\), so \(a(t) = a(0)\cos\omega t\)</li>
+        <li>\(da/dt = 0\)</li>
+      </ol>
+      <div class="why"><p>\([a, H] = \hbar\omega a\), so \(\dot a = \frac{1}{i\hbar}\hbar\omega a = -i\omega a\). The adjoint gives \(a^\dagger(t) = a^\dagger(0)e^{+i\omega t}\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Which statement about \(N(t) = a^\dagger(t)a(t)\) in the Heisenberg picture is right?</p>
+      <ol>
+        <li>\(N(t) = N(0)e^{-2i\omega t}\)</li>
+        <li>\(N(t) = N(0)\cos^2\omega t\)</li>
+        <li>\(N(t) = N(0)\): \(N\) and \(H\) do not depend on time</li>
+        <li>\(N(t)\) is undefined because \(a\) is not Hermitian</li>
+      </ol>
+      <div class="why"><p>The phases cancel: \(a^\dagger(0)e^{i\omega t}a(0)e^{-i\omega t} = a^\dagger(0)a(0)\). So \(H = \hbar\omega(N + \tfrac12)\) is conserved.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>In the Baker–Hausdorff series for \(x(t) = e^{iHt/\hbar}x(0)e^{-iHt/\hbar}\), the double commutator \([H, [H, x(0)]]\) equals</p>
+      <ol>
+        <li>\(-i\hbar\, p(0)/m\)</li>
+        <li>\(\hbar^2\omega^2\, x(0)\)</li>
+        <li>\(-\hbar^2\omega^2\, x(0)\)</li>
+        <li>\(0\)</li>
+      </ol>
+      <div class="why"><p>\([H, x] = -i\hbar p/m\) and \([H, p] = i\hbar m\omega^2 x\), so \(-\frac{i\hbar}{m}\cdot i\hbar m\omega^2 x = \hbar^2\omega^2 x\). With the prefactor \(\frac{i^2t^2}{2!\hbar^2}\) this gives the term \(-\frac12\omega^2t^2 x(0)\) of the cosine series.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>For an energy eigenstate \(|n\rangle\) of the oscillator, \(\langle n|x(t)|n\rangle\) is</p>
+      <ol>
+        <li>\(\sqrt{\hbar/2m\omega}\,\cos\omega t\)</li>
+        <li>\(\sqrt{(2n+1)\hbar/2m\omega}\,\cos\omega t\)</li>
+        <li>\(0\) for all \(t\)</li>
+        <li>\(\sqrt n\, x_0\) for all \(t\)</li>
+      </ol>
+      <div class="why"><p>\(x(t) \propto a(0)e^{-i\omega t} + a^\dagger(0)e^{i\omega t}\) turns \(|n\rangle\) into \(|n \mp 1\rangle\), which are orthogonal to \(|n\rangle\). Stationary states show no motion.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Which state has an average position \(\langle x(t)\rangle\) that is zero at all times?</p>
+      <ol>
+        <li>\((|0\rangle + |1\rangle)/\sqrt2\)</li>
+        <li>\((|0\rangle + |2\rangle)/\sqrt2\)</li>
+        <li>\((|1\rangle + |2\rangle)/\sqrt2\)</li>
+        <li>the coherent state with \(\alpha = 1\)</li>
+      </ol>
+      <div class="why"><p>\(x\) only connects neighbouring levels \(n \leftrightarrow n\pm1\). Levels 0 and 2 are not neighbours, so \(\langle a(0)\rangle = 0\) and \(\langle x(t)\rangle \equiv 0\) (only the width breathes, at \(2\omega\)). The other three contain neighbouring levels.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>In the expansion \(|\alpha\rangle = \sum_n c_n|n\rangle\) of a coherent state, \(c_n\) is</p>
+      <ol>
+        <li>\(e^{-|\alpha|^2}\alpha^n/n!\)</li>
+        <li>\(e^{-|\alpha|^2/2}\alpha^n/\sqrt{n!}\)</li>
+        <li>\(e^{-|\alpha|^2/2}\alpha^n/n!\)</li>
+        <li>\(\alpha^n/\sqrt{n!}\)</li>
+      </ol>
+      <div class="why"><p>The recursion \(c_{n+1}\sqrt{n+1} = \alpha c_n\) gives \(c_n = c_0\alpha^n/\sqrt{n!}\), and normalisation fixes \(c_0 = e^{-|\alpha|^2/2}\). Option D is not normalised. The probability \(|c_n|^2 = e^{-|\alpha|^2}|\alpha|^{2n}/n!\) only looks like option A.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>If \([X, Y] = c\,\mathbb{I}\) with \(c\) a number, then \(e^Xe^Y\) equals</p>
+      <ol>
+        <li>\(e^{X+Y}\)</li>
+        <li>\(e^{X+Y+c}\)</li>
+        <li>\(e^{X+Y+\frac{c}{2}\mathbb{I}}\)</li>
+        <li>\(e^{X+Y-\frac{c}{2}\mathbb{I}}\)</li>
+      </ol>
+      <div class="why"><p>In \(Z = X + Y + \tfrac12[X, Y] + \ldots\) all higher nested commutators vanish, because \(c\,\mathbb{I}\) commutes with everything. For \(X = \alpha a^\dagger\), \(Y = -\alpha^* a\) we get \(c = |\alpha|^2\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="3" data-tol="0.01">
+      <p>A laser mode is in the coherent state with \(\alpha = 3e^{i\pi/4}\). What is the standard deviation \(\Delta N\) of the photon number?</p>
+      <div class="why"><p>\(\bar n = |\alpha|^2 = 9\) (the phase \(\pi/4\) does not matter). For a Poisson distribution the variance equals the mean, so \(\langle(\Delta N)^2\rangle = 9\) and \(\Delta N = 3\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.368" data-tol="0.004">
+      <p>For a coherent state with \(|\alpha|^2 = 1\), what is the probability of finding the oscillator in its ground state \(|0\rangle\)? (Three decimals.)</p>
+      <div class="why"><p>\(\mathrm{Prob}(0|\alpha) = \bar n^0 e^{-\bar n}/0! = e^{-1} \approx 0.368\). A common slip is to give \(e^{-1/2} \approx 0.607\), which is the amplitude \(|\langle 0|\alpha\rangle|\), not the probability.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>Under the oscillator Hamiltonian, the coherent state \(|\alpha\rangle\) evolves into</p>
+      <ol>
+        <li>\(e^{-i\omega t/2}\,|\alpha e^{-i\omega t}\rangle\)</li>
+        <li>\(e^{-i\omega t}\,|\alpha\rangle\)</li>
+        <li>\(|\alpha e^{+i\omega t}\rangle\)</li>
+        <li>a state that spreads over more and more \(|n\rangle\), so \(\langle N\rangle\) grows</li>
+      </ol>
+      <div class="why"><p>Each \(|n\rangle\) gets \(e^{-i(n+\frac12)\omega t}\). The part \(e^{-in\omega t}\) is absorbed as \(\alpha^n \to (\alpha e^{-i\omega t})^n\), and \(e^{-i\omega t/2}\) is a global phase from the zero-point energy. \(\langle N\rangle = |\alpha|^2\) stays fixed.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>For a coherent state \(|\alpha(t)\rangle\), the position variance \(\langle(\Delta x)^2\rangle\) is</p>
+      <ol>
+        <li>\(\frac{\hbar}{2m\omega}(1 + 4|\alpha|^2)\)</li>
+        <li>\(\frac{\hbar}{2m\omega}\), for every \(\alpha\) and \(t\)</li>
+        <li>\(\frac{\hbar}{m\omega}|\alpha|^2\)</li>
+        <li>\(0\)</li>
+      </ol>
+      <div class="why"><p>\(\langle x^2\rangle = \frac{\hbar}{2m\omega}\{1 + 4(\mathrm{Re}\,\alpha)^2\}\) and \(\langle x\rangle^2 = \frac{2\hbar}{m\omega}(\mathrm{Re}\,\alpha)^2\). Their difference is \(\frac{\hbar}{2m\omega}\), the ground-state value. Option D is what you get if you forget the “+1” from \([a, a^\dagger] = 1\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>A coherent state starts at \(\alpha = 2i\) at \(t = 0\). Where is the centre of its ball in the \((\langle X\rangle, \langle P\rangle)\) plane at \(t = \pi/(2\omega)\)?</p>
+      <ol>
+        <li>\((0, 2)\)</li>
+        <li>\((-2, 0)\)</li>
+        <li>\((2, 0)\)</li>
+        <li>\((0, -2)\)</li>
+      </ol>
+      <div class="why"><p>\(\alpha(t) = 2i\cdot e^{-i\pi/2} = 2i\cdot(-i) = 2\), so the centre is at \((2, 0)\): a quarter turn clockwise from the top. Option B is the anticlockwise mistake.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Summary ============ -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>Heisenberg equations: \(dx/dt = p/m\), \(dp/dt = -m\omega^2 x\) (Newton and Hooke). The ladder operators uncouple them: \(da/dt = -i\omega a\).</li>
+    <li>\(a(t) = a(0)e^{-i\omega t}\), \(a^\dagger(t) = a^\dagger(0)e^{i\omega t}\), \(N(t) = N(0)\); \(x(t) = x(0)\cos\omega t + \frac{p(0)}{m\omega}\sin\omega t\), \(p(t) = -m\omega x(0)\sin\omega t + p(0)\cos\omega t\).</li>
+    <li>Baker–Hausdorff lemma: \(e^{iG\lambda}Ae^{-iG\lambda} = A + i\lambda[G, A] + \frac{(i\lambda)^2}{2!}[G, [G, A]] + \cdots\); for the oscillator the series sums to cosine and sine.</li>
+    <li>In an energy eigenstate \(\langle x(t)\rangle = \langle p(t)\rangle = 0\). Averages move only in superpositions of <em>neighbouring</em> levels, always at frequency \(\omega\).</li>
+    <li>Coherent state: \(a|\alpha\rangle = \alpha|\alpha\rangle\), \(|\alpha\rangle = e^{-|\alpha|^2/2}\sum_n \frac{\alpha^n}{\sqrt{n!}}|n\rangle = D(\alpha)|0\rangle\) with \(D(\alpha) = e^{\alpha a^\dagger - \alpha^* a}\) (proof via BCH: \(e^Xe^Y = e^{X+Y+c/2}\) when \([X, Y] = c\)).</li>
+    <li>Number statistics: Poisson, \(\mathrm{Prob}(n) = \bar n^n e^{-\bar n}/n!\) with \(\bar n = |\alpha|^2\) and \(\langle(\Delta N)^2\rangle = \bar n\).</li>
+    <li>Time evolution: \(|\alpha(t)\rangle = e^{-i\omega t/2}|\alpha e^{-i\omega t}\rangle\); \(\langle x\rangle = \sqrt{2\hbar/m\omega}\,\mathrm{Re}\,\alpha(t)\), \(\langle p\rangle = \sqrt{2m\hbar\omega}\,\mathrm{Im}\,\alpha(t)\): the classical orbit.</li>
+    <li>Minimum uncertainty at all times: \(\langle(\Delta x)^2\rangle = \frac{\hbar}{2m\omega}\), \(\langle(\Delta p)^2\rangle = \frac{m\hbar\omega}{2}\), \(\langle(\Delta X)^2\rangle = \langle(\Delta P)^2\rangle = \tfrac14\): a ball of fixed size turning clockwise in phase space.</li>
+  </ul>
+  <p>Next: <a href="wave-equation.html">Chapter 2.7</a> writes the Schrödinger equation as a wave equation and follows the flow of probability.</p>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

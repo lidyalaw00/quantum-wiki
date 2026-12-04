@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Position, momentum and translation · Quantum Wiki</title>
+<meta name="description" content="Observables with a continuous range of values, position eigenkets, measuring position, the translation operator, and how momentum generates translations, giving [x, p] = iħ and Δx Δp ≥ ħ/2. Explained in plain words.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/position-momentum.js"></script>
+<style>
+  .pm-wide { margin: 14px 0 0; }
+  .pm-dials { display: block; width: 100%; height: auto; margin: 12px 0 0; background: var(--soft); border-radius: 9px; }
+  .pm-dials text { font-family: var(--sans); font-size: 12px; fill: var(--ink); }
+  .pm-dials text.muted { fill: var(--muted); }
+  @media (max-width: 600px) { .pm-dials text { font-size: 18px; } }
+  #pm-cp-canvas { height: 300px; }
+  figure.figure.pm-fig-sm svg { max-width: 430px; }
+  #pm-cp-stats { grid-template-columns: 1fr 1fr; }
+  .pm-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 10px; margin-top: 14px; }
+  .pm-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--bg); min-width: 0; }
+  .pm-card.ok { border-color: var(--good); }
+  .pm-card.no { border-color: var(--bad); }
+  .pm-pair { font-size: 17px; text-align: center; margin: 2px 0 8px; overflow-x: auto; }
+  .pm-opts { display: grid; gap: 5px; }
+  .pm-opts .btn { width: 100%; padding: 4px 8px; font-weight: 500; }
+  .pm-opts .btn.right { border-color: var(--good); color: var(--good); font-weight: 700; }
+  .pm-opts .btn.wrong { border-color: var(--bad); color: var(--bad); }
+  .pm-back { font-size: 13.5px; line-height: 1.55; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .pm-back p { margin: 0 0 4px; }
+  .pm-tag { font-size: 12px; font-weight: 700; }
+  .pm-tag.ok { color: var(--good); }
+  .pm-tag.no { color: var(--bad); }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="position-momentum"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part I · Chapter 1.11</div>
+<h1>Position, momentum and translation</h1>
+<p class="lead">Spin has only two possible values. Position and momentum can take <em>any</em> real value. This page shows how quantum mechanics handles such a continuum, how we measure position, and how one simple idea (moving a state from one place to another) gives the most famous rule of quantum mechanics: \([\boldsymbol x, \boldsymbol p_x] = i\hbar\), and with it \(\Delta x\,\Delta p_x \ge \hbar/2\).</p>
+<div class="meta"><span>Level: intermediate</span><span>About 50 minutes</span><span>6 interactive widgets</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Fundamental Concepts 10</em> (second half: continuous spectra and position eigenkets) and <em>Fundamental Concepts 11</em> (Sakurai, <em>Modern Quantum Mechanics</em>, §1.6).</p>
+
+<!-- ============ 0. Big idea ============ -->
+<section>
+  <h2 id="big-idea">The big idea</h2>
+  <p>So far every observable had a short list of possible results, like \(\pm\hbar/2\) for a spin. A particle on a line can be found at <em>any</em> point, and its momentum can be any real number. We need two new tools:</p>
+  <ul>
+    <li><strong>Sums become integrals.</strong> Almost every rule you know for a list of basis states has a twin for a continuum: replace \(\sum_i\) by \(\int \mathrm{d}r\), and the Kronecker delta \(\delta_{ij}\) by the Dirac delta \(\delta(r - r')\).</li>
+    <li><strong>Moving a state tells you what momentum is.</strong> We define an operator that shifts a state a tiny distance. The thing that “generates” this shift turns out to be the momentum. From this one idea we get the commutator of position and momentum, and from that the uncertainty principle.</li>
+  </ul>
+  <div class="chain"><span>Shift a state by \(\mathrm{d}x\)</span><span class="arrow">→</span><span>\(\mathcal{T} = \mathbb{I} - i\boldsymbol K\,\mathrm{d}x\)</span><span class="arrow">→</span><span>\([\boldsymbol x, \boldsymbol K] = i\)</span><span class="arrow">→</span><span>\(\boldsymbol K = \boldsymbol p/\hbar\)</span><span class="arrow">→</span><span>\([\boldsymbol x, \boldsymbol p] = i\hbar\)</span><span class="arrow">→</span><span>\(\Delta x\,\Delta p \ge \hbar/2\)</span></div>
+  <div class="plain"><p><strong>Notation on this page.</strong> As on the lecture slides, an <em>operator</em> is bold italic and a plain <em>number</em> is not: \(\boldsymbol x\) is the position operator, \(x\) is one particular position (a number). \(\vec{\boldsymbol r} = (\boldsymbol x, \boldsymbol y, \boldsymbol z)\) is the position operator in 3D, \(\vec r\) a position vector. \(\mathbb{I}\) is the <a href="glossary.html#identity">identity</a> operator. \(\hat x, \hat y, \hat z\) are unit arrows along the axes. \(\mathcal{T}\) is the translation operator.</p></div>
+</section>
+
+<!-- ============ 1. Continuous spectra ============ -->
+<section class="section">
+  <h2 id="continuous">Observables with a continuous spectrum</h2>
+  <p>Some observables have a <a href="glossary.html#continuous-spectrum">continuous spectrum</a>: their possible values fill a whole range instead of forming a list. A typical example is \(p_z\), the \(z\)-component of momentum.</p>
+  <ul>
+    <li>Such observables are still described by self-adjoint (<a href="glossary.html#hermitian">Hermitian</a>) operators, exactly like spin.</li>
+    <li>But unlike \(\boldsymbol S_z\), the values of \(p_z\) can be <em>any</em> real number from \(-\infty\) to \(\infty\). The state space then has infinitely many dimensions.</li>
+    <li>Luckily, many results we found for a finite space with a discrete list of <a href="glossary.html#eigenvalue">eigenvalues</a> carry over. But simple copies of the old rules do <em>not always</em> work, so we must be careful.</li>
+  </ul>
+  <div class="compare">
+    <div><h4>Discrete (spin)</h4><p>\(\boldsymbol S_z\) has two eigenvalues \(\pm\hbar/2\). The state space has 2 dimensions. Every eigenket can be normalised.</p></div>
+    <div><h4>Continuous (momentum, position)</h4><p>\(\boldsymbol p_z\) can take any real value. The state space has infinitely many dimensions. The “eigenkets” cannot be normalised (see below).</p></div>
+  </div>
+  <p>The eigenvalue equation looks just the same as before. For an observable \(\boldsymbol\xi\) whose values are labelled by a continuous variable \(r\),</p>
+  <div class="eq">\[ \boldsymbol\xi\,|r\rangle = \lambda_r\,|r\rangle . \]</div>
+  <p>The slides put “eigenvalue” and “eigenket” in quotation marks here. The example below shows why.</p>
+
+  <h3>Example: the momentum “eigenfunction” is a plane wave</h3>
+  <p>On wave functions \(\psi(x)\), momentum acts as a derivative, \(\hat p = -i\hbar\,\frac{\mathrm{d}}{\mathrm{d}x}\). (This formula is derived properly in <a href="wave-functions.html">Wave functions and wave packets</a>. Here we only use it as an example.) Let us solve its eigenvalue equation.</p>
+  <ol class="steps">
+    <li><p>Write the eigenvalue equation:</p><div class="eq">\[ -i\hbar\,\frac{\mathrm{d}\psi}{\mathrm{d}x} = \lambda\,\psi(x) \quad\Longrightarrow\quad \frac{\mathrm{d}\psi}{\mathrm{d}x} = \frac{i\lambda}{\hbar}\,\psi(x). \]</div></li>
+    <li><p>The solution of this simple equation is a <a href="glossary.html#plane-wave"><strong>plane wave</strong></a>, for any number \(\lambda\):</p><div class="eq">\[ \psi(x) = C\,e^{i\lambda x/\hbar}. \]</div><p>If \(\lambda\) had an imaginary part, \(\psi\) would blow up exponentially on one side. Only real \(\lambda\) give a wave that stays bounded.</p></li>
+    <li><p>Try to normalise it. The size \(|\psi(x)|^2 = |C|^2\) is the same everywhere, so</p><div class="eq">\[ \int_{-\infty}^{\infty} |\psi(x)|^2\,\mathrm{d}x = \int_{-\infty}^{\infty} |C|^2\,\mathrm{d}x \;\to\; \infty \quad (\text{unless } C = 0). \]</div></li>
+    <li><p>A real physical state \(\tilde\psi\) must satisfy \(\int_{-\infty}^{\infty}|\tilde\psi(x)|^2\,\mathrm{d}x = 1\). The plane wave can never do this. So it is <strong>not a vector of the Hilbert space</strong> (the space of normalisable states).</p></li>
+  </ol>
+  <div class="plain warn"><p><strong>Careful.</strong> So momentum has <em>no</em> true eigenvectors at all, yet every real number is a possible value of momentum. This is why mathematicians separate two words: <em>eigenvalue</em> and <em>spectrum</em>.</p></div>
+
+  <h3>Eigenvalue versus spectrum</h3>
+  <p>The lecturer wrote two definitions by hand. Let \(\boldsymbol A\) act on the <a href="glossary.html#hilbert-space">Hilbert space</a> \(\mathcal{H}\).</p>
+  <dl class="definition-list">
+    <dt>1. Eigenvalue</dt>
+    <dd><p style="margin:0 0 4px">\(\lambda\) is an eigenvalue of \(\boldsymbol A\) if</p><div class="eq" style="margin:4px 0">\[ \{|\text{null}\rangle\} \subsetneq \ker(\boldsymbol A - \lambda\mathbb{I}) \subseteq \mathcal{H}. \]</div><p style="margin:4px 0 0">In words: the kernel (all kets that \(\boldsymbol A - \lambda\mathbb{I}\) sends to zero) holds more than just the zero ket. So there is a <em>non-zero, normalisable</em> \(|\psi\rangle\) in \(\mathcal{H}\) with \(\boldsymbol A|\psi\rangle = \lambda|\psi\rangle\).</p></dd>
+    <dt>2. Spectrum</dt>
+    <dd><p style="margin:0 0 4px">\(\lambda\) is in the spectrum of \(\boldsymbol A\) if \(\boldsymbol A - \lambda\mathbb{I}\) fails to have a <strong>bounded, everywhere-defined inverse</strong> in \(\mathcal{H}\).</p><p style="margin:4px 0 0">In words: \(\lambda\) is “special” whenever you cannot nicely undo \(\boldsymbol A - \lambda\mathbb{I}\). (“Bounded” means it cannot stretch a ket of length 1 by more than some fixed amount.)</p></dd>
+  </dl>
+  <p>Every eigenvalue is in the spectrum: if \(\boldsymbol A - \lambda\mathbb{I}\) sends a non-zero ket to zero, it cannot be undone. In a finite space the two ideas are the same, because a square matrix can be inverted exactly when its kernel is only \(\{0\}\). In an infinite space the spectrum can contain values that are not eigenvalues. Momentum is the extreme case: by definition 1 it has no eigenvalues, but by definition 2 its spectrum is the whole real line.</p>
+  <details class="more"><summary>A bit more for the curious</summary><div>
+    <p>For a self-adjoint operator (every observable), the points of the spectrum that are not eigenvalues form the <em>continuous spectrum</em>. For a general operator, some such points can belong to a third kind, the <em>residual spectrum</em>, but this kind is always empty for self-adjoint operators. A useful rule of thumb: a solution of the eigenvalue equation that stays bounded but cannot be normalised (like the plane wave) signals a point of the continuous spectrum.</p>
+  </div></details>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Can you normalise it?</h3><span>Interactive · units with \(\hbar = 1\)</span></div>
+    <canvas class="plot pm-wide" id="pm-pw-plot" aria-label="Plot of the real part of the wave and its probability density, with the integration window shaded"></canvas>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Which wave?</p>
+        <div class="seg" id="pm-pw-kind" role="group" aria-label="Which wave">
+          <button type="button" data-kind="plane" aria-pressed="true">Plane wave</button><button type="button" data-kind="packet" aria-pressed="false">Wave packet</button>
+        </div>
+        <div class="slider-row"><label for="pm-pw-L">\(L\)</label><input type="range" id="pm-pw-L" min="0.5" max="12" step="0.5" value="3"><output id="pm-pw-L-out" for="pm-pw-L">3.0</output></div>
+        <div class="slider-row"><label for="pm-pw-k">\(\lambda\)</label><input type="range" id="pm-pw-k" min="0" max="3" step="0.1" value="1.5"><output id="pm-pw-k-out" for="pm-pw-k">1.5</output></div>
+        <p class="widget-note">The shaded part is the area \(\int_{-L}^{L}|\psi|^2\,\mathrm{d}x\). Both waves have the same height in the middle. \(\lambda\) is the momentum of the wave (it only changes the wiggles of \(\operatorname{Re}\psi\), not \(|\psi|^2\)).</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Area from \(-L\) to \(L\)</div>
+        <div class="big-number" id="pm-pw-area">2.394</div>
+        <div class="bar-bg"><div class="bar-fill" id="pm-pw-bar"></div></div>
+        <div class="out-label">If the window were 1000 times wider</div>
+        <div id="pm-pw-far" style="font-variant-numeric: tabular-nums">—</div>
+        <p class="widget-note" id="pm-pw-note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. Dictionary ============ -->
+<section class="section">
+  <h2 id="dictionary" data-toc="Discrete → continuous">From sums to integrals: the discrete → continuous dictionary</h2>
+  <p>To carry our old rules over to a continuum, the slides make two replacements:</p>
+  <ul>
+    <li>The <strong>Kronecker delta</strong> \(\delta_{ij}\) (1 if \(i = j\), otherwise 0) becomes the <strong>Dirac delta</strong> \(\delta(r - r')\).</li>
+    <li>A <strong>sum</strong> over the label, \(\sum_i\), becomes an <strong>integral</strong> \(\int \mathrm{d}r\) over a continuous variable \(r\).</li>
+  </ul>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Rule</th><th>Discrete basis \(\{|i\rangle\}\)</th><th>Continuous basis \(\{|r\rangle\}\)</th></tr></thead>
+    <tbody>
+      <tr><td>Orthonormality</td><td>\(\langle i|j\rangle = \delta_{ij}\)</td><td>\(\langle r|r'\rangle = \delta(r - r')\)</td></tr>
+      <tr><td>Completeness</td><td>\(\sum_i |i\rangle\langle i| = \mathbb{I}\)</td><td>\(\int \mathrm{d}r\,|r\rangle\langle r| = \mathbb{I}\)</td></tr>
+      <tr><td>Expanding a state</td><td>\(|\psi\rangle = \sum_i |i\rangle\langle i|\psi\rangle\)</td><td>\(|\psi\rangle = \int \mathrm{d}r\,|r\rangle\langle r|\psi\rangle\)</td></tr>
+      <tr><td>Normalisation</td><td>\(\sum_i |\langle i|\psi\rangle|^2 = 1\)</td><td>\(\int \mathrm{d}r\,|\langle r|\psi\rangle|^2 = 1\)</td></tr>
+      <tr><td>Inner product</td><td>\(\langle\varphi|\psi\rangle = \sum_i \langle\varphi|i\rangle\langle i|\psi\rangle\)</td><td>\(\langle\varphi|\psi\rangle = \int \mathrm{d}r\,\langle\varphi|r\rangle\langle r|\psi\rangle\)</td></tr>
+      <tr><td>Matrix elements (in the observable's own eigenbasis)</td><td>\(\langle i|\boldsymbol A|j\rangle = \lambda_j\,\delta_{ij}\)</td><td>\(\langle r'|\boldsymbol\xi|r\rangle = \lambda_r\,\delta(r' - r)\)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Read each row in words. Different basis kets are still at right angles, but “length 1” is replaced by “normalised to a delta”. The projectors onto all basis kets still add up (now: integrate up) to the identity: this is the <a href="glossary.html#completeness-relation">completeness relation</a>. A state is still a superposition of basis kets, but its “components” \(\langle r|\psi\rangle\) now form a <em>function</em> of \(r\). Total probability is still 1: a sum of probabilities becomes an integral of a probability <em>density</em>. And an observable is still “diagonal” in its own eigenbasis. If you want to revisit the discrete rules first, see <a href="change-of-basis.html">Change of basis</a>.</p>
+
+  <h3>What is the Dirac delta?</h3>
+  <p>The <a href="glossary.html#dirac-delta">Dirac delta</a> \(\delta(x - y)\) is not an ordinary function. Think of it as an infinitely tall, infinitely thin spike with area exactly 1:</p>
+  <div class="eq">\[ \begin{gathered} \delta(x - y) = 0 \ \text{ for } x \ne y, \qquad \int \delta(x - y)\,\mathrm{d}y = 1, \\ \int f(y)\,\delta(x - y)\,\mathrm{d}y = f(x). \end{gathered} \]</div>
+  <p>The last rule is the <strong>sifting property</strong>: integrating against a delta picks out the value of the function at one point. You can picture the delta as the limit of narrower and narrower bell curves of area 1:</p>
+  <div class="eq">\[ \delta_\varepsilon(x) = \frac{1}{\varepsilon\sqrt{\pi}}\,e^{-x^2/\varepsilon^2}, \qquad \delta(x) = \lim_{\varepsilon\to 0}\delta_\varepsilon(x). \]</div>
+  <p>One consequence: \(\langle r|r\rangle = \delta(0) = \infty\). The continuum “eigenkets” have infinite length, which fits what we saw for the plane wave.</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Squeeze the spike</h3><span>Interactive · sifting property</span></div>
+    <canvas class="plot pm-wide" id="pm-dl-plot" aria-label="Plot of a narrow bell curve and a test function"></canvas>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="pm-dl-eps">\(\varepsilon\)</label><input type="range" id="pm-dl-eps" min="0.05" max="1.5" step="0.05" value="0.8"><output id="pm-dl-eps-out" for="pm-dl-eps">0.80</output></div>
+        <div class="slider-row"><label for="pm-dl-x0">\(x_0\)</label><input type="range" id="pm-dl-x0" min="-3" max="3" step="0.1" value="0.8"><output id="pm-dl-x0-out" for="pm-dl-x0">0.8</output></div>
+        <p class="widget-note">Teal: the spike \(\delta_\varepsilon(x - x_0)\). Orange: a test function \(f(x) = 1 + 0.6\sin 2x + 0.1x^2\). Make \(\varepsilon\) small and watch the integral approach \(f(x_0)\).</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Area under spike</span><b id="pm-dl-area">1.000</b></div>
+          <div class="stat"><span class="out-label">Peak height</span><b id="pm-dl-peak">0.705</b></div>
+          <div class="stat"><span class="out-label">\(\int f\,\delta_\varepsilon\,\mathrm{d}x\)</span><b id="pm-dl-int">—</b></div>
+          <div class="stat"><span class="out-label">\(f(x_0)\)</span><b id="pm-dl-f">—</b></div>
+        </div>
+        <p class="widget-note" id="pm-dl-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <details class="more"><summary>Show that the table hangs together</summary><div>
+    <p>The rows of the table are not separate guesses. They follow from each other, exactly as in the discrete case.</p>
+    <ol class="steps">
+      <li><p><strong>Completeness gives the expansion.</strong> Put the identity in front of the state:</p><div class="eq">\[ |\psi\rangle = \mathbb{I}|\psi\rangle = \int \mathrm{d}r\,|r\rangle\langle r|\psi\rangle. \]</div></li>
+      <li><p><strong>Expansion plus orthonormality is consistent.</strong> Take the inner product with \(\langle r'|\) and use the sifting property:</p><div class="eq">\[ \begin{aligned} \langle r'|\psi\rangle &= \int \mathrm{d}r\,\langle r'|r\rangle\langle r|\psi\rangle \\ &= \int \mathrm{d}r\,\delta(r' - r)\,\langle r|\psi\rangle = \langle r'|\psi\rangle \ \checkmark \end{aligned} \]</div></li>
+      <li><p><strong>Normalisation.</strong> Insert the identity between bra and ket:</p><div class="eq">\[ 1 = \langle\psi|\psi\rangle = \int \mathrm{d}r\,\langle\psi|r\rangle\langle r|\psi\rangle = \int \mathrm{d}r\,|\langle r|\psi\rangle|^2. \]</div></li>
+      <li><p><strong>Matrix elements.</strong> Use the eigenvalue equation, then orthonormality:</p><div class="eq">\[ \langle r'|\boldsymbol\xi|r\rangle = \lambda_r\,\langle r'|r\rangle = \lambda_r\,\delta(r' - r). \]</div></li>
+    </ol>
+  </div></details>
+</section>
+
+<!-- ============ 3. Position eigenkets 1D ============ -->
+<section class="section">
+  <h2 id="position-kets">Position eigenkets in one dimension</h2>
+  <p>The main example of a continuous spectrum is the position of a particle on a line. The position (or coordinate) operator is \(\boldsymbol x\). For every real number \(x\) there is a ket \(|x\rangle\) that means “the particle is exactly at \(x\)”:</p>
+  <div class="result"><span class="eq-label">Position eigenkets</span>\[ \boldsymbol x\,|x\rangle = x\,|x\rangle, \qquad \langle x|x'\rangle = \delta(x - x'), \qquad \int_{-\infty}^{\infty}\mathrm{d}x\,|x\rangle\langle x| = \mathbb{I}. \]</div>
+  <ul>
+    <li>Here \(x\) is just a number, with the dimension of length.</li>
+    <li>The eigenkets \(|x\rangle\) form a “complete set”, so \(\{|x\rangle\}\) is a <strong>non-denumerable</strong> “basis”: there is one ket for every real number, far too many to number as 1, 2, 3, … The quotation marks are on the slide because \(|x\rangle\) cannot be normalised, so strictly it is not inside \(\mathcal{H}\).</li>
+    <li>Any state of any physical system can be expanded in this basis:</li>
+  </ul>
+  <div class="eq">\[ |\psi\rangle = \int_{-\infty}^{\infty}\mathrm{d}x\,|x\rangle\langle x|\psi\rangle . \]</div>
+  <p>The “weight” \(\langle x|\psi\rangle\) of each \(|x\rangle\) is exactly the familiar <a href="glossary.html#wave-function">wave function</a>:</p>
+  <div class="result"><span class="eq-label">The wave function</span>\[ \psi(x) \equiv \langle x|\psi\rangle . \]</div>
+  <div class="compare">
+    <div><h4>Discrete basis \(\{|i\rangle\}\)</h4><p>\(|\psi\rangle = \sum_i |i\rangle\langle i|\psi\rangle = \sum_i c_i\,|i\rangle\)</p><p>\(|c_i|^2\) is a probability.</p></div>
+    <div><h4>Position basis \(\{|x\rangle\}\)</h4><p>\(|\psi\rangle = \int \mathrm{d}x\,|x\rangle\langle x|\psi\rangle = \int \mathrm{d}x\,\psi(x)\,|x\rangle\)</p><p>\(|\psi(x)|^2\) is a probability <em>density</em> (probability per unit length).</p></div>
+  </div>
+  <p><strong>An ideal measurement.</strong> Suppose we had a perfect detector that makes an idealised selective (<a href="glossary.html#projective-measurement">projective</a>) measurement onto \(|x\rangle\). Then right after the detector clicks, the system is in the state \(|x\rangle\). The next section shows what a <em>real</em> detector does.</p>
+  <details class="more"><summary>What are the units of \(\psi(x)\)?</summary><div>
+    <p>Since \(\int \delta(x - x')\,\mathrm{d}x' = 1\) has no units and \(\mathrm{d}x'\) is a length, \(\delta(x - x')\) has units of 1/length. So \(\langle x|x'\rangle\) has units of 1/length. Because \(\int|\psi(x)|^2\,\mathrm{d}x = 1\) has no units, \(|\psi(x)|^2\) has units of 1/length, and \(\psi(x)\) has units of \(\text{length}^{-1/2}\).</p>
+  </div></details>
+  <p>More about wave functions (inner products as integrals, eigenfunctions, the momentum operator as \(-i\hbar\,\mathrm{d}/\mathrm{d}x\)) comes in the next chapter, <a href="wave-functions.html">Wave functions and wave packets</a>.</p>
+</section>
+
+<!-- ============ 4. Real detector ============ -->
+<section class="section">
+  <h2 id="detector">Measuring position with a real detector</h2>
+  <p>A real detector cannot tell you the <em>exact</em> point where the particle is. It can only say: “the particle is somewhere in a small window of width \(\Delta\) around \(x\)”, that is, in the interval \(\left(x - \tfrac{\Delta}{2},\ x + \tfrac{\Delta}{2}\right)\).</p>
+  <p>Assume this is a <em>standard</em> (projective) measurement. When the detector clicks, the state jumps: only the part of the state inside the window survives.</p>
+  <div class="eq">\[ |\psi\rangle = \int_{-\infty}^{\infty}\mathrm{d}x'\,|x'\rangle\langle x'|\psi\rangle \;\xrightarrow{\ \text{click}\ }\; \int_{x-\frac{\Delta}{2}}^{x+\frac{\Delta}{2}}\mathrm{d}x'\,|x'\rangle\langle x'|\psi\rangle . \]</div>
+  <p>The right-hand side is not normalised yet. Its squared length is the probability of the click.</p>
+  <h3>The probability of a click</h3>
+  <ol class="steps">
+    <li><p>Call the state after the click (before normalising) \(|\tilde\psi\rangle = M|\psi\rangle\), where \(M\) is the <a href="glossary.html#projector">projector</a> onto the window:</p><div class="eq">\[ |\tilde\psi\rangle = \int_{x-\frac{\Delta}{2}}^{x+\frac{\Delta}{2}}\mathrm{d}x'\,|x'\rangle\langle x'|\psi\rangle, \qquad \langle\tilde\psi| = \int_{x-\frac{\Delta}{2}}^{x+\frac{\Delta}{2}}\mathrm{d}x''\,\langle\psi|x''\rangle\langle x''| . \]</div></li>
+    <li><p>By the measurement rule, the click probability is \(\langle\psi|M|\psi\rangle = \langle\tilde\psi|\tilde\psi\rangle\) (because \(M\) is a projector). Multiply the bra and the ket:</p><div class="eq">\[ \langle\tilde\psi|\tilde\psi\rangle = \int_{x-\frac{\Delta}{2}}^{x+\frac{\Delta}{2}}\!\!\mathrm{d}x''\int_{x-\frac{\Delta}{2}}^{x+\frac{\Delta}{2}}\!\!\mathrm{d}x'\;\langle\psi|x''\rangle\,\underbrace{\langle x''|x'\rangle}_{\delta(x''-x')}\,\langle x'|\psi\rangle . \]</div></li>
+    <li><p>The delta “eats” one of the two integrals:</p><div class="eq">\[ \langle\tilde\psi|\tilde\psi\rangle = \int_{x-\frac{\Delta}{2}}^{x+\frac{\Delta}{2}}\mathrm{d}x'\,\langle\psi|x'\rangle\langle x'|\psi\rangle = \int_{x-\frac{\Delta}{2}}^{x+\frac{\Delta}{2}}\mathrm{d}x'\,|\langle x'|\psi\rangle|^2 . \]</div></li>
+    <li><p>Now assume the weight \(\langle x'|\psi\rangle\) hardly changes inside the narrow window. Then the integral is just width × height, and we may rename \(\Delta \to \mathrm{d}x\):</p><div class="eq">\[ \langle\tilde\psi|\tilde\psi\rangle \approx \Delta\,|\langle x|\psi\rangle|^2 \quad\longrightarrow\quad |\langle x|\psi\rangle|^2\,\mathrm{d}x . \]</div></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result</span>\[ \begin{gathered} \Pr(\text{click, window of width } \mathrm{d}x \text{ at } x) = |\langle x|\psi\rangle|^2\,\mathrm{d}x = |\psi(x)|^2\,\mathrm{d}x , \\ \int_{-\infty}^{\infty}\mathrm{d}x'\,|\langle x'|\psi\rangle|^2 = 1 \ \text{ if } \langle\psi|\psi\rangle = 1 . \end{gathered} \]</div>
+  <p>The second formula says: the probability of finding the particle <em>somewhere</em> on the whole line is 1, if \(|\psi\rangle\) is normalised. This is the continuum version of the discrete rule \(|\psi_i|^2 = |\langle i|\psi\rangle|^2\) (the <a href="glossary.html#born-rule">Born rule</a>).</p>
+  <div class="plain warn"><p><strong>Two assumptions.</strong> The slides stress both: (i) the measurement is the <em>standard</em> projective one; (ii) the wave function does <em>not</em> change much inside the window. If the window is wide compared with the wiggles of \(\psi\), you must use the full integral, not width × height.</p></div>
+  <p><strong>Example.</strong> Near some point, \(|\psi(x)|^2 = 2\ \text{nm}^{-1}\). A detector window of width \(\Delta = 0.01\ \text{nm}\) clicks with probability about \(0.01 \times 2 = 0.02\). Note the units cancel: a probability has no units.</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>A detector with a window</h3><span>Interactive · simulator</span></div>
+    <canvas class="plot pm-wide tall" id="pm-det-plot" aria-label="Probability density with the detector window shaded"></canvas>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Wave function</p>
+        <div class="seg" id="pm-det-shape" role="group" aria-label="Wave function">
+          <button type="button" data-shape="one" aria-pressed="true">One bump</button><button type="button" data-shape="two" aria-pressed="false">Two bumps</button><button type="button" data-shape="wide" aria-pressed="false">Wide</button>
+        </div>
+        <div class="slider-row"><label for="pm-det-x">\(x\)</label><input type="range" id="pm-det-x" min="-6" max="6" step="0.05" value="0.5"><output id="pm-det-x-out" for="pm-det-x">0.50</output></div>
+        <div class="slider-row"><label for="pm-det-w">\(\Delta\)</label><input type="range" id="pm-det-w" min="0.05" max="4" step="0.05" value="0.5"><output id="pm-det-w-out" for="pm-det-w">0.50</output></div>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="pm-det-measure">Measure once</button>
+          <button type="button" class="btn" id="pm-det-many">Measure 1000 copies</button>
+          <button type="button" class="btn" id="pm-det-reset">Reset</button>
+        </div>
+        <p class="widget-note">Teal curve: \(|\psi(x)|^2\). Shaded strip: the detector window; its area is the click probability \(P\). Orange: the state right after a click. “Measure 1000 copies” sends 1000 fresh copies of the state, counts the clicks, and also draws (grey bars) where a whole row of such detectors found the particle.</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Exact \(P\) (area)</span><b id="pm-det-p">—</b></div>
+          <div class="stat"><span class="out-label">\(\Delta\cdot|\psi(x)|^2\)</span><b id="pm-det-approx">—</b></div>
+          <div class="stat"><span class="out-label">Difference</span><b id="pm-det-err">—</b></div>
+        </div>
+        <p class="out-label">Cover the whole line with windows of this width, side by side:</p>
+        <div class="checks">
+          <div class="check"><span>Sum of the exact areas \(P\)</span><b id="pm-det-tile">—</b></div>
+          <div class="check"><span>Sum of \(\Delta\cdot|\psi|^2\) (a sum instead of an integral)</span><b id="pm-det-tile2">—</b></div>
+        </div>
+        <p class="widget-note" id="pm-det-note">Press “Measure once” to try the detector.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-type="number" data-answer="0.03" data-tol="0.002">
+      <p>A detector window of width \(\Delta = 0.02\ \text{nm}\) sits where \(|\psi(x)|^2 = 1.5\ \text{nm}^{-1}\), and \(\psi\) is almost constant across the window. What is the probability of a click?</p>
+      <div class="why"><p>\(P \approx \Delta\,|\psi(x)|^2 = 0.02\ \text{nm} \times 1.5\ \text{nm}^{-1} = 0.03\). The units cancel, as they must for a probability.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. 3D ============ -->
+<section class="section">
+  <h2 id="three-d">Position in three dimensions</h2>
+  <p>In space we label position eigenkets by three numbers: \(|\vec r\rangle \equiv |x, y, z\rangle\). Non-relativistic quantum mechanics <em>assumes</em> that these kets are complete. So any state (ignoring internal properties such as spin) can be written as</p>
+  <div class="eq">\[ |\psi\rangle = \underbrace{\int\mathrm{d}x\int\mathrm{d}y\int\mathrm{d}z\;|\vec r\rangle\langle\vec r|}_{=\ \mathbb{I}}\;|\psi\rangle = \int \mathrm{d}^3r\;|\vec r\rangle\langle\vec r|\psi\rangle . \]</div>
+  <p>\(|\vec r\rangle\) is a <strong>simultaneous eigenket</strong> of the three position operators:</p>
+  <div class="eq">\[ \boldsymbol x|\vec r\rangle = x|\vec r\rangle,\quad \boldsymbol y|\vec r\rangle = y|\vec r\rangle,\quad \boldsymbol z|\vec r\rangle = z|\vec r\rangle \quad\Longrightarrow\quad \vec{\boldsymbol r}\,|\vec r\rangle = \vec r\,|\vec r\rangle . \]</div>
+  <p>Writing this down, we quietly assumed that all three coordinates can be measured <em>at the same time</em> to <em>any</em> accuracy. In other words they are <a href="compatible.html">compatible observables</a>, so their operators commute:</p>
+  <div class="result"><span class="eq-label">Position components commute</span>\[ [\boldsymbol r_i, \boldsymbol r_j] = 0 \qquad \text{for all } i, j \in \{x, y, z\}. \]</div>
+  <p>The 3D versions of the other rules are what you would guess: \(\langle\vec r^{\,\prime}|\vec r\rangle = \delta^3(\vec r^{\,\prime} - \vec r) = \delta(x'-x)\,\delta(y'-y)\,\delta(z'-z)\), the wave function is \(\psi(\vec r) = \langle\vec r|\psi\rangle\), and \(|\psi(\vec r)|^2\,\mathrm{d}^3r\) is the probability of finding the particle in a tiny box of volume \(\mathrm{d}^3r\) around \(\vec r\).</p>
+  <div class="plain"><p><strong>Assumed, not proved.</strong> Completeness of \(\{|\vec r\rangle\}\) and compatibility of \(\boldsymbol x, \boldsymbol y, \boldsymbol z\) are <em>postulates</em> of non-relativistic quantum mechanics. They are not theorems.</p></div>
+</section>
+
+<!-- ============ 6. Translation ============ -->
+<section class="section">
+  <h2 id="translation">The translation operator</h2>
+  <p>The slides call this “the very important concept”. A <strong>translation</strong> (for positions also called a <strong>spatial displacement</strong>) moves a state to another place <em>and changes nothing else</em>.</p>
+  <p>Start with a state \(|\vec r\rangle\), well localised at \(\vec r\). Do an operation that turns it into a state well localised at \(\vec r + \mathrm{d}\vec r\), with everything else unchanged. The operator that does this tiny move is the <a href="glossary.html#translation-operator">infinitesimal translation operator</a> \(\mathcal{T}(\mathrm{d}\vec r)\):</p>
+  <div class="result"><span class="eq-label">Definition</span>\[ \mathcal{T}(\mathrm{d}\vec r)\,|\vec r\rangle = |\vec r + \mathrm{d}\vec r\rangle . \]</div>
+  <figure class="figure pm-fig-sm">
+    <svg class="fig" viewBox="0 0 360 230" role="img" aria-label="Three-dimensional axes. An arrow r from the origin reaches the particle. A second arrow r plus dr reaches the moved particle. A short arrow dr joins the two.">
+      <defs>
+        <marker id="pm-ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink)"/></marker>
+        <marker id="pm-ah-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker>
+        <marker id="pm-ah-acc2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent2)"/></marker>
+        <marker id="pm-ah-mut" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker>
+      </defs>
+      <g stroke="var(--muted)" stroke-width="1.4" fill="none">
+        <line x1="110" y1="160" x2="110" y2="28" marker-end="url(#pm-ah-mut)"/>
+        <line x1="110" y1="160" x2="320" y2="160" marker-end="url(#pm-ah-mut)"/>
+        <line x1="110" y1="160" x2="38" y2="214" marker-end="url(#pm-ah-mut)"/>
+      </g>
+      <text class="muted" x="117" y="34">z</text><text class="muted" x="318" y="178">y</text><text class="muted" x="26" y="212">x</text>
+      <line x1="110" y1="160" x2="226" y2="74" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#pm-ah-acc)"/>
+      <line x1="110" y1="160" x2="261" y2="99" stroke="var(--accent2)" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#pm-ah-acc2)"/>
+      <line x1="236" y1="72" x2="262" y2="88" stroke="var(--ink)" stroke-width="1.8" marker-end="url(#pm-ah-ink)"/>
+      <circle cx="232" cy="70" r="6" fill="var(--muted)" opacity=".75"/>
+      <circle cx="267" cy="96" r="6" fill="var(--muted)" opacity=".75"/>
+      <text x="150" y="98" fill="var(--accent)">r⃗</text>
+      <text x="196" y="146" fill="var(--accent2)">r⃗ + dr⃗</text>
+      <text x="252" y="70">dr⃗</text>
+    </svg>
+    <figcaption>The translation moves a particle localised at \(\vec r\) to \(\vec r + \mathrm{d}\vec r\). Nothing else about it changes.</figcaption>
+  </figure>
+  <p>The new ket is again a position eigenket, with the shifted eigenvalue:</p>
+  <div class="eq">\[ \vec{\boldsymbol r}\,|\vec r + \mathrm{d}\vec r\rangle = (\vec r + \mathrm{d}\vec r)\,|\vec r + \mathrm{d}\vec r\rangle . \]</div>
+  <p>Clearly, \(|\vec r\rangle\) is <strong>not</strong> an eigenket of \(\mathcal{T}(\mathrm{d}\vec r)\): the output \(|\vec r + \mathrm{d}\vec r\rangle\) is a different position eigenket, at right angles to \(|\vec r\rangle\), not a multiple of it.</p>
+
+  <h3>What a translation does to a wave function</h3>
+  <p>Now apply \(\mathcal{T}\) to a general state. Write the state as a superposition of position kets and let \(\mathcal{T}\) move each of them (here \(\mathrm{d}^3r' = \mathrm{d}x'\,\mathrm{d}y'\,\mathrm{d}z'\), and each integral runs over the <em>whole</em> of space, from \(-\infty\) to \(\infty\)):</p>
+  <div class="eq">\[ \begin{aligned} \mathcal{T}(\mathrm{d}\vec r)\,|\psi\rangle &= \mathcal{T}(\mathrm{d}\vec r)\int \mathrm{d}^3r'\;|\vec r^{\,\prime}\rangle\langle\vec r^{\,\prime}|\psi\rangle \\ &= \int \mathrm{d}^3r'\;|\vec r^{\,\prime} + \mathrm{d}\vec r\rangle\langle\vec r^{\,\prime}|\psi\rangle \\ &= \int \mathrm{d}^3r'\;|\vec r^{\,\prime}\rangle\langle\vec r^{\,\prime} - \mathrm{d}\vec r|\psi\rangle . \end{aligned} \]</div>
+  <p>In the last line we renamed the integration variable, \(\vec r^{\,\prime} + \mathrm{d}\vec r \to \vec r^{\,\prime}\). Because the integral covers all of space, the limits do not change. Reading off the coefficient of \(|\vec r^{\,\prime}\rangle\):</p>
+  <div class="result"><span class="eq-label">Translated wave function</span>\[ \langle\vec r^{\,\prime}|\psi\rangle \;\longrightarrow\; \langle\vec r^{\,\prime} - \mathrm{d}\vec r|\psi\rangle, \qquad\text{in 1D: }\ \psi(x) \;\longrightarrow\; \psi(x - \mathrm{d}x). \]</div>
+  <div class="plain warn"><p><strong>Common mistake: the minus sign.</strong> \(\psi(x - \mathrm{d}x)\) is the old graph slid to the <em>right</em> (towards \(+x\)). Check with a packet centred at \(x_0\), \(\psi(x) = f(x - x_0)\): it becomes \(f(x - x_0 - \mathrm{d}x)\), which is centred at \(x_0 + \mathrm{d}x\). The new value at \(x\) is the old value at \(x - \mathrm{d}x\).</p></div>
+
+  <h3>A translation must be unitary</h3>
+  <p>Moving a state cannot change its total probability. So if \(|\psi\rangle\) is normalised, \(\mathcal{T}(\mathrm{d}\vec r)|\psi\rangle\) must be normalised too, for every \(|\psi\rangle\):</p>
+  <div class="eq">\[ \begin{aligned} 1 = \langle\psi|\psi\rangle &= \langle\psi|\,\mathcal{T}^\dagger(\mathrm{d}\vec r)\,\mathcal{T}(\mathrm{d}\vec r)\,|\psi\rangle && \text{for all } |\psi\rangle \\ \Longrightarrow\qquad 0 &= \langle\psi|\big[\mathbb{I} - \mathcal{T}^\dagger(\mathrm{d}\vec r)\,\mathcal{T}(\mathrm{d}\vec r)\big]|\psi\rangle && \text{for all } |\psi\rangle \\ \Longrightarrow\qquad \mathcal{T}^\dagger(\mathrm{d}\vec r)\,\mathcal{T}(\mathrm{d}\vec r) &= \mathbb{I}. \end{aligned} \]</div>
+  <p>The last step uses a fact about complex vector spaces: an operator whose expectation value is zero in <em>every</em> state is the zero operator. So the translation operator must be <a href="glossary.html#unitary">unitary</a> (a unitary operator keeps the length of every ket).</p>
+</section>
+
+<!-- ============ 7. Properties ============ -->
+<section class="section">
+  <h2 id="properties">Four rules every translation obeys</h2>
+  <p>Sensible translations should combine like ordinary moves in space. The slides list four properties:</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Property</th><th>Formula</th><th>In words</th></tr></thead>
+    <tbody>
+      <tr><td>1. Unitarity</td><td>\(\mathcal{T}^\dagger(\mathrm{d}\vec r)\,\mathcal{T}(\mathrm{d}\vec r) = \mathbb{I}\)</td><td>Moving keeps the total probability.</td></tr>
+      <tr><td>2. Composition</td><td>\(\mathcal{T}(\mathrm{d}\vec r)\,\mathcal{T}(\mathrm{d}\vec r^{\,\prime}) = \mathcal{T}(\mathrm{d}\vec r + \mathrm{d}\vec r^{\,\prime})\)</td><td>Two small steps in a row are one combined step.</td></tr>
+      <tr><td>3. Inverse</td><td>\(\mathcal{T}(-\mathrm{d}\vec r) = \mathcal{T}^{-1}(\mathrm{d}\vec r)\)</td><td>Stepping back undoes stepping forward.</td></tr>
+      <tr><td>4. Identity</td><td>\(\lim_{\mathrm{d}\vec r\to\vec 0}\mathcal{T}(\mathrm{d}\vec r) = \mathbb{I}\)</td><td>A step of zero does nothing.</td></tr>
+    </tbody>
+  </table></div>
+  <p>In mathematical words, the translation operators form a <strong>group</strong> (群): a set with a way of combining two members (here: doing one translation after another) that is closed, has an identity member, has an inverse for every member, and is associative (automatic for products of operators). Translations also commute with each other (“left then forward” = “forward then left”), which we will use later.</p>
+  <p>Property 4 also tells us something else. For a tiny step, \(\mathcal{T}(\mathrm{d}\vec r)\) differs from \(\mathbb{I}\) by at most something of <strong>first order</strong> in \(\mathrm{d}\vec r\). The lecturer wrote this guess by hand:</p>
+  <div class="eq">\[ \mathcal{T}(\mathrm{d}\vec r) = \mathbb{I} + \;?\;\cdot\,\mathrm{d}\vec r . \]</div>
+  <p>The next section finds the “?”.</p>
+</section>
+
+<!-- ============ 8. Candidate ============ -->
+<section class="section">
+  <h2 id="candidate" data-toc="The candidate 𝕀 − iK·dr">The candidate: \(\mathcal{T} = \mathbb{I} - i\vec{\boldsymbol K}\cdot\mathrm{d}\vec r\)</h2>
+  <p>Take three operators \(\boldsymbol K_x, \boldsymbol K_y, \boldsymbol K_z\) and collect them into a vector operator \(\vec{\boldsymbol K} = \hat x\,\boldsymbol K_x + \hat y\,\boldsymbol K_y + \hat z\,\boldsymbol K_z\). The claim on the slides:</p>
+  <div class="result"><span class="eq-label">Candidate</span>\[ \mathcal{T}(\mathrm{d}\vec r) = \mathbb{I} - i\,\vec{\boldsymbol K}\cdot\mathrm{d}\vec r \]<p style="margin:6px 0 0">satisfies <em>all four</em> properties to first order, <em>if</em> \(\boldsymbol K_x, \boldsymbol K_y, \boldsymbol K_z\) are self-adjoint (Hermitian).</p></div>
+  <h3>Check 1: unitarity</h3>
+  <p>Taking the dagger flips \(-i\) to \(+i\) and \(\vec{\boldsymbol K}\) to \(\vec{\boldsymbol K}^\dagger\):</p>
+  <div class="eq">\[ \begin{aligned} \mathcal{T}^\dagger(\mathrm{d}\vec r)\,\mathcal{T}(\mathrm{d}\vec r) &= \big(\mathbb{I} + i\vec{\boldsymbol K}^\dagger\cdot\mathrm{d}\vec r\big)\big(\mathbb{I} - i\vec{\boldsymbol K}\cdot\mathrm{d}\vec r\big) \\ &= \mathbb{I} - i\big(\vec{\boldsymbol K} - \vec{\boldsymbol K}^\dagger\big)\cdot\mathrm{d}\vec r + O\big((\mathrm{d}\vec r)^2\big) \\ &\approx \mathbb{I} \qquad \text{because } \vec{\boldsymbol K}^\dagger = \vec{\boldsymbol K}. \end{aligned} \]</div>
+  <h3>Check 2: composition</h3>
+  <div class="eq">\[ \begin{aligned} \mathcal{T}(\mathrm{d}\vec r)\,\mathcal{T}(\mathrm{d}\vec r^{\,\prime}) &= \big(\mathbb{I} - i\vec{\boldsymbol K}\cdot\mathrm{d}\vec r\big)\big(\mathbb{I} - i\vec{\boldsymbol K}\cdot\mathrm{d}\vec r^{\,\prime}\big) \\ &= \mathbb{I} - i\vec{\boldsymbol K}\cdot\big(\mathrm{d}\vec r + \mathrm{d}\vec r^{\,\prime}\big) + O\big(\mathrm{d}\vec r\,\mathrm{d}\vec r^{\,\prime}\big) \\ &\approx \mathcal{T}\big(\mathrm{d}\vec r + \mathrm{d}\vec r^{\,\prime}\big). \end{aligned} \]</div>
+  <p>The linear dependence on \(\mathrm{d}\vec r\) is what makes two small steps add up.</p>
+  <h3>Checks 3 and 4: inverse and identity</h3>
+  <p>These “clearly hold”. Setting \(\mathrm{d}\vec r = \vec 0\) leaves \(\mathbb{I}\). For the inverse,</p>
+  <div class="eq">\[ \mathcal{T}(-\mathrm{d}\vec r)\,\mathcal{T}(\mathrm{d}\vec r) = \big(\mathbb{I} + i\vec{\boldsymbol K}\cdot\mathrm{d}\vec r\big)\big(\mathbb{I} - i\vec{\boldsymbol K}\cdot\mathrm{d}\vec r\big) = \mathbb{I} + O\big((\mathrm{d}\vec r)^2\big). \]</div>
+  <p>Notice that \(\mathcal{T}(-\mathrm{d}\vec r) = \mathbb{I} + i\vec{\boldsymbol K}\cdot\mathrm{d}\vec r = \mathcal{T}^\dagger(\mathrm{d}\vec r)\). That fits unitarity: \(\mathcal{T}^{-1} = \mathcal{T}^\dagger\).</p>
+  <div class="plain warn"><p><strong>Why the \(i\)?</strong> Without it, \(\mathcal{T} = \mathbb{I} - \vec{\boldsymbol K}\cdot\mathrm{d}\vec r\) with Hermitian \(\vec{\boldsymbol K}\) would give \(\mathcal{T}^\dagger\mathcal{T} = \mathbb{I} - 2\vec{\boldsymbol K}\cdot\mathrm{d}\vec r + \dots \ne \mathbb{I}\): unitarity fails. Also note: \(\mathcal{T}\) is <em>unitary</em>, not Hermitian. \(\mathcal{T}^\dagger = \mathbb{I} + i\vec{\boldsymbol K}\cdot\mathrm{d}\vec r \ne \mathcal{T}\). The Hermitian object is \(\vec{\boldsymbol K}\), the thing inside.</p></div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="C">
+      <p>In \(\mathcal{T}(\mathrm{d}\vec r) = \mathbb{I} - i\vec{\boldsymbol K}\cdot\mathrm{d}\vec r\), what is the job of the factor \(-i\) together with a Hermitian \(\vec{\boldsymbol K}\)?</p>
+      <ol>
+        <li>It makes \(\mathcal{T}\) Hermitian, so that it is an observable.</li>
+        <li>It makes \(\mathcal{T}\) commute with the position operator.</li>
+        <li>It makes \(\mathcal{T}\) unitary to first order, so a translated state stays normalised.</li>
+        <li>It brings in Planck's constant.</li>
+      </ol>
+      <div class="why"><p>\(\mathcal{T}^\dagger\mathcal{T} = \mathbb{I} - i(\vec{\boldsymbol K} - \vec{\boldsymbol K}^\dagger)\cdot\mathrm{d}\vec r + \dots = \mathbb{I}\) when \(\vec{\boldsymbol K}^\dagger = \vec{\boldsymbol K}\). \(\mathcal{T}\) itself is not Hermitian, it does not commute with \(\vec{\boldsymbol r}\) (next section), and \(\hbar\) only appears later, when we set \(\vec{\boldsymbol K} = \vec{\boldsymbol p}/\hbar\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. [r, K] ============ -->
+<section class="section">
+  <h2 id="commutator" data-toc="Position vs K">Position and \(\vec{\boldsymbol K}\) do not commute</h2>
+  <p>From \(\mathcal{T}(\mathrm{d}\vec r) = \mathbb{I} - i\vec{\boldsymbol K}\cdot\mathrm{d}\vec r\) we can derive an <em>extremely useful</em> relation between \(\vec{\boldsymbol K}\) and the position operator \(\vec{\boldsymbol r}\). The idea: compare “translate, then apply \(\vec{\boldsymbol r}\)” with “apply \(\vec{\boldsymbol r}\), then translate”. (These are products of operators acting on a ket, not two measurements in a row.)</p>
+  <ol class="steps">
+    <li><p><strong>Translate first, then position.</strong> The moved ket has eigenvalue \(\vec r + \mathrm{d}\vec r\):</p><div class="eq">\[ \vec{\boldsymbol r}\,\mathcal{T}(\mathrm{d}\vec r)\,|\vec r\rangle = \vec{\boldsymbol r}\,|\vec r + \mathrm{d}\vec r\rangle = (\vec r + \mathrm{d}\vec r)\,|\vec r + \mathrm{d}\vec r\rangle . \]</div></li>
+    <li><p><strong>Position first, then translate.</strong> \(\vec{\boldsymbol r}\) gives the number \(\vec r\), which then just rides along:</p><div class="eq">\[ \mathcal{T}(\mathrm{d}\vec r)\,\vec{\boldsymbol r}\,|\vec r\rangle = \mathcal{T}(\mathrm{d}\vec r)\,\vec r\,|\vec r\rangle = \vec r\,|\vec r + \mathrm{d}\vec r\rangle . \]</div></li>
+    <li><p><strong>Subtract.</strong> The difference is the commutator acting on \(|\vec r\rangle\):</p><div class="eq">\[ \big[\vec{\boldsymbol r}, \mathcal{T}(\mathrm{d}\vec r)\big]\,|\vec r\rangle = \mathrm{d}\vec r\,|\vec r + \mathrm{d}\vec r\rangle \approx \mathrm{d}\vec r\,|\vec r\rangle . \]</div><p>The error, \(\mathrm{d}\vec r\,\big(|\vec r + \mathrm{d}\vec r\rangle - |\vec r\rangle\big)\), is of second order. (On the slide the lecturer writes an arbitrary bra \(\langle\psi|\) in front of every term: the statement is meant inside matrix elements with any state.)</p></li>
+    <li><p><strong>Make it an operator identity.</strong> This holds for <em>every</em> position eigenket, and these kets are complete. So it holds on every state:</p><div class="eq">\[ \big[\vec{\boldsymbol r}, \mathcal{T}(\mathrm{d}\vec r)\big] = \mathrm{d}\vec r\;\mathbb{I}. \]</div></li>
+    <li><p><strong>Insert the candidate.</strong> Since \([\vec{\boldsymbol r}, \mathbb{I}] = 0\), the identity part drops out:</p><div class="eq">\[ \begin{gathered} \big[\vec{\boldsymbol r}, \mathbb{I} - i\vec{\boldsymbol K}\cdot\mathrm{d}\vec r\big] = -i\,\big[\vec{\boldsymbol r}, \vec{\boldsymbol K}\cdot\mathrm{d}\vec r\big] = \mathrm{d}\vec r\;\mathbb{I} \\ \Longrightarrow\quad \big[\vec{\boldsymbol r}, \vec{\boldsymbol K}\cdot\mathrm{d}\vec r\big] = i\,\mathrm{d}\vec r\;\mathbb{I}. \end{gathered} \]</div><p>Note: which component of \(\vec{\boldsymbol r}\) we look at, and in which direction we move, <strong>may be chosen independently</strong>.</p></li>
+    <li><p><strong>Pick a direction.</strong> Choose \(\mathrm{d}\vec r = \hat x\,\mathrm{d}x\). Then \(\vec{\boldsymbol K}\cdot\mathrm{d}\vec r = \boldsymbol K_x\,\mathrm{d}x\), and writing out \(\vec{\boldsymbol r}\):</p><div class="eq">\[ \big[\hat x\,\boldsymbol x + \hat y\,\boldsymbol y + \hat z\,\boldsymbol z,\ \boldsymbol K_x\,\mathrm{d}x\big] = i\,\hat x\,\mathrm{d}x\;\mathbb{I}. \]</div><p>Compare the \(\hat x\), \(\hat y\) and \(\hat z\) parts on both sides and cancel the number \(\mathrm{d}x\):</p><div class="eq">\[ [\boldsymbol x, \boldsymbol K_x] = i\,\mathbb{I}, \qquad [\boldsymbol y, \boldsymbol K_x] = 0, \qquad [\boldsymbol z, \boldsymbol K_x] = 0. \]</div><p>Repeat with \(\hat y\,\mathrm{d}y\) and \(\hat z\,\mathrm{d}z\) to get the rest.</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result</span>\[ [\boldsymbol r_i, \boldsymbol K_j] = i\,\delta_{ij}\,\mathbb{I}, \qquad i, j \in \{x, y, z\}. \]</div>
+  <p>Each position component fails to commute only with the \(\boldsymbol K\) along the <em>same</em> axis. Moving along \(x\) does not change \(y\) or \(z\).</p>
+</section>
+
+<!-- ============ 10. Momentum ============ -->
+<section class="section">
+  <h2 id="momentum">Momentum generates translations</h2>
+  <p>The relation \([\boldsymbol r_i, \boldsymbol K_j] = i\delta_{ij}\mathbb{I}\) is the <strong>fundamental commutation relation</strong> between the positions \(\boldsymbol x, \boldsymbol y, \boldsymbol z\) and the three \(\boldsymbol K_j\). But what <em>is</em> \(\vec{\boldsymbol K}\) physically?</p>
+  <p>In classical mechanics, momentum is the quantity that “generates” small translations. By analogy, \(\vec{\boldsymbol K}\) is the observable for the <strong>wave number</strong> \(\vec k\) (how many radians of wave fit into a unit length). <a href="glossary.html#de-broglie">De Broglie's relation</a> links wave number and momentum:</p>
+  <div class="eq">\[ \vec p = \hbar\,\vec k \qquad\Longrightarrow\qquad \vec{\boldsymbol K} = \frac{\vec{\boldsymbol p}}{\hbar}, \]</div>
+  <p>where \(\vec{\boldsymbol p}\) is the <strong>momentum operator</strong>. The factor \(\hbar\) is needed because \(\vec{\boldsymbol K}\) has units of 1/length, while momentum has its own units.</p>
+  <div class="result"><span class="eq-label">Momentum is the generator of translations</span>\[ \mathcal{T}(\mathrm{d}\vec r) = \mathbb{I} - \frac{i\,\vec{\boldsymbol p}\cdot\mathrm{d}\vec r}{\hbar} \]</div>
+  <p>Put \(\vec{\boldsymbol K} = \vec{\boldsymbol p}/\hbar\) into \([\boldsymbol r_i, \boldsymbol K_j] = i\delta_{ij}\mathbb{I}\) and multiply by \(\hbar\):</p>
+  <div class="result"><span class="eq-label">Canonical commutation relation</span>\[ [\boldsymbol r_i, \boldsymbol p_j] = i\hbar\,\delta_{ij}\,\mathbb{I}, \qquad\text{e.g. } [\boldsymbol x, \boldsymbol p_x] = i\hbar\,\mathbb{I}, \quad [\boldsymbol x, \boldsymbol p_y] = 0. \]</div>
+  <div class="plain"><p><strong>In short.</strong> “Momentum generates translation” means: a tiny shift is the identity minus \(i\,(\vec{\boldsymbol p}/\hbar)\cdot\mathrm{d}\vec r\). Because a shift changes where the particle is, momentum cannot commute with position. So \(\boldsymbol x\) and \(\boldsymbol p_x\) are <a href="compatible.html">incompatible observables</a>, while \(\boldsymbol x\) and \(\boldsymbol p_y\) are compatible.</p></div>
+  <p>The word <a href="glossary.html#generator">generator</a> will come back: in <a href="rotations.html">Rotations and angular momentum</a>, angular momentum generates rotations in exactly the same way, and in <a href="time-evolution.html">Time evolution</a> the Hamiltonian generates motion in time.</p>
+</section>
+
+<!-- ============ 11. Uncertainty ============ -->
+<section class="section">
+  <h2 id="uncertainty">The position–momentum uncertainty relation</h2>
+  <p>In <a href="uncertainty.html">Variance and uncertainty</a> we proved a general <a href="glossary.html#uncertainty-relation">uncertainty relation</a> for any two observables \(\boldsymbol A\) and \(\boldsymbol B\) (here \(\{\boldsymbol A, \boldsymbol B\} = \boldsymbol A\boldsymbol B + \boldsymbol B\boldsymbol A\) is the anticommutator):</p>
+  <div class="eq">\[ \langle(\Delta\boldsymbol A)^2\rangle\,\langle(\Delta\boldsymbol B)^2\rangle \;\ge\; \tfrac14\big|\langle[\boldsymbol A, \boldsymbol B]\rangle\big|^2 + \tfrac14\big|\langle\{\boldsymbol A, \boldsymbol B\}\rangle - 2\langle\boldsymbol A\rangle\langle\boldsymbol B\rangle\big|^2 . \]</div>
+  <p>Apply it to \(\boldsymbol A = \boldsymbol x\) and \(\boldsymbol B = \boldsymbol p_x\):</p>
+  <ol class="steps">
+    <li><p>The second term is never negative, so dropping it keeps the inequality true:</p><div class="eq">\[ \langle(\Delta\boldsymbol x)^2\rangle\,\langle(\Delta\boldsymbol p_x)^2\rangle \ge \tfrac14\big|\langle[\boldsymbol x, \boldsymbol p_x]\rangle\big|^2 . \]</div></li>
+    <li><p>Use \([\boldsymbol x, \boldsymbol p_x] = i\hbar\,\mathbb{I}\). For a normalised state, \(\langle[\boldsymbol x, \boldsymbol p_x]\rangle = i\hbar\,\langle\psi|\psi\rangle = i\hbar\).</p></li>
+    <li><p>Then \(\tfrac14|i\hbar|^2 = \hbar^2/4\).</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Heisenberg's uncertainty relation</span>\[ \langle(\Delta\boldsymbol x)^2\rangle\,\langle(\Delta\boldsymbol p_x)^2\rangle \;\ge\; \frac{\hbar^2}{4} \qquad\text{or}\qquad \Delta x\,\Delta p_x \ge \frac{\hbar}{2}, \]<p style="margin:6px 0 0">with \(\Delta x \equiv \sqrt{\langle(\Delta\boldsymbol x)^2\rangle}\) the spread (standard deviation) of position, and the same for \(\Delta p_x\).</p></div>
+  <p>Since \([\boldsymbol x, \boldsymbol p_y] = 0\), there is <strong>no</strong> such limit for \(x\) and \(p_y\): you can know the \(x\)-position and the \(y\)-momentum as precisely as you like at the same time.</p>
+  <p><strong>Example.</strong> An electron is held inside an atom, \(\Delta x \approx 0.1\ \text{nm} = 10^{-10}\ \text{m}\). Then</p>
+  <div class="eq">\[ \begin{gathered} \Delta p_x \ge \frac{\hbar}{2\,\Delta x} = \frac{1.055\times10^{-34}\ \text{J s}}{2\times10^{-10}\ \text{m}} \approx 5.3\times10^{-25}\ \text{kg m/s}, \\ \Delta v_x = \frac{\Delta p_x}{m_e} \gtrsim \frac{5.3\times10^{-25}\ \text{kg m/s}}{9.11\times10^{-31}\ \text{kg}} \approx 5.8\times10^{5}\ \text{m/s}. \end{gathered} \]</div>
+  <p>A huge spread of speeds: an electron squeezed into an atom cannot sit still.</p>
+  <div class="plain warn"><p><strong>Careful with the form.</strong> With variances (squared spreads) the bound is \(\hbar^2/4\). With spreads it is \(\hbar/2\). Mixing the two (for example “variance product ≥ \(\hbar/2\)”) is a common slip.</p></div>
+</section>
+
+<!-- ============ 12. Finite translations ============ -->
+<section class="section">
+  <h2 id="finite">Finite translations</h2>
+  <p>A big move by \(\Delta x\) along \(x\) can be built from \(N\) tiny moves of size \(\Delta x/N\). By the composition rule, the big move is the product of the \(N\) small ones. Let \(N\to\infty\):</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 520 110" role="img" aria-label="A line segment of length delta x cut into N equal small pieces of length delta x over N.">
+      <defs><marker id="pm-ah-ink2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink)"/></marker></defs>
+      <line x1="30" y1="62" x2="490" y2="62" class="stroke" stroke-width="2"/>
+      <g class="stroke" stroke-width="1.4">
+        <line x1="30" y1="54" x2="30" y2="70"/><line x1="58.75" y1="56" x2="58.75" y2="68"/><line x1="87.5" y1="56" x2="87.5" y2="68"/><line x1="116.25" y1="56" x2="116.25" y2="68"/><line x1="145" y1="56" x2="145" y2="68"/><line x1="173.75" y1="56" x2="173.75" y2="68"/><line x1="202.5" y1="56" x2="202.5" y2="68"/><line x1="231.25" y1="56" x2="231.25" y2="68"/><line x1="260" y1="56" x2="260" y2="68"/><line x1="288.75" y1="56" x2="288.75" y2="68"/><line x1="317.5" y1="56" x2="317.5" y2="68"/><line x1="346.25" y1="56" x2="346.25" y2="68"/><line x1="375" y1="56" x2="375" y2="68"/><line x1="403.75" y1="56" x2="403.75" y2="68"/><line x1="432.5" y1="56" x2="432.5" y2="68"/><line x1="461.25" y1="56" x2="461.25" y2="68"/><line x1="490" y1="54" x2="490" y2="70"/>
+      </g>
+      <path d="M30 44 Q30 32 50 32 L240 32 Q260 32 260 20 Q260 32 280 32 L470 32 Q490 32 490 44" class="accent" stroke-width="1.8"/>
+      <text x="252" y="14" fill="var(--accent)">Δx</text>
+      <line x1="32" y1="84" x2="57" y2="84" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#pm-ah-ink2)"/>
+      <text x="62" y="90">Δx / N  (one small step: 𝕀 − i pₓ Δx / (Nħ))</text>
+    </svg>
+    <figcaption>A finite move \(\Delta x\) is \(N\) small moves of length \(\Delta x/N\), applied one after the other.</figcaption>
+  </figure>
+  <div class="result"><span class="eq-label">Finite translation</span>\[ \mathcal{T}(\Delta x\,\hat x) = \lim_{N\to\infty}\left(\mathbb{I} - \frac{i\,\boldsymbol p_x}{\hbar}\,\frac{\Delta x}{N}\right)^{N} = \exp\!\left(-\frac{i\,\boldsymbol p_x\,\Delta x}{\hbar}\right). \]</div>
+  <p>This is the same limit as compound interest, \((1 + a/N)^N \to e^a\). The exponential of an operator is defined by its power series:</p>
+  <div class="eq">\[ \exp(\boldsymbol A) = \mathbb{I} + \boldsymbol A + \frac{\boldsymbol A^2}{2!} + \frac{\boldsymbol A^3}{3!} + \cdots \]</div>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Many small steps make an exponential</h3><span>Interactive · complex plane</span></div>
+    <div class="widget-grid">
+      <div>
+        <p>On a momentum eigenstate, each small step multiplies by the number \(1 - i\theta/N\), with \(\theta = p_x\Delta x/\hbar\). The path shows the running product after each step. The orange ring is the exact answer \(e^{-i\theta}\), and the faint orange arc is the exact path \(e^{-i\theta t}\) for \(0 \le t \le 1\).</p>
+        <div class="slider-row"><label for="pm-cp-n">\(N\)</label><input type="range" id="pm-cp-n" min="1" max="200" step="1" value="4"><output id="pm-cp-n-out" for="pm-cp-n">4</output></div>
+        <div class="slider-row"><label for="pm-cp-th">\(\theta\)</label><input type="range" id="pm-cp-th" min="0" max="6.28" step="0.02" value="3.14"><output id="pm-cp-th-out" for="pm-cp-th">3.14</output></div>
+        <div class="stat-grid" id="pm-cp-stats">
+          <div class="stat"><span class="out-label">\(|(1 - i\theta/N)^N|\)</span><b id="pm-cp-mod">—</b></div>
+          <div class="stat"><span class="out-label">Phase reached</span><b id="pm-cp-arg">—</b></div>
+          <div class="stat"><span class="out-label">Target phase \(-\theta\)</span><b id="pm-cp-target">—</b></div>
+          <div class="stat"><span class="out-label">Distance to \(e^{-i\theta}\)</span><b id="pm-cp-gap">—</b></div>
+        </div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <canvas class="plot" id="pm-cp-canvas" aria-label="Complex plane with the unit circle, the path of partial products and the exact point"></canvas>
+        <p class="widget-note" id="pm-cp-note"></p>
+      </div>
+    </div>
+  </div>
+  <p>For finite \(N\) each step stretches the length a little: \(|1 - i\theta/N|^N = (1 + \theta^2/N^2)^{N/2} &gt; 1\). Only in the limit \(N\to\infty\) does the product become exactly unitary.</p>
+
+  <h3>Translations in different directions commute</h3>
+  <p>Move by \(\Delta x\) along \(x\) and then by \(\Delta y\) along \(y\), or the other way round: you land at the same point.</p>
+  <figure class="figure pm-fig-sm">
+    <svg class="fig" viewBox="0 0 360 200" role="img" aria-label="A rectangle. One path goes right by delta x then up by delta y. The other goes up by delta y then right by delta x. Both end at the same corner.">
+      <defs>
+        <marker id="pm-ah-a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker>
+        <marker id="pm-ah-b3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent2)"/></marker>
+      </defs>
+      <rect x="70" y="40" width="220" height="120" class="fill-soft"/>
+      <path d="M70 160 L290 160 L290 44" class="accent" stroke-width="2.4" marker-end="url(#pm-ah-a3)"/>
+      <path d="M70 160 L70 40 L286 40" class="accent2" stroke-width="2.4" stroke-dasharray="7 4" marker-end="url(#pm-ah-b3)"/>
+      <circle cx="70" cy="160" r="5" fill="var(--ink)"/>
+      <circle cx="290" cy="40" r="5" fill="var(--ink)"/>
+      <text x="168" y="180" fill="var(--accent)">Δx</text>
+      <text x="298" y="105" fill="var(--accent)">Δy</text>
+      <text x="168" y="32" fill="var(--accent2)">Δx</text>
+      <text x="44" y="105" fill="var(--accent2)">Δy</text>
+      <text x="40" y="190" class="muted">start</text>
+      <text x="262" y="24" class="muted">same end</text>
+    </svg>
+    <figcaption>Solid: first \(x\), then \(y\). Dashed: first \(y\), then \(x\). Both paths end at the same corner.</figcaption>
+  </figure>
+  <div class="eq">\[ \mathcal{T}(\Delta y\,\hat y)\,\mathcal{T}(\Delta x\,\hat x) = \mathcal{T}(\Delta x\,\hat x + \Delta y\,\hat y) = \mathcal{T}(\Delta x\,\hat x)\,\mathcal{T}(\Delta y\,\hat y). \]</div>
+  <p>This simple fact has a direct consequence:</p>
+  <div class="result"><span class="eq-label">Momentum components commute</span>\[ [\boldsymbol p_x, \boldsymbol p_y] = 0, \qquad [\boldsymbol p_i, \boldsymbol p_j] = 0 \quad \text{for all } i, j \in \{x, y, z\}. \]</div>
+  <details class="more"><summary>Show the derivation</summary><div>
+    <ol class="steps">
+      <li><p>Expand each exponential to second order:</p><div class="eq">\[ \begin{aligned} \mathcal{T}(\Delta x\,\hat x) &= \mathbb{I} - \frac{i\boldsymbol p_x\Delta x}{\hbar} - \frac{\boldsymbol p_x^2(\Delta x)^2}{2\hbar^2} + \cdots, \\ \mathcal{T}(\Delta y\,\hat y) &= \mathbb{I} - \frac{i\boldsymbol p_y\Delta y}{\hbar} - \frac{\boldsymbol p_y^2(\Delta y)^2}{2\hbar^2} + \cdots \end{aligned} \]</div></li>
+      <li><p>Multiply them in both orders. The terms \(\mathbb{I}\), the first-order terms and the squares are the same in both orders. Only the cross term depends on the order: it is \(-\frac{\Delta x\,\Delta y}{\hbar^2}\boldsymbol p_x\boldsymbol p_y\) in one order and \(-\frac{\Delta x\,\Delta y}{\hbar^2}\boldsymbol p_y\boldsymbol p_x\) in the other.</p></li>
+      <li><p>Subtract:</p><div class="eq">\[ \begin{aligned} &\mathcal{T}(\Delta x\,\hat x)\,\mathcal{T}(\Delta y\,\hat y) - \mathcal{T}(\Delta y\,\hat y)\,\mathcal{T}(\Delta x\,\hat x) \\ &\qquad = -\frac{\Delta x\,\Delta y}{\hbar^2}\,[\boldsymbol p_x, \boldsymbol p_y] + \cdots \end{aligned} \]</div></li>
+      <li><p>The left-hand side is zero (translations commute) for any small \(\Delta x, \Delta y\). So \([\boldsymbol p_x, \boldsymbol p_y] = 0\). The same works for every pair of axes.</p></li>
+    </ol>
+  </div></details>
+  <div class="plain"><p><strong>Compare with rotations.</strong> Rotating about \(x\) and then about \(y\) is <em>not</em> the same as the other order (try it with a book). That is why the components of angular momentum, the generators of rotations, do <em>not</em> commute. See <a href="rotations.html">Rotations and angular momentum</a>.</p></div>
+
+  <h3>Momentum eigenkets</h3>
+  <p>The three momentum components commute, so they are compatible observables and share eigenkets. We write them \(|\vec p\rangle \equiv |p_x, p_y, p_z\rangle\):</p>
+  <div class="eq">\[ \boldsymbol p_x|\vec p\rangle = p_x|\vec p\rangle, \qquad \boldsymbol p_y|\vec p\rangle = p_y|\vec p\rangle, \qquad \boldsymbol p_z|\vec p\rangle = p_z|\vec p\rangle . \]</div>
+</section>
+
+<!-- ============ 13. Momentum kets under T ============ -->
+<section class="section">
+  <h2 id="momentum-kets" data-toc="Translating |p⟩">Translating a momentum eigenket</h2>
+  <p>The translation operator is built from the momentum operators, which all commute with each other. So translation commutes with momentum:</p>
+  <div class="eq">\[ \big[\vec{\boldsymbol p}, \mathcal{T}(\mathrm{d}\vec r)\big] = 0 . \]</div>
+  <p>Act on a momentum eigenket. The operator \(\vec{\boldsymbol p}\) can be replaced by its value \(\vec p\):</p>
+  <div class="eq">\[ \mathcal{T}(\mathrm{d}\vec r)\,|\vec p\rangle = \left(\mathbb{I} - \frac{i\,\vec{\boldsymbol p}\cdot\mathrm{d}\vec r}{\hbar}\right)|\vec p\rangle = \left(1 - \frac{i\,\vec p\cdot\mathrm{d}\vec r}{\hbar}\right)|\vec p\rangle \approx e^{-i\vec p\cdot\mathrm{d}\vec r/\hbar}\,|\vec p\rangle . \]</div>
+  <p>The result is <strong>the same eigenket</strong>, only multiplied by a <a href="glossary.html#phase">phase</a> factor. For a finite move, since \(\boldsymbol p^n|\vec p\rangle = p^n|\vec p\rangle\) in every term of the exponential series,</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \mathcal{T}(\Delta\vec r)\,|\vec p\rangle = e^{-i\,\vec p\cdot\Delta\vec r/\hbar}\,|\vec p\rangle . \]</div>
+  <p>As a wave this is easy to see: a plane wave shifted by \(\Delta x\) is the same plane wave times a phase,</p>
+  <div class="eq">\[ e^{ip(x - \Delta x)/\hbar} = e^{-ip\Delta x/\hbar}\;e^{ipx/\hbar}. \]</div>
+  <p><strong>Example.</strong> If \(p_x\Delta x/\hbar = \pi\), then \(e^{-i\pi} = -1\): the translated momentum eigenket is \(-|\vec p\rangle\). The wave is flipped upside down, which for an endless wave looks exactly like shifting it by half a wavelength.</p>
+  <div class="compare">
+    <div><h4>Position eigenket \(|\vec r\rangle\)</h4><p>Translation sends it to a <em>different</em> ket \(|\vec r + \Delta\vec r\rangle\), at right angles to the old one. It is not an eigenket of \(\mathcal{T}\).</p></div>
+    <div><h4>Momentum eigenket \(|\vec p\rangle\)</h4><p>Translation keeps it the <em>same</em> ket, times the phase \(e^{-i\vec p\cdot\Delta\vec r/\hbar}\). It <em>is</em> an eigenket of \(\mathcal{T}\).</p></div>
+  </div>
+  <p>How can a mere phase move anything? A wave packet is a superposition of many momentum components. A translation gives each component its <em>own</em> phase \(e^{-ip\Delta x/\hbar}\), different for different \(p\). Added back together, these phase-shifted components rebuild the same packet in a new place. Try it:</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Translate a wave packet</h3><span>Interactive · units with \(\hbar = 1\), so \(p = k\)</span></div>
+    <canvas class="plot pm-wide" id="pm-tr-plot" aria-label="The wave packet after translation, with dots built from phase-shifted momentum components"></canvas>
+    <svg class="pm-dials" id="pm-tr-dials" viewBox="0 0 500 136" role="img" aria-label="Phase arrows of five momentum components"></svg>
+    <div class="widget-grid">
+      <div>
+        <div class="seg" id="pm-tr-kind" role="group" aria-label="Which state">
+          <button type="button" data-kind="packet" aria-pressed="true">Wave packet</button><button type="button" data-kind="plane" aria-pressed="false">One momentum</button>
+        </div>
+        <div class="slider-row"><label for="pm-tr-dx">\(\Delta x\)</label><input type="range" id="pm-tr-dx" min="-6" max="6" step="0.01" value="0"><output id="pm-tr-dx-out" for="pm-tr-dx">0.00</output></div>
+        <div class="slider-row"><label for="pm-tr-k">\(p_0\)</label><input type="range" id="pm-tr-k" min="0" max="4" step="0.1" value="2"><output id="pm-tr-k-out" for="pm-tr-k">2.0</output></div>
+        <p class="widget-note">Line: \(\operatorname{Re}\psi(x - \Delta x)\), the shifted wave. Dots: the sum of momentum components, each first multiplied by \(e^{-ip\Delta x}\). Dashed: the wave before the move. The dials show the phase arrow of five momentum components (arrow length = size of that component). Under each dial: its momentum \(p\) and how far its arrow has turned.</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label" id="pm-tr-l1">Centre \(\langle x\rangle\)</span><b id="pm-tr-s1">—</b></div>
+          <div class="stat"><span class="out-label" id="pm-tr-l2">Norm</span><b id="pm-tr-s2">—</b></div>
+          <div class="stat"><span class="out-label" id="pm-tr-l3">Line vs dots</span><b id="pm-tr-s3">—</b></div>
+        </div>
+        <p class="widget-note" id="pm-tr-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="D">
+      <p>A momentum eigenket with \(p_x\Delta x/\hbar = \pi/2\) is translated by \(\Delta x\). What happens to it?</p>
+      <ol>
+        <li>It becomes a position eigenket.</li>
+        <li>It becomes a different momentum eigenket, with momentum \(p_x + \pi\hbar/(2\Delta x)\).</li>
+        <li>It is multiplied by \(+i\).</li>
+        <li>It is multiplied by \(-i\).</li>
+      </ol>
+      <div class="why"><p>\(\mathcal{T}(\Delta x\,\hat x)|\vec p\rangle = e^{-ip_x\Delta x/\hbar}|\vec p\rangle = e^{-i\pi/2}|\vec p\rangle = -i\,|\vec p\rangle\). Translation commutes with momentum, so the momentum does not change; only the phase does. Watch the sign: the exponent is \(-ip\Delta x/\hbar\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 14. CCR ============ -->
+<section class="section">
+  <h2 id="ccr">The canonical commutation relations</h2>
+  <p>Collecting everything, we have the <a href="glossary.html#canonical-commutation">canonical</a> (or fundamental) <a href="glossary.html#commutator">commutation</a> relations, often shortened to CCR:</p>
+  <div class="result"><span class="eq-label">Canonical commutation relations</span>\[ \begin{gathered} [\boldsymbol r_i, \boldsymbol r_j] = 0, \qquad [\boldsymbol p_i, \boldsymbol p_j] = 0, \\ [\boldsymbol r_i, \boldsymbol p_j] = i\hbar\,\delta_{ij}\,\mathbb{I}, \qquad \text{for all } i, j \in \{x, y, z\}. \end{gathered} \]</div>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Relation</th><th>Where it came from</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td>\([\boldsymbol r_i, \boldsymbol r_j] = 0\)</td><td>\(|\vec r\rangle\) is a simultaneous eigenket of \(\boldsymbol x, \boldsymbol y, \boldsymbol z\) (assumed).</td><td>All three coordinates can be sharp at once.</td></tr>
+      <tr><td>\([\boldsymbol p_i, \boldsymbol p_j] = 0\)</td><td>Translations in different directions commute.</td><td>All three momentum components can be sharp at once.</td></tr>
+      <tr><td>\([\boldsymbol r_i, \boldsymbol p_j] = i\hbar\delta_{ij}\mathbb{I}\)</td><td>A translation shifts the position: \([\vec{\boldsymbol r}, \mathcal{T}(\mathrm{d}\vec r)] = \mathrm{d}\vec r\,\mathbb{I}\).</td><td>Position and momentum along the same axis are incompatible: \(\Delta x\,\Delta p_x \ge \hbar/2\).</td></tr>
+    </tbody>
+  </table></div>
+  <details class="more"><summary>Why \([\boldsymbol x, \boldsymbol p_x] = i\hbar\,\mathbb{I}\) needs infinitely many dimensions</summary><div>
+    <p>Try to find two \(n \times n\) matrices \(X\) and \(P\) with \(XP - PX = i\hbar\,\mathbb{I}_n\). Take the trace (the sum of the diagonal entries) of both sides. Because \(\operatorname{Tr}(XP) = \operatorname{Tr}(PX)\), the left side has trace \(0\). The right side has trace \(i\hbar\,n \ne 0\). So no finite matrices can do it. This is one more reason why position and momentum need an infinite-dimensional state space, unlike spin.</p>
+  </div></details>
+  <p>These three lines are the starting point for almost everything that follows: the momentum operator \(-i\hbar\,\mathrm{d}/\mathrm{d}x\) in <a href="wave-functions.html">Wave functions and wave packets</a>, the equations of motion in <a href="heisenberg-picture.html">Schrödinger and Heisenberg pictures</a>, and the ladder operators of the <a href="harmonic-oscillator.html">harmonic oscillator</a>.</p>
+</section>
+
+<!-- ============ 15. Dirac / Poisson ============ -->
+<section class="section">
+  <h2 id="dirac" data-toc="Poisson brackets">Dirac's rule: Poisson brackets and commutators</h2>
+  <p>In 1925 Dirac noticed that quantum commutators look a lot like a tool from classical mechanics: the <a href="glossary.html#poisson-bracket">Poisson bracket</a>. For two functions \(A(\vec q, \vec p)\) and \(B(\vec q, \vec p)\) of the classical coordinates \(q_s\) and momenta \(p_s\), it is defined by</p>
+  <div class="result"><span class="eq-label">Poisson bracket</span>\[ \{A, B\} = [A, B]_{\text{classical}} \equiv \sum_s\left(\frac{\partial A}{\partial q_s}\frac{\partial B}{\partial p_s} - \frac{\partial A}{\partial p_s}\frac{\partial B}{\partial q_s}\right). \]</div>
+  <p>Both notations, \(\{A, B\}\) and \([A, B]_{\text{classical}}\), are in use. (Do not mix up this \(\{\,,\}\) with the anticommutator used in the uncertainty section.)</p>
+  <h3>The classical canonical brackets</h3>
+  <p>For Cartesian coordinates \(x_i\) and momenta \(p_j\), each derivative is 1 or 0:</p>
+  <div class="eq">\[ [x_i, p_j]_{\text{classical}} = \sum_s\Big(\underbrace{\frac{\partial x_i}{\partial q_s}}_{\delta_{is}}\underbrace{\frac{\partial p_j}{\partial p_s}}_{\delta_{js}} - \underbrace{\frac{\partial x_i}{\partial p_s}}_{0}\frac{\partial p_j}{\partial q_s}\Big) = \sum_s \delta_{is}\delta_{js} = \delta_{ij}, \]</div>
+  <p>and in the same way \([x_i, x_j]_{\text{classical}} = 0\) and \([p_i, p_j]_{\text{classical}} = 0\). These match the three quantum relations, line by line, if we multiply by \(i\hbar\).</p>
+  <div class="result"><span class="eq-label">Dirac's rule (1925)</span>\[ \begin{gathered} [A, B]_{\text{classical}} \;\longrightarrow\; [\boldsymbol A, \boldsymbol B] = i\hbar\,[A, B]_{\text{classical}}\;\mathbb{I}, \\ \text{e.g. } [x_i, p_j]_{\text{classical}} = \delta_{ij} \;\longrightarrow\; [\boldsymbol r_i, \boldsymbol p_j] = i\hbar\,\delta_{ij}\,\mathbb{I}. \end{gathered} \]</div>
+  <p>Equivalently: replace the Poisson bracket by the commutator divided by \(i\hbar\). Many quantum commutators can be found this way.</p>
+
+  <h3>Why the rule works: shared properties</h3>
+  <p>Poisson brackets and commutators obey the <em>same</em> algebra. For both (with \(c\) a number, which in quantum mechanics means \(c\,\mathbb{I}\)):</p>
+  <div class="eq">\[ \begin{aligned} & [A, A] = 0, \qquad [A, B] = -[B, A], \qquad [A, c] = 0, \\ & [A + B, C] = [A, C] + [B, C], \qquad [A, BC] = [A, B]\,C + B\,[A, C], \\ & [A, [B, C]] + [B, [C, A]] + [C, [A, B]] = 0 \quad (\text{Jacobi identity}). \end{aligned} \]</div>
+  <p>In words: a bracket of a thing with itself is zero; swapping the two entries flips the sign; a constant brackets to zero; the bracket is linear; it obeys a product rule (keep the order of \(B\) and \(C\)!); and the Jacobi identity holds.</p>
+  <p><strong>Example.</strong> Classically,</p>
+  <div class="eq">\[ [q^2, p]_{\text{classical}} = \frac{\partial q^2}{\partial q}\frac{\partial p}{\partial p} - \frac{\partial q^2}{\partial p}\frac{\partial p}{\partial q} = 2q\cdot 1 - 0\cdot 0 = 2q. \]</div>
+  <p>So Dirac's rule predicts \([\boldsymbol x^2, \boldsymbol p] = 2i\hbar\,\boldsymbol x\). The product rule (keeping the order) confirms it: \([\boldsymbol x^2, \boldsymbol p] = \boldsymbol x[\boldsymbol x, \boldsymbol p] + [\boldsymbol x, \boldsymbol p]\boldsymbol x = 2i\hbar\,\boldsymbol x\).</p>
+
+  <h3>Important differences</h3>
+  <dl class="definition-list">
+    <dt>Different units</dt><dd>\([A, B]_{\text{classical}}\) has the units of \(AB/(qp)\), that is \(AB\) divided by an action. The commutator \([\boldsymbol A, \boldsymbol B]\) has the units of \(AB\). The factor \(\hbar\) (units of action) fixes this.</dd>
+    <dt>Real versus anti-self-adjoint</dt><dd>The Poisson bracket of two real functions is real. But the commutator of two self-adjoint operators is <a href="glossary.html#anti-hermitian"><em>anti-self-adjoint</em></a> (its dagger is minus itself): \([\boldsymbol A, \boldsymbol B]^\dagger = \boldsymbol B^\dagger\boldsymbol A^\dagger - \boldsymbol A^\dagger\boldsymbol B^\dagger = \boldsymbol B\boldsymbol A - \boldsymbol A\boldsymbol B = -[\boldsymbol A, \boldsymbol B]\). Multiplying a real number by \(i\) gives exactly this behaviour, which is why the rule needs the \(i\).</dd>
+    <dt>Not every commutator comes from a Poisson bracket</dt><dd>For example the spin commutator \([\boldsymbol S_x, \boldsymbol S_y] = i\hbar\,\boldsymbol S_z\) has no classical \((q, p)\) counterpart: spin ½ has no classical coordinates and momenta. Also, a classical product like \(xp\) could become \(\boldsymbol x\boldsymbol p\) or \(\boldsymbol p\boldsymbol x\) in quantum mechanics, so the rule is a guide, not a derivation.</dd>
+  </dl>
+
+  <h3>At a glance</h3>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th></th><th>Poisson bracket (classical)</th><th>Commutator (quantum)</th></tr></thead>
+    <tbody>
+      <tr><td>Works on</td><td>functions \(A(\vec q, \vec p)\) of coordinates and momenta</td><td>operators \(\boldsymbol A, \boldsymbol B\)</td></tr>
+      <tr><td>Definition</td><td>\(\sum_s\big(\tfrac{\partial A}{\partial q_s}\tfrac{\partial B}{\partial p_s} - \tfrac{\partial A}{\partial p_s}\tfrac{\partial B}{\partial q_s}\big)\)</td><td>\(\boldsymbol A\boldsymbol B - \boldsymbol B\boldsymbol A\)</td></tr>
+      <tr><td>Position and momentum</td><td>\([x_i, p_j]_{\text{classical}} = \delta_{ij}\)</td><td>\([\boldsymbol r_i, \boldsymbol p_j] = i\hbar\,\delta_{ij}\,\mathbb{I}\)</td></tr>
+      <tr><td>Two positions, or two momenta</td><td>\(0\)</td><td>\(0\)</td></tr>
+      <tr><td>Antisymmetry, linearity, product rule, Jacobi identity</td><td>yes</td><td>yes</td></tr>
+      <tr><td>Real (self-adjoint) inputs give</td><td>a real result</td><td>an anti-self-adjoint result</td></tr>
+      <tr><td>Units</td><td>units of \(AB\) divided by an action</td><td>units of \(AB\)</td></tr>
+      <tr><td>Covers spin?</td><td>no</td><td>yes, e.g. \([\boldsymbol S_x, \boldsymbol S_y] = i\hbar\,\boldsymbol S_z\)</td></tr>
+    </tbody>
+  </table></div>
+  <p>The factor \(i\hbar\) in Dirac's rule repairs exactly the two rows that differ: \(\hbar\) fixes the units, and \(i\) turns “real” into “anti-self-adjoint”.</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Guess the commutator</h3><span>Interactive · flip cards</span></div>
+    <p class="widget-note" style="margin-top:8px">Pick the quantum commutator on each card. The card then flips to show the classical Poisson bracket and how Dirac's rule (or the product rule) gives the answer. \(V(x)\) is any potential and \(V'\) its derivative.</p>
+    <div class="pm-cards" id="pm-cards">
+      <div class="pm-card" data-right="1">
+        <div class="pm-pair">\([\boldsymbol x,\ \boldsymbol p_x]\)</div>
+        <div class="pm-opts"><button type="button" class="btn">\(0\)</button><button type="button" class="btn">\(i\hbar\,\mathbb{I}\)</button><button type="button" class="btn">\(\hbar\,\mathbb{I}\)</button></div>
+        <div class="pm-back" hidden><p>Classical: \(\{x, p_x\} = 1\).</p><p>Quantum: \(i\hbar\cdot 1\cdot\mathbb{I} = i\hbar\,\mathbb{I}\).</p></div>
+      </div>
+      <div class="pm-card" data-right="1">
+        <div class="pm-pair">\([\boldsymbol y,\ \boldsymbol p_x]\)</div>
+        <div class="pm-opts"><button type="button" class="btn">\(i\hbar\,\mathbb{I}\)</button><button type="button" class="btn">\(0\)</button><button type="button" class="btn">\(-i\hbar\,\mathbb{I}\)</button></div>
+        <div class="pm-back" hidden><p>Classical: \(\{y, p_x\} = 0\).</p><p>Quantum: \(0\). Moving along \(x\) does not change \(y\).</p></div>
+      </div>
+      <div class="pm-card" data-right="2">
+        <div class="pm-pair">\([\boldsymbol p_x,\ \boldsymbol p_z]\)</div>
+        <div class="pm-opts"><button type="button" class="btn">\(i\hbar\,\mathbb{I}\)</button><button type="button" class="btn">\(i\hbar\,\boldsymbol p_y\)</button><button type="button" class="btn">\(0\)</button></div>
+        <div class="pm-back" hidden><p>Classical: \(\{p_x, p_z\} = 0\).</p><p>Quantum: \(0\), because translations along \(x\) and \(z\) commute.</p></div>
+      </div>
+      <div class="pm-card" data-right="0">
+        <div class="pm-pair">\([\boldsymbol x^2,\ \boldsymbol p_x]\)</div>
+        <div class="pm-opts"><button type="button" class="btn">\(2i\hbar\,\boldsymbol x\)</button><button type="button" class="btn">\(i\hbar\,\boldsymbol x^2\)</button><button type="button" class="btn">\(2\hbar\,\boldsymbol x\)</button></div>
+        <div class="pm-back" hidden><p>Classical: \(\{x^2, p_x\} = 2x\).</p><p>Quantum: \(\boldsymbol x[\boldsymbol x, \boldsymbol p_x] + [\boldsymbol x, \boldsymbol p_x]\boldsymbol x = 2i\hbar\,\boldsymbol x\).</p></div>
+      </div>
+      <div class="pm-card" data-right="1">
+        <div class="pm-pair">\([\boldsymbol x,\ \boldsymbol p_x^2]\)</div>
+        <div class="pm-opts"><button type="button" class="btn">\(i\hbar\,\mathbb{I}\)</button><button type="button" class="btn">\(2i\hbar\,\boldsymbol p_x\)</button><button type="button" class="btn">\(-2i\hbar\,\boldsymbol p_x\)</button></div>
+        <div class="pm-back" hidden><p>Classical: \(\{x, p_x^2\} = 2p_x\).</p><p>Quantum: \(\boldsymbol p_x[\boldsymbol x, \boldsymbol p_x] + [\boldsymbol x, \boldsymbol p_x]\boldsymbol p_x = 2i\hbar\,\boldsymbol p_x\).</p></div>
+      </div>
+      <div class="pm-card" data-right="2">
+        <div class="pm-pair">\([\boldsymbol x,\ \boldsymbol H]\), \(\boldsymbol H = \frac{\boldsymbol p_x^2}{2m} + V(\boldsymbol x)\)</div>
+        <div class="pm-opts"><button type="button" class="btn">\(0\)</button><button type="button" class="btn">\(-i\hbar\,V'(\boldsymbol x)\)</button><button type="button" class="btn">\(i\hbar\,\boldsymbol p_x/m\)</button></div>
+        <div class="pm-back" hidden><p>Classical: \(\{x, H\} = \partial H/\partial p_x = p_x/m\) (Hamilton's equation for \(\dot x\)).</p><p>Quantum: \(i\hbar\,\boldsymbol p_x/m\). The \(V\) part commutes with \(\boldsymbol x\).</p></div>
+      </div>
+      <div class="pm-card" data-right="1">
+        <div class="pm-pair">\([\boldsymbol p_x,\ V(\boldsymbol x)]\)</div>
+        <div class="pm-opts"><button type="button" class="btn">\(i\hbar\,V'(\boldsymbol x)\)</button><button type="button" class="btn">\(-i\hbar\,V'(\boldsymbol x)\)</button><button type="button" class="btn">\(0\)</button></div>
+        <div class="pm-back" hidden><p>Classical: \(\{p_x, V\} = 0 - 1\cdot V'(x) = -V'(x)\).</p><p>Quantum: \(-i\hbar\,V'(\boldsymbol x)\). (Check with \(V = x^2\): \(-[\boldsymbol x^2, \boldsymbol p_x] = -2i\hbar\boldsymbol x\).)</p></div>
+      </div>
+      <div class="pm-card" data-right="0">
+        <div class="pm-pair">\([\boldsymbol x,\ \boldsymbol K_x]\)</div>
+        <div class="pm-opts"><button type="button" class="btn">\(i\,\mathbb{I}\)</button><button type="button" class="btn">\(i\hbar\,\mathbb{I}\)</button><button type="button" class="btn">\(0\)</button></div>
+        <div class="pm-back" hidden><p>\(\boldsymbol K_x = \boldsymbol p_x/\hbar\), so the \(\hbar\) cancels: \(i\,\mathbb{I}\).</p><p>This is the first relation we derived on this page.</p></div>
+      </div>
+      <div class="pm-card" data-right="1">
+        <div class="pm-pair">\([\boldsymbol S_x,\ \boldsymbol S_y]\) (spin ½)</div>
+        <div class="pm-opts"><button type="button" class="btn">\(0\)</button><button type="button" class="btn">\(i\hbar\,\boldsymbol S_z\)</button><button type="button" class="btn">\(i\hbar\,\mathbb{I}\)</button></div>
+        <div class="pm-back" hidden><p>Classical: <em>no</em> Poisson bracket gives this. Spin ½ has no classical \((q, p)\).</p><p>Quantum: \(i\hbar\,\boldsymbol S_z\) (see <a href="spin-half.html">Spin ½ operators</a>).</p></div>
+      </div>
+    </div>
+    <div class="btn-row"><button type="button" class="btn" id="pm-cards-reset">Reset cards</button></div>
+    <p class="widget-note" id="pm-cards-score" aria-live="polite">0 of 9 cards answered.</p>
+  </div>
+  <p>The Poisson bracket also gives Hamilton's equations, \(\dot A = \{A, H\}\). Dirac's rule turns this into the Heisenberg equation of motion, \(\mathrm{d}\boldsymbol A/\mathrm{d}t = [\boldsymbol A, \boldsymbol H]/(i\hbar)\); see <a href="heisenberg-picture.html">Schrödinger and Heisenberg pictures</a>.</p>
+</section>
+
+<!-- ============ Quiz ============ -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="Position, momentum and translation">
+    <div class="quiz-q" data-answer="C">
+      <p>The plane waves \(\psi(x) = C\,e^{i\lambda x/\hbar}\) solve \(-i\hbar\,\psi' = \lambda\psi\). Why are they not true eigenvectors in the Hilbert space?</p>
+      <ol>
+        <li>Because \(\lambda\) must be a whole number.</li>
+        <li>Because the momentum operator is not self-adjoint.</li>
+        <li>Because \(\int|\psi|^2\,\mathrm{d}x = \int|C|^2\,\mathrm{d}x\) is infinite, so they cannot be normalised.</li>
+        <li>Because \(\psi(x)\) goes to zero far away.</li>
+      </ol>
+      <div class="why"><p>The plane wave has the same size everywhere, so its norm diverges. A physical state needs \(\int|\tilde\psi|^2\,\mathrm{d}x = 1\). That is why continuum “eigenkets” are written in quotation marks. Momentum is self-adjoint; the problem is normalisability.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Which is the completeness relation for the 1D position eigenkets?</p>
+      <ol>
+        <li>\(\int_{-\infty}^{\infty}\mathrm{d}x\,\langle x|x\rangle = 1\)</li>
+        <li>\(\int_{-\infty}^{\infty}\mathrm{d}x\,|x\rangle\langle x| = \mathbb{I}\)</li>
+        <li>\(|x\rangle\langle x| = \mathbb{I}\) for each \(x\)</li>
+        <li>\(\sum_x |x\rangle\langle x| = 0\)</li>
+      </ol>
+      <div class="why"><p>It is the continuum twin of \(\sum_i|i\rangle\langle i| = \mathbb{I}\) and lets you write \(|\psi\rangle = \int\mathrm{d}x\,|x\rangle\langle x|\psi\rangle\). Option A would even diverge, because \(\langle x|x\rangle = \delta(0)\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>Since \(\langle x|x'\rangle = \delta(x - x')\) and \(\int|\psi(x)|^2\,\mathrm{d}x = 1\), what are the units of the wave function \(\psi(x)\)?</p>
+      <ol>
+        <li>No units</li>
+        <li>length</li>
+        <li>1/length</li>
+        <li>\(\text{length}^{-1/2}\)</li>
+      </ol>
+      <div class="why"><p>\(|\psi|^2\,\mathrm{d}x\) is a probability (no units) and \(\mathrm{d}x\) is a length, so \(|\psi|^2\) has units of 1/length and \(\psi\) has units of \(\text{length}^{-1/2}\). (\(\delta(x - x')\) itself has units of 1/length.)</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>A detector with window \(\left(x - \frac{\Delta}{2}, x + \frac{\Delta}{2}\right)\) makes a standard measurement and clicks. Right after the click, the (not yet normalised) state is</p>
+      <ol>
+        <li>\(\int_{x-\Delta/2}^{x+\Delta/2}\mathrm{d}x'\,|x'\rangle\langle x'|\psi\rangle\)</li>
+        <li>\(|x\rangle\)</li>
+        <li>\(\int_{-\infty}^{\infty}\mathrm{d}x'\,|x'\rangle\langle x'|\psi\rangle\)</li>
+        <li>\(\Delta\,|\langle x|\psi\rangle|^2\,|x\rangle\)</li>
+      </ol>
+      <div class="why"><p>A detector with finite resolution keeps only the part of \(|\psi\rangle\) inside its window. B is the ideal (infinitely sharp) case, C is the state before the measurement, and D mixes a probability into a ket.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>What is \(\mathcal{T}(\mathrm{d}\vec r)\,|\vec r\rangle\)?</p>
+      <ol>
+        <li>\(|\vec r\rangle\), since \(|\vec r\rangle\) is an eigenket of \(\mathcal{T}\)</li>
+        <li>\(|\vec r + \mathrm{d}\vec r\rangle\)</li>
+        <li>\((\vec r + \mathrm{d}\vec r)\,|\vec r\rangle\)</li>
+        <li>\(|\vec r - \mathrm{d}\vec r\rangle\)</li>
+      </ol>
+      <div class="why"><p>By definition the translation turns a state localised at \(\vec r\) into one localised at \(\vec r + \mathrm{d}\vec r\). This new ket is orthogonal to \(|\vec r\rangle\), so \(|\vec r\rangle\) is <em>not</em> an eigenket of \(\mathcal{T}\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>After translating \(|\psi\rangle\) by \(\mathrm{d}x\) (in 1D), the new wave function at the point \(x\) is</p>
+      <ol>
+        <li>\(\psi(x + \mathrm{d}x)\)</li>
+        <li>\(\psi(x) + \mathrm{d}x\)</li>
+        <li>\(\psi(x - \mathrm{d}x)\)</li>
+        <li>\(e^{i\,\mathrm{d}x}\,\psi(x)\)</li>
+      </ol>
+      <div class="why"><p>Renaming \(x' + \mathrm{d}x \to x'\) in \(\int\mathrm{d}x'\,|x' + \mathrm{d}x\rangle\langle x'|\psi\rangle\) gives the coefficient \(\langle x - \mathrm{d}x|\psi\rangle\). The minus sign means the graph moves towards \(+x\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Which of these is <strong>not</strong> a property of the translation operators?</p>
+      <ol>
+        <li>\(\mathcal{T}(\mathrm{d}\vec r)\,\mathcal{T}(\mathrm{d}\vec r^{\,\prime}) = \mathcal{T}(\mathrm{d}\vec r + \mathrm{d}\vec r^{\,\prime})\)</li>
+        <li>\(\mathcal{T}(-\mathrm{d}\vec r) = \mathcal{T}^{-1}(\mathrm{d}\vec r)\)</li>
+        <li>\(\mathcal{T}(\mathrm{d}\vec r)\) is self-adjoint</li>
+        <li>\(\lim_{\mathrm{d}\vec r\to\vec 0}\mathcal{T}(\mathrm{d}\vec r) = \mathbb{I}\)</li>
+      </ol>
+      <div class="why"><p>\(\mathcal{T}\) is unitary, not Hermitian: \(\mathcal{T}^\dagger = \mathbb{I} + i\vec{\boldsymbol K}\cdot\mathrm{d}\vec r = \mathcal{T}(-\mathrm{d}\vec r) \ne \mathcal{T}(\mathrm{d}\vec r)\). A, B and D are the composition, inverse and identity rules.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>With \(\mathcal{T}(\mathrm{d}\vec r) = \mathbb{I} - i\vec{\boldsymbol K}\cdot\mathrm{d}\vec r\), the commutator \([\boldsymbol x, \boldsymbol K_x]\) equals</p>
+      <ol>
+        <li>\(i\,\mathbb{I}\)</li>
+        <li>\(-i\,\mathbb{I}\)</li>
+        <li>\(i\hbar\,\mathbb{I}\)</li>
+        <li>\(0\)</li>
+      </ol>
+      <div class="why"><p>From \([\vec{\boldsymbol r}, \mathcal{T}(\mathrm{d}\vec r)] = \mathrm{d}\vec r\,\mathbb{I}\) we get \([\vec{\boldsymbol r}, \vec{\boldsymbol K}\cdot\mathrm{d}\vec r] = i\,\mathrm{d}\vec r\,\mathbb{I}\). Choosing \(\mathrm{d}\vec r = \hat x\,\mathrm{d}x\) gives \([\boldsymbol x, \boldsymbol K_x] = i\,\mathbb{I}\). The \(\hbar\) only appears after setting \(\vec{\boldsymbol K} = \vec{\boldsymbol p}/\hbar\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>Which fact directly implies \([\boldsymbol p_x, \boldsymbol p_y] = 0\)?</p>
+      <ol>
+        <li>\([\boldsymbol x, \boldsymbol p_x] = i\hbar\,\mathbb{I}\)</li>
+        <li>The position components commute.</li>
+        <li>\(\mathcal{T}\) is unitary.</li>
+        <li>Translations in different directions commute.</li>
+      </ol>
+      <div class="why"><p>Expanding \(\mathcal{T}(\Delta x\,\hat x)\mathcal{T}(\Delta y\,\hat y) - \mathcal{T}(\Delta y\,\hat y)\mathcal{T}(\Delta x\,\hat x)\) to second order gives \(-(\Delta x\,\Delta y/\hbar^2)[\boldsymbol p_x, \boldsymbol p_y]\), which must vanish.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>A momentum eigenket with \(p_x = \pi\hbar/a\) (and \(p_y = p_z = 0\)) is translated by \(\Delta x = a\) along \(x\). The result is</p>
+      <ol>
+        <li>\(|\vec p\rangle\)</li>
+        <li>\(-|\vec p\rangle\)</li>
+        <li>\(i\,|\vec p\rangle\)</li>
+        <li>a different momentum eigenket, \(|\vec p + (\pi\hbar/a)\,\hat x\rangle\)</li>
+      </ol>
+      <div class="why"><p>\(\mathcal{T}(a\,\hat x)|\vec p\rangle = e^{-ip_xa/\hbar}|\vec p\rangle = e^{-i\pi}|\vec p\rangle = -|\vec p\rangle\). Translation commutes with momentum, so only the phase changes.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="2" data-tol="0.01">
+      <p>Work in units with \(\hbar = 1\). A state has position spread \(\Delta x = 0.25\). What is the smallest momentum spread \(\Delta p_x\) it can have?</p>
+      <div class="why"><p>\(\Delta x\,\Delta p_x \ge \hbar/2\) gives \(\Delta p_x \ge \hbar/(2\Delta x) = 1/(2 \times 0.25) = 2\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>For one degree of freedom, the Poisson bracket \([q^2, p]_{\text{classical}}\) and the quantum commutator that Dirac's rule gives are</p>
+      <ol>
+        <li>\(2q\) and \(2i\hbar\,\boldsymbol x\)</li>
+        <li>\(2p\) and \(2i\hbar\,\boldsymbol p\)</li>
+        <li>\(2q\) and \(2\hbar\,\boldsymbol x\)</li>
+        <li>\(0\) and \(0\)</li>
+      </ol>
+      <div class="why"><p>\(\frac{\partial q^2}{\partial q}\frac{\partial p}{\partial p} - \frac{\partial q^2}{\partial p}\frac{\partial p}{\partial q} = 2q\). Then \([\boldsymbol x^2, \boldsymbol p] = i\hbar\cdot 2\boldsymbol x\), which the product rule confirms. C forgets the \(i\): the commutator of two Hermitian operators must be anti-Hermitian.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Summary ============ -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>Observables like position and momentum have a <strong>continuous spectrum</strong>. Their “eigenkets” cannot be normalised (e.g. the plane wave \(Ce^{i\lambda x/\hbar}\)), so we distinguish <em>eigenvalues</em> from the <em>spectrum</em>.</li>
+    <li><strong>Dictionary:</strong> \(\delta_{ij} \to \delta(r - r')\) and \(\sum_i \to \int\mathrm{d}r\). So \(\langle x|x'\rangle = \delta(x - x')\), \(\int\mathrm{d}x\,|x\rangle\langle x| = \mathbb{I}\), \(|\psi\rangle = \int\mathrm{d}x\,|x\rangle\langle x|\psi\rangle\), and \(\psi(x) = \langle x|\psi\rangle\) is the wave function.</li>
+    <li>A detector of width \(\mathrm{d}x\) at \(x\) clicks with probability \(|\langle x|\psi\rangle|^2\,\mathrm{d}x\); after the click only the part of the state inside the window survives.</li>
+    <li>In 3D, \(|\vec r\rangle = |x, y, z\rangle\) is a simultaneous eigenket of \(\boldsymbol x, \boldsymbol y, \boldsymbol z\) (assumed complete), so \([\boldsymbol r_i, \boldsymbol r_j] = 0\).</li>
+    <li>The translation operator: \(\mathcal{T}(\mathrm{d}\vec r)|\vec r\rangle = |\vec r + \mathrm{d}\vec r\rangle\); it shifts wave functions, \(\psi(x) \to \psi(x - \mathrm{d}x)\). It is unitary, composes, has an inverse and tends to \(\mathbb{I}\): a group.</li>
+    <li>\(\mathcal{T}(\mathrm{d}\vec r) = \mathbb{I} - i\vec{\boldsymbol K}\cdot\mathrm{d}\vec r\) with Hermitian \(\vec{\boldsymbol K}\); from \([\vec{\boldsymbol r}, \mathcal{T}] = \mathrm{d}\vec r\,\mathbb{I}\) we get \([\boldsymbol r_i, \boldsymbol K_j] = i\delta_{ij}\mathbb{I}\).</li>
+    <li>\(\vec{\boldsymbol K} = \vec{\boldsymbol p}/\hbar\): momentum generates translations. Hence \([\boldsymbol r_i, \boldsymbol p_j] = i\hbar\delta_{ij}\mathbb{I}\) and \(\Delta x\,\Delta p_x \ge \hbar/2\).</li>
+    <li>Finite translation: \(\mathcal{T}(\Delta x\,\hat x) = \exp(-i\boldsymbol p_x\Delta x/\hbar)\). Translations commute, so \([\boldsymbol p_i, \boldsymbol p_j] = 0\) and there are momentum eigenkets \(|\vec p\rangle\), which a translation only multiplies by the phase \(e^{-i\vec p\cdot\Delta\vec r/\hbar}\).</li>
+    <li>Dirac's rule: \([A, B]_{\text{classical}} \to [\boldsymbol A, \boldsymbol B] = i\hbar[A, B]_{\text{classical}}\mathbb{I}\). Poisson brackets and commutators share their algebra, but differ in units, in reality versus anti-self-adjointness, and not every commutator has a classical origin.</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Minigames · Quantum Wiki</title>
-<meta name="description" content="Small interactive quantum games: explore qubit states on the Bloch sphere and share a secret key with the BB84 protocol.">
+<meta name="description" content="Ten interactive quantum games, from Stern–Gerlach magnets and polarising filters to spin precession, the oscillator ladder, quantum circuits, Bell tests and BB84.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
@@ -31,24 +31,95 @@
 <aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
 
 <main id="main">
-<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span>›</span><span>Minigames</span></nav>
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
 <div class="eyebrow">Learn by playing</div>
 <h1>Minigames</h1>
-<p class="lead">Small experiments you can play with in your browser. Each game has its own page: play first, then read the short explanation and try the challenges under it.</p>
+<p class="lead">Ten small experiments you can play in your browser. Each game has its own page: play first, then read the short explanation under it and check yourself with the quiz.</p>
 
 <section>
-  <h2 id="games">The games</h2>
+  <h2 id="part-1">Part I: states and measurement</h2>
+  <p>Games for the first part of the course: spin, filters, measurement and commutators.</p>
   <div class="cards">
+    <a class="card" href="sg-lab-game.html">
+      <div class="card-icon" aria-hidden="true">🧲</div>
+      <span class="tag">Beginner · 7 levels + free lab</span>
+      <h3>Stern–Gerlach Lab</h3>
+      <p>Chain Stern–Gerlach magnets, block beams and tilt axes to bring back spin-down atoms and hit exact fractions.</p>
+      <span class="go">Play →</span>
+    </a>
+    <a class="card" href="polarizer-game.html">
+      <div class="card-icon" aria-hidden="true">🕶️</div>
+      <span class="tag">Beginner · 6 levels</span>
+      <h3>Polariser Puzzle</h3>
+      <p>Rotate filters to sneak light through crossed polarisers, then hunt a hidden filter one photon at a time.</p>
+      <span class="go">Play →</span>
+    </a>
+    <a class="card" href="guess-state-game.html">
+      <div class="card-icon" aria-hidden="true">🎯</div>
+      <span class="tag">Beginner → intermediate · 6 levels + bonus</span>
+      <h3>Guess the Qubit</h3>
+      <p>Spend a few copies of a hidden qubit on X, Y and Z measurements and point your guess on the Bloch sphere.</p>
+      <span class="go">Play →</span>
+    </a>
+    <a class="card" href="commute-game.html">
+      <div class="card-icon" aria-hidden="true">🃏</div>
+      <span class="tag">Beginner → intermediate · 4 modes</span>
+      <h3>Commute or Not?</h3>
+      <p>A fast card game: do two operators commute? In harder rounds, pick the exact commutator.</p>
+      <span class="go">Play →</span>
+    </a>
     <a class="card" href="bloch-sphere-game.html">
       <div class="card-icon" aria-hidden="true">🌐</div>
-      <span class="tag">Game 1 · Beginner</span>
+      <span class="tag">Beginner · QNFI</span>
       <h3>Bloch Sphere Explorer</h3>
-      <p>Turn two dials and watch a qubit state move around a 3D sphere. See its formula and its arrow change live.</p>
+      <p>Turn two dials and watch a qubit state move around a 3D sphere, with its formula changing live.</p>
+      <span class="go">Play →</span>
+    </a>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="parts-2-3">Parts II–III: motion and rotation</h2>
+  <p>Games about how states change in time and how spins turn.</p>
+  <div class="cards">
+    <a class="card" href="precession-game.html">
+      <div class="card-icon" aria-hidden="true">🧭</div>
+      <span class="tag">Intermediate · 8 levels</span>
+      <h3>Spin Pilot</h3>
+      <p>Steer a spin ½ around the Bloch sphere with magnetic-field pulses, using as few pulses as you can.</p>
+      <span class="go">Play →</span>
+    </a>
+    <a class="card" href="oscillator-game.html">
+      <div class="card-icon" aria-hidden="true">🪜</div>
+      <span class="tag">Beginner → intermediate · 10 levels + bonus</span>
+      <h3>Ladder Climber</h3>
+      <p>Climb the harmonic oscillator’s energy ladder with the cards \(a^\dagger\), \(a\), \(N\) and \(X\) to hit exact targets.</p>
+      <span class="go">Play →</span>
+    </a>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="quantum-info">Quantum information</h2>
+  <p>These games go a little beyond the lectures, into what quantum mechanics can be used for. Each page explains what you need.</p>
+  <div class="cards">
+    <a class="card" href="circuit-game.html">
+      <div class="card-icon" aria-hidden="true">🔌</div>
+      <span class="tag">Beginner → intermediate · QNFI</span>
+      <h3>Quantum Circuit Challenge</h3>
+      <p>Line up X, H, phase and CNOT gates to make twelve target states, up to the four entangled Bell states.</p>
+      <span class="go">Play →</span>
+    </a>
+    <a class="card" href="chsh-game.html">
+      <div class="card-icon" aria-hidden="true">🔗</div>
+      <span class="tag">Intermediate · QNFI</span>
+      <h3>CHSH Bell Test</h3>
+      <p>Measure entangled spin pairs and watch the number \(S\) pass the classical limit 2, up to \(2\sqrt2\).</p>
       <span class="go">Play →</span>
     </a>
     <a class="card" href="bb84-game.html">
       <div class="card-icon" aria-hidden="true">🔐</div>
-      <span class="tag">Game 2 · Beginner to intermediate</span>
+      <span class="tag">Beginner → intermediate · QNFI</span>
       <h3>BB84 Secret Key Game</h3>
       <p>Alice sends photons to Bob to build a secret key. Add noise or let Eve spy, and see whether the key survives.</p>
       <span class="go">Play →</span>
@@ -61,8 +132,16 @@
   <div class="table-wrap"><table class="data">
     <thead><tr><th>Game</th><th>You will learn</th><th>Read first</th></tr></thead>
     <tbody>
-      <tr><td><a href="bloch-sphere-game.html">Bloch Sphere Explorer</a></td><td>How two angles describe any qubit state; what the Bloch vector is; how likely each measurement result is.</td><td><a href="qubit-projectors.html#step4">Qubit projectors, Step 4</a></td></tr>
-      <tr><td><a href="bb84-game.html">BB84 Secret Key Game</a></td><td>Measuring in two different bases; why spying causes errors; how the error rate decides if a key is safe.</td><td><a href="projectors.html#measurement">Projectors in a measurement</a></td></tr>
+      <tr><td><a href="sg-lab-game.html">Stern–Gerlach Lab</a></td><td>A magnet as a measurement; the chance \(\cos^2(\Theta/2)\); why measuring \(S_x\) brings back \(S_z-\) atoms; interference when a magnet is removed.</td><td><a href="stern-gerlach.html#sequential">1.1 Sequential experiments</a></td></tr>
+      <tr><td><a href="polarizer-game.html">Polariser Puzzle</a></td><td>Malus’s law; why a third filter lets light back through; single photons and probability; the link to spin ½.</td><td><a href="polarization.html#three-filters">1.2 The three-filter surprise</a></td></tr>
+      <tr><td><a href="guess-state-game.html">Guess the Qubit</a></td><td>Born’s rule for X, Y and Z; expectation values; error bars that shrink like \(1/\sqrt N\); fidelity; mixed states (bonus).</td><td><a href="measurement.html#expectation">1.6 Expectation values</a></td></tr>
+      <tr><td><a href="commute-game.html">Commute or Not?</a></td><td>Spin and angular momentum commutators; \([x,p]=i\hbar\); \([a,a^\dagger]=1\); anticommutators of Pauli matrices; why commuting means compatible.</td><td><a href="compatible.html#definition">1.8 Compatible or incompatible?</a></td></tr>
+      <tr><td><a href="bloch-sphere-game.html">Bloch Sphere Explorer</a></td><td>How two angles describe any qubit state; what the Bloch vector is; how likely each measurement result is.</td><td><a href="qubit-projectors.html#step4">1.7+ Qubit projectors, Step 4</a></td></tr>
+      <tr><td><a href="precession-game.html">Spin Pilot</a></td><td>Larmor precession; every field pulse is a rotation; the rotation operator; spin echo; why a spin must turn 720° to come back to itself.</td><td><a href="stationary-states.html#precession">2.2 Precession about the field</a></td></tr>
+      <tr><td><a href="oscillator-game.html">Ladder Climber</a></td><td>The energy ladder \(\hbar\omega(N+\tfrac12)\); where the square roots in \(a^\dagger|n\rangle\) and \(a|n\rangle\) come from; why \(a|0\rangle=0\); which \(\langle m|x|n\rangle\) are zero.</td><td><a href="harmonic-oscillator.html#ladder-ops">2.5 Creation and annihilation operators</a></td></tr>
+      <tr><td><a href="circuit-game.html">Quantum Circuit Challenge</a></td><td>Qubits and gates; Hadamard and phase gates; measuring in the computational basis; CNOT and entanglement.</td><td><a href="change-of-basis.html#spin-example">1.10 The Hadamard change of basis</a></td></tr>
+      <tr><td><a href="chsh-game.html">CHSH Bell Test</a></td><td>Entangled pairs; correlators \(E(a,b)\); why classical models stop at \(|S|\le2\); Tsirelson’s bound \(2\sqrt2\); counting noise.</td><td><a href="spin-half.html#any-direction">1.7 Spin along any direction</a></td></tr>
+      <tr><td><a href="bb84-game.html">BB84 Secret Key Game</a></td><td>Measuring in two different bases; why spying causes errors; how the error rate decides if a key is safe.</td><td><a href="projectors.html#measurement">1.5+ Projectors in a measurement</a></td></tr>
     </tbody>
   </table></div>
 </section>
@@ -70,17 +149,19 @@
 <section class="section">
   <h2 id="tips">Tips</h2>
   <ul>
-    <li>The games work best on a computer or a tablet held sideways.</li>
-    <li>Each game page has an <strong>Open full screen</strong> link if you want more room.</li>
-    <li>Stuck on a challenge? Every challenge has a hidden answer you can open.</li>
+    <li>The games work on phones, but they are easiest on a computer or a tablet held sideways.</li>
+    <li>The four QNFI games have an <strong>Open full screen</strong> link if you want more room.</li>
+    <li>Stuck? Scroll down on the game’s page: it explains, step by step, the physics behind every level.</li>
   </ul>
 </section>
 
 <section class="section">
   <h2 id="credits">Credits</h2>
-  <p>Both games come from the <a href="https://quantumncku.wixstudio.com/qnfi/blank-2" target="_blank" rel="noopener">minigames page</a> of the QNFI research group at National Cheng Kung University (NCKU), Taiwan. Here they get their own pages with explanations.</p>
+  <p>Four games, the <a href="bloch-sphere-game.html">Bloch Sphere Explorer</a>, the <a href="bb84-game.html">BB84 Secret Key Game</a>, the <a href="circuit-game.html">Quantum Circuit Challenge</a> and the <a href="chsh-game.html">CHSH Bell Test</a>, come from the <a href="https://quantumncku.wixstudio.com/qnfi/blank-2" target="_blank" rel="noopener">minigames page</a> of the QNFI research group at National Cheng Kung University (NCKU), Taiwan. Here they are shown inside pages with explanations and quizzes.</p>
+  <p>The other six games, Stern–Gerlach Lab, Polariser Puzzle, Guess the Qubit, Commute or Not?, Spin Pilot and Ladder Climber, were made for this wiki. Their physics follows the course lecture slides (Prof. Yeong-Cherng Liang, NCKU) and Sakurai’s <em>Modern Quantum Mechanics</em>.</p>
 </section>
 
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
 <footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
 </main>
 

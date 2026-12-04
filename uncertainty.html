@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Variance and uncertainty · Quantum Wiki</title>
+<meta name="description" content="How spread out measurement results are (the variance), why the spread is zero only for eigenstates, and the Robertson–Schrödinger uncertainty relation with its full proof, explained in plain words.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/uncertainty.js"></script>
+<style>
+  .unc-bar { margin: 9px 0; }
+  .unc-bar-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; line-height: 1.4; }
+  .unc-bar-top output { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+  .unc-track { position: relative; display: flex; height: 12px; margin-top: 3px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .unc-fill { height: 100%; width: 0; transition: width .15s; }
+  .unc-fill.a { background: var(--accent); }
+  .unc-fill.b { background: var(--diagram); }
+  .unc-fill.c { background: var(--accent2); }
+  .unc-mark { position: absolute; top: -2px; bottom: -2px; width: 3px; margin-left: -1px; background: var(--ink); opacity: .75; }
+  .unc-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+  .unc-key i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .unc-status { font-size: 14px; font-weight: 650; margin: 10px 0 0; padding: 7px 10px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line); }
+  .unc-status.ok { color: var(--good); border-color: var(--good); }
+  .unc-status.warm { color: var(--accent2); border-color: var(--accent2); }
+  .unc-line { font-size: 14px; overflow-x: auto; overflow-y: hidden; margin: 8px 0 0; }
+  .unc-cards { display: grid; gap: 8px; margin: 8px 0 0; }
+  .unc-card { text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 8px 12px; font-size: 14.5px; line-height: 1.55; overflow-x: auto; }
+  .unc-card:hover { border-color: var(--accent); }
+  .unc-card.wrong { border-color: var(--bad); animation: unc-shake .3s; }
+  @keyframes unc-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  @media (prefers-reduced-motion: reduce) { .unc-card.wrong { animation: none; } }
+  #unc-p-built > li { font-size: 14.5px; overflow-x: auto; }
+  #unc-p-built:empty::before { content: 'Your proof will appear here, one step at a time.'; display: block; color: var(--muted); font-size: 14px; }
+  .unc-plots { display: grid; gap: 10px; }
+  .unc-plots canvas.plot { height: 170px; }
+  .widget-out .stat { background: var(--paper); border: 1px solid var(--line); }
+  .stat b small { font-family: var(--sans); font-size: 13px; color: var(--muted); font-weight: 600; }
+  .unc-sphere-key { font-size: 12px; color: var(--muted); text-align: center; margin: 4px 0 0; }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="uncertainty"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part I · Chapter 1.9</div>
+<h1>Variance and uncertainty</h1>
+<p class="lead">Measure the same quantity on many copies of the same state and the answers usually scatter. The <em>variance</em> is the number that says how much. The <em>uncertainty relation</em> says that two quantities whose operators do not commute usually cannot both have a small scatter in the same state. This page explains both and proves the relation step by step.</p>
+<div class="meta"><span>Level: beginner → intermediate</span><span>About 35 minutes</span><span>4 interactive widgets</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Fundamental Concepts 9</em> (variance, uncertainty relations and their proof). The topic was first listed for <em>Fundamental Concepts 8</em> and then moved to lecture 9. (Sakurai, <em>Modern Quantum Mechanics</em>, §1.4.)</p>
+
+<!-- ============ 1. Big idea ============ -->
+<section class="section">
+  <h2 id="big-idea">The big idea: results scatter</h2>
+  <p>Prepare many copies of the same state \(|\psi\rangle\) and measure an observable \(A\) on each copy. Each run gives one of the <a href="glossary.html#eigenvalue">eigenvalues</a> \(a\) of \(A\), with probability \(p_a = |\langle a|\psi\rangle|^2\) (the <a href="glossary.html#born-rule">Born rule</a>, see <a href="measurement.html">Measurement</a>). The average of all the results is the <a href="glossary.html#expectation-value">expectation value</a></p>
+  <div class="eq">\[ \langle A\rangle = \langle\psi|A|\psi\rangle = \sum_a p_a\, a . \]</div>
+  <p>But an average hides a lot. The two lists of results below have the same kind of question behind them, yet they look very different:</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 640 232" role="img" aria-label="Two bar charts. Left: every result equals plus h-bar over two, so the spread is zero. Right: half the results are plus h-bar over two and half are minus h-bar over two, so the mean is zero and the spread is large.">
+      <text x="165" y="20" text-anchor="middle" font-weight="700">Sharp</text>
+      <line class="stroke" x1="30" y1="170" x2="300" y2="170"/>
+      <line class="stroke" x1="100" y1="170" x2="100" y2="176"/>
+      <line class="stroke" x1="230" y1="170" x2="230" y2="176"/>
+      <text x="100" y="192" text-anchor="middle">−ħ/2</text>
+      <text x="230" y="192" text-anchor="middle">+ħ/2</text>
+      <rect class="fill-accent" x="205" y="48" width="50" height="122" rx="3"/>
+      <line class="stroke dash" x1="230" y1="32" x2="230" y2="48"/>
+      <text x="236" y="40" class="muted">mean</text>
+      <text x="165" y="218" text-anchor="middle" class="muted">every run: +ħ/2 · variance 0</text>
+
+      <text x="490" y="20" text-anchor="middle" font-weight="700">Fuzzy</text>
+      <line class="stroke" x1="355" y1="170" x2="625" y2="170"/>
+      <line class="stroke" x1="425" y1="170" x2="425" y2="176"/>
+      <line class="stroke" x1="555" y1="170" x2="555" y2="176"/>
+      <text x="425" y="192" text-anchor="middle">−ħ/2</text>
+      <text x="555" y="192" text-anchor="middle">+ħ/2</text>
+      <rect class="fill-accent2" x="400" y="109" width="50" height="61" rx="3"/>
+      <rect class="fill-accent2" x="530" y="109" width="50" height="61" rx="3"/>
+      <line class="stroke dash" x1="490" y1="40" x2="490" y2="170"/>
+      <text x="496" y="40" class="muted">mean 0</text>
+      <line class="accent" x1="490" y1="84" x2="430" y2="84" stroke-width="2"/>
+      <line class="accent" x1="490" y1="84" x2="550" y2="84" stroke-width="2"/>
+      <path class="fill-accent" d="M425 84 l9 -5 v10 z M555 84 l-9 -5 v10 z"/>
+      <text x="520" y="78" text-anchor="middle" class="muted">spread</text>
+      <text x="490" y="218" text-anchor="middle" class="muted">half +ħ/2, half −ħ/2 · variance ħ²/4</text>
+    </svg>
+    <figcaption>Measuring \(S_z\) on a spin prepared in \(|S_z;+\rangle\) (left) and measuring \(S_x\) on the same state (right). Same state, two observables: one is sharp, the other is fuzzy.</figcaption>
+  </figure>
+  <p>We need a second number, next to the average, that measures the <strong>spread</strong>. That number is the <a href="glossary.html#variance">variance</a>. With it we can ask a deep question: can a state make <em>two</em> observables sharp at the same time? For <a href="compatible.html">compatible observables</a> (operators that commute) the answer is yes. For incompatible ones the <a href="glossary.html#uncertainty-relation">uncertainty relation</a> puts a lower limit on the two spreads together.</p>
+  <div class="plain"><p><strong>In short.</strong> The mean tells you where the results sit. The variance tells you how much they jump around. The uncertainty relation says that, for observables that do not commute, the two jumps usually cannot both be small.</p></div>
+</section>
+
+<!-- ============ 2. Variance ============ -->
+<section class="section">
+  <h2 id="variance">Variance: a number for the spread</h2>
+  <h3>The deviation operator</h3>
+  <p>To measure the spread we look at how far each result is from the average. The lecture packs this into an operator, the <strong>deviation operator</strong>:</p>
+  <div class="eq">\[ \Delta A \equiv A - \langle A\rangle\,\mathbb{I} . \]</div>
+  <p>Here \(\langle A\rangle = \langle A\rangle_{|\psi\rangle}\) is the expectation value in one <em>certain</em> state \(|\psi\rangle\), and \(\mathbb{I}\) is the <a href="glossary.html#identity">identity</a>. So \(\Delta A\) is \(A\) shifted so that its average becomes zero. Note that \(\Delta A\) depends on the state, because \(\langle A\rangle\) does.</p>
+  <p>Its average is always exactly zero:</p>
+  <div class="eq">\[ \langle \Delta A\rangle = \langle A - \langle A\rangle\mathbb{I}\rangle = \langle A\rangle - \langle A\rangle\langle\mathbb{I}\rangle = \langle A\rangle - \langle A\rangle = 0, \]</div>
+  <p>because \(\langle\mathbb{I}\rangle = \langle\psi|\psi\rangle = 1\) for a <a href="glossary.html#normalised">normalised</a> state. Results above the mean and below the mean cancel. So the plain average of the deviation is useless as a measure of spread. The fix is the same as in ordinary statistics: <strong>square the deviation first, then average</strong>.</p>
+
+  <h3>Definition</h3>
+  <dl class="definition-list">
+    <dt>Variance</dt><dd>\(\langle(\Delta A)^2\rangle_{|\psi\rangle}\), the expectation value of the squared deviation. Also called the <strong>dispersion</strong> or the <strong>mean square deviation</strong> (in Chinese: 變異數, 離差, 均方差).</dd>
+    <dt>Standard deviation</dt><dd>\(\sigma_A = \sqrt{\langle(\Delta A)^2\rangle}\), the square root of the variance. It has the same units as \(A\), so it is the “typical distance” of a result from the mean.</dd>
+  </dl>
+  <div class="plain warn"><p><strong>Notation.</strong> Many books write the standard deviation itself as \(\Delta A\). On this page, as in the lecture, \(\Delta A\) is the <em>operator</em> \(A - \langle A\rangle\mathbb{I}\), and the number is \(\sigma_A\).</p></div>
+
+  <h3>The handy formula</h3>
+  <p>Expanding the square gives a formula that is much easier to use:</p>
+  <ol class="steps">
+    <li><p>Square the deviation operator. The number \(\langle A\rangle\) commutes with everything, so the cross terms combine:</p>
+      <div class="eq">\[ (A - \langle A\rangle\mathbb{I})^2 = A^2 - 2\langle A\rangle A + \langle A\rangle^2\,\mathbb{I} . \]</div></li>
+    <li><p>Take the expectation value term by term. \(\langle A\rangle\) is just a number, so it comes out of the brackets:</p>
+      <div class="eq">\[ \langle(\Delta A)^2\rangle = \langle A^2\rangle - 2\langle A\rangle\langle A\rangle + \langle A\rangle^2 . \]</div></li>
+    <li><p>Combine \(-2\langle A\rangle^2 + \langle A\rangle^2 = -\langle A\rangle^2\).</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result: the variance</span>\[ \boxed{\;\langle(\Delta A)^2\rangle = \langle A^2\rangle - \langle A\rangle^2\;} \]</div>
+  <p>In words: <strong>the mean of the square minus the square of the mean</strong>. This line can also be taken as the definition of the dispersion.</p>
+
+  <h3>It is ordinary statistics</h3>
+  <p>Write \(A\) with its eigenvalues, \(A = \sum_a a\,|a\rangle\langle a|\), and let \(p_a = |\langle a|\psi\rangle|^2\). Then \(\langle A\rangle = \sum_a p_a\,a\) and \(\langle A^2\rangle = \sum_a p_a\,a^2\), so</p>
+  <div class="eq">\[ \langle(\Delta A)^2\rangle = \sum_a p_a\,\bigl(a - \langle A\rangle\bigr)^2 . \]</div>
+  <p>This is exactly the variance of the list of possible results, each weighted by its probability, as in any statistics course.</p>
+  <details class="more"><summary>Show why the two forms agree</summary><div>
+    <p>Write \(m = \langle A\rangle\) and use \(\sum_a p_a = 1\):</p>
+    <div class="eq">\[ \begin{aligned} \sum_a p_a (a - m)^2 &= \sum_a p_a a^2 - 2m\sum_a p_a a + m^2\sum_a p_a \\ &= \langle A^2\rangle - 2m\cdot m + m^2 = \langle A^2\rangle - m^2 . \end{aligned} \]</div>
+    <p>And \(\langle A^2\rangle = \langle\psi|A^2|\psi\rangle = \sum_a a^2\,|\langle a|\psi\rangle|^2\), because \(A^2 = \sum_a a^2|a\rangle\langle a|\).</p>
+  </div></details>
+
+  <h3>Worked example</h3>
+  <p>Suppose an observable has the results \(1, 2, 3\) with probabilities \(\tfrac14, \tfrac12, \tfrac14\). Then</p>
+  <div class="eq">\[ \begin{aligned} \langle A\rangle &= \tfrac14\cdot 1 + \tfrac12\cdot 2 + \tfrac14\cdot 3 = 2, \\ \langle A^2\rangle &= \tfrac14\cdot 1 + \tfrac12\cdot 4 + \tfrac14\cdot 9 = 4.5, \\ \langle(\Delta A)^2\rangle &= 4.5 - 2^2 = 0.5, \qquad \sigma_A = \sqrt{0.5} \approx 0.71 . \end{aligned} \]</div>
+  <p>Check with the other form: \(\tfrac14(1-2)^2 + \tfrac12(2-2)^2 + \tfrac14(3-2)^2 = \tfrac14 + 0 + \tfrac14 = 0.5\). Same answer.</p>
+
+  <h3>The variance is never negative</h3>
+  <p>Because \(A\) is <a href="glossary.html#hermitian">Hermitian</a> (equal to its own conjugate transpose), \(\langle A\rangle\) is real, so \(\Delta A\) is Hermitian too. Then</p>
+  <div class="eq">\[ \langle(\Delta A)^2\rangle = \langle\psi|(\Delta A)^\dagger\,\Delta A|\psi\rangle = \bigl\|\,\Delta A|\psi\rangle\,\bigr\|^2 \;\ge\; 0 . \]</div>
+  <p>The variance is the squared length of the ket \(\Delta A|\psi\rangle\). As a side effect, \(\langle A^2\rangle \ge \langle A\rangle^2\) always.</p>
+  <div class="plain warn"><p><strong>Careful.</strong> \(\langle A^2\rangle\) and \(\langle A\rangle^2\) are different things. The first squares every result and then averages. The second averages first and then squares. Their difference is the variance. Also keep units in mind: if \(A\) is measured in units of \(\hbar\), the variance is in units of \(\hbar^2\).</p></div>
+</section>
+
+<!-- ============ 3. Zero variance ============ -->
+<section class="section">
+  <h2 id="eigenstates" data-toc="Zero variance = eigenstate">Zero variance means an eigenstate</h2>
+  <p>The variance is zero exactly when <em>every</em> run gives the same result. In quantum mechanics this happens <strong>if and only if</strong> the state is an <a href="glossary.html#eigenvalue">eigenstate</a> of \(A\).</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \langle(\Delta A)^2\rangle_{|\psi\rangle} = 0 \quad\Longleftrightarrow\quad A|\psi\rangle = \lambda|\psi\rangle \ \text{ for some number } \lambda . \]</div>
+  <div class="compare">
+    <div>
+      <h4>“If”: eigenstate ⇒ variance 0</h4>
+      <p>Let \(A|\psi\rangle = \lambda|\psi\rangle\) with \(\langle\psi|\psi\rangle = 1\). The lecture's steps:</p>
+      <div class="eq">\[ \begin{aligned} \langle\psi|A^2|\psi\rangle &= \langle\psi|A^\dagger A|\psi\rangle \\ &= \bigl\|A|\psi\rangle\bigr\|^2 \\ &= \bigl\|\lambda|\psi\rangle\bigr\|^2 = \lambda^2, \\ \bigl(\langle\psi|A|\psi\rangle\bigr)^2 &= \lambda^2 . \end{aligned} \]</div>
+      <p>The difference is \(\lambda^2 - \lambda^2 = 0\). (We used \(A^\dagger = A\), and \(\lambda\) is real because \(A\) is Hermitian.)</p>
+    </div>
+    <div>
+      <h4>“Only if”: variance 0 ⇒ eigenstate</h4>
+      <p>If the variance is zero, then the squared length \(\|\Delta A|\psi\rangle\|^2\) is zero. The only ket with zero length is the zero ket, so</p>
+      <div class="eq">\[ \begin{aligned} \Delta A|\psi\rangle &= 0 \\ \Rightarrow\; A|\psi\rangle &= \langle A\rangle\,|\psi\rangle . \end{aligned} \]</div>
+      <p>So \(|\psi\rangle\) is an eigenket, and its eigenvalue is the mean \(\langle A\rangle\).</p>
+    </div>
+  </div>
+  <div class="plain warn"><p><strong>Common mistake.</strong> A mean of zero does <em>not</em> mean a spread of zero. Measuring \(S_x\) on \(|S_z;+\rangle\) gives mean \(0\), but the results are \(\pm\hbar/2\), each half of the time: the spread is as large as it can be.</p></div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-type="number" data-answer="0.75" data-tol="0.01" data-answer-text="3/4">
+      <p>An observable gives the result \(+1\) with probability \(\tfrac34\) and \(-1\) with probability \(\tfrac14\). What is its variance? (Fractions like 3/4 are fine.)</p>
+      <div class="why"><p>Mean: \(\langle A\rangle = \tfrac34 - \tfrac14 = \tfrac12\). Mean of the square: \(\langle A^2\rangle = \tfrac34\cdot 1 + \tfrac14\cdot 1 = 1\). Variance: \(1 - \bigl(\tfrac12\bigr)^2 = \tfrac34\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. Sampling widget ============ -->
+<section class="section">
+  <h2 id="sampling" data-toc="Try it: variance from data">Try it: variance from measurement data</h2>
+  <p>In a lab you never see \(\langle A\rangle\) or \(\langle(\Delta A)^2\rangle\) directly. You see a list of results \(x_1, x_2, \dots, x_N\). From them you compute the <strong>sample mean</strong> and the <strong>sample variance</strong>, using the very same recipe “mean of the square minus square of the mean”:</p>
+  <div class="eq">\[ \bar x = \frac1N\sum_{k=1}^{N} x_k, \qquad s^2 = \frac1N\sum_{k=1}^{N} (x_k - \bar x)^2 = \overline{x^2} - \bar x^{\,2} . \]</div>
+  <p>As \(N\) grows, \(\bar x \to \langle A\rangle\) and \(s^2 \to \langle(\Delta A)^2\rangle\). (Statisticians often divide by \(N-1\) instead of \(N\); for many shots the difference is tiny.)</p>
+  <p>Below, a spin ½ is prepared with its arrow tilted by an angle \(\theta\) from the \(z\) axis (in the \(xz\) plane), and you measure \(S_z\) or \(S_x\). Each result is \(+\hbar/2\) or \(-\hbar/2\). Press the buttons and watch the running sample variance settle on the formula.</p>
+  <div class="widget">
+    <div class="widget-head"><h3>Measurement sampler</h3><span>Interactive · spin ½, results in units of ħ</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="unc-s-theta">θ</label><input type="range" id="unc-s-theta" min="0" max="180" step="5" value="60"><output id="unc-s-theta-out" for="unc-s-theta">60°</output></div>
+        <p class="control-label">Observable to measure</p>
+        <div class="seg" id="unc-s-axis" role="group" aria-label="Observable to measure">
+          <button type="button" data-axis="z" aria-pressed="true">\(S_z\)</button><button type="button" data-axis="x" aria-pressed="false">\(S_x\)</button>
+        </div>
+        <p class="control-label">Measure more copies</p>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="unc-s-b1">+1</button>
+          <button type="button" class="btn" id="unc-s-b10">+10</button>
+          <button type="button" class="btn" id="unc-s-b100">+100</button>
+          <button type="button" class="btn" id="unc-s-b1000">+1000</button>
+          <button type="button" class="btn" id="unc-s-reset">Reset</button>
+        </div>
+        <div class="out-label">Results so far (<span id="unc-s-n">0</span> shots)</div>
+        <div class="state-row"><span>+ħ/2</span><div class="state-track"><div class="state-fill" id="unc-s-fplus" style="width:0%"></div></div><output id="unc-s-cplus">0</output></div>
+        <div class="state-row"><span>−ħ/2</span><div class="state-track"><div class="state-fill" id="unc-s-fminus" style="width:0%"></div></div><output id="unc-s-cminus">0</output></div>
+        <p class="widget-note">Last results: <span id="unc-s-last">none yet</span></p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Sample mean</span><b id="unc-s-mean">–</b></div>
+          <div class="stat"><span class="out-label">Theory ⟨A⟩</span><b id="unc-s-tmean">–</b></div>
+          <div class="stat"><span class="out-label">Sample variance</span><b id="unc-s-var">–</b></div>
+          <div class="stat"><span class="out-label">Theory ⟨(ΔA)²⟩</span><b id="unc-s-tvar">–</b></div>
+        </div>
+        <div class="checks">
+          <div class="check"><span>average of \((x-\bar x)^2\)</span><b id="unc-s-way1">–</b></div>
+          <div class="check"><span>\(\overline{x^2} - \bar x^{\,2}\)</span><b id="unc-s-way2">–</b></div>
+        </div>
+        <p class="out-label" style="margin-top:12px">Running sample variance (ħ²) against number of shots</p>
+        <canvas class="plot short" id="unc-s-plot" aria-label="Plot of the running sample variance against the number of shots, with the theory value as a dashed line"></canvas>
+        <p class="widget-note" id="unc-s-note"></p>
+      </div>
+    </div>
+  </div>
+  <p>Things to try: set \(\theta = 0\) and measure \(S_z\) (a sharp case: the variance stays exactly 0). Then switch to \(S_x\) at \(\theta = 0\) (the fuzziest case: variance \(\hbar^2/4\)). Then try \(\theta = 90^\circ\), where the roles swap.</p>
+</section>
+
+<!-- ============ 5. Spin example ============ -->
+<section class="section">
+  <h2 id="spin-example" data-toc="Spin ½: sharp and fuzzy">Spin ½: sharp and fuzzy</h2>
+  <p>The lecture's first example uses a spin ½ (see <a href="spin-half.html">Spin ½ operators</a>). We need three facts:</p>
+  <div class="eq">\[ S_i^2 = \frac{\hbar^2}{4}\,\mathbb{I} \ \ (i = x, y, z), \qquad \{S_i, S_j\} = \frac12\hbar^2\,\delta_{ij}\,\mathbb{I}, \]</div>
+  <div class="eq">\[ S_x \doteq \frac{\hbar}{2}\begin{pmatrix}0 & 1\\ 1 & 0\end{pmatrix}, \qquad |S_z;+\rangle = |0\rangle \doteq \begin{pmatrix}1\\ 0\end{pmatrix}. \]</div>
+  <p>Here \(\{X, Y\} = XY + YX\) is the <a href="glossary.html#anticommutator">anticommutator</a>. Setting \(i = j\) in the second formula gives \(2S_i^2 = \tfrac12\hbar^2\mathbb{I}\), which is the first formula again.</p>
+
+  <h3>\(S_x\) in the state \(|S_z;+\rangle\): fuzzy</h3>
+  <div class="eq">\[ \begin{aligned} \langle(\Delta S_x)^2\rangle_{|S_z;+\rangle} &= \langle S_x^2\rangle - \langle S_x\rangle^2 \\ &= \frac{\hbar^2}{4} - \bigl(\langle S_z;+|S_x|S_z;+\rangle\bigr)^2 = \frac{\hbar^2}{4} . \end{aligned} \]</div>
+  <p>The first term is \(\hbar^2/4\) because \(S_x^2 = \tfrac{\hbar^2}{4}\mathbb{I}\). The mean is zero:</p>
+  <div class="eq">\[ \langle S_z;+|S_x|S_z;+\rangle = \frac\hbar2\begin{pmatrix}1 & 0\end{pmatrix}\begin{pmatrix}0 & 1\\ 1 & 0\end{pmatrix}\begin{pmatrix}1\\ 0\end{pmatrix} = \frac\hbar2\begin{pmatrix}1 & 0\end{pmatrix}\begin{pmatrix}0\\ 1\end{pmatrix} = 0 . \]</div>
+  <p>So the variance of \(S_x\) is \(\hbar^2/4\) and its standard deviation is \(\hbar/2\). That is the largest spread a spin-½ component can have: the results \(\pm\hbar/2\) are each as far from the mean as possible.</p>
+
+  <h3>\(S_z\) in the same state: sharp</h3>
+  <div class="eq">\[ \langle(\Delta S_z)^2\rangle_{|S_z;+\rangle} = 0, \]</div>
+  <p>as it must be, because \(|S_z;+\rangle\) is an eigenstate of \(S_z\). Roughly speaking, the dispersion measures the “fuzziness” of an observable. For \(|S_z;+\rangle\), the observable \(S_z\) is <strong>sharp</strong> while \(S_x\) is <strong>fuzzy</strong>.</p>
+
+  <h3>Any spin direction, any state</h3>
+  <p>Every pure spin-½ state can be written with two angles, and it has a <a href="glossary.html#bloch-vector">Bloch vector</a> \(\mathbf r\) (an arrow of length 1 on the <a href="glossary.html#bloch-sphere">Bloch sphere</a>, see <a href="qubit-projectors.html">Qubit projectors and the Bloch sphere</a>):</p>
+  <div class="eq">\[ |\psi\rangle = \cos\tfrac\theta2\,|0\rangle + e^{i\varphi}\sin\tfrac\theta2\,|1\rangle, \qquad \mathbf r = (\sin\theta\cos\varphi,\ \sin\theta\sin\varphi,\ \cos\theta) . \]</div>
+  <p>The averages of the three spin components are just the components of this arrow: \(\langle S_i\rangle = \tfrac\hbar2\,r_i\). For a spin component along any unit vector \(\hat a\), write \(A = \hat a\cdot\mathbf S\). Then \(A^2 = \tfrac{\hbar^2}{4}\mathbb{I}\) and \(\langle A\rangle = \tfrac\hbar2\,\hat a\cdot\mathbf r\), so</p>
+  <div class="result"><span class="eq-label">Spin ½ variance</span>\[ \langle(\Delta A)^2\rangle = \frac{\hbar^2}{4}\Bigl(1 - (\hat a\cdot\mathbf r)^2\Bigr), \qquad A = \hat a\cdot\mathbf S . \]</div>
+  <p>The spread is zero when the state arrow points along \(\pm\hat a\) (an eigenstate), and largest, \(\hbar^2/4\), when the arrow is at right angles to \(\hat a\).</p>
+  <details class="more"><summary>Show how \(\langle S_x\rangle, \langle S_y\rangle, \langle S_z\rangle\) are computed</summary><div>
+    <p>Write \(c = \cos\tfrac\theta2\), \(s = \sin\tfrac\theta2\), and use \(S_y \doteq \tfrac\hbar2\begin{pmatrix}0 & -i\\ i & 0\end{pmatrix}\), \(S_z \doteq \tfrac\hbar2\begin{pmatrix}1 & 0\\ 0 & -1\end{pmatrix}\).</p>
+    <div class="eq">\[ \begin{aligned} \langle S_z\rangle &= \tfrac\hbar2\,(c^2 - s^2) = \tfrac\hbar2\cos\theta, \\ \langle S_x\rangle &= \tfrac\hbar2\,\bigl(c\,s\,e^{i\varphi} + c\,s\,e^{-i\varphi}\bigr) = \tfrac\hbar2\,2cs\cos\varphi = \tfrac\hbar2\sin\theta\cos\varphi, \\ \langle S_y\rangle &= \tfrac\hbar2\,\bigl(-i\,c\,s\,e^{i\varphi} + i\,c\,s\,e^{-i\varphi}\bigr) = \tfrac\hbar2\,2cs\sin\varphi = \tfrac\hbar2\sin\theta\sin\varphi . \end{aligned} \]</div>
+    <p>We used \(2cs = \sin\theta\) and \(c^2 - s^2 = \cos\theta\). The three results are \(\tfrac\hbar2\,(r_x, r_y, r_z)\).</p>
+  </div></details>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>State</th><th>Bloch arrow</th><th>\(\langle(\Delta S_x)^2\rangle\)</th><th>\(\langle(\Delta S_y)^2\rangle\)</th><th>\(\langle(\Delta S_z)^2\rangle\)</th></tr></thead>
+    <tbody>
+      <tr><td>\(|S_z;\pm\rangle\)</td><td>\(\pm\hat z\)</td><td>\(\hbar^2/4\)</td><td>\(\hbar^2/4\)</td><td>\(0\)</td></tr>
+      <tr><td>\(|S_x;\pm\rangle\)</td><td>\(\pm\hat x\)</td><td>\(0\)</td><td>\(\hbar^2/4\)</td><td>\(\hbar^2/4\)</td></tr>
+      <tr><td>\(|S_y;\pm\rangle\)</td><td>\(\pm\hat y\)</td><td>\(\hbar^2/4\)</td><td>\(0\)</td><td>\(\hbar^2/4\)</td></tr>
+      <tr><td>\(\theta = 60^\circ,\ \varphi = 0\)</td><td>\((\tfrac{\sqrt3}{2}, 0, \tfrac12)\)</td><td>\(\hbar^2/16\)</td><td>\(\hbar^2/4\)</td><td>\(3\hbar^2/16\)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="plain"><p><strong>A neat pattern.</strong> For every pure spin-½ state the three variances add up to the same number: \(\tfrac{\hbar^2}{4}\bigl(3 - r_x^2 - r_y^2 - r_z^2\bigr) = \tfrac{\hbar^2}{2}\). You can make one component sharp, but then the other two are as fuzzy as possible. The spread can be moved around, never removed.</p></div>
+</section>
+
+<!-- ============ 6. The relation ============ -->
+<section class="section">
+  <h2 id="relation">The uncertainty relation</h2>
+  <p>If two observables <a href="compatible.html">commute</a>, they share a complete set of eigenkets, and in such a common eigenket both are sharp. If they do <em>not</em> commute, there is no such complete set, so we expect that they cannot, in general, both be sharp. The uncertainty relation (不確定關係) turns this expectation into an inequality. It uses the <a href="glossary.html#commutator">commutator</a> and the anticommutator:</p>
+  <div class="eq">\[ [A, B] = AB - BA, \qquad \{A, B\} = AB + BA . \]</div>
+  <div class="result"><span class="eq-label">Key result: the Robertson–Schrödinger uncertainty relation</span>\[ \boxed{\;\begin{aligned} \langle(\Delta A)^2\rangle\,\langle(\Delta B)^2\rangle \;&\ge\; \frac14\bigl|\langle[A,B]\rangle\bigr|^2 \\ &\quad + \frac14\bigl|\langle\{A,B\}\rangle - 2\langle A\rangle\langle B\rangle\bigr|^2 \end{aligned}\;} \]</div>
+  <p>It holds for <strong>any</strong> state \(|\psi\rangle\) (all averages are taken in that state) and <strong>any</strong> two observables \(A\) and \(B\). Robertson found the commutator term in 1929; Schrödinger added the anticommutator term in 1930. On the slide, the lecturer wrote “\(\neq 0\)” under \([A,B]\): the commutator term is the part that matters for incompatible observables.</p>
+
+  <h3>The weaker (Robertson) form</h3>
+  <p>Move the commutator term to the left. The second term is the square of a size, so it can never be negative:</p>
+  <div class="eq">\[ \langle(\Delta A)^2\rangle\langle(\Delta B)^2\rangle - \frac14\bigl|\langle[A,B]\rangle\bigr|^2 \;\ge\; \frac14\bigl|\langle\{A,B\}\rangle - 2\langle A\rangle\langle B\rangle\bigr|^2 \;\ge\; 0 . \]</div>
+  <p>Throwing the second term away gives a simpler, slightly weaker bound. This is the version most books call <em>the</em> uncertainty relation:</p>
+  <div class="result"><span class="eq-label">Key result: the Robertson uncertainty relation</span>\[ \boxed{\;\langle(\Delta A)^2\rangle\,\langle(\Delta B)^2\rangle \;\ge\; \frac14\bigl|\langle[A,B]\rangle\bigr|^2\;} \]
+  \[ \Longleftrightarrow\qquad \sigma_A\,\sigma_B \;\ge\; \frac12\bigl|\langle[A,B]\rangle\bigr| . \]</div>
+  <p>The second form uses standard deviations: just take the square root of both sides.</p>
+  <details class="more"><summary>The extra term is a covariance</summary><div>
+    <p>The quantity \(\operatorname{cov}(A,B) = \tfrac12\langle\{A,B\}\rangle - \langle A\rangle\langle B\rangle\) is the quantum <a href="glossary.html#covariance">covariance</a>: it measures how the fluctuations of \(A\) and \(B\) go together. It is real. With it the full relation reads</p>
+    <div class="eq">\[ \langle(\Delta A)^2\rangle\,\langle(\Delta B)^2\rangle \;\ge\; \frac14\bigl|\langle[A,B]\rangle\bigr|^2 + \operatorname{cov}(A,B)^2 . \]</div>
+  </div></details>
+
+  <h3>Example 1: \(S_x\) and \(S_y\) in \(|S_z;+\rangle\)</h3>
+  <ol class="steps">
+    <li><p>Left side. From the previous section, both variances are \(\hbar^2/4\):</p>
+      <div class="eq">\[ \langle(\Delta S_x)^2\rangle\langle(\Delta S_y)^2\rangle = \frac{\hbar^2}{4}\cdot\frac{\hbar^2}{4} = \frac{\hbar^4}{16} . \]</div></li>
+    <li><p>Commutator term. Use \([S_x, S_y] = i\hbar S_z\) and \(\langle S_z\rangle = \hbar/2\):</p>
+      <div class="eq">\[ \frac14\bigl|\langle[S_x,S_y]\rangle\bigr|^2 = \frac14\,\hbar^2\Bigl(\frac\hbar2\Bigr)^2 = \frac{\hbar^4}{16} . \]</div></li>
+    <li><p>Anticommutator term. \(\{S_x, S_y\} = 0\) and \(\langle S_x\rangle = \langle S_y\rangle = 0\), so this term is \(0\).</p></li>
+    <li><p>Result: \(\tfrac{\hbar^4}{16} \ge \tfrac{\hbar^4}{16} + 0\). The two sides are <strong>equal</strong>. We say the state <strong>saturates</strong> the bound: you cannot squeeze the spreads any further.</p></li>
+  </ol>
+
+  <h3>Example 2: \(S_x\) and \(S_z\) in \(|S_z;+\rangle\)</h3>
+  <p>Left side: \(\tfrac{\hbar^2}{4}\cdot 0 = 0\). Right side: \([S_x, S_z] = -i\hbar S_y\) and \(\langle S_y\rangle = 0\), so the commutator term is \(0\); and \(\langle\{S_x,S_z\}\rangle - 2\langle S_x\rangle\langle S_z\rangle = 0 - 0 = 0\). The relation reads \(0 \ge 0\).</p>
+  <div class="plain"><p><strong>Lesson.</strong> \(S_x\) and \(S_z\) do not commute, yet the product of their variances is zero in this state. The bound uses the <em>average</em> of the commutator, \(\langle[A,B]\rangle\), and that average depends on the state. Here it happens to be zero.</p></div>
+
+  <h3>All spin-½ cases at once</h3>
+  <p>For spin components \(A = \hat a\cdot\mathbf S\) and \(B = \hat b\cdot\mathbf S\) (unit vectors \(\hat a, \hat b\)) and a pure state with Bloch vector \(\mathbf r\), the three pieces are, in units of \(\hbar^4/16\):</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Piece</th><th>Value (units of \(\hbar^4/16\))</th></tr></thead>
+    <tbody>
+      <tr><td>\(\langle(\Delta A)^2\rangle\langle(\Delta B)^2\rangle\)</td><td>\(\bigl(1 - (\hat a\cdot\mathbf r)^2\bigr)\bigl(1 - (\hat b\cdot\mathbf r)^2\bigr)\)</td></tr>
+      <tr><td>\(\tfrac14|\langle[A,B]\rangle|^2\)</td><td>\(\bigl((\hat a\times\hat b)\cdot\mathbf r\bigr)^2\)</td></tr>
+      <tr><td>\(\tfrac14|\langle\{A,B\}\rangle - 2\langle A\rangle\langle B\rangle|^2\)</td><td>\(\bigl(\hat a\cdot\hat b - (\hat a\cdot\mathbf r)(\hat b\cdot\mathbf r)\bigr)^2\)</td></tr>
+    </tbody>
+  </table></div>
+  <p>For \(S_x\) and \(S_y\) (\(\hat a = \hat x\), \(\hat b = \hat y\)) the Robertson form becomes \(\sigma_{S_x}\sigma_{S_y} \ge \tfrac\hbar2|\langle S_z\rangle|\), and both sides of the full relation equal \(\cos^2\theta + \sin^4\theta\cos^2\varphi\sin^2\varphi\). For every pure spin-½ state the Robertson–Schrödinger relation is an exact <strong>equality</strong>; the proof section below explains why.</p>
+  <details class="more"><summary>Show where the table comes from</summary><div>
+    <p>From \([S_j, S_k] = i\hbar\sum_\ell \epsilon_{jk\ell} S_\ell\) and \(\{S_i, S_j\} = \tfrac12\hbar^2\delta_{ij}\mathbb{I}\) we get, for any two directions,</p>
+    <div class="eq">\[ [\hat a\cdot\mathbf S,\ \hat b\cdot\mathbf S] = i\hbar\,(\hat a\times\hat b)\cdot\mathbf S, \qquad \{\hat a\cdot\mathbf S,\ \hat b\cdot\mathbf S\} = \frac{\hbar^2}{2}\,(\hat a\cdot\hat b)\,\mathbb{I} . \]</div>
+    <p>Take averages with \(\langle\mathbf S\rangle = \tfrac\hbar2\mathbf r\):</p>
+    <div class="eq">\[ \begin{aligned} \tfrac14|\langle[A,B]\rangle|^2 &= \tfrac14\,\hbar^2\,\tfrac{\hbar^2}{4}\bigl((\hat a\times\hat b)\cdot\mathbf r\bigr)^2, \\ \langle\{A,B\}\rangle - 2\langle A\rangle\langle B\rangle &= \tfrac{\hbar^2}{2}\,\hat a\cdot\hat b - 2\,\tfrac{\hbar^2}{4}(\hat a\cdot\mathbf r)(\hat b\cdot\mathbf r) = \tfrac{\hbar^2}{2}\bigl(\hat a\cdot\hat b - (\hat a\cdot\mathbf r)(\hat b\cdot\mathbf r)\bigr) . \end{aligned} \]</div>
+    <p>Squaring and multiplying by \(\tfrac14\) gives the table. For \(\hat a = \hat x, \hat b = \hat y\): left side \((1 - r_x^2)(1 - r_y^2) = 1 - r_x^2 - r_y^2 + r_x^2 r_y^2\); right side \(r_z^2 + r_x^2 r_y^2\). With \(r_x^2 + r_y^2 + r_z^2 = 1\) they are equal.</p>
+  </div></details>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="C">
+      <p>A spin is in \(|S_x;+\rangle\). Use the Robertson relation for \(A = S_y\), \(B = S_z\), with \([S_y, S_z] = i\hbar S_x\). What do you find?</p>
+      <ol>
+        <li>The bound is \(0\), so the relation says nothing.</li>
+        <li>The bound is \(\hbar^4/16\), but the product of variances is larger.</li>
+        <li>The bound is \(\hbar^4/16\), and the product of variances equals it.</li>
+        <li>The product of variances is \(0\).</li>
+      </ol>
+      <div class="why"><p>\(\langle S_x\rangle = \hbar/2\), so the bound is \(\tfrac14\hbar^2(\hbar/2)^2 = \hbar^4/16\). The state points along \(x\), at right angles to both \(y\) and \(z\), so \(\langle(\Delta S_y)^2\rangle = \langle(\Delta S_z)^2\rangle = \hbar^2/4\) and the product is \(\hbar^4/16\). Equality: the bound is saturated, just like Example 1 with the axes relabelled.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. Meter widget ============ -->
+<section class="section">
+  <h2 id="meter" data-toc="Try it: uncertainty meter">Try it: the uncertainty meter</h2>
+  <p>Pick a spin-½ state with the two angles and a pair of spin components. The meter shows the two spreads, the product of the variances, the Robertson bound and Schrödinger's extra term, all in units of \(\hbar^4/16\). The thin tick on the top bar marks the Robertson bound: the bar can touch it but never fall short of it. On the sphere, the two measured axes are solid and the third axis is dashed. The dot on the dashed axis is the shadow of the state arrow on it, which is \(\langle S\rangle\) along that axis divided by \(\hbar/2\); the Robertson bound is the square of its length.</p>
+  <div class="widget">
+    <div class="widget-head"><h3>Uncertainty meter</h3><span>Interactive · spin ½</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Pair of observables \((A, B)\)</p>
+        <div class="seg" id="unc-m-pair" role="group" aria-label="Pair of observables">
+          <button type="button" data-pair="xy" aria-pressed="true">\(S_x, S_y\)</button><button type="button" data-pair="yz" aria-pressed="false">\(S_y, S_z\)</button><button type="button" data-pair="zx" aria-pressed="false">\(S_z, S_x\)</button>
+        </div>
+        <div class="slider-row"><label for="unc-m-theta">θ</label><input type="range" id="unc-m-theta" min="0" max="180" step="1" value="60"><output id="unc-m-theta-out" for="unc-m-theta">60°</output></div>
+        <div class="slider-row"><label for="unc-m-phi">φ</label><input type="range" id="unc-m-phi" min="0" max="360" step="1" value="30"><output id="unc-m-phi-out" for="unc-m-phi">30°</output></div>
+        <div class="slider-row"><label for="unc-m-len">|r|</label><input type="range" id="unc-m-len" min="0" max="100" step="1" value="100"><output id="unc-m-len-out" for="unc-m-len">1.00</output></div>
+        <p class="widget-note" style="margin-top:0">|r| = 1 is a pure state. A shorter arrow is a <a href="glossary.html#mixed-state">mixed state</a> (see <a href="density-operator.html">Chapter 3.3</a>); try it to see the relation become strict.</p>
+        <p class="control-label" style="margin-top:12px">Quick picks</p>
+        <div class="seg" id="unc-m-presets">
+          <button type="button" data-t="0" data-p="0">\(|S_z;+\rangle\)</button><button type="button" data-t="90" data-p="0">\(|S_x;+\rangle\)</button><button type="button" data-t="90" data-p="90">\(|S_y;+\rangle\)</button><button type="button" data-t="90" data-p="45">equator 45°</button>
+        </div>
+        <svg class="bloch-mini" id="unc-m-sphere" viewBox="-130 -125 260 250" role="img" aria-label="Sketch of the Bloch sphere with the state arrow and the two measured axes highlighted"></svg>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label" id="unc-m-la">Spread σ of A</span><b id="unc-m-sa">–</b></div>
+          <div class="stat"><span class="out-label" id="unc-m-lb">Spread σ of B</span><b id="unc-m-sb">–</b></div>
+        </div>
+        <div class="unc-bar">
+          <div class="unc-bar-top"><span>Var A × Var B</span><output id="unc-m-vlhs">–</output></div>
+          <div class="unc-track"><div class="unc-fill a" id="unc-m-blhs"></div><div class="unc-mark" id="unc-m-mark"></div></div>
+        </div>
+        <div class="unc-bar">
+          <div class="unc-bar-top"><span>Robertson bound ¼|⟨[A,B]⟩|²</span><output id="unc-m-vrob">–</output></div>
+          <div class="unc-track"><div class="unc-fill b" id="unc-m-brob"></div></div>
+        </div>
+        <div class="unc-bar">
+          <div class="unc-bar-top"><span>Schrödinger extra term</span><output id="unc-m-vsch">–</output></div>
+          <div class="unc-track"><div class="unc-fill c" id="unc-m-bsch"></div></div>
+        </div>
+        <div class="unc-bar">
+          <div class="unc-bar-top"><span>Full right side (bound + extra)</span><output id="unc-m-vrs">–</output></div>
+          <div class="unc-track"><div class="unc-fill b" id="unc-m-brs1"></div><div class="unc-fill c" id="unc-m-brs2"></div></div>
+        </div>
+        <div class="unc-key"><span><i style="background:var(--accent)"></i>product of variances</span><span><i style="background:var(--diagram)"></i>Robertson bound</span><span><i style="background:var(--accent2)"></i>extra term</span></div>
+        <div class="unc-line" id="unc-m-std"></div>
+        <p class="unc-status" id="unc-m-status">–</p>
+        <p class="out-label" style="margin-top:12px">Challenges for this pair</p>
+        <div class="checks">
+          <div class="check"><span>1. Make the product of variances zero</span><b id="unc-m-ch1">…</b></div>
+          <div class="check"><span>2. Reach the Robertson bound with a bound above 0.05</span><b id="unc-m-ch2">…</b></div>
+          <div class="check"><span>3. Find a pure state with product − bound above 0.1</span><b id="unc-m-ch3">…</b></div>
+          <div class="check"><span>4. Push the product below the bound</span><b id="unc-m-ch4">…</b></div>
+        </div>
+        <p class="widget-note" id="unc-m-gap"></p>
+      </div>
+    </div>
+  </div>
+  <details class="more"><summary>Hints for the challenges</summary><div>
+    <p><strong>1.</strong> Make one of the two observables sharp: point the arrow along one of the two measured axes. Then the bound is zero too, because the arrow is at right angles to the third axis.</p>
+    <p><strong>2.</strong> For \(S_x, S_y\), any pure state with \(r_x r_y = 0\) works (the arrow in the \(xz\) or \(yz\) plane), as long as it is not on the equator. Then the extra term vanishes.</p>
+    <p><strong>3.</strong> Put the arrow between the two measured axes, for example \(\theta = 90^\circ, \varphi = 45^\circ\) for \(S_x, S_y\). The bound is then zero, but the product is \(\tfrac14\): the Schrödinger term carries it all.</p>
+    <p><strong>4.</strong> This one cannot be done. That is the whole point of the relation. The note under the list keeps the lowest value of “product − bound” you have reached.</p>
+  </div></details>
+</section>
+
+<!-- ============ 8. Position and momentum ============ -->
+<section class="section">
+  <h2 id="position-momentum" data-toc="Position and momentum">Position and momentum: \(\sigma_x\sigma_p \ge \hbar/2\)</h2>
+  <p>The most famous case uses position \(x\) and momentum \(p_x\) along the same line (see <a href="position-momentum.html">Position, momentum and translation</a>). They obey</p>
+  <div class="eq">\[ [x, p_x] = i\hbar\,\mathbb{I} . \]</div>
+  <p>Put this into the Robertson relation. Since \(\langle i\hbar\,\mathbb{I}\rangle = i\hbar\) in every normalised state,</p>
+  <div class="eq">\[ \sigma_x\,\sigma_{p} = \sqrt{\langle(\Delta x)^2\rangle\langle(\Delta p_x)^2\rangle} \;\ge\; \sqrt{\tfrac14\,|i\hbar|^2} = \frac\hbar2 , \]</div>
+  <p>where \(\sigma_x = \sqrt{\langle(\Delta x)^2\rangle}\) and \(\sigma_p = \sqrt{\langle(\Delta p_x)^2\rangle}\) are the standard deviations.</p>
+  <div class="compare">
+    <div><h4>Popular statement</h4><p>\(\sigma_x\,\sigma_{p} \sim \hbar\): “you cannot know position and momentum both very well”.</p></div>
+    <div><h4>Precise statement</h4><p>\(\sigma_x\,\sigma_{p} \ge \dfrac\hbar2\) for every state, with an exact number on the right.</p></div>
+  </div>
+  <p>There is one big difference from spin. Here the commutator is a number times the identity, so the bound \(\hbar/2\) is the <em>same for every state</em>. No state can make both spreads small. For spin, the bound \(\tfrac\hbar2|\langle S_z\rangle|\) changes with the state and can be zero.</p>
+  <p>A Gaussian wave packet (a bell-shaped wave function, see <a href="wave-functions.html">Wave functions and wave packets</a>) reaches the bound exactly. Try it below, in units where \(\hbar = 1\): squeeze the packet in \(x\) and watch it spread in \(p\).</p>
+  <div class="widget">
+    <div class="widget-head"><h3>Wave-packet widths</h3><span>Interactive · units with ħ = 1</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Shape of \(\psi(x)\)</p>
+        <div class="seg" id="unc-w-shape" role="group" aria-label="Shape of the wave function">
+          <button type="button" data-shape="one" aria-pressed="true">One bump</button><button type="button" data-shape="two" aria-pressed="false">Two bumps</button>
+        </div>
+        <div class="slider-row"><label for="unc-w-s">width</label><input type="range" id="unc-w-s" min="0.3" max="2" step="0.05" value="1"><output id="unc-w-s-out" for="unc-w-s">1.00</output></div>
+        <div class="slider-row"><label for="unc-w-d">gap</label><input type="range" id="unc-w-d" min="0" max="3" step="0.1" value="2"><output id="unc-w-d-out" for="unc-w-d">2.0</output></div>
+        <p class="widget-note" style="margin-top:0" id="unc-w-formula"></p>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">σ<sub>x</sub></span><b id="unc-w-sx">–</b></div>
+          <div class="stat"><span class="out-label">σ<sub>p</sub></span><b id="unc-w-sp">–</b></div>
+          <div class="stat"><span class="out-label">σ<sub>x</sub> · σ<sub>p</sub></span><b id="unc-w-prod">–</b></div>
+        </div>
+        <p class="widget-note" id="unc-w-note"></p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="unc-plots">
+          <canvas class="plot" id="unc-w-xplot" aria-label="Position probability density"></canvas>
+          <canvas class="plot" id="unc-w-pplot" aria-label="Momentum probability density"></canvas>
+        </div>
+        <p class="widget-note">Top: position density \(|\psi(x)|^2\). Bottom: momentum density \(|\phi(p)|^2\). The dashed lines mark one standard deviation either side of the mean (\(\pm\sigma_x\), \(\pm\sigma_p\)).</p>
+      </div>
+    </div>
+  </div>
+  <details class="more"><summary>Show the formulas the widget uses</summary><div>
+    <p><strong>One bump.</strong> \(\psi(x) \propto e^{-x^2/(4s^2)}\). Then \(|\psi(x)|^2\) is a bell curve with \(\sigma_x = s\). Its momentum wave function is \(\phi(p) \propto e^{-p^2 s^2/\hbar^2}\), a bell curve with \(\sigma_p = \hbar/(2s)\). So \(\sigma_x\sigma_p = \hbar/2\) exactly, for every width \(s\).</p>
+    <p><strong>Two bumps.</strong> \(\psi(x) \propto e^{-(x-d)^2/(4s^2)} + e^{-(x+d)^2/(4s^2)}\) and \(\phi(p) \propto \cos(pd/\hbar)\,e^{-p^2s^2/\hbar^2}\). With \(q = e^{-d^2/(2s^2)}\) (how much the two bumps overlap):</p>
+    <div class="eq">\[ \sigma_x^2 = s^2 + \frac{d^2}{1+q}, \qquad \sigma_p^2 = \frac{\hbar^2}{4s^2} - \frac{\hbar^2\, q\, d^2}{4s^4\,(1+q)} . \]</div>
+    <p>For \(d = 0\) this is one bump again. For well separated bumps \(\sigma_x \approx \sqrt{s^2+d^2}\) while \(\sigma_p \approx \hbar/(2s)\), so the product grows above \(\hbar/2\). (The momentum spread does shrink a little, but much less than the position spread grows.) The momentum curve gets fringes because two separated bumps interfere.</p>
+  </div></details>
+</section>
+
+<!-- ============ 9. Proof ============ -->
+<section class="section">
+  <h2 id="proof" data-toc="Proof">Proving the uncertainty relation</h2>
+  <p>The proof needs only three facts. The idea in words: think of \(\Delta A|\psi\rangle\) and \(\Delta B|\psi\rangle\) as two arrows. Their squared lengths are the two variances. The overlap of two arrows can never be larger than the product of their lengths. Then split the overlap into a real part and an imaginary part, and each part gives one term of the relation.</p>
+
+  <h3>Three facts</h3>
+  <p><strong>Fact 1: the <a href="glossary.html#cauchy-schwarz">Cauchy–Schwarz inequality</a>.</strong> For any two kets,</p>
+  <div class="eq">\[ \langle\alpha|\alpha\rangle\,\langle\beta|\beta\rangle \;\ge\; \bigl|\langle\alpha|\beta\rangle\bigr|^2 . \]</div>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 420 190" role="img" aria-label="Two arrows alpha and beta from a common origin. The shadow of beta on alpha is shorter than beta itself.">
+      <line class="accent" x1="50" y1="160" x2="370" y2="160" stroke-width="3"/>
+      <path class="fill-accent" d="M378 160 l-12 -6 v12 z"/>
+      <line class="accent2" x1="50" y1="160" x2="205" y2="34" stroke-width="3"/>
+      <path class="fill-accent2" d="M211 29 l-6.5 12 l-7 -9 z"/>
+      <line class="stroke dash" x1="207" y1="34" x2="207" y2="160"/>
+      <line class="stroke" x1="50" y1="176" x2="207" y2="176"/>
+      <line class="stroke" x1="50" y1="171" x2="50" y2="181"/>
+      <line class="stroke" x1="207" y1="171" x2="207" y2="181"/>
+      <text x="380" y="150">|α⟩</text>
+      <text x="215" y="34">|β⟩</text>
+      <text x="128" y="188" text-anchor="middle" class="muted">shadow of β on α</text>
+      <text x="90" y="148" class="muted">angle</text>
+    </svg>
+    <figcaption>For ordinary arrows, the overlap is (length of α) × (length of β) × cos(angle). Since |cos| ≤ 1, the overlap can never beat the product of the lengths. Equality needs the arrows to be parallel.</figcaption>
+  </figure>
+  <p><strong>Fact 2: Hermitian ⇒ real average.</strong> If \(C = C^\dagger\) (also called <em>self-adjoint</em>), then \(\langle C\rangle\) is purely real. The lecture's proof writes \(C\) with its eigenvalues \(\lambda_i\), which are real:</p>
+  <div class="eq">\[ \begin{aligned} C &= \sum_i \lambda_i\,|i\rangle\langle i| \\ \Rightarrow\quad \langle\psi|C|\psi\rangle &= \sum_i \lambda_i\,\langle\psi|i\rangle\langle i|\psi\rangle = \sum_i \lambda_i\,\bigl|\langle\psi|i\rangle\bigr|^2 \in \mathbb{R} . \end{aligned} \]</div>
+  <p><strong>Fact 3: anti-Hermitian ⇒ purely imaginary average.</strong> If \(C = -C^\dagger\) (called <a href="glossary.html#anti-hermitian">anti-Hermitian</a> or <em>anti-self-adjoint</em>), then \(\langle C\rangle\) is purely imaginary. Proof: \(D = -iC\) satisfies \(D^\dagger = iC^\dagger = -iC = D\), so \(D\) is Hermitian and \(\langle C\rangle = i\langle D\rangle\) is \(i\) times a real number. (Or directly: \(\langle C\rangle^* = \langle C^\dagger\rangle = -\langle C\rangle\).)</p>
+
+  <h3>The proof, step by step</h3>
+  <ol class="steps">
+    <li><p><strong>Use Cauchy–Schwarz.</strong> Let \(|\alpha\rangle = \Delta A|\psi\rangle\) and \(|\beta\rangle = \Delta B|\psi\rangle\), with \(\Delta A = A - \langle A\rangle\mathbb{I}\). Since \(\Delta A\) and \(\Delta B\) are Hermitian,</p>
+      <div class="eq">\[ \begin{aligned} \langle\alpha|\alpha\rangle &= \langle\psi|(\Delta A)^\dagger\Delta A|\psi\rangle = \langle(\Delta A)^2\rangle, \\ \langle\beta|\beta\rangle &= \langle\psi|(\Delta B)^\dagger\Delta B|\psi\rangle = \langle(\Delta B)^2\rangle, \\ \langle\alpha|\beta\rangle &= \langle\psi|(\Delta A)^\dagger\Delta B|\psi\rangle = \langle\Delta A\,\Delta B\rangle . \end{aligned} \]</div>
+      <p>So Fact 1 gives</p>
+      <div class="eq">\[ \langle(\Delta A)^2\rangle\,\langle(\Delta B)^2\rangle \;\ge\; \bigl|\langle\Delta A\,\Delta B\rangle\bigr|^2 . \]</div></li>
+    <li><p><strong>Split the product</strong> into a commutator half and an anticommutator half (add the two halves and you get \(\Delta A\,\Delta B\) back):</p>
+      <div class="eq">\[ \Delta A\,\Delta B = \tfrac12[\Delta A, \Delta B] + \tfrac12\{\Delta A, \Delta B\} = \tfrac12[A, B] + \tfrac12\{\Delta A, \Delta B\} . \]</div>
+      <p>The commutator simplifies because multiples of the identity commute with everything: \([A - \langle A\rangle\mathbb{I},\ B - \langle B\rangle\mathbb{I}] = [A, B]\).</p></li>
+    <li><p><strong>Find which half is real.</strong> Using \((XY)^\dagger = Y^\dagger X^\dagger\) and \(A^\dagger = A\), \(B^\dagger = B\):</p>
+      <div class="eq">\[ [A,B]^\dagger = [B^\dagger, A^\dagger] = [B, A] = -[A,B], \qquad \{\Delta A, \Delta B\}^\dagger = \{\Delta B, \Delta A\} = \{\Delta A, \Delta B\} . \]</div>
+      <p>So \(\tfrac12[A,B]\) is anti-Hermitian (Fact 3: imaginary average) and \(\tfrac12\{\Delta A,\Delta B\}\) is Hermitian (Fact 2: real average).</p></li>
+    <li><p><strong>Split the complex number.</strong> The lecturer writes</p>
+      <div class="eq">\[ z = \langle\Delta A\,\Delta B\rangle = \underbrace{\langle\tfrac12[A,B]\rangle}_{iy} + \underbrace{\langle\tfrac12\{\Delta A,\Delta B\}\rangle}_{x}, \qquad x, y \in \mathbb{R}, \]
+      \[ |z|^2 = x^2 + y^2 . \]</div>
+      <p>Therefore</p>
+      <div class="eq">\[ \bigl|\langle\Delta A\,\Delta B\rangle\bigr|^2 = \frac14\bigl|\langle[A,B]\rangle\bigr|^2 + \frac14\bigl|\langle\{\Delta A,\Delta B\}\rangle\bigr|^2 . \]</div></li>
+    <li><p><strong>Tidy up the anticommutator.</strong> Write \(a = \langle A\rangle\), \(b = \langle B\rangle\). Expanding, \(\{A - a, B - b\} = \{A, B\} - 2aB - 2bA + 2ab\), and taking the average:</p>
+      <div class="eq">\[ \langle\{\Delta A,\Delta B\}\rangle = \langle\{A,B\}\rangle - 2ab - 2ab + 2ab = \langle\{A,B\}\rangle - 2\langle A\rangle\langle B\rangle . \]</div></li>
+    <li><p><strong>Combine</strong> steps 1, 4 and 5:</p>
+      <div class="eq">\[ \langle(\Delta A)^2\rangle\,\langle(\Delta B)^2\rangle \;\ge\; \frac14\bigl|\langle[A,B]\rangle\bigr|^2 + \frac14\bigl|\langle\{A,B\}\rangle - 2\langle A\rangle\langle B\rangle\bigr|^2 . \qquad\blacksquare \]</div>
+      <p>Dropping the last term (it is \(\ge 0\)) gives the Robertson form.</p></li>
+  </ol>
+
+  <h3>When is it an equality?</h3>
+  <p>The only “\(\ge\)” in the proof is Cauchy–Schwarz (step 1). It is an equality exactly when the two arrows are parallel:</p>
+  <div class="eq">\[ \Delta A|\psi\rangle = c\,\Delta B|\psi\rangle \quad\text{for some complex number } c \quad (\text{or } \Delta B|\psi\rangle = 0) . \]</div>
+  <p>This explains the spin-½ result. Both \(\Delta A|\psi\rangle\) and \(\Delta B|\psi\rangle\) are at right angles to \(|\psi\rangle\), because \(\langle\psi|\Delta A|\psi\rangle = \langle\Delta A\rangle = 0\). A qubit lives in a 2-dimensional space, where only one direction is at right angles to \(|\psi\rangle\). So the two arrows are always parallel, and the Robertson–Schrödinger relation is an equality for every pure spin-½ state. The Robertson form is reached when, in addition, the extra term is zero.</p>
+
+  <h3>Game: put the proof in order</h3>
+  <p>The six steps of the proof are shuffled below. Click them in the right order. A wrong click tells you what is needed next.</p>
+  <div class="widget">
+    <div class="widget-head"><h3>Proof builder</h3><span>Mini-game</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Shuffled steps (click the next one)</p>
+        <div class="unc-cards" id="unc-p-cards">
+          <button type="button" class="unc-card" data-rank="1">Call \(|\alpha\rangle = \Delta A|\psi\rangle\), \(|\beta\rangle = \Delta B|\psi\rangle\). Cauchy–Schwarz gives \(\langle(\Delta A)^2\rangle\langle(\Delta B)^2\rangle \ge |\langle\Delta A\,\Delta B\rangle|^2\).</button>
+          <button type="button" class="unc-card" data-rank="2">Split the product: \(\Delta A\,\Delta B = \tfrac12[A,B] + \tfrac12\{\Delta A,\Delta B\}\).</button>
+          <button type="button" class="unc-card" data-rank="3">\(\tfrac12[A,B]\) is anti-Hermitian, so its average is purely imaginary (Fact 3).</button>
+          <button type="button" class="unc-card" data-rank="3">\(\tfrac12\{\Delta A,\Delta B\}\) is Hermitian, so its average is real (Fact 2).</button>
+          <button type="button" class="unc-card" data-rank="4">Use \(|x + iy|^2 = x^2 + y^2\): \(|\langle\Delta A\,\Delta B\rangle|^2 = \tfrac14|\langle[A,B]\rangle|^2 + \tfrac14|\langle\{\Delta A,\Delta B\}\rangle|^2\).</button>
+          <button type="button" class="unc-card" data-rank="5">Expand \(\langle\{\Delta A,\Delta B\}\rangle = \langle\{A,B\}\rangle - 2\langle A\rangle\langle B\rangle\) and put everything together.</button>
+        </div>
+        <div class="btn-row"><button type="button" class="btn" id="unc-p-reset">Shuffle and start again</button></div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Your proof so far</div>
+        <ol class="steps" id="unc-p-built"></ol>
+        <p class="widget-note" id="unc-p-msg">Start with the step that uses Fact 1.</p>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Steps placed</span><b id="unc-p-done">0 / 6</b></div>
+          <div class="stat"><span class="out-label">Wrong clicks</span><b id="unc-p-miss">0</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10. Meaning ============ -->
+<section class="section">
+  <h2 id="meaning" data-toc="What it does and does not say">What the relation does and does not say</h2>
+  <p>The uncertainty relation is easy to quote and easy to misread. Here is what the maths above actually gives you.</p>
+  <div class="compare">
+    <div>
+      <h4>It does say</h4>
+      <ul>
+        <li>For a given state, the spreads of \(A\) and \(B\) cannot both be small when \(\langle[A,B]\rangle \neq 0\). Their product has a floor.</li>
+        <li>The spreads are statistics over many identically prepared copies: measure \(A\) on some copies and \(B\) on other copies of the same state.</li>
+        <li>The floor depends on the state, through \(\langle[A,B]\rangle\). Only when the commutator is a number times \(\mathbb{I}\) (like \([x,p_x] = i\hbar\mathbb{I}\)) is the floor the same for all states.</li>
+        <li>For compatible observables, \([A,B] = 0\), the Robertson floor is zero, and common eigenkets make both sharp at once (see <a href="compatible.html">Compatible and incompatible observables</a>).</li>
+      </ul>
+    </div>
+    <div>
+      <h4>It does not say</h4>
+      <ul>
+        <li>It is <em>not</em> about clumsy instruments. It holds even for perfect, ideal measurements: the spread is in the state itself.</li>
+        <li>It is <em>not</em> a statement about one single run. One run gives one eigenvalue; spreads need many runs.</li>
+        <li>This relation does not describe how much measuring \(A\) disturbs a later measurement of \(B\). It is built only from averages in one state. (Disturbance is a related but separate question.)</li>
+        <li>It does <em>not</em> say that incompatible observables can never be sharp together. \(S_x\) and \(S_z\) in \(|S_z;+\rangle\) gave \(0 \ge 0\), and the \(\ell = 0\) state is an eigenket of both \(L_x\) and \(L_z\).</li>
+        <li>It does <em>not</em> directly give a time–energy relation: time is not an observable with an operator here. That relation has a different meaning (see <a href="time-energy.html">Time–energy uncertainty</a>).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="plain warn"><p><strong>Common mistakes.</strong> (1) Mixing up variance and standard deviation: the variance of \(S_x\) in \(|S_z;+\rangle\) is \(\hbar^2/4\), the standard deviation is \(\hbar/2\); the bounds are \(\tfrac14|\langle[A,B]\rangle|^2\) and \(\tfrac12|\langle[A,B]\rangle|\) respectively. (2) Forgetting the absolute value: \(\langle[A,B]\rangle\) is imaginary, so you need \(|\cdot|\) to get a positive number. (3) Thinking that \(\langle[A,B]\rangle = 0\) in one state means \([A,B] = 0\): the average can vanish in a particular state even though the operator does not.</p></div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>\(A\) and \(B\) do not commute. Can some state give zero variance for both of them?</p>
+      <ol>
+        <li>Never: non-commuting observables can never be sharp together.</li>
+        <li>Only in a common eigenket. A few such kets can exist (for example the \(\ell = 0\) state for \(L_x\) and \(L_z\)), but there are not enough of them to form a basis.</li>
+        <li>Always: just pick an eigenstate of \(A\).</li>
+        <li>Only if the instruments are perfect.</li>
+      </ol>
+      <div class="why"><p>Zero variance for both means the state is an eigenket of both (zero variance ⇔ eigenstate). Incompatible observables have no <em>complete</em> set of common eigenkets, but a few can exist. In such a ket \(\langle[A,B]\rangle = 0\), so the relation reads \(0 \ge 0\). For spin ½, \(S_x\) and \(S_z\) share no eigenket at all, so there the answer is no.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Quiz ============ -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="Variance and uncertainty quiz">
+    <div class="quiz-q" data-answer="C">
+      <p>Which expression equals the variance \(\langle(\Delta A)^2\rangle\)?</p>
+      <ol>
+        <li>\(\langle A\rangle^2 - \langle A^2\rangle\)</li>
+        <li>\(\langle A^2\rangle + \langle A\rangle^2\)</li>
+        <li>\(\langle A^2\rangle - \langle A\rangle^2\)</li>
+        <li>\(\bigl(\langle A\rangle - \langle A^2\rangle\bigr)^2\)</li>
+      </ol>
+      <div class="why"><p>Expanding \((A - \langle A\rangle\mathbb{I})^2\) and averaging gives \(\langle A^2\rangle - 2\langle A\rangle^2 + \langle A\rangle^2 = \langle A^2\rangle - \langle A\rangle^2\). Option A is never positive, so it cannot be a variance.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.6875" data-tol="0.005" data-answer-text="11/16 = 0.6875">
+      <p>A spin-1 measurement of \(S_z\) gives \(+\hbar\), \(0\), \(-\hbar\) with probabilities \(\tfrac12, \tfrac14, \tfrac14\). What is the variance, in units of \(\hbar^2\)?</p>
+      <div class="why"><p>\(\langle S_z\rangle = \tfrac12\hbar - \tfrac14\hbar = \tfrac14\hbar\). \(\langle S_z^2\rangle = \tfrac12\hbar^2 + \tfrac14\hbar^2 = \tfrac34\hbar^2\). Variance \(= \tfrac34 - \tfrac1{16} = \tfrac{11}{16} = 0.6875\) (in \(\hbar^2\)).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>For a spin ½ in \(|S_z;+\rangle\), what is \(\langle(\Delta S_x)^2\rangle\)?</p>
+      <ol>
+        <li>\(0\)</li>
+        <li>\(\hbar/2\)</li>
+        <li>\(\hbar^2/2\)</li>
+        <li>\(\hbar^2/4\)</li>
+      </ol>
+      <div class="why"><p>\(S_x^2 = \tfrac{\hbar^2}{4}\mathbb{I}\) gives \(\langle S_x^2\rangle = \hbar^2/4\), and \(\langle S_x\rangle = 0\) in \(|S_z;+\rangle\). Option B is the standard deviation, not the variance.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>The variance of \(A\) in the state \(|\psi\rangle\) is zero if and only if:</p>
+      <ol>
+        <li>\(|\psi\rangle\) is an eigenstate of \(A\)</li>
+        <li>\(\langle A\rangle = 0\)</li>
+        <li>\(A\) commutes with every other observable</li>
+        <li>\(|\psi\rangle\) is normalised</li>
+      </ol>
+      <div class="why"><p>\(\langle(\Delta A)^2\rangle = \|\Delta A|\psi\rangle\|^2\) is zero exactly when \(A|\psi\rangle = \langle A\rangle|\psi\rangle\). A zero mean (B) can come with a large spread, for example \(S_x\) in \(|S_z;+\rangle\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.1875" data-tol="0.003" data-answer-text="3/16 = 0.1875">
+      <p>A spin ½ has Bloch angles \(\theta = 60^\circ\), \(\varphi = 0\). What is \(\langle(\Delta S_z)^2\rangle\), in units of \(\hbar^2\)?</p>
+      <div class="why"><p>\(\langle(\Delta S_z)^2\rangle = \tfrac{\hbar^2}{4}(1 - \cos^2\theta) = \tfrac{\hbar^2}{4}\sin^2 60^\circ = \tfrac{\hbar^2}{4}\cdot\tfrac34 = \tfrac{3}{16}\hbar^2 = 0.1875\,\hbar^2\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.125" data-tol="0.003" data-answer-text="1/8 = 0.125">
+      <p>Same state (\(\theta = 60^\circ\), \(\varphi = 0\)). The Robertson relation in standard-deviation form says \(\sigma_{S_x}\sigma_{S_y} \ge \tfrac\hbar2|\langle S_z\rangle|\). What is this lower bound, in units of \(\hbar^2\)?</p>
+      <div class="why"><p>\(\langle S_z\rangle = \tfrac\hbar2\cos 60^\circ = \tfrac\hbar4\), so the bound is \(\tfrac\hbar2\cdot\tfrac\hbar4 = \tfrac{\hbar^2}{8} = 0.125\,\hbar^2\). In fact it is reached: \(\sigma_{S_x} = \tfrac\hbar2\sqrt{1 - \tfrac34} = \tfrac\hbar4\) and \(\sigma_{S_y} = \tfrac\hbar2\), whose product is also \(\hbar^2/8\). The arrow lies in the \(xz\) plane, so the extra Schrödinger term is zero.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>For \(|S_z;+\rangle\), evaluate both sides of \(\langle(\Delta S_x)^2\rangle\langle(\Delta S_y)^2\rangle \ge \tfrac14|\langle[S_x,S_y]\rangle|^2\), using \([S_x,S_y] = i\hbar S_z\).</p>
+      <ol>
+        <li>Left \(= \hbar^4/16\), right \(= 0\)</li>
+        <li>Left \(= \hbar^4/16\), right \(= \hbar^4/16\) (equality)</li>
+        <li>Left \(= 0\), right \(= \hbar^4/16\)</li>
+        <li>Left \(= \hbar^2/4\), right \(= \hbar^2/8\)</li>
+      </ol>
+      <div class="why"><p>Both variances are \(\hbar^2/4\), so the left side is \(\hbar^4/16\). \(\langle S_z\rangle = \hbar/2\), so the right side is \(\tfrac14\hbar^2(\hbar/2)^2 = \hbar^4/16\). The bound is saturated. (Option C would break the relation.)</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>In \(|S_z;+\rangle\), the product \(\langle(\Delta S_x)^2\rangle\langle(\Delta S_z)^2\rangle\) is zero, although \([S_x, S_z] \neq 0\). Why is there no contradiction?</p>
+      <ol>
+        <li>The uncertainty relation only applies to position and momentum.</li>
+        <li>\(S_x\) and \(S_z\) actually commute.</li>
+        <li>The bound uses \(\langle[S_x,S_z]\rangle = -i\hbar\langle S_y\rangle\), which is zero in this state.</li>
+        <li>The variance of \(S_x\) is also zero in this state.</li>
+      </ol>
+      <div class="why"><p>The right-hand side depends on the state. Here \(\langle S_y\rangle = 0\) and the anticommutator term is \(0 - 0 = 0\), so the relation reads \(0 \ge 0\). The variance of \(S_x\) is \(\hbar^2/4\), not zero (D is false).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Using \([x, p_x] = i\hbar\mathbb{I}\), the Robertson relation gives which bound on the standard deviations?</p>
+      <ol>
+        <li>\(\sigma_x\sigma_p \ge \hbar\)</li>
+        <li>\(\sigma_x\sigma_p \ge \hbar/2\)</li>
+        <li>\(\sigma_x\sigma_p \ge \hbar^2/4\)</li>
+        <li>\(\sigma_x\sigma_p \le \hbar/2\)</li>
+      </ol>
+      <div class="why"><p>\(\sqrt{\langle(\Delta x)^2\rangle\langle(\Delta p_x)^2\rangle} \ge \sqrt{\tfrac14|i\hbar|^2} = \hbar/2\). Option C is the bound on the product of <em>variances</em>, not of standard deviations.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>The relation can be rearranged as \(\langle(\Delta A)^2\rangle\langle(\Delta B)^2\rangle - \tfrac14|\langle[A,B]\rangle|^2 \ge \tfrac14|\langle\{A,B\}\rangle - 2\langle A\rangle\langle B\rangle|^2 \ge 0\). What does this show?</p>
+      <ol>
+        <li>Dropping the anticommutator term (which is never negative) gives the weaker Robertson relation.</li>
+        <li>The anticommutator term is always zero.</li>
+        <li>The Robertson relation is stronger than the Robertson–Schrödinger relation.</li>
+        <li>The product of variances is always at least \(\tfrac14|\langle\{A,B\}\rangle|^2\).</li>
+      </ol>
+      <div class="why"><p>The extra term is the square of a size, so it is \(\ge 0\). Removing it can only make the bound lower (weaker). It is not zero in general (B), and D forgets the \(-2\langle A\rangle\langle B\rangle\) shift.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>In the proof, why is \(\langle[A,B]\rangle\) purely imaginary for observables \(A\) and \(B\)?</p>
+      <ol>
+        <li>Because \([A,B]\) is always zero.</li>
+        <li>Because \([A,B]\) is unitary.</li>
+        <li>Because \([A,B] = \{A,B\}\).</li>
+        <li>Because \([A,B]^\dagger = -[A,B]\): the commutator is anti-Hermitian.</li>
+      </ol>
+      <div class="why"><p>\([A,B]^\dagger = [B^\dagger, A^\dagger] = [B,A] = -[A,B]\). Fact 3 says anti-Hermitian operators have purely imaginary averages. The anticommutator is Hermitian and gives the real part.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>What do the spreads in \(\sigma_{S_x}\sigma_{S_y} \ge \tfrac\hbar2|\langle S_z\rangle|\) describe?</p>
+      <ol>
+        <li>The error of one single measurement of \(S_x\).</li>
+        <li>How much a measurement of \(S_x\) disturbs a later measurement of \(S_y\).</li>
+        <li>The scatter of \(S_x\) results and of \(S_y\) results, each found from many copies of the same state.</li>
+        <li>The limits of the measuring instruments.</li>
+      </ol>
+      <div class="why"><p>Both spreads are statistics of one state: measure \(S_x\) on many copies and \(S_y\) on many other copies. The relation holds even with perfect instruments and says nothing about a single run or about disturbance.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Summary ============ -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>The deviation operator \(\Delta A = A - \langle A\rangle\mathbb{I}\) has \(\langle\Delta A\rangle = 0\). The <strong>variance</strong> (dispersion) is \(\langle(\Delta A)^2\rangle = \langle A^2\rangle - \langle A\rangle^2 = \sum_a p_a(a - \langle A\rangle)^2\). Its square root is the standard deviation \(\sigma_A\).</li>
+    <li>The variance equals \(\|\Delta A|\psi\rangle\|^2 \ge 0\), and it is zero <strong>if and only if</strong> \(|\psi\rangle\) is an eigenstate of \(A\).</li>
+    <li>Spin ½: \(\langle(\Delta(\hat a\cdot\mathbf S))^2\rangle = \tfrac{\hbar^2}{4}(1 - (\hat a\cdot\mathbf r)^2)\). In \(|S_z;+\rangle\), \(S_z\) is sharp and \(S_x\) is fuzzy with variance \(\hbar^2/4\).</li>
+    <li><strong>Robertson–Schrödinger:</strong> \(\langle(\Delta A)^2\rangle\langle(\Delta B)^2\rangle \ge \tfrac14|\langle[A,B]\rangle|^2 + \tfrac14|\langle\{A,B\}\rangle - 2\langle A\rangle\langle B\rangle|^2\), for any state and any observables.</li>
+    <li><strong>Robertson:</strong> drop the last term, \(\langle(\Delta A)^2\rangle\langle(\Delta B)^2\rangle \ge \tfrac14|\langle[A,B]\rangle|^2\), or \(\sigma_A\sigma_B \ge \tfrac12|\langle[A,B]\rangle|\). With \([x,p_x] = i\hbar\): \(\sigma_x\sigma_p \ge \hbar/2\).</li>
+    <li>The proof: Cauchy–Schwarz on \(\Delta A|\psi\rangle\) and \(\Delta B|\psi\rangle\), then split \(\langle\Delta A\Delta B\rangle\) into an imaginary part (anti-Hermitian commutator) and a real part (Hermitian anticommutator). Equality needs \(\Delta A|\psi\rangle \parallel \Delta B|\psi\rangle\).</li>
+    <li>The bound depends on the state (except when the commutator is a multiple of \(\mathbb{I}\)). It is about the spread of results over many copies, not about bad instruments or a single run.</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

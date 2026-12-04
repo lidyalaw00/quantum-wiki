@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The wave equation and probability flow · Quantum Wiki</title>
+<meta name="description" content="How the Schrödinger wave equation follows from the ket equation, why energy eigenstates are stationary, how probability flows like a fluid (continuity equation and probability flux), what the phase of the wave function does, Bohmian trajectories and the classical Hamilton–Jacobi limit. Plain words, full derivations and interactive plots.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/wave-equation.js"></script>
+<style>
+  .we-cap { font-size: 13px; color: var(--muted); margin: 6px 2px 0; line-height: 1.45; }
+  .we-plots { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 14px; }
+  .we-plots > div { min-width: 0; }
+  canvas.we-strip { display: block; width: 100%; height: 64px; margin-top: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 9px; }
+  canvas.we-bohm { display: block; width: 100%; height: 320px; background: var(--paper); border: 1px solid var(--line); border-radius: 9px; }
+  .we-check { display: flex; gap: 8px; align-items: center; font-size: 14px; margin: 10px 0 4px; }
+  .we-check input { accent-color: var(--accent); width: 17px; height: 17px; }
+  .we-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; background: var(--soft); }
+  .we-card p { margin: 0; }
+  .we-q { font-size: 13px; font-weight: 700; margin: 10px 0 6px; }
+  .we-found { font-size: 14px; margin: 8px 0 0; font-variant-numeric: tabular-nums; }
+  .we-order { min-width: 600px; }
+  .we-order td:first-child { white-space: nowrap; }
+  .we-tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); }
+  .we-tag.o0 { color: var(--accent); border-color: var(--accent); }
+  .we-tag.o1 { color: var(--muted); border-style: dotted; }
+  .we-tag.o2 { color: var(--accent2); border-color: var(--accent2); border-style: dashed; }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="wave-equation"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part II · Chapter 2.7</div>
+<h1>The wave equation and probability flow</h1>
+<p class="lead">The famous Schrödinger wave equation is not a new law: it is the ket equation \(i\hbar\,\frac{d}{dt}|\psi\rangle = \mathbf{H}|\psi\rangle\) written in the position basis. From it we learn that probability flows from place to place like a fluid that is never created or destroyed, that the <em>phase</em> of the wave function steers this flow, and that classical mechanics hides inside the equation when \(\hbar\) is negligible.</p>
+<div class="meta"><span>Level: intermediate</span><span>About 60 minutes</span><span>7 interactive widgets</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Quantum Dynamics 7</em> (slides 4–10) and the first part of <em>Quantum Dynamics 8</em> (“Recovering classical mechanics?”), Sakurai, <em>Modern Quantum Mechanics</em>, §2.4. Notation: bold \(\mathbf{H}, \mathbf{V}, \vec{\mathbf{p}}\) are operators, plain letters are numbers or functions; \(\operatorname{Re}\) and \(\operatorname{Im}\) mean real and imaginary part; \(\mathbb{I}\) is the identity operator. All widgets use units with \(\hbar = m = 1\).</p>
+
+<!-- ================= 1. Big idea ================= -->
+<section>
+  <h2 id="big-idea">The big idea</h2>
+  <p>In <a href="time-evolution.html">Time evolution</a> we met the Schrödinger equation for a state ket. A ket is abstract. To see what a particle actually does in space, we look at its components in the position basis: the <a href="glossary.html#wave-function">wave function</a> \(\psi(\vec r,t) = \langle\vec r|\psi(t)\rangle\) (see <a href="wave-functions.html">Wave functions and wave packets</a>). Writing the ket equation in this basis gives a partial differential equation, the <strong>Schrödinger wave equation</strong>.</p>
+  <p>Then we ask: what does \(\psi\) mean? Its size squared, \(\rho = |\psi|^2\), is a probability density. As time passes, probability moves around, and it moves like water in pipes: the amount in a region only changes when some flows in or out through the walls. The rate of flow is the <a href="glossary.html#probability-flux">probability flux</a> \(\vec j\). Surprisingly, \(\vec j\) is set by the <em>phase</em> of \(\psi\), the part that \(\rho\) cannot see.</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 640 170" role="img" aria-label="Road map: ket equation, then wave equation, then two branches: stationary states, and probability density with flux, then phase and Bohmian trajectories, then the classical limit.">
+      <g class="stroke" fill="none" stroke-width="1.4">
+        <rect x="10" y="60" width="110" height="48" rx="9"/>
+        <rect x="160" y="60" width="120" height="48" rx="9"/>
+        <rect x="320" y="10" width="140" height="44" rx="9"/>
+        <rect x="320" y="112" width="140" height="44" rx="9"/>
+        <rect x="500" y="112" width="130" height="44" rx="9"/>
+        <rect x="500" y="10" width="130" height="44" rx="9"/>
+      </g>
+      <g class="accent" fill="none" stroke-width="1.6">
+        <path d="M120 84 H156"/><path d="M150 79 L156 84 L150 89"/>
+        <path d="M280 78 L316 40"/><path d="M308 41 L316 40 L315 48"/>
+        <path d="M280 90 L316 128"/><path d="M315 120 L316 128 L308 127"/>
+        <path d="M460 134 H496"/><path d="M490 129 L496 134 L490 139"/>
+        <path d="M565 112 V58"/><path d="M560 64 L565 58 L570 64"/>
+      </g>
+      <text x="65" y="80" text-anchor="middle">Ket equation</text>
+      <text class="muted" x="65" y="98" text-anchor="middle">iħ d|ψ⟩/dt = H|ψ⟩</text>
+      <text x="220" y="80" text-anchor="middle">Wave equation</text>
+      <text class="muted" x="220" y="98" text-anchor="middle">for ψ(r, t)</text>
+      <text x="390" y="30" text-anchor="middle">Stationary states</text>
+      <text class="muted" x="390" y="46" text-anchor="middle">H u = E u</text>
+      <text x="390" y="132" text-anchor="middle">Density ρ and flux j</text>
+      <text class="muted" x="390" y="148" text-anchor="middle">∂ρ/∂t + ∇·j = 0</text>
+      <text x="565" y="132" text-anchor="middle">Phase S steers j</text>
+      <text class="muted" x="565" y="148" text-anchor="middle">j = ρ∇S/m, Bohm</text>
+      <text x="565" y="30" text-anchor="middle">Classical limit</text>
+      <text class="muted" x="565" y="46" text-anchor="middle">ħ → 0: Hamilton–Jacobi</text>
+    </svg>
+    <figcaption>The road map of this page. Everything follows from one equation and the polar form \(\psi = \sqrt\rho\,e^{iS/\hbar}\).</figcaption>
+  </figure>
+  <div class="plain"><p><strong>In short.</strong> The wave equation is the ket equation in the position basis. \(|\psi|^2\) tells you <em>where</em> the particle is likely to be; the way the phase changes from place to place tells you <em>where the probability is going</em>.</p></div>
+</section>
+
+<!-- ================= 2. From kets to the wave equation ================= -->
+<section class="section">
+  <h2 id="ket-to-wave" data-toc="Deriving the wave equation">From the ket equation to the wave equation</h2>
+  <h3>The setting: one particle in a potential</h3>
+  <p>We use the <a href="glossary.html#schrodinger-picture">Schrödinger picture</a> (states change in time, operators stay fixed; compare <a href="heisenberg-picture.html">Schrödinger and Heisenberg pictures</a>). One particle of mass \(m\) moves in a potential. Its <a href="glossary.html#hamiltonian">Hamiltonian</a> (energy operator) is</p>
+  <div class="eq">\[ \mathbf{H}(\vec{\mathbf r},\vec{\mathbf p}) = \frac{\vec{\mathbf p}^{\,2}}{2m} + \mathbf{V}(\vec{\mathbf r}). \]</div>
+  <p>The potential \(\mathbf{V}(\vec{\mathbf r})\) is <a href="glossary.html#hermitian">self-adjoint</a> (equal to its own adjoint, so its values are real) and <a href="glossary.html#local-potential">local</a>: it is diagonal in the position basis, so it never links two different points:</p>
+  <div class="eq">\[ \langle\vec r^{\,\prime\prime}|\mathbf{V}(\vec{\mathbf r})|\vec r^{\,\prime}\rangle = V(\vec r^{\,\prime})\,\delta^3(\vec r^{\,\prime}-\vec r^{\,\prime\prime}). \]</div>
+  <p>Here \(V(\vec r^{\,\prime})\) is an ordinary real function, and \(\delta^3\) is the three-dimensional <a href="glossary.html#dirac-delta">Dirac delta</a>. In words: the potential acts by simple multiplication.</p>
+  <p>The goal of the slides: “examine the time evolution of \(|\psi(t)\rangle\) in the \(x\)-representation”, i.e. find how the wave function \(\psi(\vec r,t) = \langle\vec r|\psi(t)\rangle\) changes with time.</p>
+
+  <h3>Step 1: hit the ket equation with a position bra</h3>
+  <p>Start from the Schrödinger equation for the state ket and multiply both sides from the left by the position eigenbra \(\langle\vec r|\):</p>
+  <div class="eq">\[ i\hbar\,\frac{d}{dt}|\psi(t)\rangle = \mathbf{H}|\psi(t)\rangle \quad\Longrightarrow\quad i\hbar\,\frac{\partial}{\partial t}\langle\vec r|\psi(t)\rangle = \langle\vec r|\mathbf{H}|\psi(t)\rangle . \]</div>
+  <p>The bra \(\langle\vec r|\) does not depend on time, so it can be moved through \(d/dt\). The derivative becomes a <em>partial</em> derivative \(\partial/\partial t\), because \(\langle\vec r|\psi(t)\rangle\) depends on \(\vec r\) as well as on \(t\).</p>
+
+  <h3>Step 2: what kinetic and potential energy look like in the position basis</h3>
+  <p>From <a href="wave-functions.html#momentum-operator">Wave functions</a>, momentum acts as \(-i\hbar\) times a derivative. Applying it \(n\) times:</p>
+  <div class="eq">\[ \langle\vec r|\mathbf{p}_x^{\,n}|\psi\rangle = (-i\hbar)^n\,\frac{\partial^n}{\partial x^n}\langle\vec r|\psi\rangle \quad(\text{same for } y, z), \qquad \boxed{\;\vec{\mathbf p} \doteq -i\hbar\nabla\;} \]</div>
+  <p>(The sign \(\doteq\) means “is represented by”.) For the potential, insert the <a href="glossary.html#completeness-relation">completeness relation</a> \(\int d^3r'\,|\vec r^{\,\prime}\rangle\langle\vec r^{\,\prime}| = \mathbb{I}\); the delta function collapses the integral:</p>
+  <div class="eq">\[ \langle\vec r|\mathbf{V}|\psi\rangle = \int d^3r'\,V(\vec r^{\,\prime})\,\delta^3(\vec r^{\,\prime}-\vec r)\,\langle\vec r^{\,\prime}|\psi\rangle = V(\vec r)\,\langle\vec r|\psi\rangle, \qquad\text{i.e.}\qquad \langle\vec r|\mathbf{V}(\vec{\mathbf r}) = \langle\vec r|\,V(\vec r). \]</div>
+
+  <h3>Step 3: put the pieces together</h3>
+  <ol class="steps">
+    <li><p>Split \(\mathbf{H}\) into kinetic plus potential energy:</p>
+      <div class="eq">\[ i\hbar\,\frac{\partial}{\partial t}\langle\vec r|\psi(t)\rangle = \langle\vec r|\frac{\vec{\mathbf p}^{\,2}}{2m}|\psi(t)\rangle + \langle\vec r|\mathbf{V}(\vec{\mathbf r})|\psi(t)\rangle . \]</div></li>
+    <li><p>Write \(\vec{\mathbf p}^{\,2} = \mathbf{p}_x^2 + \mathbf{p}_y^2 + \mathbf{p}_z^2\) and use \(n = 2\), where \((-i\hbar)^2 = -\hbar^2\):</p>
+      <div class="eq">\[ \langle\vec r|\frac{\vec{\mathbf p}^{\,2}}{2m}|\psi(t)\rangle = -\frac{\hbar^2}{2m}\Big(\frac{\partial^2}{\partial x^2}+\frac{\partial^2}{\partial y^2}+\frac{\partial^2}{\partial z^2}\Big)\langle\vec r|\psi(t)\rangle = -\frac{\hbar^2}{2m}\nabla^2\langle\vec r|\psi(t)\rangle . \]</div>
+      <p>The kinetic energy becomes the <a href="glossary.html#laplacian">Laplacian</a> \(\nabla^2 = \nabla\cdot\nabla\) (the sum of the three second derivatives).</p></li>
+    <li><p>The potential term is \(V(\vec r)\langle\vec r|\psi(t)\rangle\) (Step 2). So</p>
+      <div class="eq">\[ i\hbar\,\frac{\partial}{\partial t}\langle\vec r|\psi(t)\rangle = -\frac{\hbar^2}{2m}\nabla^2\langle\vec r|\psi(t)\rangle + V(\vec r)\,\langle\vec r|\psi(t)\rangle . \]</div></li>
+    <li><p>Rename every \(\langle\vec r|\psi(t)\rangle\) as \(\psi(\vec r,t)\).</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result: Schrödinger’s time-dependent wave equation</span>\[ \boxed{\; i\hbar\,\frac{\partial}{\partial t}\psi(\vec r,t) = \Big[-\frac{\hbar^2}{2m}\nabla^2 + V(\vec r)\Big]\psi(\vec r,t) \;} \]</div>
+  <p>The quantum theory built on this equation is called <strong>wave mechanics</strong>. Historically it came first, as a separate theory. In our approach (Dirac’s), it is simply “the position representation of the Schrödinger equation for a state ket”.</p>
+  <div class="plain warn"><p><strong>Careful.</strong> In the ket equation the time derivative is an ordinary \(d/dt\); in the wave equation it is \(\partial/\partial t\) because \(\psi\) also depends on position. And \(V(\vec r)\) multiplies \(\psi\); it is not an operator that mixes values at different points. That is exactly what “local potential” means.</p></div>
+</section>
+
+<!-- ================= 3. Stationary states ================= -->
+<section class="section">
+  <h2 id="stationary" data-toc="Time-independent equation">Energy eigenfunctions and the time-independent equation</h2>
+  <p>Suppose the particle starts in an energy eigenket \(|i\rangle\), with \(\mathbf{H}|i\rangle = E_i|i\rangle\). Then the only thing that happens in time is a phase factor (see <a href="stationary-states.html">Stationary states</a>):</p>
+  <div class="eq">\[ |\psi(t)\rangle = e^{-iE_it/\hbar}\,|i\rangle . \]</div>
+  <p>Its wave function is the <strong>energy eigenfunction</strong> times that phase. We give the eigenfunction its own name:</p>
+  <div class="result"><span class="eq-label">Definition</span>\[ \boxed{\;u_i(\vec r) \equiv \langle\vec r|i\rangle\;} \qquad\text{(in 1D: } u_i(x) = \langle x|i\rangle\text{)}, \qquad \psi(\vec r,t) = e^{-iE_it/\hbar}\,u_i(\vec r). \]</div>
+  <h3>Derivation</h3>
+  <ol class="steps">
+    <li><p>Left side: \(i\hbar\,\partial_t\) acting on the phase gives \(i\hbar\cdot(-iE_i/\hbar) = E_i\):</p>
+      <div class="eq">\[ i\hbar\,\frac{\partial}{\partial t}\Big(e^{-iE_it/\hbar}\langle\vec r|i\rangle\Big) = E_i\,e^{-iE_it/\hbar}\langle\vec r|i\rangle . \]</div></li>
+    <li><p>Right side: \(\nabla^2\) and \(V\) do not touch the time-dependent phase, so it factors out:</p>
+      <div class="eq">\[ e^{-iE_it/\hbar}\,E_i\,\langle\vec r|i\rangle = \Big[-\frac{\hbar^2}{2m}\nabla^2\langle\vec r|i\rangle + V(\vec r)\langle\vec r|i\rangle\Big]\,e^{-iE_it/\hbar}. \]</div></li>
+    <li><p>The phase is never zero, so cancel it on both sides and write \(u_i(\vec r) = \langle\vec r|i\rangle\).</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result: time-independent wave equation</span>\[ \boxed{\;\Big[-\frac{\hbar^2}{2m}\nabla^2 + V(\vec r)\Big]u_i(\vec r) = E_i\,u_i(\vec r)\;} \]</div>
+  <p>This is just the energy eigenvalue equation \(\mathbf{H}|i\rangle = E_i|i\rangle\) in the position basis. It is not a new postulate: it follows from the ket equation plus the stationary-state evolution.</p>
+
+  <h3>Boundary conditions give quantised energies</h3>
+  <p>As a differential equation, the time-independent equation has a solution for <em>every</em> number \(E\). But a physical solution must also obey a <a href="glossary.html#boundary-condition">boundary condition</a>, for example “\(u = 0\) at a hard wall” or “\(u \to 0\) far away, so it can be <a href="glossary.html#normalised">normalised</a>”. Only special energies allow this. That is the <strong>quantisation of energy levels</strong>.</p>
+  <div class="compare">
+    <div><h4>Infinite square well</h4><p>Width \(L\), with \(u(0) = u(L) = 0\). Inside, \(u = \sin(kx)\) with \(E = \hbar^2k^2/2m\); the wall at \(L\) needs \(kL = n\pi\):</p><div class="eq">\[ E_n = \frac{n^2\pi^2\hbar^2}{2mL^2},\quad n = 1,2,3,\dots \]</div></div>
+    <div><h4>Harmonic oscillator</h4><p>\(V = \tfrac12 m\omega^2x^2\). Requiring \(u \to 0\) as \(x \to \pm\infty\) leaves only (see <a href="harmonic-oscillator.html">The harmonic oscillator</a>)</p><div class="eq">\[ E_n = \hbar\omega\big(n + \tfrac12\big),\quad n = 0,1,2,\dots \]</div></div>
+  </div>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Shoot for an energy level</h3><span>Interactive · \(\hbar = m = 1\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="smalltext" style="margin-top:0">Pick an energy \(E\). The computer solves \(u'' = 2\,(V - E)\,u\) starting from the left edge. Only at special energies does the solution land on the boundary condition at the right edge. Find the first three levels.</p>
+        <div class="seg" id="we-shoot-pot" role="group" aria-label="Potential">
+          <button type="button" data-pot="box" aria-pressed="true">Box, L = 1</button>
+          <button type="button" data-pot="osc" aria-pressed="false">Oscillator, ω = 1</button>
+        </div>
+        <div class="slider-row"><label for="we-shoot-e">E</label><input type="range" id="we-shoot-e" min="0" max="50" step="0.01" value="10"><output id="we-shoot-e-out" for="we-shoot-e">10.00</output></div>
+        <div class="btn-row"><button type="button" class="btn" id="we-shoot-down">E − 0.01</button><button type="button" class="btn" id="we-shoot-up">E + 0.01</button></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label" id="we-shoot-endlabel">u at the right wall</span><b id="we-shoot-end">–</b></div>
+          <div class="stat"><span class="out-label">Nodes inside</span><b id="we-shoot-nodes">–</b></div>
+        </div>
+        <p class="we-found" id="we-shoot-found">Levels found: none yet</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <canvas class="plot" id="we-shoot-plot" aria-label="The trial solution u(x) for the chosen energy"></canvas>
+        <p class="widget-note" id="we-shoot-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Why “stationary”?</h3>
+  <p>For an energy eigenstate the density does not change in time, because the phase has size 1:</p>
+  <div class="eq">\[ |\psi(\vec r,t)|^2 = |e^{-iE_it/\hbar}|^2\,|u_i(\vec r)|^2 = |u_i(\vec r)|^2 . \]</div>
+  <p>A <a href="glossary.html#superposition">superposition</a> of two levels is <em>not</em> stationary. With \(\psi = c_1u_1e^{-iE_1t/\hbar} + c_2u_2e^{-iE_2t/\hbar}\):</p>
+  <div class="eq">\[ |\psi|^2 = |c_1u_1|^2 + |c_2u_2|^2 + 2\operatorname{Re}\!\big[c_1^*c_2\,u_1^*u_2\,e^{-i(E_2-E_1)t/\hbar}\big], \]</div>
+  <p>and the last term swings back and forth with angular frequency \((E_2-E_1)/\hbar\).</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Stationary or sloshing?</h3><span>Interactive · box of width 1, \(\hbar = m = 1\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="smalltext" style="margin-top:0">\(\psi = \cos\theta\,u_1e^{-iE_1t} + \sin\theta\,u_2e^{-iE_2t}\) with \(u_n = \sqrt2\sin(n\pi x)\), \(E_n = n^2\pi^2/2\).</p>
+        <div class="slider-row"><label for="we-stat-th">θ (°)</label><input type="range" id="we-stat-th" min="0" max="90" step="1" value="0"><output id="we-stat-th-out" for="we-stat-th">0</output></div>
+        <div class="slider-row"><label for="we-stat-t">t</label><input type="range" id="we-stat-t" min="0" max="1" step="0.002" value="0"><output id="we-stat-t-out" for="we-stat-t">0.000</output></div>
+        <div class="btn-row"><button type="button" class="btn primary" id="we-stat-play">▶ Play</button><button type="button" class="btn" id="we-stat-pure">Pure u₁</button><button type="button" class="btn" id="we-stat-mix">50 : 50 mix</button></div>
+        <label class="we-check" for="we-stat-flux"><input type="checkbox" id="we-stat-flux"> Also show the flux \(j(x)\)</label>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">⟨x⟩</span><b id="we-stat-x">–</b></div>
+          <div class="stat"><span class="out-label">Period 2π/(E₂−E₁)</span><b id="we-stat-per">0.424</b></div>
+        </div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <canvas class="plot" id="we-stat-plot" aria-label="Real part, imaginary part and density of the wave function in the box"></canvas>
+        <p class="widget-note" id="we-stat-note"></p>
+      </div>
+    </div>
+  </div>
+  <div class="plain"><p><strong>In short.</strong> Energy eigenfunctions solve \(\mathbf{H}u = Eu\) in position space. Their real and imaginary parts spin around in time, but \(|\psi|^2\) is frozen. Mixing two energies makes the density slosh at the “beat” frequency \((E_2-E_1)/\hbar\).</p></div>
+</section>
+
+<!-- ================= 4. Density ================= -->
+<section class="section">
+  <h2 id="density" data-toc="Wave function vs density">Wave function versus probability density</h2>
+  <p>What is \(\psi(\vec r,t)\), physically? By definition, it is a list of coordinates: the expansion coefficients of the ket in the position basis. Insert the identity \(\mathbb{I} = \int d^3\vec r\,|\vec r\rangle\langle\vec r|\):</p>
+  <div class="eq">\[ |\psi(t)\rangle = \underbrace{\int d^3\vec r\,|\vec r\rangle\langle\vec r|}_{\mathbb{I}}\,|\psi(t)\rangle = \int d^3\vec r\;\psi(\vec r,t)\,|\vec r\rangle . \]</div>
+  <p>The <a href="glossary.html#born-rule">Born rule</a> then gives its meaning. The <a href="glossary.html#probability-density">probability density</a> is</p>
+  <div class="result"><span class="eq-label">Definition: probability density</span>\[ \rho(\vec r,t) \equiv |\psi(\vec r,t)|^2 = |\langle\vec r|\psi(t)\rangle|^2 , \qquad \text{Prob(particle in } d^3\vec r \text{ around } \vec r) = \rho(\vec r,t)\,d^3\vec r . \]</div>
+  <p>For a <a href="glossary.html#normalised">normalised</a> state, \(\int d^3r\,\rho = \langle\psi(t)|\psi(t)\rangle = 1\): the particle is certainly <em>somewhere</em>.</p>
+  <p><strong>Example.</strong> The 1D Gaussian \(\psi(x) = (2\pi\sigma^2)^{-1/4}e^{-x^2/4\sigma^2}\) has \(\rho(x) = \frac{1}{\sqrt{2\pi}\,\sigma}e^{-x^2/2\sigma^2}\), a normal distribution with standard deviation \(\sigma\). The chance to find the particle within one \(\sigma\) of the centre is \(\int_{-\sigma}^{\sigma}\rho\,dx \approx 0.683\).</p>
+  <div class="plain warn"><p><strong>Common mistakes.</strong> (1) \(\psi\) itself is not a probability: it is complex, and can be negative or imaginary. (2) \(\rho\) is a <em>density</em> (probability per unit volume, or per unit length in 1D). A probability needs a volume: \(\rho\,d^3r\), or an integral over a region.</p></div>
+  <p>The slide then says: using the time-dependent wave equation, we can derive a <strong>continuity equation</strong> for \(\rho\). That is the next section.</p>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="C">
+      <p>In one dimension, \(\psi(x)\) is measured in units of \(\text{m}^{-1/2}\). What are the units of \(\rho = |\psi|^2\), and what do you need to get a probability?</p>
+      <ol>
+        <li>No units; \(\rho(x)\) is already the probability to be at \(x\).</li>
+        <li>\(\text{m}^{-1/2}\); multiply by \(\psi^*\).</li>
+        <li>\(\text{m}^{-1}\); multiply by a length \(dx\) (or integrate over an interval).</li>
+        <li>\(\text{m}\); divide by the length of the box.</li>
+      </ol>
+      <div class="why"><p>\(\rho\) is probability per unit length, so its unit is \(\text{m}^{-1}\). The probability to find the particle in \([x, x+dx]\) is \(\rho(x)\,dx\); in 3D it is \(\rho\,d^3r\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 5. Continuity ================= -->
+<section class="section">
+  <h2 id="continuity" data-toc="Continuity equation">Probability flows: the continuity equation</h2>
+  <p>Think of probability as a fluid, or as electric charge. If the amount of charge in a room goes down, it is because current flowed out through the walls, not because charge vanished. Probability behaves the same way. The equation that says this is the <a href="glossary.html#continuity-equation">continuity equation</a>:</p>
+  <div class="result"><span class="eq-label">Key result: continuity equation and probability flux</span>\[ \boxed{\;\frac{\partial\rho(\vec r,t)}{\partial t} + \nabla\cdot\vec j(\vec r,t) = 0\;}, \qquad \vec j \equiv -\frac{i\hbar}{2m}\big[\psi^*\nabla\psi - \psi\nabla\psi^*\big] = \frac{\hbar}{m}\operatorname{Im}\big[\psi^*\nabla\psi\big]. \]</div>
+  <p>\(\vec j\) is the <strong>probability flux</strong> (or probability current): how much probability crosses a unit area per unit time. Its divergence \(\nabla\cdot\vec j\) is the net outflow from a point. Compare electromagnetism, \(\partial_t\rho_e + \nabla\cdot\vec J = 0\): “charge flow in a source/sink-free region”.</p>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 640 200" role="img" aria-label="A density curve on a line. A shaded window from a to b. Flux j(a) enters at the left wall and j(b) leaves at the right wall. The probability inside changes at the rate j(a) minus j(b).">
+      <path class="stroke" d="M30 160 H610"/>
+      <rect class="fill-accent" x="250" y="40" width="160" height="120" opacity=".12"/>
+      <path class="stroke dash" d="M250 30 V160 M410 30 V160"/>
+      <path class="accent" fill="none" stroke-width="2.6" d="M40 159 C120 158 170 150 210 125 C250 98 280 60 320 56 C360 52 390 85 420 112 C450 138 500 155 600 159"/>
+      <g class="accent2" fill="none" stroke-width="2.4">
+        <path d="M190 95 H240"/><path d="M232 89 L240 95 L232 101"/>
+        <path d="M420 95 H478"/><path d="M470 89 L478 95 L470 101"/>
+      </g>
+      <text x="250" y="180" text-anchor="middle">a</text><text x="410" y="180" text-anchor="middle">b</text>
+      <text x="195" y="85">j(a) in</text><text x="425" y="85">j(b) out</text>
+      <text x="330" y="140" text-anchor="middle">P = ∫ρ dx</text>
+      <text class="muted" x="330" y="22" text-anchor="middle">dP/dt = j(a) − j(b)</text>
+      <text x="600" y="180">x</text>
+    </svg>
+    <figcaption>In 1D the continuity equation says: the probability inside a window changes only by what flows in at one end minus what flows out at the other.</figcaption>
+  </figure>
+
+  <h3>Derivation</h3>
+  <ol class="steps">
+    <li><p>Product rule on \(\rho = \psi^*\psi\):</p>
+      <div class="eq">\[ \frac{\partial\rho}{\partial t} = \frac{\partial}{\partial t}\big[\psi^*\psi\big] = \frac{\partial\psi^*}{\partial t}\,\psi + \psi^*\,\frac{\partial\psi}{\partial t}. \]</div></li>
+    <li><p>Use the wave equation, \(\partial_t\psi = \frac{1}{i\hbar}\big[-\frac{\hbar^2}{2m}\nabla^2 + V\big]\psi\), and its complex conjugate, \(\partial_t\psi^* = \frac{1}{-i\hbar}\big[-\frac{\hbar^2}{2m}\nabla^2 + V\big]\psi^*\). The conjugate equation contains the <em>same</em> \(V\) only because \(V\) is real (\(V^* = V\)):</p>
+      <div class="eq">\[ \frac{\partial\rho}{\partial t} = \frac{\psi}{-i\hbar}\Big[-\frac{\hbar^2}{2m}\nabla^2 + V\Big]\psi^* + \frac{\psi^*}{i\hbar}\Big[-\frac{\hbar^2}{2m}\nabla^2 + V\Big]\psi . \]</div></li>
+    <li><p>The potential terms cancel: \(\frac{\psi V\psi^*}{-i\hbar} + \frac{\psi^*V\psi}{i\hbar} = 0\).</p></li>
+    <li><p>Prefactors of the rest: \(\frac{1}{-i\hbar}\cdot\big(-\frac{\hbar^2}{2m}\big) = -\frac{i\hbar}{2m}\) and \(\frac{1}{i\hbar}\cdot\big(-\frac{\hbar^2}{2m}\big) = +\frac{i\hbar}{2m}\). So</p>
+      <div class="eq">\[ \frac{\partial\rho}{\partial t} = -\frac{i\hbar}{2m}\big[\psi\,\nabla^2\psi^* - \psi^*\,\nabla^2\psi\big]. \]</div></li>
+    <li><p>Write \(\nabla^2\psi = \nabla\cdot\nabla\psi\) and use the product rule for a divergence, \(\nabla\cdot(\phi\,\vec a) = \phi\,\nabla\cdot\vec a + \vec a\cdot\nabla\phi\). With \(\phi = \psi^*\), \(\vec a = \nabla\psi\) (and the mirror choice):</p>
+      <div class="eq">\[ \begin{aligned} \nabla\cdot(\psi^*\nabla\psi) &= \psi^*\nabla^2\psi + \nabla\psi^*\cdot\nabla\psi, \\ \nabla\cdot(\psi\nabla\psi^*) &= \psi\nabla^2\psi^* + \nabla\psi\cdot\nabla\psi^*. \end{aligned} \]</div>
+      <p>Subtract: the gradient-dot-gradient terms cancel, leaving \(\nabla\cdot(\psi^*\nabla\psi - \psi\nabla\psi^*) = \psi^*\nabla^2\psi - \psi\nabla^2\psi^*\).</p></li>
+    <li><p>Therefore</p>
+      <div class="eq">\[ \frac{\partial\rho}{\partial t} = \frac{i\hbar}{2m}\,\nabla\cdot\big(\psi^*\nabla\psi - \psi\nabla\psi^*\big) = -\nabla\cdot\vec j, \qquad \vec j = -\frac{i\hbar}{2m}\big[\psi^*\nabla\psi - \psi\nabla\psi^*\big]. \]</div></li>
+    <li><p>Second form: \(\psi\nabla\psi^* = (\psi^*\nabla\psi)^*\), and \(z - z^* = 2i\operatorname{Im}z\). So \(\psi^*\nabla\psi - \psi\nabla\psi^* = 2i\operatorname{Im}[\psi^*\nabla\psi]\) and</p>
+      <div class="eq">\[ \vec j = -\frac{i\hbar}{2m}\cdot 2i\operatorname{Im}[\psi^*\nabla\psi] = \frac{\hbar}{m}\operatorname{Im}\big[\psi^*\nabla\psi\big]. \]</div></li>
+  </ol>
+
+  <h3>The integral form: probability in a box</h3>
+  <p>Integrate over a fixed volume \(\mathcal V\) and use the divergence theorem:</p>
+  <div class="eq">\[ \frac{d}{dt}\int_{\mathcal V}\rho\,d^3r = -\oint_{\partial\mathcal V}\vec j\cdot d\vec A \qquad\Big(\text{1D: } \frac{d}{dt}\int_a^b\rho\,dx = j(a) - j(b)\Big). \]</div>
+  <p>Take \(\mathcal V\) = all of space, where \(\psi \to 0\) far away: the surface term vanishes and the total probability stays 1 for ever. That is the wave-equation version of “time evolution is <a href="glossary.html#unitary">unitary</a> and keeps the norm”.</p>
+  <div class="plain warn"><p><strong>Why \(V\) must be real.</strong> If the potential had an imaginary part, \(V = V_R - iV_I\), the \(V\) terms would no longer cancel. One finds \(\partial_t\rho + \nabla\cdot\vec j = -\frac{2V_I}{\hbar}\rho\): a sink that swallows probability. Physicists use this on purpose to model absorption (a particle being removed from the beam). Try it in the widget below.</p></div>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Probability in a box</h3><span>Interactive · free Gaussian packet, \(\hbar = m = 1\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="we-box-k">k₀</label><input type="range" id="we-box-k" min="-3" max="3" step="0.1" value="2"><output id="we-box-k-out" for="we-box-k">2.0</output></div>
+        <div class="slider-row"><label for="we-box-s">σ</label><input type="range" id="we-box-s" min="0.5" max="2" step="0.05" value="1"><output id="we-box-s-out" for="we-box-s">1.00</output></div>
+        <div class="slider-row"><label for="we-box-a">a</label><input type="range" id="we-box-a" min="-10" max="20" step="0.5" value="0"><output id="we-box-a-out" for="we-box-a">0.0</output></div>
+        <div class="slider-row"><label for="we-box-b">b</label><input type="range" id="we-box-b" min="-10" max="20" step="0.5" value="5"><output id="we-box-b-out" for="we-box-b">5.0</output></div>
+        <div class="slider-row"><label for="we-box-vi">V_I</label><input type="range" id="we-box-vi" min="0" max="0.3" step="0.01" value="0"><output id="we-box-vi-out" for="we-box-vi">0.00</output></div>
+        <div class="slider-row"><label for="we-box-t">t</label><input type="range" id="we-box-t" min="0" max="8" step="0.01" value="2"><output id="we-box-t-out" for="we-box-t">2.00</output></div>
+        <div class="btn-row"><button type="button" class="btn primary" id="we-box-play">▶ Play</button><button type="button" class="btn" id="we-box-reset">Reset</button></div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">P in [a, b]</span><b id="we-box-p">–</b></div>
+          <div class="stat"><span class="out-label">dP/dt (measured)</span><b id="we-box-dp">–</b></div>
+          <div class="stat"><span class="out-label">j(a) − j(b)</span><b id="we-box-jj">–</b></div>
+          <div class="stat"><span class="out-label">Total probability</span><b id="we-box-tot">–</b></div>
+        </div>
+        <p class="widget-note" id="we-box-note"></p>
+      </div>
+    </div>
+    <div class="we-plots">
+      <div><canvas class="plot short" id="we-box-rho" aria-label="Probability density with the window from a to b shaded"></canvas><p class="we-cap">Density \(\rho(x,t)\); the shaded part is the probability inside \([a,b]\).</p></div>
+      <div><canvas class="plot short" id="we-box-j" aria-label="Probability flux j(x,t)"></canvas><canvas class="we-strip" id="we-box-arrows" aria-label="Arrows showing the direction and size of the flux along x"></canvas><p class="we-cap">Flux \(j(x,t) = \operatorname{Im}(\psi^*\partial_x\psi)\) and the same flux drawn as arrows.</p></div>
+    </div>
+    <p class="smalltext">Start packet: \(\psi(x,0) = (2\pi\sigma^2)^{-1/4}e^{-(x+6)^2/4\sigma^2 + ik_0(x+6)}\). The exact free evolution is used. \(V_I\) adds a uniform imaginary potential \(-iV_I\), which multiplies \(\psi\) by \(e^{-V_It}\).</p>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="A">
+      <p>In 1D the continuity equation reads \(\partial_t\rho = -\partial_xj\). At a point where the flux <em>decreases</em> as you move to the right (\(\partial_xj \lt 0\)), what does the density do?</p>
+      <ol>
+        <li>It increases: more flows in from the left than leaves to the right.</li>
+        <li>It decreases.</li>
+        <li>It stays the same, because only the size of \(j\) matters.</li>
+        <li>It depends on the potential \(V\).</li>
+      </ol>
+      <div class="why"><p>\(\partial_t\rho = -\partial_xj \gt 0\). Probability piles up where the flow slows down, like cars at the end of a motorway. \(V\) does not appear: its terms cancelled.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6. Flux examples ================= -->
+<section class="section">
+  <h2 id="flux-examples" data-toc="Flux examples">Flux examples: plane waves and real wave functions</h2>
+  <h3>One plane wave</h3>
+  <p>For \(\psi = Ae^{i(kx-\omega t)}\) we get \(\psi^*\partial_x\psi = ik|A|^2\), so</p>
+  <div class="eq">\[ \rho = |A|^2, \qquad j = \frac{\hbar k}{m}|A|^2 = \rho\,v, \qquad v = \frac{p}{m} = \frac{\hbar k}{m}. \]</div>
+  <p>Flux = density × speed, exactly like a stream of cars: cars per metre times metres per second gives cars per second.</p>
+  <h3>Two plane waves going opposite ways</h3>
+  <p>For \(\psi = Ae^{ikx} + Be^{-ikx}\) (for example an incoming wave and a reflected wave):</p>
+  <div class="eq">\[ \psi^*\partial_x\psi = ik\big(A^*e^{-ikx} + B^*e^{ikx}\big)\big(Ae^{ikx} - Be^{-ikx}\big) = ik\big(|A|^2 - |B|^2\big) + ik\big(A B^* e^{2ikx} - A^*B e^{-2ikx}\big). \]</div>
+  <p>The last bracket is \(z - z^*\) with \(z = AB^*e^{2ikx}\), which is purely imaginary; times \(ik\) it becomes real, so it drops out of \(\operatorname{Im}\). Hence</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ j = \frac{\hbar k}{m}\big(|A|^2 - |B|^2\big) \qquad(\text{the same at every } x). \]</div>
+  <p>The density has interference fringes, \(\rho = |A|^2 + |B|^2 + 2|A||B|\cos(2kx - \varphi)\) where \(\varphi = \arg(B/A)\), but the flux is perfectly uniform: right-moving minus left-moving traffic. A pure standing wave (\(|A| = |B|\)) carries no flux at all.</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Flux of \(Ae^{ikx} + Be^{-ikx}\)</h3><span>Interactive · \(\hbar = m = 1\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="we-ab-a">|A|</label><input type="range" id="we-ab-a" min="0" max="1.5" step="0.05" value="1"><output id="we-ab-a-out" for="we-ab-a">1.00</output></div>
+        <div class="slider-row"><label for="we-ab-b">|B|</label><input type="range" id="we-ab-b" min="0" max="1.5" step="0.05" value="0.5"><output id="we-ab-b-out" for="we-ab-b">0.50</output></div>
+        <div class="slider-row"><label for="we-ab-ph">arg B (°)</label><input type="range" id="we-ab-ph" min="0" max="360" step="5" value="0"><output id="we-ab-ph-out" for="we-ab-ph">0</output></div>
+        <div class="slider-row"><label for="we-ab-k">k</label><input type="range" id="we-ab-k" min="0.5" max="3" step="0.1" value="1.5"><output id="we-ab-k-out" for="we-ab-k">1.5</output></div>
+        <div class="btn-row"><button type="button" class="btn" id="we-ab-travel">Travelling</button><button type="button" class="btn" id="we-ab-stand">Standing</button><button type="button" class="btn" id="we-ab-refl">Partly reflected</button></div>
+        <label class="we-check" for="we-ab-v"><input type="checkbox" id="we-ab-v"> Show the local speed \(j/\rho\)</label>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">k(|A|² − |B|²)</span><b id="we-ab-jf">–</b></div>
+          <div class="stat"><span class="out-label">j measured (min … max over x)</span><b id="we-ab-jm">–</b></div>
+          <div class="stat"><span class="out-label">ρ min</span><b id="we-ab-rmin">–</b></div>
+          <div class="stat"><span class="out-label">ρ max</span><b id="we-ab-rmax">–</b></div>
+        </div>
+        <canvas class="plot" id="we-ab-plot" aria-label="Density and flux of the superposition of two plane waves"></canvas>
+        <p class="widget-note" id="we-ab-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Real wave functions carry no flux</h3>
+  <p>If \(\psi\) is real (or real times a constant phase), then \(\psi^*\nabla\psi\) is real and \(\vec j = 0\). This covers every real bound-state eigenfunction \(u_n(x)e^{-iE_nt/\hbar}\): the time phase is the same everywhere, so nothing flows. That fits: the density of a stationary state does not change, so \(\nabla\cdot\vec j\) must be zero.</p>
+</section>
+
+<!-- ================= 7. Polar decomposition ================= -->
+<section class="section">
+  <h2 id="polar" data-toc="Polar form ψ = √ρ e^{iS/ħ}">What does the phase do? The polar form</h2>
+  <p>Any complex number can be written as a size times a phase. So any wave function can be written in <a href="glossary.html#polar-decomposition">polar form</a> (also called the Madelung form):</p>
+  <div class="result"><span class="eq-label">Polar decomposition</span>\[ \psi(\vec r,t) = \sqrt{\rho(\vec r,t)}\;e^{iS(\vec r,t)/\hbar}, \qquad \rho \ge 0,\ S \in \mathbb R, \qquad \psi^* = \sqrt{\rho}\;e^{-iS/\hbar}. \]</div>
+  <p>The slide stresses: “such a decomposition is <em>always</em> possible for <em>any</em> complex function of \(\vec r\) and \(t\)”. We already know what \(\rho\) means. What about \(S\)? (It has units of action, J·s, like \(\hbar\).)</p>
+  <h3>Derivation: the flux in polar form</h3>
+  <ol class="steps">
+    <li><p>Gradient of the polar form (product rule and chain rule):</p>
+      <div class="eq">\[ \nabla\psi = (\nabla\sqrt\rho)\,e^{iS/\hbar} + \sqrt\rho\,\frac{i}{\hbar}\,e^{iS/\hbar}\,\nabla S . \]</div></li>
+    <li><p>Multiply by \(\psi^* = \sqrt\rho\,e^{-iS/\hbar}\); the phases cancel:</p>
+      <div class="eq">\[ \psi^*\nabla\psi = \sqrt\rho\,(\nabla\sqrt\rho) + \frac{i}{\hbar}\,\rho\,\nabla S . \]</div></li>
+    <li><p>The first term is real (it equals \(\tfrac12\nabla\rho\)); the second is purely imaginary. So \(\operatorname{Im}[\psi^*\nabla\psi] = \rho\nabla S/\hbar\).</p></li>
+    <li><p>Multiply by \(\hbar/m\):</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result</span>\[ \boxed{\;\vec j(\vec r,t) = \frac{\rho\,\nabla S}{m}\;} \]</div>
+  <p>The flux is density times \(\nabla S/m\). So the phase, which does not change \(\rho\) at all, still carries physical information: <em>how the phase varies in space tells the probability where to go</em>. As the slide says, this suggests there may be more to the wave function than \(|\psi|^2\) being a probability density.</p>
+  <div class="plain warn"><p><strong>Fine print.</strong> \(S\) is only defined up to adding multiples of \(2\pi\hbar\), and it is undefined where \(\rho = 0\) (at nodes). A constant shift of \(S\) (a global phase) changes nothing; only the <em>spatial variation</em> \(\nabla S\) matters for \(\vec j\).</p></div>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Phase or density?</h3><span>Game · predict, then check</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="smalltext" style="margin-top:0">Start: a Gaussian packet \(\psi_0 = \sqrt{\rho_0}\,e^{ix}\) (so \(S/\hbar = x\), moving right). Each card changes \(\psi\). Predict what happens to \(\rho\) and to \(j\), then press Check.</p>
+        <div class="we-card"><p><strong id="we-pd-num">Card 1 of 7</strong>: <span id="we-pd-card">–</span></p></div>
+        <p class="we-q" id="we-pd-rho-l">The density ρ…</p>
+        <div class="seg" id="we-pd-rho" role="group" aria-labelledby="we-pd-rho-l">
+          <button type="button" data-v="same" aria-pressed="false">is unchanged</button>
+          <button type="button" data-v="changes" aria-pressed="false">changes</button>
+        </div>
+        <p class="we-q" id="we-pd-j-l">The flux j…</p>
+        <div class="seg" id="we-pd-j" role="group" aria-labelledby="we-pd-j-l">
+          <button type="button" data-v="same" aria-pressed="false">is unchanged</button>
+          <button type="button" data-v="reversed" aria-pressed="false">is reversed</button>
+          <button type="button" data-v="other" aria-pressed="false">changes otherwise</button>
+        </div>
+        <div class="btn-row"><button type="button" class="btn primary" id="we-pd-check">Check</button><button type="button" class="btn" id="we-pd-next">Next card</button><button type="button" class="btn" id="we-pd-restart">Restart</button></div>
+        <p class="we-found">Score: <b id="we-pd-score">0 / 0</b></p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <p class="widget-note" id="we-pd-note">Make both predictions, then press Check.</p>
+        <div id="we-pd-formula" class="we-cap"></div>
+        <canvas class="plot short" id="we-pd-rhoplot" aria-label="Density before and after the change"></canvas>
+        <canvas class="plot short" id="we-pd-jplot" aria-label="Flux before and after the change" style="margin-top:8px"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="A">
+      <p>The wave function \(\psi(\vec r,t)\) is multiplied by a constant phase \(e^{i\chi}\). What happens to \(\rho\) and \(\vec j\)?</p>
+      <ol>
+        <li>Both unchanged.</li>
+        <li>\(\rho\) unchanged, \(\vec j\) reversed.</li>
+        <li>\(\rho\) changes, \(\vec j\) unchanged.</li>
+        <li>Both change.</li>
+      </ol>
+      <div class="why"><p>\(|\psi|^2\) ignores phases, and \(S \to S + \hbar\chi\) does not change \(\nabla S\). Only the spatial variation of the phase affects \(\vec j = \rho\nabla S/m\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 8. Bohmian mechanics ================= -->
+<section class="section">
+  <h2 id="bohm">Wavefronts, velocity and Bohmian mechanics</h2>
+  <p>From \(\vec j = \rho\nabla S/m\), two things follow at once.</p>
+  <ul>
+    <li><strong>The spatial variation of the phase sets the flux.</strong></li>
+    <li><strong>The direction of \(\vec j\) at a point is normal (perpendicular) to the surface of constant phase through that point.</strong> The gradient \(\nabla S\) is always perpendicular to the level surfaces of \(S\), and \(\rho \ge 0\), \(m \gt 0\) do not change the direction. Think of wind blowing straight across wave crests.</li>
+  </ul>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 640 220" role="img" aria-label="Left: parallel straight wavefronts with flux arrows perpendicular to them. Right: circular wavefronts around a point with arrows pointing radially outwards.">
+      <text x="20" y="20">Plane wave: S = p·r − Et</text>
+      <g class="stroke" fill="none" stroke-width="1.3">
+        <path d="M60 40 L20 200 M110 40 L70 200 M160 40 L120 200 M210 40 L170 200 M260 40 L220 200 M310 40 L270 200"/>
+      </g>
+      <g class="accent2" fill="none" stroke-width="2.4">
+        <path d="M95 110 L160 126"/><path d="M151 119 L160 126 L150 132"/>
+        <path d="M110 160 L175 176"/><path d="M166 169 L175 176 L165 182"/>
+        <path d="M180 70 L245 86"/><path d="M236 79 L245 86 L235 92"/>
+      </g>
+      <text class="muted" x="20" y="216">crests = surfaces of constant S; j ∥ ∇S = p</text>
+      <text x="360" y="20">Spherical wave from a point</text>
+      <g class="stroke" fill="none" stroke-width="1.3">
+        <circle cx="480" cy="120" r="25"/><circle cx="480" cy="120" r="50"/><circle cx="480" cy="120" r="75"/>
+      </g>
+      <circle class="fill-accent" cx="480" cy="120" r="4"/>
+      <g class="accent2" fill="none" stroke-width="2.4">
+        <path d="M480 120 m 30 0 L575 120"/><path d="M566 114 L575 120 L566 126"/>
+        <path d="M480 120 m 0 -30 L480 35"/><path d="M474 44 L480 35 L486 44"/>
+        <path d="M480 120 m -21 21 L415 185"/><path d="M416 175 L415 185 L425 184"/>
+        <path d="M480 120 m 21 21 L545 185"/><path d="M535 184 L545 185 L544 175"/>
+      </g>
+      <text class="muted" x="360" y="216">arrows cross crests at right angles</text>
+    </svg>
+    <figcaption>The flux is perpendicular to the surfaces of constant phase, like light rays perpendicular to wavefronts.</figcaption>
+  </figure>
+
+  <h3>The plane wave: \(\nabla S\) is the momentum</h3>
+  <p>A momentum eigenfunction (a <a href="glossary.html#plane-wave">plane wave</a>) with momentum eigenvalue \(\vec p\) is</p>
+  <div class="eq">\[ \psi(\vec r,t) \propto \exp\Big(\frac{i\vec p\cdot\vec r}{\hbar} - \frac{iEt}{\hbar}\Big). \]</div>
+  <p>Compare with \(\sqrt\rho\,e^{iS/\hbar}\): \(\rho\) is constant and</p>
+  <div class="eq">\[ S = \vec p\cdot\vec r - Et, \qquad \nabla S = \vec p, \qquad \frac{\nabla S}{m} = \frac{\vec p}{m}\ \ (\text{the classical velocity}), \qquad \frac{\partial S}{\partial t} = -E . \]</div>
+  <p>So for a plane wave \(\nabla S/m\) is exactly the velocity a classical particle with momentum \(\vec p\) would have. The slide: “it may be tempting to interpret \(\nabla S/m\) as the velocity of the particle.”</p>
+
+  <h3>Bohm’s guiding equation</h3>
+  <p>David Bohm took this temptation seriously. In his extension of quantum theory, now called <a href="glossary.html#bohmian-mechanics">Bohmian mechanics</a> (or de Broglie–Bohm, or pilot-wave theory), a particle <em>always</em> has a definite position \(\vec x(t)\), and the wave function pushes it along according to the <a href="glossary.html#guiding-equation">guiding equation</a></p>
+  <div class="result"><span class="eq-label">Bohm’s guiding equation</span>\[ \frac{d\vec x}{dt} = \frac{\nabla S}{m}\;\Big(= \frac{\vec j}{\rho}\Big), \quad \text{evaluated at the particle’s position.} \]</div>
+  <ul>
+    <li>The theory is deterministic: the wave function plus the starting position fix the whole path.</li>
+    <li>If the starting positions are spread out like \(|\psi|^2\), they stay spread out like \(|\psi|^2\) at all later times. This follows from the continuity equation, because the particles move with the probability flow \(\vec j/\rho\). So Bohmian mechanics reproduces all the usual predictions.</li>
+    <li>Two paths never cross, because the velocity at a given point and time has only one value. (With several particles this holds in the space of all particle positions together.)</li>
+    <li>The theory is openly non-local: with several particles, the velocity of one depends instantly on where all the others are, however far away.</li>
+    <li>History: Louis de Broglie proposed a “pilot wave” in 1927. Bohm’s two papers appeared in <em>Physical Review</em> 85 (1952); the slide gives 1953, the year of a follow-up paper on why positions end up distributed as \(|\psi|^2\).</li>
+  </ul>
+  <div class="plain warn"><p><strong>Careful.</strong> In standard quantum mechanics, \(\nabla S/m = \vec j/\rho\) is only the local speed of the <em>probability flow</em>, not a measured velocity of a particle. The slide’s wording “it may be <em>tempting</em>” signals exactly this. Only in Bohm’s theory is it taken literally.</p></div>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Bohmian paths behind a double slit</h3><span>Interactive · \(\hbar = m = 1\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="smalltext" style="margin-top:0">Just behind two slits, the wave is two Gaussians of width \(\sigma\) at \(x = \pm d\). They spread, overlap and interfere. Each line is one particle moved by \(dx/dt = j/\rho\), started at a position drawn from \(|\psi(x,0)|^2\).</p>
+        <div class="slider-row"><label for="we-bohm-d">d</label><input type="range" id="we-bohm-d" min="1" max="3" step="0.1" value="2"><output id="we-bohm-d-out" for="we-bohm-d">2.0</output></div>
+        <div class="slider-row"><label for="we-bohm-s">σ</label><input type="range" id="we-bohm-s" min="0.3" max="0.8" step="0.05" value="0.5"><output id="we-bohm-s-out" for="we-bohm-s">0.50</output></div>
+        <div class="slider-row"><label for="we-bohm-n">paths</label><input type="range" id="we-bohm-n" min="10" max="80" step="2" value="40"><output id="we-bohm-n-out" for="we-bohm-n">40</output></div>
+        <label class="we-check" for="we-bohm-one"><input type="checkbox" id="we-bohm-one"> Close the lower slit (one Gaussian only)</label>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Crossings found</span><b id="we-bohm-cross">–</b></div>
+          <div class="stat"><span class="out-label">Upper-slit paths ending above 0</span><b id="we-bohm-up">–</b></div>
+        </div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <canvas class="we-bohm" id="we-bohm-canvas" aria-label="Bohmian trajectories: time runs to the right, position x upwards, shading shows the density"></canvas>
+        <p class="we-cap">Time \(t\) runs left to right (0 to 3), position \(x\) runs up. Shading: \(|\psi(x,t)|^2\).</p>
+        <canvas class="plot short" id="we-bohm-hist" aria-label="Histogram of final positions compared with the density at the last time"></canvas>
+        <p class="we-cap">Bars: where the paths end at \(t = 3\). Curve: \(|\psi(x,3)|^2\).</p>
+        <p class="widget-note" id="we-bohm-note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 9. Classical limit ================= -->
+<section class="section">
+  <h2 id="classical-limit" data-toc="Classical limit">Recovering classical mechanics: the Hamilton–Jacobi limit</h2>
+  <p>The polar form gives one more surprise. Put \(\psi = \sqrt\rho\,e^{iS/\hbar}\) into the wave equation and sort the terms by how many powers of \(\hbar\) they carry. The terms with <em>no</em> \(\hbar\) form the classical <a href="glossary.html#hamilton-jacobi">Hamilton–Jacobi equation</a>. So, “in some sense”, classical mechanics is what is left of quantum mechanics when \(\hbar\) is negligible. (The quotation marks and the question mark in the slide title “Recovering classical mechanics?” are there on purpose: this is a formal limit, not a full derivation.)</p>
+  <h3>Substitution</h3>
+  <ol class="steps">
+    <li><p>Laplacian as divergence of the gradient, with \(\nabla\psi\) from the product rule:</p>
+      <div class="eq">\[ \nabla^2\psi = \nabla\cdot\nabla\psi = \nabla\cdot\Big(\nabla\sqrt\rho\;e^{iS/\hbar} + \sqrt\rho\,\frac{i}{\hbar}\,e^{iS/\hbar}\,\nabla S\Big). \]</div></li>
+    <li><p>Use \(\nabla\cdot(\phi\,\vec a) = \phi\,\nabla\cdot\vec a + \vec a\cdot\nabla\phi\) on each piece, with \(\nabla e^{iS/\hbar} = \frac{i}{\hbar}e^{iS/\hbar}\nabla S\):</p>
+      <div class="eq">\[ \begin{aligned} \nabla\cdot\big(e^{iS/\hbar}\nabla\sqrt\rho\big) &= e^{iS/\hbar}\Big[\nabla^2\sqrt\rho + \frac{i}{\hbar}\nabla S\cdot\nabla\sqrt\rho\Big], \\ \nabla\cdot\Big(\frac{i}{\hbar}\sqrt\rho\,e^{iS/\hbar}\nabla S\Big) &= \frac{i}{\hbar}e^{iS/\hbar}\Big[\sqrt\rho\,\nabla^2S + \nabla\sqrt\rho\cdot\nabla S + \frac{i}{\hbar}\sqrt\rho\,|\nabla S|^2\Big]. \end{aligned} \]</div>
+      <p>Adding them (with \(i^2 = -1\)):</p>
+      <div class="eq">\[ \nabla^2\psi = e^{iS/\hbar}\Big[\nabla^2\sqrt\rho + \frac{2i}{\hbar}(\nabla S)\cdot(\nabla\sqrt\rho) + \frac{i\sqrt\rho}{\hbar}\nabla^2S - \frac{\sqrt\rho}{\hbar^2}|\nabla S|^2\Big]. \]</div></li>
+    <li><p>Time derivative:</p>
+      <div class="eq">\[ \frac{\partial\psi}{\partial t} = \Big(\frac{\partial\sqrt\rho}{\partial t} + \frac{i\sqrt\rho}{\hbar}\frac{\partial S}{\partial t}\Big)e^{iS/\hbar}. \]</div></li>
+    <li><p>Put both into \(i\hbar\,\partial_t\psi = \big[-\frac{\hbar^2}{2m}\nabla^2 + V\big]\psi\):</p>
+      <div class="eq">\[ e^{iS/\hbar}\Big\{-\frac{\hbar^2}{2m}\Big[\nabla^2\sqrt\rho + \frac{2i}{\hbar}(\nabla S)\cdot(\nabla\sqrt\rho) + \frac{i\sqrt\rho}{\hbar}\nabla^2S - \frac{\sqrt\rho}{\hbar^2}|\nabla S|^2\Big] + \sqrt\rho\,V\Big\} = i\hbar\Big(\frac{\partial\sqrt\rho}{\partial t} + \frac{i\sqrt\rho}{\hbar}\frac{\partial S}{\partial t}\Big)e^{iS/\hbar}. \]</div>
+      <p>The common factor \(e^{iS/\hbar}\) cancels. (The slide prints \(e^{-iS/\hbar}\) on both sides; it cancels either way.)</p></li>
+  </ol>
+
+  <h3>Sorting by powers of \(\hbar\)</h3>
+  <p>Multiply out the prefactors. The lecturer colour-codes the terms like this:</p>
+  <div class="table-wrap"><table class="data we-order">
+    <thead><tr><th>Order</th><th>Terms</th><th>What they become</th></tr></thead>
+    <tbody>
+      <tr><td><span class="we-tag o0">\(\hbar^0\)</span> kept</td><td>\(\dfrac{\sqrt\rho}{2m}|\nabla S|^2,\quad \sqrt\rho\,V,\quad i\hbar\cdot\dfrac{i\sqrt\rho}{\hbar}\dfrac{\partial S}{\partial t} = -\sqrt\rho\,\dfrac{\partial S}{\partial t}\)</td><td>Hamilton–Jacobi equation</td></tr>
+      <tr><td><span class="we-tag o1">\(\hbar^1\)</span> (imaginary)</td><td>\(-\dfrac{i\hbar}{m}(\nabla S)\cdot(\nabla\sqrt\rho),\quad -\dfrac{i\hbar\sqrt\rho}{2m}\nabla^2S,\quad i\hbar\,\dfrac{\partial\sqrt\rho}{\partial t}\)</td><td>continuity equation</td></tr>
+      <tr><td><span class="we-tag o2">\(\hbar^2\)</span></td><td>\(-\dfrac{\hbar^2}{2m}\nabla^2\sqrt\rho\)</td><td>quantum potential</td></tr>
+    </tbody>
+  </table></div>
+  <p>Keep only the terms that do not depend on \(\hbar\) (“\(\hbar \to 0\)”): \(\frac{\sqrt\rho}{2m}|\nabla S|^2 + \sqrt\rho\,V = -\sqrt\rho\,\frac{\partial S}{\partial t}\). Divide by \(\sqrt\rho\):</p>
+  <div class="result"><span class="eq-label">Key result: Hamilton–Jacobi equation</span>\[ \boxed{\;\frac{|\nabla S(\vec r,t)|^2}{2m} + V(\vec r,t) + \frac{\partial S(\vec r,t)}{\partial t} = 0\;} \]</div>
+  <p>Here \(S(\vec r,t)\) plays the role of <strong>Hamilton’s principal function</strong> of classical mechanics. In classical mechanics its gradient is the momentum, \(\vec p = \nabla S\), and \(-\partial S/\partial t\) is the energy. Then the equation just says “kinetic energy + potential energy = total energy”. This single equation for \(S\) is equivalent to Newton’s (or Hamilton’s) equations of motion. Note \(V\) may depend on time here.</p>
+  <p><strong>Example.</strong> For the plane wave, \(\rho = 1\), \(S = \vec p\cdot\vec r - Et\), so \(\nabla S = \vec p\) and \(\partial_tS = -E\). Hamilton–Jacobi gives \(E = \frac{p^2}{2m} + V\) (for constant \(V\)), the classical energy relation. Here \(\nabla^2\sqrt\rho = 0\), so nothing was thrown away: the equation holds exactly.</p>
+
+  <details class="more"><summary>Nothing is really lost: the exact split into two real equations</summary><div>
+    <p>(Extra, from Sakurai §2.4, not on the slide.) Instead of dropping terms, split the equation into its real and imaginary parts. Both must hold exactly.</p>
+    <p><strong>Real part</strong>, divided by \(\sqrt\rho\): Hamilton–Jacobi with one extra term,</p>
+    <div class="eq">\[ \frac{|\nabla S|^2}{2m} + V + Q + \frac{\partial S}{\partial t} = 0, \qquad Q \equiv -\frac{\hbar^2}{2m}\,\frac{\nabla^2\sqrt\rho}{\sqrt\rho}. \]</div>
+    <p>\(Q\) is Bohm’s <a href="glossary.html#quantum-potential">quantum potential</a>. It is exactly the \(\hbar^2\) term that the classical limit drops.</p>
+    <p><strong>Imaginary part</strong> (the \(\hbar^1\) terms), divided by \(i\hbar\): \(-\frac{1}{2m}\big[2\nabla S\cdot\nabla\sqrt\rho + \sqrt\rho\,\nabla^2S\big] = \frac{\partial\sqrt\rho}{\partial t}\). Multiply by \(2\sqrt\rho\) and use \(2\sqrt\rho\,\nabla\sqrt\rho = \nabla\rho\):</p>
+    <div class="eq">\[ \frac{\partial\rho}{\partial t} + \nabla\cdot\Big(\rho\,\frac{\nabla S}{m}\Big) = 0 , \]</div>
+    <p>which is the continuity equation with \(\vec j = \rho\nabla S/m\), exactly as found above. So the \(\hbar^1\) terms are not thrown away; they form their own exact equation.</p>
+    <p><strong>When is the classical limit good?</strong> Dropping \(Q\) is fine when \(\hbar|\nabla^2S| \ll |\nabla S|^2\): the local de Broglie wavelength \(\lambda = h/|\nabla S|\) changes very little over one wavelength, i.e. the potential and the packet shape vary slowly on the scale of \(\lambda\).</p>
+  </div></details>
+
+  <div class="widget">
+    <div class="widget-head"><h3>How big is the quantum potential?</h3><span>Interactive · Gaussian packet, \(m = 1\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="smalltext" style="margin-top:0">Packet at \(t = 0\): \(\rho \propto e^{-x^2/2\sigma^2}\) and phase \(S = p_0x\). Then \(Q(x) = \frac{\hbar^2}{2m}\Big(\frac{1}{2\sigma^2} - \frac{x^2}{4\sigma^4}\Big)\), and at the centre \(Q/(p_0^2/2m) = \tfrac12\big(\hbar/p_0\sigma\big)^2\): the quantum potential only matters when the packet is not much wider than the wavelength. Make \(\hbar\) small and watch \(Q\) become negligible next to the classical kinetic energy \(p_0^2/2m\).</p>
+        <div class="slider-row"><label for="we-hj-h">ħ</label><input type="range" id="we-hj-h" min="0.05" max="1" step="0.01" value="1"><output id="we-hj-h-out" for="we-hj-h">1.00</output></div>
+        <div class="slider-row"><label for="we-hj-s">σ</label><input type="range" id="we-hj-s" min="0.3" max="2" step="0.05" value="0.5"><output id="we-hj-s-out" for="we-hj-s">0.50</output></div>
+        <div class="slider-row"><label for="we-hj-p">p₀</label><input type="range" id="we-hj-p" min="0.5" max="3" step="0.1" value="1"><output id="we-hj-p-out" for="we-hj-p">1.0</output></div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Q at centre ħ²/(4mσ²)</span><b id="we-hj-q">–</b></div>
+          <div class="stat"><span class="out-label">p₀²/2m</span><b id="we-hj-k">–</b></div>
+          <div class="stat"><span class="out-label">Ratio Q/(p₀²/2m)</span><b id="we-hj-r">–</b></div>
+          <div class="stat"><span class="out-label">λ = 2πħ/p₀ vs σ</span><b id="we-hj-l">–</b></div>
+        </div>
+        <canvas class="plot" id="we-hj-plot" aria-label="Quantum potential Q(x) compared with the kinetic energy and the density"></canvas>
+        <p class="widget-note" id="we-hj-note"></p>
+      </div>
+    </div>
+  </div>
+  <div class="plain"><p><strong>In short.</strong> Split \(\psi\) into size and phase. The \(\hbar^0\) part of the wave equation is the classical Hamilton–Jacobi equation for the phase \(S\); the \(\hbar^1\) part is the continuity equation for \(\rho\); the \(\hbar^2\) part is the quantum potential. Next, in <a href="aharonov-bohm.html">Gauge freedom and Aharonov–Bohm</a>, we ask what happens to \(S\) when the zero of the potential is shifted, and find phases that have measurable effects even where no force acts.</p></div>
+</section>
+
+<!-- ================= Quiz ================= -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="The wave equation and probability flow">
+    <div class="quiz-q" data-answer="B">
+      <p>By definition, the wave function \(\psi(\vec r,t)\) is</p>
+      <ol>
+        <li>the probability of finding the particle at \(\vec r\).</li>
+        <li>the expansion coefficient of \(|\psi(t)\rangle\) in the basis of position eigenkets, \(\psi(\vec r,t) = \langle\vec r|\psi(t)\rangle\).</li>
+        <li>the eigenvalue of the position operator.</li>
+        <li>always a real, non-negative function equal to \(\sqrt{\rho}\).</li>
+      </ol>
+      <div class="why"><p>\(|\psi(t)\rangle = \int d^3r\,\psi(\vec r,t)|\vec r\rangle\). It is complex in general; the probability <em>density</em> is \(|\psi|^2\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>In the position representation, \(\langle\vec r|\mathbf{p}_x^2|\psi\rangle\) equals</p>
+      <ol>
+        <li>\(-i\hbar\,\partial_x\langle\vec r|\psi\rangle\)</li>
+        <li>\(\hbar^2\,\partial_x^2\langle\vec r|\psi\rangle\)</li>
+        <li>\(-\hbar^2\,\partial_x^2\langle\vec r|\psi\rangle\)</li>
+        <li>\(i\hbar^2\,\partial_x^2\langle\vec r|\psi\rangle\)</li>
+      </ol>
+      <div class="why"><p>\(\langle\vec r|\mathbf{p}_x^n|\psi\rangle = (-i\hbar)^n\partial_x^n\langle\vec r|\psi\rangle\); with \(n = 2\), \((-i\hbar)^2 = -\hbar^2\). That is where the minus sign in \(-\frac{\hbar^2}{2m}\nabla^2\) comes from.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>How is the time-independent equation \(\big[-\frac{\hbar^2}{2m}\nabla^2 + V\big]u_i = E_iu_i\) obtained from the time-dependent one?</p>
+      <ol>
+        <li>By setting \(V = 0\).</li>
+        <li>By substituting \(\psi = e^{-iE_it/\hbar}u_i(\vec r)\) and cancelling the phase factor.</li>
+        <li>By taking the complex conjugate.</li>
+        <li>By averaging over time.</li>
+      </ol>
+      <div class="why"><p>For an initial energy eigenket, \(|\psi(t)\rangle = e^{-iE_it/\hbar}|i\rangle\). \(i\hbar\,\partial_t\) of the phase gives \(E_i\), and the common phase cancels.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>According to the lecture, what leads to the quantisation of energy levels?</p>
+      <ol>
+        <li>The Heisenberg uncertainty principle.</li>
+        <li>Imposing boundary conditions on solutions of the time-independent wave equation.</li>
+        <li>The continuity equation.</li>
+        <li>The reality of \(V\).</li>
+      </ol>
+      <div class="why"><p>The differential equation has a solution for every \(E\), but only discrete values of \(E\) meet the boundary conditions (zero at walls, or decaying at infinity). The shooting widget shows this.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.683" data-tol="0.01">
+      <p>For \(\psi(x) = (2\pi\sigma^2)^{-1/4}e^{-x^2/4\sigma^2}\), what is the probability of finding the particle in \([-\sigma, \sigma]\)? (Three decimals.)</p>
+      <div class="why"><p>\(\rho = \frac{1}{\sqrt{2\pi}\sigma}e^{-x^2/2\sigma^2}\) is a normal distribution with standard deviation \(\sigma\), so \(\int_{-\sigma}^{\sigma}\rho\,dx = \operatorname{erf}(1/\sqrt2) \approx 0.683\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Which property of the potential was essential to derive \(\partial_t\rho + \nabla\cdot\vec j = 0\)?</p>
+      <ol>
+        <li>\(V\) does not depend on time.</li>
+        <li>\(V\) is real (self-adjoint), so the \(V\) terms cancel.</li>
+        <li>\(V\) is harmonic.</li>
+        <li>\(V\) vanishes at infinity.</li>
+      </ol>
+      <div class="why"><p>\(\frac{\psi V\psi^*}{-i\hbar} + \frac{\psi^*V\psi}{i\hbar}\) cancels only if the conjugate equation contains the same \(V\), i.e. \(V^* = V\). A complex potential creates or destroys probability.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="1.5" data-tol="0.01">
+      <p>With \(\hbar = m = 1\), what is the flux of \(\psi = e^{2ix} + 0.5\,e^{-2ix}\)?</p>
+      <div class="why"><p>\(j = \frac{\hbar k}{m}(|A|^2 - |B|^2) = 2\,(1 - 0.25) = 1.5\). The interference terms do not contribute.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.18" data-tol="0.005">
+      <p>In 1D, the flux at the left end of a window is \(j(a) = 0.30\) and at the right end \(j(b) = 0.12\) (per unit time). At what rate does the probability inside the window change?</p>
+      <div class="why"><p>\(\frac{d}{dt}\int_a^b\rho\,dx = j(a) - j(b) = 0.30 - 0.12 = 0.18\): more flows in than out, so the probability inside grows.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>A particle is in a real energy eigenfunction, \(\psi = u_n(x)e^{-iE_nt/\hbar}\) with \(u_n\) real. What is its flux?</p>
+      <ol>
+        <li>\(j = \hbar k_n/m\), with \(\hbar k_n = \sqrt{2mE_n}\).</li>
+        <li>It oscillates in time with frequency \(E_n/\hbar\).</li>
+        <li>It is \(|u_n|^2\) times \(E_n/m\).</li>
+        <li>\(j = 0\) everywhere.</li>
+      </ol>
+      <div class="why"><p>\(\psi^*\partial_x\psi = u_nu_n'\) is real (the time phases cancel), so \(\operatorname{Im}\) of it is zero. A standing wave carries equal flow both ways.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Writing \(\psi = \sqrt\rho\,e^{iS/\hbar}\), the probability flux becomes</p>
+      <ol>
+        <li>\(\vec j = \frac{\hbar}{m}\nabla\rho\)</li>
+        <li>\(\vec j = \frac{\rho\nabla S}{m}\), perpendicular to the surfaces of constant \(S\)</li>
+        <li>\(\vec j = \frac{S\nabla\rho}{m}\)</li>
+        <li>\(\vec j = \rho\,\partial_tS\), parallel to the surfaces of constant \(S\)</li>
+      </ol>
+      <div class="why"><p>\(\psi^*\nabla\psi = \sqrt\rho\nabla\sqrt\rho + \frac{i}{\hbar}\rho\nabla S\); its imaginary part times \(\hbar/m\) is \(\rho\nabla S/m\). It points along \(\nabla S\), which is normal to the level surfaces of \(S\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>In Bohmian mechanics, the equation \(\frac{d\vec x}{dt} = \frac{\nabla S}{m}\) is</p>
+      <ol>
+        <li>Ehrenfest’s theorem for \(\langle\vec x\rangle\).</li>
+        <li>a guiding equation that moves an actual particle position along the flow, with velocity \(\vec j/\rho\).</li>
+        <li>the group velocity of a wave packet, and nothing else.</li>
+        <li>the same as the time-independent Schrödinger equation.</li>
+      </ol>
+      <div class="why"><p>In Bohm’s theory each particle has a definite position, steered by the phase gradient. With \(|\psi|^2\)-distributed starting points it reproduces the standard predictions. For a plane wave, \(\nabla S/m = \vec p/m\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Substituting \(\psi = \sqrt\rho\,e^{iS/\hbar}\) into the wave equation and keeping only the terms that do not depend on \(\hbar\) gives</p>
+      <ol>
+        <li>the continuity equation \(\partial_t\rho + \nabla\cdot(\rho\nabla S/m) = 0\).</li>
+        <li>the Hamilton–Jacobi equation \(\frac{|\nabla S|^2}{2m} + V + \frac{\partial S}{\partial t} = 0\), with \(S\) as Hamilton’s principal function.</li>
+        <li>the time-independent Schrödinger equation.</li>
+        <li>the Heisenberg equation of motion.</li>
+      </ol>
+      <div class="why"><p>The \(\hbar^0\) terms are \(\frac{\sqrt\rho}{2m}|\nabla S|^2 + \sqrt\rho V = -\sqrt\rho\,\partial_tS\); dividing by \(\sqrt\rho\) gives Hamilton–Jacobi. The continuity equation comes from the \(\hbar^1\) (imaginary) terms, and \(-\frac{\hbar^2}{2m}\nabla^2\sqrt\rho\) (order \(\hbar^2\)) gives the quantum potential.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Summary ================= -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>Projecting \(i\hbar\frac{d}{dt}|\psi\rangle = \mathbf{H}|\psi\rangle\) onto \(\langle\vec r|\), with \(\vec{\mathbf p} \doteq -i\hbar\nabla\) and a local potential, gives the wave equation \(i\hbar\,\partial_t\psi = \big[-\frac{\hbar^2}{2m}\nabla^2 + V\big]\psi\).</li>
+    <li>For an energy eigenstate, \(\psi = e^{-iE_it/\hbar}u_i(\vec r)\) with \(u_i = \langle\vec r|i\rangle\) solving \(\big[-\frac{\hbar^2}{2m}\nabla^2 + V\big]u_i = E_iu_i\). Boundary conditions make the energies discrete. \(|\psi|^2\) is then constant in time.</li>
+    <li>\(\psi(\vec r,t)\) is the expansion coefficient of the ket in the position basis; \(\rho = |\psi|^2\) is a probability density, and \(\rho\,d^3r\) is a probability.</li>
+    <li>Continuity equation: \(\partial_t\rho + \nabla\cdot\vec j = 0\) with \(\vec j = \frac{\hbar}{m}\operatorname{Im}[\psi^*\nabla\psi]\). It needs a real \(V\). Probability in a region changes only by flow through its boundary.</li>
+    <li>Examples: plane wave \(j = \frac{\hbar k}{m}|A|^2\); \(Ae^{ikx} + Be^{-ikx}\) gives \(j = \frac{\hbar k}{m}(|A|^2 - |B|^2)\); real wave functions give \(j = 0\).</li>
+    <li>Polar form \(\psi = \sqrt\rho\,e^{iS/\hbar}\) gives \(\vec j = \rho\nabla S/m\): the spatial variation of the phase sets the flow, normal to surfaces of constant phase. For a plane wave \(\nabla S = \vec p\).</li>
+    <li>Bohmian mechanics takes \(d\vec x/dt = \nabla S/m\) literally as the particle’s velocity (guiding equation); standard QM reads it only as the speed of the probability flow.</li>
+    <li>The \(\hbar^0\) part of the wave equation in polar form is the Hamilton–Jacobi equation \(\frac{|\nabla S|^2}{2m} + V + \partial_tS = 0\), with \(S\) as Hamilton’s principal function.</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

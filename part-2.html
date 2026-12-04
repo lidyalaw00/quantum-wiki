@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Part II · Quantum dynamics · Quantum Wiki</title>
+<meta name="description" content="Overview of Part II, quantum dynamics: how states and observables change in time. Learning path through chapters 2.1 to 2.8, a concept map, the key formulas, related games and a 15-question review quiz.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<style>
+  .p2-map { max-width: 520px !important; }
+  .p2-map a rect { fill: var(--paper); stroke: var(--line); stroke-width: 1.4; transition: stroke .15s; }
+  .p2-map a:hover rect, .p2-map a:focus rect { stroke: var(--accent); stroke-width: 2.2; }
+  .p2-map a.p2-hub rect { fill: var(--accent-bg); stroke: var(--accent); }
+  .p2-map a.p2-prev rect { fill: var(--soft); stroke-dasharray: 5 4; }
+  .p2-map text.num { font-size: 12.5px; font-weight: 700; fill: var(--accent); }
+  .p2-map text.ttl { font-size: 14.5px; font-weight: 700; }
+  .p2-map text.frm { font-size: 12.5px; fill: var(--muted); }
+  .p2-map text.edge { font-size: 12px; fill: var(--muted); font-style: italic; }
+  .p2-formulas td:first-child { min-width: 230px; }
+  .p2-formulas td:last-child { white-space: nowrap; }
+  @media (max-width: 640px) {
+    .p2-formulas thead { display: none; }
+    .p2-formulas tr { display: block; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+    .p2-formulas tr:last-child { border-bottom: 0; }
+    table.data.p2-formulas td { display: block; padding: 2px 0; border: 0; min-width: 0 !important; overflow-x: auto; overflow-y: hidden; }
+    .p2-formulas td:last-child::before { content: "Chapter "; color: var(--muted); font-size: 13px; }
+  }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="part-2"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part II</div>
+<h1>Part II · Quantum dynamics</h1>
+<p class="lead">Part I described a quantum state at one moment. Part II asks how it <em>changes in time</em>. One operator, the Hamiltonian \(H\), drives all of it. This page maps the eight chapters, collects the key formulas in one table and ends with a review quiz.</p>
+<div class="meta"><span>8 chapters</span><span>Concept map</span><span>Formula sheet</span><span>15-question review quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Quantum Dynamics 1–8</em> (Sakurai, <em>Modern Quantum Mechanics</em>, Chapter 2).</p>
+
+<!-- ============ 1. Overview ============ -->
+<section class="section">
+  <h2 id="overview">Overview: what Part II is about</h2>
+  <p>A closed quantum system changes in time by a unitary operator, the <strong>time-evolution operator</strong> \(\mathcal U(t,t_0)\). For small time steps it is fixed by the Hamiltonian, and this gives the Schrödinger equation:</p>
+  <div class="eq">\[ |\psi(t)\rangle = \mathcal U(t,t_0)\,|\psi(t_0)\rangle, \qquad i\hbar\,\frac{\partial}{\partial t}|\psi(t)\rangle = H\,|\psi(t)\rangle. \]</div>
+  <p>Everything else in Part II grows out of this equation. It is looked at in three ways and used on a few important examples:</p>
+  <ul>
+    <li><strong>The energy basis.</strong> If \(H\) does not change in time, each energy component only turns its phase. States with one energy are <em>stationary</em>. Mixtures of energies oscillate at the Bohr frequencies \(|E_i-E_j|/\hbar\) (Chapters <a href="time-evolution.html">2.1</a> and <a href="stationary-states.html">2.2</a>).</li>
+    <li><strong>How fast things can change.</strong> A state can only change quickly if its energy is spread out. This is the time–energy uncertainty relation (<a href="time-energy.html">Chapter 2.3</a>).</li>
+    <li><strong>Moving the operators instead of the states.</strong> In the Heisenberg picture the states stay still and the observables move. Their equations look like classical mechanics (<a href="heisenberg-picture.html">Chapter 2.4</a>).</li>
+    <li><strong>The harmonic oscillator.</strong> Ladder operators give the evenly spaced energies \((n+\tfrac12)\hbar\omega\). Coherent states swing like a classical mass on a spring (Chapters <a href="harmonic-oscillator.html">2.5</a> and <a href="coherent-states.html">2.6</a>).</li>
+    <li><strong>The wave function.</strong> In the position basis the Schrödinger equation becomes a wave equation. Probability flows like a fluid, and the phase of \(\psi\) steers the flow (<a href="wave-equation.html">Chapter 2.7</a>). Potentials shift phases even where no force acts: the Aharonov–Bohm effect (<a href="aharonov-bohm.html">Chapter 2.8</a>).</li>
+  </ul>
+  <div class="plain"><p><strong>Before you start.</strong> You will use these Part I tools all the time: kets and inner products (<a href="kets.html">1.3</a>), Hermitian operators and their eigenkets (<a href="operators.html">1.4</a>, <a href="eigenkets.html">1.5</a>), spin ½ and the Pauli matrices (<a href="spin-half.html">1.7</a>), commutators and the uncertainty relation (<a href="uncertainty.html">1.9</a>), and position, momentum and wave functions (<a href="position-momentum.html">1.11</a>, <a href="wave-functions.html">1.12</a>). The <a href="part-1.html">Part I review quiz</a> is a quick way to check.</p></div>
+</section>
+
+<!-- ============ 2. Learning path ============ -->
+<section class="section">
+  <h2 id="path">Learning path</h2>
+  <p>Read the chapters in order. Each one uses the one before. Chapters 2.7 and 2.8 only need 2.1 and 2.2, so you can read them before the oscillator if you like.</p>
+  <ol class="chapters">
+    <li><a href="time-evolution.html"><span class="ch-num">2.1</span><span><span class="ch-title">Time evolution</span><span class="ch-sub">The unitary operator \(\mathcal U(t,t_0)\), the Hamiltonian as its generator, the Schrödinger equation, and how to solve it for a constant \(H\), a commuting \(H(t)\) and a non-commuting \(H(t)\) (Dyson series).</span></span></a></li>
+    <li><a href="stationary-states.html"><span class="ch-num">2.2</span><span><span class="ch-title">Stationary states and spin precession</span><span class="ch-sub">\(c_i(t) = c_i(0)e^{-iE_it/\hbar}\). Energy eigenstates never change in any measurable way. Superpositions oscillate at Bohr frequencies. A spin in a magnetic field precesses, and the ket needs \(4\pi/\omega\) to come back.</span></span></a></li>
+    <li><a href="time-energy.html"><span class="ch-num">2.3</span><span><span class="ch-title">Time–energy uncertainty</span><span class="ch-sub">The correlation amplitude \(C(t)\), dephasing, the Mandelstam–Tamm relation \(\Delta t_A\,\sigma_H \ge \hbar/2\) and the quantum speed limit. Why time is not an operator.</span></span></a></li>
+    <li><a href="heisenberg-picture.html"><span class="ch-num">2.4</span><span><span class="ch-title">Schrödinger and Heisenberg pictures</span><span class="ch-sub">Moving the states or moving the operators. The Heisenberg equation of motion, the free particle, spreading wave packets and Ehrenfest's theorem.</span></span></a></li>
+    <li><a href="harmonic-oscillator.html"><span class="ch-num">2.5</span><span><span class="ch-title">The harmonic oscillator</span><span class="ch-sub">Creation and annihilation operators, \([a,a^\dagger] = 1\), energies \((n+\tfrac12)\hbar\omega\), the Gaussian ground state and the Hermite wave functions.</span></span></a></li>
+    <li><a href="coherent-states.html"><span class="ch-num">2.6</span><span><span class="ch-title">Oscillator motion and coherent states</span><span class="ch-sub">\(x(t)\) and \(p(t)\) swing like a classical spring. Energy eigenstates stand still. Coherent states \(a|\alpha\rangle = \alpha|\alpha\rangle\) move like a classical ball and do not spread.</span></span></a></li>
+    <li><a href="wave-equation.html"><span class="ch-num">2.7</span><span><span class="ch-title">The wave equation and probability flow</span><span class="ch-sub">The Schrödinger wave equation, the continuity equation \(\partial_t\rho + \nabla\cdot\vec j = 0\), the polar form \(\psi = \sqrt\rho\,e^{iS/\hbar}\), Bohmian mechanics and the classical Hamilton–Jacobi limit.</span></span></a></li>
+    <li><a href="aharonov-bohm.html"><span class="ch-num">2.8</span><span><span class="ch-title">Gauge freedom and Aharonov–Bohm</span><span class="ch-sub">Shifting the zero of the potential changes only a global phase. Gauge transformations. Potentials still shift interference fringes where no force acts.</span></span></a></li>
+  </ol>
+</section>
+
+<!-- ============ 3. Concept map ============ -->
+<section class="section">
+  <h2 id="map">Concept map</h2>
+  <p>The arrows show which idea leads to which. Every box is a link to its chapter.</p>
+  <figure class="figure">
+    <svg class="fig p2-map" viewBox="0 0 480 546" role="img" aria-label="Concept map. Part I leads to 2.1 Time evolution. From 2.1, a constant Hamiltonian leads to 2.2 Stationary states; moving the operators leads to 2.4 the two pictures; projecting onto position kets leads to 2.7 the wave equation. 2.2 leads to 2.3 Time–energy through the energy spread. 2.4 leads to 2.5 the oscillator, which leads to 2.6 coherent states. 2.7 leads to 2.8 gauge freedom and the Aharonov–Bohm effect through the phase of the wave function.">
+      <defs>
+        <marker id="p2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path class="fill-accent" d="M0 0 L10 5 L0 10 z"/>
+        </marker>
+      </defs>
+
+      <!-- edges -->
+      <line class="accent" x1="240" y1="48" x2="240" y2="75" stroke-width="1.8" marker-end="url(#p2-arrow)"/>
+      <line class="accent" x1="200" y1="144" x2="100" y2="210" stroke-width="1.8" marker-end="url(#p2-arrow)"/>
+      <text class="edge" x="140" y="166" text-anchor="end">constant H</text>
+      <line class="accent" x1="240" y1="144" x2="240" y2="210" stroke-width="1.8" marker-end="url(#p2-arrow)"/>
+      <text class="edge" x="247" y="178">operators</text>
+      <text class="edge" x="247" y="194">move</text>
+      <line class="accent" x1="280" y1="144" x2="380" y2="210" stroke-width="1.8" marker-end="url(#p2-arrow)"/>
+      <text class="edge" x="345" y="166">project on ⟨x|</text>
+      <line class="accent" x1="83" y1="280" x2="83" y2="338" stroke-width="1.8" marker-end="url(#p2-arrow)"/>
+      <text class="edge" x="90" y="314">energy spread</text>
+      <line class="accent" x1="240" y1="280" x2="240" y2="338" stroke-width="1.8" marker-end="url(#p2-arrow)"/>
+      <text class="edge" x="247" y="314">H = p²/2m + ½mω²x²</text>
+      <line class="accent" x1="397" y1="280" x2="397" y2="338" stroke-width="1.8" marker-end="url(#p2-arrow)"/>
+      <text class="edge" x="404" y="300">phase</text>
+      <text class="edge" x="404" y="316">of ψ</text>
+      <line class="accent" x1="240" y1="408" x2="240" y2="466" stroke-width="1.8" marker-end="url(#p2-arrow)"/>
+      <text class="edge" x="247" y="442">Heisenberg equations</text>
+
+      <!-- nodes -->
+      <a href="part-1.html" class="p2-prev"><rect x="165" y="8" width="150" height="40" rx="9"/>
+        <text class="ttl" x="240" y="33" text-anchor="middle">Part I tools</text></a>
+
+      <a href="time-evolution.html" class="p2-hub"><rect x="165" y="78" width="150" height="66" rx="10"/>
+        <text class="num" x="240" y="97" text-anchor="middle">2.1</text>
+        <text class="ttl" x="240" y="116" text-anchor="middle">Time evolution</text>
+        <text class="frm" x="240" y="134" text-anchor="middle">iħ ∂ₜ|ψ⟩ = H|ψ⟩</text></a>
+
+      <a href="stationary-states.html"><rect x="8" y="214" width="150" height="66" rx="10"/>
+        <text class="num" x="83" y="233" text-anchor="middle">2.2</text>
+        <text class="ttl" x="83" y="252" text-anchor="middle">Stationary states</text>
+        <text class="frm" x="83" y="270" text-anchor="middle">Bohr freq. |Eᵢ − Eⱼ|/ħ</text></a>
+
+      <a href="heisenberg-picture.html"><rect x="165" y="214" width="150" height="66" rx="10"/>
+        <text class="num" x="240" y="233" text-anchor="middle">2.4</text>
+        <text class="ttl" x="240" y="252" text-anchor="middle">Two pictures</text>
+        <text class="frm" x="240" y="270" text-anchor="middle">iħ dA/dt = [A, H]</text></a>
+
+      <a href="wave-equation.html"><rect x="322" y="214" width="150" height="66" rx="10"/>
+        <text class="num" x="397" y="233" text-anchor="middle">2.7</text>
+        <text class="ttl" x="397" y="252" text-anchor="middle">Wave equation</text>
+        <text class="frm" x="397" y="270" text-anchor="middle">∂ₜρ + ∇·j = 0</text></a>
+
+      <a href="time-energy.html"><rect x="8" y="342" width="150" height="66" rx="10"/>
+        <text class="num" x="83" y="361" text-anchor="middle">2.3</text>
+        <text class="ttl" x="83" y="380" text-anchor="middle">Time–energy</text>
+        <text class="frm" x="83" y="398" text-anchor="middle">Δt · σ_H ≥ ħ/2</text></a>
+
+      <a href="harmonic-oscillator.html"><rect x="165" y="342" width="150" height="66" rx="10"/>
+        <text class="num" x="240" y="361" text-anchor="middle">2.5</text>
+        <text class="ttl" x="240" y="380" text-anchor="middle">Oscillator</text>
+        <text class="frm" x="240" y="398" text-anchor="middle">Eₙ = (n + ½)ħω</text></a>
+
+      <a href="aharonov-bohm.html"><rect x="322" y="342" width="150" height="66" rx="10"/>
+        <text class="num" x="397" y="361" text-anchor="middle">2.8</text>
+        <text class="ttl" x="397" y="380" text-anchor="middle">Gauge and AB</text>
+        <text class="frm" x="397" y="398" text-anchor="middle">Δφ = eΦ_B/ħ</text></a>
+
+      <a href="coherent-states.html"><rect x="165" y="470" width="150" height="66" rx="10"/>
+        <text class="num" x="240" y="489" text-anchor="middle">2.6</text>
+        <text class="ttl" x="240" y="508" text-anchor="middle">Coherent states</text>
+        <text class="frm" x="240" y="526" text-anchor="middle">a|α⟩ = α|α⟩</text></a>
+    </svg>
+    <figcaption>One equation, three views. The energy basis (left) tells you <em>what</em> changes, the Heisenberg picture (middle) gives classical-looking equations, and the wave function (right) shows probability flowing.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ 4. Key formulas ============ -->
+<section class="section">
+  <h2 id="formulas">Key formulas</h2>
+  <p>A one-table summary of Part II. Each row links to the chapter where the formula is explained.</p>
+  <div class="table-wrap">
+    <table class="data p2-formulas">
+      <thead><tr><th>Formula</th><th>What it says</th><th>Ch.</th></tr></thead>
+      <tbody>
+        <tr><td>\(\mathcal U^\dagger\mathcal U = \mathbb I,\quad \mathcal U(t_2,t_0) = \mathcal U(t_2,t_1)\,\mathcal U(t_1,t_0)\)</td><td>Time evolution keeps total probability, and two steps make one step.</td><td><a href="time-evolution.html#properties">2.1</a></td></tr>
+        <tr><td>\(i\hbar\,\partial_t|\psi(t)\rangle = H\,|\psi(t)\rangle\)</td><td>The Schrödinger equation: \(H\) generates time evolution.</td><td><a href="time-evolution.html#schrodinger-ket">2.1</a></td></tr>
+        <tr><td>\(\mathcal U(t,t_0) = e^{-iH(t-t_0)/\hbar}\)</td><td>Solution for a constant \(H\). A changing \(H(t)\) needs \(\exp[-\tfrac{i}{\hbar}\int H\,\mathrm dt']\) (if it commutes with itself at different times) or the Dyson series.</td><td><a href="time-evolution.html#case-1">2.1</a></td></tr>
+        <tr><td>\(c_i(t) = c_i(0)\,e^{-iE_it/\hbar}\)</td><td>In the energy basis each coefficient only turns its phase. Averages oscillate at the Bohr frequencies \(\omega_{ij} = |E_i-E_j|/\hbar\).</td><td><a href="stationary-states.html#coefficients">2.2</a></td></tr>
+        <tr><td>\(H = \omega S_z:\ \langle S_x\rangle = \tfrac\hbar2\cos\omega t,\ \langle S_y\rangle = \tfrac\hbar2\sin\omega t\)</td><td>A spin starting along \(+x\) precesses about the field \(\mathbf B = B\hat{\mathbf z}\) at \(\omega = eB/m_e\).</td><td><a href="stationary-states.html#precession">2.2</a></td></tr>
+        <tr><td>\(C(t) = \langle\psi(0)|\psi(t)\rangle = \sum_i |c_i|^2 e^{-iE_it/\hbar}\)</td><td>Correlation amplitude: how much the state still looks like its start.</td><td><a href="time-energy.html#correlation">2.3</a></td></tr>
+        <tr><td>\(\dfrac{\mathrm d\langle A\rangle}{\mathrm dt} = \dfrac{1}{i\hbar}\langle[A,H]\rangle + \Big\langle\dfrac{\partial A}{\partial t}\Big\rangle\)</td><td>How fast an average value changes.</td><td><a href="time-energy.html#rate">2.3</a></td></tr>
+        <tr><td>\(\Delta t_A\,\sigma_H \ge \dfrac\hbar2,\qquad \Delta t_\perp \ge \dfrac{\pi\hbar}{2\sigma_H}\)</td><td>Mandelstam–Tamm relation and the quantum speed limit: fast change needs a wide energy spread.</td><td><a href="time-energy.html#mandelstam-tamm">2.3</a></td></tr>
+        <tr><td>\(A^{(H)}(t) = \mathcal U^\dagger A^{(S)}\,\mathcal U,\quad \dfrac{\mathrm dA^{(H)}}{\mathrm dt} = \dfrac{1}{i\hbar}[A^{(H)},H]\)</td><td>Heisenberg picture: the operators move, the state kets stay still. Same expectation values as the Schrödinger picture.</td><td><a href="heisenberg-picture.html#eom">2.4</a></td></tr>
+        <tr><td>\(m\,\dfrac{\mathrm d^2\langle x\rangle}{\mathrm dt^2} = -\Big\langle\dfrac{\partial V}{\partial x}\Big\rangle\)</td><td>Ehrenfest's theorem: Newton's law for averages.</td><td><a href="heisenberg-picture.html#ehrenfest">2.4</a></td></tr>
+        <tr><td>\(a = \sqrt{\tfrac{m\omega}{2\hbar}}\big(x + \tfrac{ip}{m\omega}\big),\quad [a,a^\dagger] = 1,\quad H = \hbar\omega\big(N+\tfrac12\big)\)</td><td>Ladder operators for the oscillator, with \(N = a^\dagger a\).</td><td><a href="harmonic-oscillator.html#ladder-ops">2.5</a></td></tr>
+        <tr><td>\(a|n\rangle = \sqrt n\,|n-1\rangle,\quad a^\dagger|n\rangle = \sqrt{n+1}\,|n+1\rangle,\quad E_n = \big(n+\tfrac12\big)\hbar\omega\)</td><td>Climbing the energy ladder. The lowest rung has \(E_0 = \tfrac12\hbar\omega\).</td><td><a href="harmonic-oscillator.html#ladder">2.5</a></td></tr>
+        <tr><td>\(x(t) = x(0)\cos\omega t + \dfrac{p(0)}{m\omega}\sin\omega t\)</td><td>The position operator swings like a classical spring (Heisenberg picture).</td><td><a href="coherent-states.html#operator-motion">2.6</a></td></tr>
+        <tr><td>\(a|\alpha\rangle = \alpha|\alpha\rangle,\quad \mathrm{Prob}(n) = \dfrac{\bar n^{\,n}e^{-\bar n}}{n!},\ \bar n = |\alpha|^2\)</td><td>Coherent states: Poisson counts, minimum uncertainty, a ball turning in phase space.</td><td><a href="coherent-states.html#coherent">2.6</a></td></tr>
+        <tr><td>\(i\hbar\,\partial_t\psi = \Big[-\dfrac{\hbar^2}{2m}\nabla^2 + V\Big]\psi\)</td><td>The Schrödinger wave equation for \(\psi(\vec r,t) = \langle\vec r|\psi(t)\rangle\).</td><td><a href="wave-equation.html#ket-to-wave">2.7</a></td></tr>
+        <tr><td>\(\partial_t\rho + \nabla\cdot\vec j = 0,\quad \vec j = \dfrac\hbar m\,\mathrm{Im}(\psi^*\nabla\psi)\)</td><td>Probability is conserved locally and flows like a fluid.</td><td><a href="wave-equation.html#continuity">2.7</a></td></tr>
+        <tr><td>\(V\to V+V_0:\quad |\psi(t)\rangle \to e^{-iV_0t/\hbar}|\psi(t)\rangle\)</td><td>Shifting the zero of energy only adds a global phase: nothing observable changes.</td><td><a href="aharonov-bohm.html#zero-point">2.8</a></td></tr>
+        <tr><td>\(\Delta\varphi = \dfrac{e}{\hbar}\oint\mathbf A\cdot\mathrm d\mathbf l = \dfrac{e\,\Phi_B}{\hbar}\)</td><td>Magnetic Aharonov–Bohm phase (SI units): fringes shift although \(\mathbf B = 0\) on the paths.</td><td><a href="aharonov-bohm.html#magnetic">2.8</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 5. Related games ============ -->
+<section class="section">
+  <h2 id="games">Related games</h2>
+  <p>Practise the ideas of Part II by playing. Each game page also explains the physics behind it.</p>
+  <div class="cards">
+    <a class="card" href="precession-game.html">
+      <div class="card-icon" aria-hidden="true">🧭</div>
+      <span class="tag">Chapters 2.1–2.2</span>
+      <h3>Spin Pilot</h3>
+      <p>Steer a spin around the Bloch sphere with magnetic-field pulses. Larmor precession, spin echo and the 720° surprise.</p>
+      <span class="go">Play →</span>
+    </a>
+    <a class="card" href="oscillator-game.html">
+      <div class="card-icon" aria-hidden="true">🪜</div>
+      <span class="tag">Chapter 2.5</span>
+      <h3>Ladder Climber</h3>
+      <p>Climb the oscillator's energy ladder with the cards \(a^\dagger, a, N\) and \(x\), and discover \([a,a^\dagger] = 1\) by playing.</p>
+      <span class="go">Play →</span>
+    </a>
+    <a class="card" href="commute-game.html">
+      <div class="card-icon" aria-hidden="true">🃏</div>
+      <span class="tag">Chapters 2.4–2.5</span>
+      <h3>Commute or Not?</h3>
+      <p>Commutators drive the Heisenberg equations. Decide fast whether two operators commute, and pick the exact commutator.</p>
+      <span class="go">Play →</span>
+    </a>
+    <a class="card" href="bloch-sphere-game.html">
+      <div class="card-icon" aria-hidden="true">🌐</div>
+      <span class="tag">Chapter 2.2</span>
+      <h3>Bloch Sphere Explorer</h3>
+      <p>Turn the phase angle \(\varphi\) by hand and watch the arrow go round the \(z\)-axis: this is what precession does in time.</p>
+      <span class="go">Play →</span>
+    </a>
+  </div>
+</section>
+
+<!-- ============ 6. Review quiz ============ -->
+<section class="section">
+  <h2 id="quiz">Review quiz</h2>
+  <p>Fifteen questions covering all eight chapters. Each explanation links to the place where the idea is explained in full.</p>
+  <div class="quiz" data-title="Part II review quiz">
+
+    <div class="quiz-q" data-answer="B">
+      <p>Why must the time-evolution operator \(\mathcal U(t,t_0)\) be unitary?</p>
+      <ol>
+        <li>So that it is Hermitian and can be measured</li>
+        <li>So that the total probability \(\langle\psi(t)|\psi(t)\rangle = 1\) stays the same for every state</li>
+        <li>So that the energy levels are discrete</li>
+        <li>So that it commutes with every observable</li>
+      </ol>
+      <div class="why"><p>\(\langle\psi(t)|\psi(t)\rangle = \langle\psi(t_0)|\,\mathcal U^\dagger\mathcal U\,|\psi(t_0)\rangle\). For this to equal 1 for <em>every</em> normalised starting state we need \(\mathcal U^\dagger\mathcal U = \mathbb I\). \(\mathcal U\) is not Hermitian in general: \(e^{-iHt/\hbar}\) has complex eigenvalues. See <a href="time-evolution.html#properties">Chapter 2.1, Three rules</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="D">
+      <p>The Hamiltonian changes in time, and \(H(t_1)\) and \(H(t_2)\) do <em>not</em> commute (for example a magnetic field that turns from \(z\) to \(x\)). Which expression gives \(\mathcal U(t,t_0)\)?</p>
+      <ol>
+        <li>\(e^{-iH(t)(t-t_0)/\hbar}\)</li>
+        <li>\(\exp\!\big[-\tfrac{i}{\hbar}\int_{t_0}^t H(t')\,\mathrm dt'\big]\)</li>
+        <li>\(\mathbb I\), because a changing \(H\) does not conserve energy</li>
+        <li>The Dyson series: a sum of time-ordered integrals with the later \(H\) always on the left</li>
+      </ol>
+      <div class="why"><p>The simple exponential of the integral (option B) is correct only when the \(H(t)\) at different times commute. Otherwise the order of the factors matters, and you need the time-ordered Dyson series. See <a href="time-evolution.html#dyson">Chapter 2.1, Case 3</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="C">
+      <p>A system starts in an energy eigenket \(|E_1\rangle\) of a constant Hamiltonian. Which statement is true at later times?</p>
+      <ol>
+        <li>The ket does not change at all</li>
+        <li>The ket changes, and so does the probability of each measurement result</li>
+        <li>The ket only picks up the phase \(e^{-iE_1t/\hbar}\), so every probability and expectation value stays the same</li>
+        <li>\(\langle x\rangle\) oscillates at the frequency \(E_1/\hbar\)</li>
+      </ol>
+      <div class="why"><p>\(|\psi(t)\rangle = e^{-iE_1t/\hbar}|E_1\rangle\). The ket is not frozen, but an overall phase cannot be measured, so nothing measurable changes. This is a stationary state. See <a href="stationary-states.html#stationary">Chapter 2.2, Stationary and nonstationary states</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-type="number" data-answer="3" data-tol="0.01">
+      <p>A state is a superposition of two energy eigenkets with \(E_a = \hbar\omega\) and \(E_b = 4\hbar\omega\). An expectation value \(\langle A\rangle\) oscillates in time. At what angular frequency, in units of \(\omega\)?</p>
+      <div class="why"><p>The cross terms in \(\langle A\rangle\) carry \(e^{\mp i(E_b-E_a)t/\hbar}\), so they oscillate at the Bohr frequency \(|E_b-E_a|/\hbar = 3\omega\). The energies themselves (\(\omega\) and \(4\omega\)) never show up alone, because overall phases cancel. See <a href="stationary-states.html#coefficients">Chapter 2.2, Evolving expansion coefficients</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="A">
+      <p>An electron spin starts in \(|S_x;+\rangle\) in a field \(\mathbf B = B\hat{\mathbf z}\), so \(H = \omega S_z\). What is \(\langle S_x\rangle\) at \(t = \pi/\omega\)?</p>
+      <ol>
+        <li>\(-\hbar/2\)</li>
+        <li>\(+\hbar/2\)</li>
+        <li>\(0\)</li>
+        <li>\(\hbar/(2\sqrt2)\)</li>
+      </ol>
+      <div class="why"><p>\(\langle S_x\rangle = \tfrac\hbar2\cos\omega t = \tfrac\hbar2\cos\pi = -\tfrac\hbar2\). After half a turn the spin points along \(-x\). It is back along \(+x\) at \(t = 2\pi/\omega\), but the ket itself only returns exactly (without a minus sign) at \(4\pi/\omega\). See <a href="stationary-states.html#precession">Chapter 2.2, Precession about the field</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="A">
+      <p>The state \((|E_1\rangle + |E_2\rangle)/\sqrt2\) evolves under a constant \(H\). Write \(\Delta E = E_2 - E_1\). What is the survival probability \(|C(t)|^2 = |\langle\psi(0)|\psi(t)\rangle|^2\)?</p>
+      <ol>
+        <li>\(\cos^2(\Delta E\,t/2\hbar)\)</li>
+        <li>\(\cos(\Delta E\,t/\hbar)\)</li>
+        <li>1 at all times</li>
+        <li>\(e^{-\Delta E\,t/\hbar}\)</li>
+      </ol>
+      <div class="why"><p>\(C(t) = \tfrac12\big(e^{-iE_1t/\hbar} + e^{-iE_2t/\hbar}\big)\), so \(|C|^2 = \tfrac14\,|1 + e^{-i\Delta E\,t/\hbar}|^2 = \tfrac12\big(1+\cos(\Delta E\,t/\hbar)\big) = \cos^2(\Delta E\,t/2\hbar)\). It first reaches 0 at \(t = \pi\hbar/\Delta E\). Option B can be negative, so it cannot be a probability. See <a href="time-energy.html#correlation">Chapter 2.3, The correlation amplitude</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="C">
+      <p>A state has energy spread \(\sigma_H\). According to the quantum speed limit, what is the shortest time it can take to evolve into a state orthogonal to where it started?</p>
+      <ol>
+        <li>\(\hbar/(2\sigma_H)\)</li>
+        <li>\(\hbar/\sigma_H\)</li>
+        <li>\(\pi\hbar/(2\sigma_H) = h/(4\sigma_H)\)</li>
+        <li>There is no limit: any state can become orthogonal instantly</li>
+      </ol>
+      <div class="why"><p>\(\Delta t_\perp \ge \pi\hbar/(2\sigma_H)\). The equal two-level superposition reaches it exactly: there \(\sigma_H = \Delta E/2\) and the first zero of \(|C|^2\) is at \(\pi\hbar/\Delta E = \pi\hbar/(2\sigma_H)\), as in the previous question. See <a href="time-energy.html#speed-limit">Chapter 2.3, The quantum speed limit</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="B">
+      <p>Which sentence describes the Heisenberg picture?</p>
+      <ol>
+        <li>State kets move by \(\mathcal U\), observables stay fixed</li>
+        <li>State kets stay fixed, observables move as \(A^{(H)}(t) = \mathcal U^\dagger A^{(S)}\,\mathcal U\); expectation values are the same as in the Schrödinger picture</li>
+        <li>Both kets and observables move, so expectation values change twice as fast</li>
+        <li>It only works for the harmonic oscillator</li>
+      </ol>
+      <div class="why"><p>\(\langle\psi(t)|A|\psi(t)\rangle = \langle\psi(0)|\,\mathcal U^\dagger A\,\mathcal U\,|\psi(0)\rangle\). You may group \(\mathcal U\) with the ket (Schrödinger) or with the operator (Heisenberg). The numbers are identical. See <a href="heisenberg-picture.html#pictures">Chapter 2.4, The two pictures</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="D">
+      <p>For a free particle, \(x^{(H)}(t) = x(0) + p(0)\,t/m\). What is the commutator \([x(t), x(0)]\)?</p>
+      <ol>
+        <li>\(0\), because position always commutes with position</li>
+        <li>\(i\hbar\)</li>
+        <li>\(i\hbar t/m\)</li>
+        <li>\(-i\hbar t/m\)</li>
+      </ol>
+      <div class="why"><p>\([x(0) + p(0)t/m,\ x(0)] = \tfrac tm[p,x] = \tfrac tm(-i\hbar)\). Positions at <em>different</em> times do not commute, so \(\Delta x_t\,\Delta x_0 \ge \hbar t/2m\): a free wave packet must spread. See <a href="heisenberg-picture.html#spreading">Chapter 2.4, A free wave packet spreads</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-type="number" data-answer="2.449" data-tol="0.01" data-answer-text="√6 ≈ 2.449">
+      <p>Apply \(a^\dagger\) twice to the oscillator state \(|1\rangle\). The result is \(c\,|3\rangle\). What is \(c\)? (A decimal is fine.)</p>
+      <div class="why"><p>\(a^\dagger|1\rangle = \sqrt2\,|2\rangle\), then \(a^\dagger|2\rangle = \sqrt3\,|3\rangle\). So \(c = \sqrt2\cdot\sqrt3 = \sqrt6 \approx 2.449\). See <a href="harmonic-oscillator.html#ladder">Chapter 2.5, Climbing the ladder</a>, or practise in <a href="oscillator-game.html">Ladder Climber</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="B">
+      <p>What is the lowest possible energy of a quantum harmonic oscillator, and why is it not zero?</p>
+      <ol>
+        <li>\(0\): the mass can sit still at the bottom</li>
+        <li>\(\tfrac12\hbar\omega\): \(H = O^\dagger O + \tfrac12\hbar\omega\) and \(\langle O^\dagger O\rangle \ge 0\), so no state can go lower</li>
+        <li>\(\hbar\omega\): the smallest quantum of energy</li>
+        <li>It depends on the starting amplitude</li>
+      </ol>
+      <div class="why"><p>Completing the square gives \(H = O^\dagger O + \tfrac{\hbar\omega}{2}\) with \(O\propto a\), and \(\langle O^\dagger O\rangle = \|O|\psi\rangle\|^2 \ge 0\). The ground state \(|0\rangle\) has \(a|0\rangle = 0\) and \(E_0 = \tfrac12\hbar\omega\). Sitting still at \(x = 0\) would break \(\Delta x\,\Delta p \ge \hbar/2\). See <a href="harmonic-oscillator.html#floor">Chapter 2.5, An energy floor</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="C">
+      <p>An oscillator is in an energy eigenstate \(|n\rangle\). How does \(\langle x\rangle\) change in time?</p>
+      <ol>
+        <li>It swings as \(\cos\omega t\) with amplitude \(\sqrt{(2n+1)\hbar/m\omega}\)</li>
+        <li>It swings at frequency \(n\omega\)</li>
+        <li>It stays at 0 for all times</li>
+        <li>It grows steadily, because the packet spreads</li>
+      </ol>
+      <div class="why"><p>The operator \(x(t) = x(0)\cos\omega t + \tfrac{p(0)}{m\omega}\sin\omega t\) does swing, but \(\langle n|x|n\rangle = \langle n|p|n\rangle = 0\), so \(\langle x(t)\rangle = 0\). Averages only move in superpositions of neighbouring levels, such as a coherent state. See <a href="coherent-states.html#averages">Chapter 2.6, Do the averages oscillate?</a></p></div>
+    </div>
+
+    <div class="quiz-q" data-type="number" data-answer="4" data-tol="0.01">
+      <p>A coherent state has \(|\alpha|^2 = 4\). What is the variance \(\langle(\Delta N)^2\rangle\) of the number of quanta?</p>
+      <div class="why"><p>The counts follow a Poisson distribution with mean \(\bar n = |\alpha|^2 = 4\). For a Poisson distribution the variance equals the mean, so \(\langle(\Delta N)^2\rangle = 4\) and \(\Delta N = 2\). See <a href="coherent-states.html#counting">Chapter 2.6, Counting quanta</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="B">
+      <p>An oscillator energy eigenfunction \(\psi_n(x)\) is real (times the phase \(e^{-iE_nt/\hbar}\)). What probability current \(j\) does it carry?</p>
+      <ol>
+        <li>\(\hbar k/m\), like a plane wave</li>
+        <li>Zero</li>
+        <li>It depends on \(n\)</li>
+        <li>It cannot be defined for a bound state</li>
+      </ol>
+      <div class="why"><p>\(j = \tfrac\hbar m\,\mathrm{Im}(\psi^*\partial_x\psi)\). The overall phase cancels in \(\psi^*\partial_x\psi\), and what is left is real, so its imaginary part is 0. Flow needs a phase that changes from place to place: \(\vec j = \rho\,\nabla S/m\). See <a href="wave-equation.html#flux-examples">Chapter 2.7, Flux examples</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="A">
+      <p>Electrons pass on both sides of a long, thin solenoid. Outside the solenoid \(\mathbf B = 0\), so no force acts on them. What happens to the interference pattern when the magnetic flux \(\Phi_B\) inside is slowly increased?</p>
+      <ol>
+        <li>The fringes shift, and the pattern repeats every time \(\Phi_B\) grows by \(h/e\)</li>
+        <li>Nothing, because no force acts on the electrons</li>
+        <li>The fringes disappear, because the electrons are deflected</li>
+        <li>The fringes shift only if the electrons go through the solenoid</li>
+      </ol>
+      <div class="why"><p>The two paths differ in phase by \(\Delta\varphi = \tfrac e\hbar\oint\mathbf A\cdot\mathrm d\mathbf l = e\Phi_B/\hbar\), even though \(\mathbf B = 0\) along them. A full \(2\pi\) of phase needs \(\Phi_B = 2\pi\hbar/e = h/e\). See <a href="aharonov-bohm.html#magnetic">Chapter 2.8, The magnetic Aharonov–Bohm effect</a>.</p></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ 7. Next ============ -->
+<section class="section">
+  <h2 id="next">Where this leads</h2>
+  <p>Spin precession in Chapter 2.2 is secretly a <em>rotation</em>: the time-evolution operator \(e^{-i\omega tS_z/\hbar}\) has the same form as a rotation operator about \(z\). <a href="part-3.html">Part III</a> follows this idea: rotations generate angular momentum (<a href="rotations.html">3.1</a>), a spin ½ needs two full turns to come back to itself (<a href="spin-rotations.html">3.2</a>), and the density operator describes beams that are not in a single ket (<a href="density-operator.html">3.3</a>).</p>
+  <ul>
+    <li>Not sure about a word? Look it up in the <a href="glossary.html">glossary</a>.</li>
+    <li>Want more practice? See <a href="minigames.html">all minigames</a>.</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

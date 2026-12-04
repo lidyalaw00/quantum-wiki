@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kets, bras and state space · Quantum Wiki</title>
+<meta name="description" content="What a quantum state is: kets in a complex Hilbert space, its dimension, bras, the inner product, orthogonality, normalisation and the overall phase, explained in plain words.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/kets.js"></script>
+<style>
+  .kt-axiom p { margin: 0; }
+  .kt-axiom p + p { margin-top: 8px; }
+  .kt-q { font-size: 16px; line-height: 1.55; margin: 0 0 12px; min-height: 3.2em; }
+  .kt-count { font-size: 12px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 6px; }
+  .seg button.kt-ok, .kt-opts .btn.kt-ok { border-color: var(--good); color: var(--good); background: color-mix(in srgb, var(--good) 12%, var(--paper)); font-weight: 700; }
+  .seg button.kt-no, .kt-opts .btn.kt-no { border-color: var(--bad); color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--paper)); }
+  .seg button:disabled { cursor: default; }
+  .kt-opts { display: grid; gap: 6px; margin: 0 0 6px; }
+  .kt-opts .btn { justify-content: flex-start; text-align: left; width: 100%; white-space: normal; }
+  .kt-opts .btn:disabled { opacity: 1; cursor: default; }
+  .kt-line { overflow-x: auto; overflow-y: hidden; margin: 6px 0; padding: 2px 0; }
+  .kt-line .smalltext { margin-left: 4px; }
+  .kt-planes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: start; margin: 4px 0 8px; }
+  .kt-planes figure { margin: 0; min-width: 0; }
+  .kt-planes figcaption { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.35; }
+  .kt-plane { display: block; width: 100%; max-width: 250px; height: auto; margin: 0 auto; }
+  .kt-plane .kt-axis { stroke: var(--muted); stroke-width: 1; opacity: .55; }
+  .kt-plane .kt-unit { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 4; opacity: .7; }
+  .kt-plane text { font: 17px var(--sans); fill: var(--muted); }
+  .kt-plane g text { font-size: 20px; }
+  #kt-plane3 { max-width: 240px; margin-bottom: 4px; }
+  .kt-plane .c1 line { stroke: var(--accent); } .kt-plane .c1 polygon, .kt-plane .c1 circle { fill: var(--accent); } .kt-plane .c1 text { fill: var(--accent); font-weight: 700; }
+  .kt-plane .c2 line { stroke: var(--accent2); } .kt-plane .c2 polygon, .kt-plane .c2 circle { fill: var(--accent2); } .kt-plane .c2 text { fill: var(--accent2); font-weight: 700; }
+  .kt-plane .c3 line { stroke: var(--diagram); } .kt-plane .c3 polygon, .kt-plane .c3 circle { fill: var(--diagram); } .kt-plane .c3 text { fill: var(--diagram); font-weight: 700; }
+  .kt-plane line { stroke-width: 2.6; stroke-linecap: round; }
+  .kt-plane .dashed line { stroke-dasharray: 5 4; stroke-width: 2; }
+  .kt-plane .dashed polygon { opacity: .75; }
+  .kt-rows .state-row { grid-template-columns: 70px minmax(0, 1fr) 58px; }
+  .kt-toggle { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; margin: 12px 0 0; cursor: pointer; }
+  .kt-toggle input { margin-top: 4px; accent-color: var(--accent); }
+  .kt-presets .btn { padding: 4px 10px; font-size: 14px; }
+  .kt-dimtable td:last-child, .kt-dimtable th:last-child { text-align: center; }
+  .fig .fill-paper { fill: var(--paper); }
+  .fig .beam { stroke: var(--accent); stroke-width: 2.4; fill: none; stroke-linejoin: round; }
+  .fig .beam2 { stroke: var(--accent2); stroke-width: 2.4; fill: none; stroke-linejoin: round; }
+  .fig .box { fill: var(--soft); stroke: var(--ink); stroke-width: 1.3; }
+  .fig .filt-x { stroke: var(--diagram); stroke-width: 1.6; }
+  .fig .filt-y { stroke: var(--accent2); stroke-width: 1.6; }
+  .fig text.big { font-size: 15px; }
+  .fig text.acc { fill: var(--accent); font-weight: 700; }
+  .fig text.acc2 { fill: var(--accent2); font-weight: 700; }
+  .fig text.ser { font-family: var(--serif); font-size: 16px; }
+  @media (max-width: 480px) {
+    .kt-plane text { font-size: 19px; }
+    .kt-plane g text { font-size: 22px; }
+  }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="kets"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part I · Chapter 1.3</div>
+<h1>Kets, bras and state space</h1>
+<p class="lead">In quantum mechanics a state is an arrow (a <em>ket</em>) in a space whose numbers are complex. This page explains what “state” means, how many dimensions the quantum state space has, and the basic tools for working in it: bras, the inner product, length, right angles and the overall phase.</p>
+<div class="meta"><span>Level: beginner → intermediate</span><span>About 45 minutes</span><span>4 interactive widgets</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Fundamental Concepts 2</em> (state space and its dimension) and <em>Fundamental Concepts 3</em> (the axiom of states, null ket, vector space, bra space, inner product, norm and orthogonality). Sakurai, <em>Modern Quantum Mechanics</em>, §1.1–1.2.</p>
+
+<!-- ============ 1. Big idea ============ -->
+<section class="intro">
+  <div>
+    <h2 id="big-idea">The big idea</h2>
+    <p>In <a href="stern-gerlach.html">Chapter 1.1</a> and <a href="polarization.html">Chapter 1.2</a> the Stern–Gerlach experiments and polarised light gave us a strong hint: spin states behave like <strong>vectors</strong>, and to describe all of them (for example the \(S_y\) states) we need <strong>complex</strong> numbers.</p>
+    <p>This page turns that hint into exact rules. We ask what a “state” is, how big the space of quantum states is, and how to add states, measure their length and test whether two of them are at right angles.</p>
+  </div>
+  <div class="math-card">
+    <div class="eyebrow">Three objects</div>
+    \[|\psi\rangle\]
+    <p class="subnote">ket: a column of complex numbers</p>
+    \[\langle\psi|\]
+    <p class="subnote">bra: the row partner, with complex conjugates</p>
+    \[\langle\varphi|\psi\rangle\]
+    <p class="subnote">inner product: a single number</p>
+  </div>
+</section>
+<div class="plain"><p><strong>In short.</strong> A quantum state is written as a ket \(|\psi\rangle\), an arrow in a complex vector space called a <a href="glossary.html#hilbert-space">Hilbert space</a>. Each ket has a partner, the bra \(\langle\psi|\). Putting a bra and a ket together gives a number \(\langle\varphi|\psi\rangle\) that tells you how much two states overlap.</p></div>
+
+<!-- ============ 2. Classical state ============ -->
+<section class="section">
+  <h2 id="classical-state">What is a state? The classical picture</h2>
+  <p>Before we build the quantum version, recall what “state” means in ordinary (classical) physics.</p>
+  <div class="plain"><p><strong>Definition.</strong> The <em>state</em> of a physical system is the collection of information that fixes its “state of affairs” (its whole situation) at one moment of time.</p></div>
+  <p>In Newton’s mechanics, a particle moving in 3 dimensions is fully described by its position \(\vec r\) and its momentum \(\vec p\). That is six real numbers:</p>
+  <div class="eq">\[ (\vec r, \vec p) = (r_x,\ r_y,\ r_z,\ p_x,\ p_y,\ p_z) \]</div>
+  <p>For \(N\) particles in 3D you need <em>all</em> the positions and momenta:</p>
+  <div class="eq">\[ (\vec r_1, \vec p_1,\ \vec r_2, \vec p_2,\ \dots,\ \vec r_N, \vec p_N) \]</div>
+  <p>The set of all possible states is called the <strong>state space</strong>. In classical mechanics it is called the <a href="glossary.html#phase-space">phase space</a>, and one state is one point in it.</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \dim(\text{phase space of } N \text{ particles in 3D}) = 6N \]</div>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 500 250" style="max-width:520px" role="img" aria-label="Phase space of a particle on a line: horizontal axis x, vertical axis p, a point marks the current state and moves along an ellipse">
+      <line x1="40" y1="120" x2="462" y2="120" class="stroke" stroke-width="1.3"/>
+      <polygon points="470,120 459,115 459,125" fill="currentColor"/>
+      <line x1="220" y1="210" x2="220" y2="22" class="stroke" stroke-width="1.3"/>
+      <polygon points="220,14 215,25 225,25" fill="currentColor"/>
+      <text x="470" y="142" text-anchor="end">x (position)</text>
+      <text x="230" y="24">p (momentum)</text>
+      <ellipse cx="220" cy="120" rx="140" ry="75" class="accent dash" stroke-width="2"/>
+      <polygon points="232,45 220,39 220,51" class="fill-accent"/>
+      <circle cx="327" cy="72" r="6.5" class="fill-accent2"/>
+      <text x="338" y="62" class="acc2">(x, p) now</text>
+      <text x="250" y="240" text-anchor="middle" class="muted">As time goes on, the state point moves along a path.</text>
+    </svg>
+    <figcaption>Phase space of one particle moving on a line. One point \((x, p)\) is one complete classical state. A particle in 3D needs 6 axes, and \(N\) particles need \(6N\) axes, far too many to draw.</figcaption>
+  </figure>
+
+  <h3>How big does this get?</h3>
+  <ul>
+    <li>1 particle: \(6\) dimensions. 2 particles: \(12\).</li>
+    <li>A mole of gas, \(N \approx 6\times 10^{23}\): about \(3.6\times 10^{24}\) dimensions.</li>
+  </ul>
+  <p>Nobody can track \(10^{24}\) numbers. So <strong>thermodynamics</strong> uses a <em>coarse-grained</em> state space: it keeps only the few quantities we care about, such as the temperature \(T\), pressure \(P\), volume \(V\) and chemical potential \(\mu\).</p>
+  <div class="plain"><p><strong>In short.</strong> A classical state is a point given by real numbers. The dimension of the classical state space is simply how many numbers you need: \(6N\) for \(N\) particles.</p></div>
+</section>
+
+<!-- ============ 3. Dimension ============ -->
+<section class="section">
+  <h2 id="dimension" data-toc="Quantum state space and its dimension">The quantum state space and its dimension</h2>
+  <p>The analysis of the Stern–Gerlach experiment led us to a <strong>complex vector space</strong>: a space of arrows whose components are complex numbers. We call it \(\mathcal H\). How many dimensions does it have?</p>
+  <p>That depends on which <a href="glossary.html#degree-of-freedom">degree of freedom</a> (the physical property we describe) we look at:</p>
+  <ul>
+    <li><strong>Spin of a silver atom.</strong> An \(S_z\) measurement has only two possible results, \(+\hbar/2\) and \(-\hbar/2\). So \(\mathcal H\) is <strong>2-dimensional</strong>.</li>
+    <li><strong>A continuous degree of freedom</strong>, such as position. There are infinitely many possible values, so \(\mathcal H\) has <strong>infinitely many</strong> dimensions.</li>
+  </ul>
+  <div class="result"><span class="eq-label">Key result</span>
+    \[ \dim\mathcal H = \text{number of mutually exclusive outcomes of a complete measurement} \]
+    <p class="smalltext" style="margin:6px 0 0">Equivalently: the largest number of linearly independent kets you can find, for example the eigenkets of that measurement (<a href="eigenkets.html">Chapter 1.5</a>).</p>
+  </div>
+  <p><strong>Mutually exclusive</strong> means: if you get one result, you certainly did not get any of the others. Such outcomes are <em>perfectly distinguishable</em>. Each one gets its own basis ket, for spin \(|S_z;+\rangle\) and \(|S_z;-\rangle\).</p>
+  <p><strong>Linearly independent</strong> means: none of the kets can be built as a combination of the others. In 2D you can find two such kets but never three. That maximum number is the dimension.</p>
+  <p>Why is 2 enough for spin, even though a spin can point along \(x\), \(y\) or any direction? Because every spin state is a combination of the two \(S_z\) kets. For example (from <a href="polarization.html">Chapter 1.2</a>):</p>
+  <div class="eq">\[ |S_x;\pm\rangle = \tfrac{1}{\sqrt2}|S_z;+\rangle \pm \tfrac{1}{\sqrt2}|S_z;-\rangle, \qquad |S_y;\pm\rangle = \tfrac{1}{\sqrt2}|S_z;+\rangle \pm \tfrac{i}{\sqrt2}|S_z;-\rangle \]</div>
+
+  <div class="table-wrap"><table class="data kt-dimtable">
+    <thead><tr><th>System (degree of freedom)</th><th>Mutually exclusive outcomes</th><th>\(\dim\mathcal H\)</th></tr></thead>
+    <tbody>
+      <tr><td>Spin of a silver atom (spin ½)</td><td>\(S_z = +\hbar/2\) or \(-\hbar/2\)</td><td>2</td></tr>
+      <tr><td>Polarisation of a photon</td><td>horizontal \(|H\rangle\) or vertical \(|V\rangle\)</td><td>2</td></tr>
+      <tr><td>Spin 1</td><td>\(S_z = +\hbar,\ 0,\ -\hbar\)</td><td>3</td></tr>
+      <tr><td>Position of a particle on a line</td><td>every real number \(x\)</td><td>\(\infty\)</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="compare">
+    <div><h4>Classical: one particle in 3D</h4><p>The state is a <strong>point</strong> given by 6 real numbers \((\vec r, \vec p)\). The dimension counts <em>how many numbers</em> you need.</p></div>
+    <div><h4>Quantum: spin of a silver atom</h4><p>The state is a <strong>vector</strong> \(a|S_z;+\rangle + b|S_z;-\rangle\) with 2 complex components. The dimension counts <em>distinguishable outcomes</em>, not numbers.</p></div>
+  </div>
+  <div class="plain warn"><p><strong>Careful.</strong> The spin ket has two complex components, which is four real numbers. Its dimension is still 2. In quantum mechanics the dimension is <em>not</em> the number of parameters.</p></div>
+
+  <div class="widget" id="kt-dim">
+    <div class="widget-head"><h3>Count the dimension</h3><span>Mini game · 7 systems</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="kt-count" id="kt-dim-count">System 1 of 7</p>
+        <p class="kt-q" id="kt-dim-q">Loading…</p>
+        <p class="control-label" id="kt-dim-label">Your answer: how many dimensions?</p>
+        <div class="seg" id="kt-dim-opts" role="group" aria-labelledby="kt-dim-label">
+          <button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="3" aria-pressed="false">3</button><button type="button" data-v="4" aria-pressed="false">4</button><button type="button" data-v="6" aria-pressed="false">6</button><button type="button" data-v="18" aria-pressed="false">18</button><button type="button" data-v="inf" aria-pressed="false">∞</button>
+        </div>
+        <div class="btn-row"><button type="button" class="btn primary" id="kt-dim-next" disabled>Next system →</button><button type="button" class="btn" id="kt-dim-reset">Start again</button></div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Feedback</div>
+        <p id="kt-dim-fb" style="margin:6px 0 0">Pick a number on the left.</p>
+        <p class="widget-note" id="kt-dim-score">Score: 0 / 0</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>What fixes the dimension of the quantum state space \(\mathcal H\) of a system?</p>
+      <ol>
+        <li>The number of real numbers needed to write down the ket.</li>
+        <li>The number of mutually exclusive outcomes of a complete measurement of that degree of freedom.</li>
+        <li>Always \(6N\), where \(N\) is the number of particles.</li>
+        <li>It is always infinite.</li>
+      </ol>
+      <div class="why"><p>The dimension counts perfectly distinguishable outcomes (equivalently, linearly independent kets). A spin-½ ket has 4 real parameters but \(\dim\mathcal H = 2\); \(6N\) is the classical phase-space count; only continuous degrees of freedom give \(\infty\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. Axioms roadmap ============ -->
+<section class="section">
+  <h2 id="axioms">Five axioms: the road map</h2>
+  <p>The course builds quantum mechanics from five basic rules, called <strong>axioms</strong> or <strong>postulates</strong>: statements we accept without proof because they agree with experiments. Everything else is derived from them.</p>
+  <ol class="path">
+    <li><strong>Axiom 1 · States.</strong> What a state is. <span class="pill">this page</span></li>
+    <li><strong>Axiom 2 · Observables.</strong> What a measurable quantity is: a special kind of operator. See <a href="operators.html">Chapter 1.4</a>.</li>
+    <li><strong>Axiom 3 · Measurement.</strong> What results you get and with which probabilities. See <a href="measurement.html">Chapter 1.6</a>.</li>
+    <li><strong>Axiom 4 · Dynamics.</strong> How states change in time. See <a href="time-evolution.html">Chapter 2.1</a>.</li>
+    <li><strong>Axiom 5 · Composite systems.</strong> How to describe several systems together (for example two spins). This comes later in the course.</li>
+  </ol>
+  <p>To state Axiom 1 we need some linear algebra: vector spaces, bras and inner products. That is the rest of this page.</p>
+</section>
+
+<!-- ============ 5. Axiom 1 ============ -->
+<section class="section">
+  <h2 id="axiom-1" data-toc="Axiom 1: states are rays">Axiom 1: states are rays in a Hilbert space</h2>
+  <div class="result kt-axiom"><span class="eq-label">Axiom 1 · States</span>
+    <p>A state is a <strong>complete description</strong> of a physical system. In quantum mechanics, a state is a <strong>ray</strong> in a <strong>Hilbert space</strong> over \(\mathbb C\).</p>
+  </div>
+  <p>Let us unpack the words.</p>
+  <dl class="definition-list">
+    <dt>Complete description</dt><dd><em>Everything</em> we are allowed to ask about the system is stored in its state.</dd>
+    <dt>Hilbert space \(\mathcal H\)</dt><dd>A vector space with an inner product (a way to multiply two vectors to get a number, see <a href="#inner-product">below</a>) that is also <em>complete</em> (it has no “holes”, see the fold-out below).</dd>
+    <dt>over \(\mathbb C\)</dt><dd>The numbers we multiply vectors by are complex numbers.</dd>
+    <dt><a href="glossary.html#ray">Ray</a></dt><dd>All non-zero multiples of one vector. They all describe the same state (explained below).</dd>
+  </dl>
+
+  <h3>Kets</h3>
+  <p>Following Dirac, a state vector is called a <strong>ket</strong> and written \(|\psi\rangle\) (see <a href="glossary.html#bra-ket">bra–ket notation</a>). The label inside is just a name. An ordinary position vector is a column of 3 real numbers; a spin-½ ket can be written as a column of 2 <em>complex</em> numbers:</p>
+  <div class="eq">\[ \vec r = \begin{pmatrix} x \\ y \\ z \end{pmatrix} \qquad\qquad |\psi\rangle \doteq \begin{pmatrix} c_1 \\ c_2 \end{pmatrix}, \quad c_1, c_2 \in \mathbb C \]</div>
+  <p class="smalltext">The sign \(\doteq\) means “is represented by”: the column depends on the basis we choose, here \(|S_z;+\rangle \doteq (1, 0)^T\) and \(|S_z;-\rangle \doteq (0, 1)^T\).</p>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 560 200" role="img" aria-label="Oven, then an SGz magnet. The S_z plus beam, in state S_z plus, enters an SGx magnet which splits it 50 percent S_x plus and 50 percent S_x minus. The S_z minus beam is blocked.">
+      <rect x="8" y="100" width="62" height="40" rx="6" class="box"/>
+      <text x="39" y="125" text-anchor="middle">Oven</text>
+      <line x1="70" y1="120" x2="100" y2="120" class="beam"/>
+      <rect x="100" y="92" width="66" height="56" rx="6" class="box"/>
+      <text x="133" y="125" text-anchor="middle" class="big">SG<tspan font-weight="700" font-style="italic">z</tspan></text>
+      <polyline points="166,106 196,62 300,62" class="beam"/>
+      <text x="248" y="52" text-anchor="middle">S<tspan baseline-shift="sub" font-size="10">z</tspan>+ beam</text>
+      <text x="248" y="84" text-anchor="middle" class="ser acc">|S<tspan baseline-shift="sub" font-size="11">z</tspan>;+⟩</text>
+      <polyline points="166,134 196,170 236,170" class="beam"/>
+      <rect x="236" y="158" width="12" height="24" class="fill-accent2"/>
+      <text x="256" y="175" class="muted">S<tspan baseline-shift="sub" font-size="10">z</tspan>− beam: blocked</text>
+      <rect x="300" y="34" width="66" height="56" rx="6" class="box"/>
+      <text x="333" y="67" text-anchor="middle" class="big">SG<tspan font-weight="700" font-style="italic">x</tspan></text>
+      <polyline points="366,48 392,30 470,30" class="beam"/>
+      <polyline points="366,76 392,94 470,94" class="beam"/>
+      <text x="430" y="22" text-anchor="middle">S<tspan baseline-shift="sub" font-size="10">x</tspan>+ beam</text>
+      <text x="430" y="114" text-anchor="middle">S<tspan baseline-shift="sub" font-size="10">x</tspan>− beam</text>
+      <text x="476" y="35" class="acc2 big">50%</text>
+      <text x="476" y="99" class="acc2 big">50%</text>
+    </svg>
+    <figcaption>The beam that leaves the first magnet is in the state \(|S_z;+\rangle\). This one ket already contains the answer to every question we may ask, for example: an SG\(\hat x\) magnet will split it 50% / 50%.</figcaption>
+  </figure>
+
+  <h3>Adding and scaling kets</h3>
+  <p>The space \(\mathcal H\) is <strong>closed</strong> under two operations: doing them never takes you outside the space.</p>
+  <ol class="steps">
+    <li><p><strong>Addition.</strong> Two kets can be added to give another ket. This is the <a href="glossary.html#superposition">superposition</a> principle:</p>
+      <div class="eq">\[ |\alpha\rangle + |\beta\rangle = |\gamma\rangle \]</div></li>
+    <li><p><strong>Multiplication by a number.</strong> Multiplying a ket by a non-zero complex number \(c\) gives another ket, which describes the <em>same</em> physical state. Numbers may be written on either side of a ket:</p>
+      <div class="eq">\[ c|\psi\rangle = |\psi\rangle c = |\psi'\rangle \;\overset{c\neq 0}{\sim}\; |\psi\rangle \]</div></li>
+  </ol>
+  <p>Here \(\sim\) means “describes the same physical state as”. <strong>Only the direction of the ket matters</strong>, not its length or its overall phase. The family of all these equivalent kets is the ray:</p>
+  <div class="result"><span class="eq-label">Key result · a state is a ray</span>
+    \[ \text{ray of } |\psi\rangle = \big\{\, c|\psi\rangle \;:\; c\in\mathbb C,\ c\neq 0 \,\big\}, \qquad e^{i\phi}|\psi\rangle \sim |\psi\rangle \]
+  </div>
+  <p>The most important special case is a pure <a href="glossary.html#phase">phase</a> factor \(c = e^{i\phi}\) (a complex number of size 1). It changes nothing physical. We come back to this at the <a href="#phase">end of the page</a>.</p>
+  <p><strong>Example.</strong> The kets \(\begin{pmatrix}1\\0\end{pmatrix}\), \(\begin{pmatrix}i\\0\end{pmatrix}\) and \(\begin{pmatrix}-3\\0\end{pmatrix}\) are different vectors, but they lie on the same ray. All three describe the state \(|S_z;+\rangle\).</p>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 440 240" style="max-width:500px" role="img" aria-label="Sketch: several multiples of a ket lie on one line through the origin; the origin, the null ket, is excluded">
+      <line x1="28" y1="220" x2="402" y2="46" class="accent dash" stroke-width="1.5"/>
+      <line x1="200" y1="140" x2="325.1" y2="81.8" class="accent" stroke-width="1.8"/>
+      <polygon points="336,76.7 327.2,86.3 323,77.3" class="fill-accent"/>
+      <text x="318" y="60" text-anchor="middle" class="ser acc">2|ψ⟩</text>
+      <line x1="200" y1="140" x2="257.1" y2="113.5" class="accent" stroke-width="3.6"/>
+      <polygon points="268,108.4 259.2,118 255,109" class="fill-accent"/>
+      <text x="246" y="97" text-anchor="middle" class="ser acc">|ψ⟩</text>
+      <line x1="200" y1="140" x2="108.9" y2="182.4" class="beam2"/>
+      <polygon points="98,187.5 111,186.9 106.8,177.9" class="fill-accent2"/>
+      <text x="116" y="212" text-anchor="middle" class="ser acc2">−1.5|ψ⟩</text>
+      <circle cx="200" cy="140" r="6" class="fill-paper" stroke="currentColor" stroke-width="1.6"/>
+      <text x="214" y="170" class="muted">c = 0: the null ket</text>
+      <text x="214" y="187" class="muted">(left out: not a state)</text>
+      <text x="420" y="26" text-anchor="end" class="acc">one ray: all c|ψ⟩ with c ≠ 0</text>
+    </svg>
+    <figcaption>A cartoon drawn in a real plane. All non-zero multiples \(c|\psi\rangle\) lie on one line through the origin: together they form one ray and describe one physical state. The origin (\(c = 0\)) is left out. In the true complex space, multiplying by a phase \(e^{i\phi}\) also keeps you on the ray, in a direction this flat picture cannot show.</figcaption>
+  </figure>
+
+  <h3>The null ket</h3>
+  <p>Choosing \(c = 0\) gives the <a href="glossary.html#null-ket">null ket</a> (the zero vector), written \(|\emptyset\rangle\) or simply \(0\). The rules of a vector space need it (it is the “zero” of addition), but it is <strong>not a physical state</strong>. It has length zero, so it cannot be normalised, and no experiment ever finds a system in “nothing”.</p>
+  <div class="plain warn"><p><strong>Careful.</strong> The null ket \(0\) is not the same as a ket <em>named</em> \(|0\rangle\). In quantum computing \(|0\rangle\) is a perfectly normal state of a <a href="glossary.html#qubit">qubit</a> with length 1.</p></div>
+
+  <details class="more"><summary>What does “complete” mean in “Hilbert space”?</summary><div>
+    <p>A <strong>Hilbert space</strong> is a vector space with an inner product that is also <strong>complete</strong>. Complete means: if a sequence of kets \(|\psi_1\rangle, |\psi_2\rangle, \dots\) bunches up closer and closer together (\(\|\psi_m - \psi_n\| \to 0\); such a sequence is called a <em>Cauchy sequence</em>), then the point it approaches is also in the space. Limits never “fall out”.</p>
+    <p>An analogy: the fractions have holes. The numbers 1, 1.4, 1.41, 1.414, … are all fractions and bunch up, but their limit \(\sqrt2\) is not a fraction. The real numbers fill these holes.</p>
+    <p>Every finite-dimensional space, such as \(\mathbb C^2\) for spin ½, is automatically complete. Completeness only needs care in infinite-dimensional spaces, such as the space of wave functions.</p>
+  </div></details>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>Which ket lies on the same ray as \(|\alpha\rangle \doteq \begin{pmatrix}1\\ i\end{pmatrix}\), so describes the same state?</p>
+      <ol>
+        <li>\(\begin{pmatrix}1\\ -i\end{pmatrix}\)</li>
+        <li>\(\begin{pmatrix}i\\ -1\end{pmatrix}\)</li>
+        <li>\(\begin{pmatrix}i\\ 1\end{pmatrix}\)</li>
+        <li>\(\begin{pmatrix}0\\ 0\end{pmatrix}\)</li>
+      </ol>
+      <div class="why"><p>\(i\begin{pmatrix}1\\ i\end{pmatrix} = \begin{pmatrix}i\\ i^2\end{pmatrix} = \begin{pmatrix}i\\ -1\end{pmatrix}\), so B is \(|\alpha\rangle\) times the phase \(i = e^{i\pi/2}\). For C you would need \(c = i\) from the top entry but then the bottom entry would be \(-1\), not \(1\). A has a different <em>relative</em> phase. D is the null ket, which is not a state.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. Vector space ============ -->
+<section class="section">
+  <h2 id="vector-space">The eight rules of a vector space</h2>
+  <p>What exactly is a “vector space”? It is any collection of objects that you can <strong>add</strong> and <strong>multiply by numbers</strong>, as long as these two operations follow eight familiar rules. Arrows in the plane follow them, and so do kets.</p>
+  <p>Formally, a <a href="glossary.html#vector-space">vector space</a> over a <em>field</em> \(\mathbb F\) (the kind of numbers used, for us \(\mathbb F = \mathbb C\)) is a set \(V\) with two <em>binary operations</em> (rules that combine two things into one):</p>
+  <div class="eq">\[ \text{vector addition } {+}:\ V\times V \to V, \qquad \text{scalar multiplication } {\cdot}:\ \mathbb F\times V \to V \]</div>
+  <p>such that for all kets \(|\alpha\rangle, |\beta\rangle, |\gamma\rangle\) in \(V\) and all numbers \(a, b\) in \(\mathbb F\):</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Rule</th><th>In symbols</th><th>In plain words</th></tr></thead>
+    <tbody>
+      <tr><th colspan="3">Vector addition</th></tr>
+      <tr><td>1. Commutative</td><td>\(|\alpha\rangle + |\beta\rangle = |\beta\rangle + |\alpha\rangle\)</td><td>The order of adding does not matter.</td></tr>
+      <tr><td>2. Associative</td><td>\(|\alpha\rangle + \big(|\beta\rangle + |\gamma\rangle\big) = \big(|\alpha\rangle + |\beta\rangle\big) + |\gamma\rangle\)</td><td>Brackets do not matter.</td></tr>
+      <tr><td>3. Identity element</td><td>\(\exists\,|\emptyset\rangle:\ |\emptyset\rangle + |\alpha\rangle = |\alpha\rangle\)</td><td>There is a zero ket (the null ket) that changes nothing.</td></tr>
+      <tr><td>4. Inverse elements</td><td>\(\exists\,{-|\alpha\rangle}:\ |\alpha\rangle + \big({-|\alpha\rangle}\big) = |\emptyset\rangle\)</td><td>Every ket can be cancelled.</td></tr>
+      <tr><th colspan="3">Scalar multiplication</th></tr>
+      <tr><td>5. Compatible</td><td>\(a\big(b|\alpha\rangle\big) = (ab)|\alpha\rangle\)</td><td>Multiplying twice is multiplying by the product.</td></tr>
+      <tr><td>6. Identity element</td><td>\(\exists\,1:\ 1|\alpha\rangle = |\alpha\rangle\)</td><td>Multiplying by 1 does nothing.</td></tr>
+      <tr><td>7. Distributive (numbers)</td><td>\((a+b)|\alpha\rangle = a|\alpha\rangle + b|\alpha\rangle\)</td><td>Adding numbers first or afterwards gives the same.</td></tr>
+      <tr><td>8. Distributive (kets)</td><td>\(a\big(|\alpha\rangle + |\beta\rangle\big) = a|\alpha\rangle + a|\beta\rangle\)</td><td>Scaling a sum scales each part.</td></tr>
+    </tbody>
+  </table></div>
+  <p>The identity element of rule 3 is exactly the null ket \(|\emptyset\rangle\) we met above: the rules need it, even though it is not a physical state.</p>
+
+  <h3>Examples and non-examples</h3>
+  <ul>
+    <li>\(\mathbb C^2\), all columns of two complex numbers: the state space of a spin ½. Likewise \(\mathbb C^n\).</li>
+    <li>The square-integrable functions on an interval, \(L^2[a,b] = \big\{ h(x) \;\big|\; \int_a^b |h(x)|^2\,dx &lt; \infty \big\}\): the space of wave functions (<a href="wave-functions.html">Chapter 1.12</a>). It is infinite-dimensional.</li>
+    <li><strong>Not</strong> a vector space: the set of <em>normalised</em> kets only. \(|S_z;+\rangle + |S_z;-\rangle\) has length \(\sqrt2\), not 1, so a sum leaves the set; and the null ket is missing.</li>
+  </ul>
+
+  <div class="widget" id="kt-ax">
+    <div class="widget-head"><h3>Axiom detective</h3><span>Mini game · is it a vector space?</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="kt-count" id="kt-ax-count">Case 1 of 9</p>
+        <p class="kt-q" id="kt-ax-q">Loading…</p>
+        <p class="control-label" id="kt-ax-label">Is this set a complex vector space? If not, what goes wrong?</p>
+        <div class="kt-opts" id="kt-ax-opts" role="group" aria-labelledby="kt-ax-label">
+          <button type="button" class="btn" data-v="yes"><span>Yes, it is a vector space</span></button>
+          <button type="button" class="btn" data-v="sum"><span>No: a sum can leave the set</span></button>
+          <button type="button" class="btn" data-v="mult"><span>No: a multiple can leave the set</span></button>
+          <button type="button" class="btn" data-v="null"><span>No: the null vector is missing</span></button>
+          <button type="button" class="btn" data-v="rule"><span>No: a multiplication rule fails (such as \(1|\alpha\rangle = |\alpha\rangle\))</span></button>
+        </div>
+        <div class="btn-row"><button type="button" class="btn primary" id="kt-ax-next" disabled>Next case →</button><button type="button" class="btn" id="kt-ax-reset">Start again</button></div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Checklist</div>
+        <div class="checks" id="kt-ax-checks"></div>
+        <p id="kt-ax-fb" style="margin:10px 0 0">Choose an answer to see the checklist.</p>
+        <p class="widget-note" id="kt-ax-score">Score: 0 / 0</p>
+      </div>
+    </div>
+    <p class="widget-note">If more than one thing fails, any correct reason counts. The last checklist row tests the formula rules 1, 2 and 5–8. Rules 3 and 4 only ask that the null vector and \(-|\alpha\rangle = (-1)|\alpha\rangle\) are in the set, so they are covered by the “null vector” and “multiple” rows.</p>
+  </div>
+</section>
+
+<!-- ============ 7. Bras ============ -->
+<section class="section">
+  <h2 id="bras">Bras and the dual correspondence</h2>
+  <p>For every ket there is a partner object called a <strong>bra</strong>, written \(\langle\psi|\), like a mirror image of the ket. Bras live in their own vector space, the <a href="glossary.html#dual-space">bra space</a>, which is <em>dual</em> to the ket space.</p>
+  <div class="plain"><p><strong>“Dual” in plain words.</strong> The dual of “something” is a function that takes that something and gives back a number. A bra is a machine that eats a ket and outputs a complex number.</p></div>
+  <p>There is a one-to-one <strong>dual correspondence</strong> (DC) between kets and bras: every ket has exactly one bra partner, and every bra exactly one ket.</p>
+  <div class="eq">\[ \begin{aligned} |\alpha\rangle \;&\overset{\text{DC}}{\longleftrightarrow}\; \langle\alpha| \\ |\alpha\rangle, |\alpha'\rangle, |\alpha''\rangle, \dots \;&\overset{\text{DC}}{\longleftrightarrow}\; \langle\alpha|, \langle\alpha'|, \langle\alpha''|, \dots \\ |\alpha\rangle + |\beta\rangle \;&\overset{\text{DC}}{\longleftrightarrow}\; \langle\alpha| + \langle\beta| \end{aligned} \]</div>
+  <p>There is one twist. When a ket is multiplied by a complex number \(c\), the bra gets the <strong>complex conjugate</strong> \(c^*\) (flip the sign of the imaginary part: \((x+iy)^* = x - iy\)):</p>
+  <div class="result"><span class="eq-label">Key result · the dual correspondence</span>
+    \[ c|\alpha\rangle \;\overset{\text{DC}}{\longleftrightarrow}\; c^*\langle\alpha|, \qquad c_\alpha|\alpha\rangle + c_\beta|\beta\rangle \;\overset{\text{DC}}{\longleftrightarrow}\; c_\alpha^*\langle\alpha| + c_\beta^*\langle\beta| \]
+  </div>
+  <p>So to get a bra: replace each ket by its bra and conjugate every coefficient. In columns and rows, the bra is the <strong>conjugate transpose</strong> of the ket (the <a href="glossary.html#dagger">dagger</a> operation): the column becomes a row and every entry is conjugated.</p>
+  <div class="eq">\[ |\alpha\rangle \doteq \begin{pmatrix} c_1 \\ c_2 \end{pmatrix} \;\overset{\text{DC}}{\longleftrightarrow}\; \langle\alpha| \doteq \begin{pmatrix} c_1^* & c_2^* \end{pmatrix} \]</div>
+  <h3>Two examples</h3>
+  <ol class="steps">
+    <li><p>If \(|\alpha\rangle \doteq \begin{pmatrix} 1 \\ i \end{pmatrix}\) then \(\langle\alpha| \doteq \begin{pmatrix} 1 & -i \end{pmatrix}\).</p></li>
+    <li><p>If \(|\psi\rangle = (2+i)|S_z;+\rangle - 3i|S_z;-\rangle\) then</p>
+      <div class="eq">\[ \langle\psi| = (2-i)\langle S_z;+| + 3i\langle S_z;-| \]</div></li>
+  </ol>
+  <h3>Why the complex conjugate?</h3>
+  <p>The correspondence is chosen so that it matches the inner product of the next section, where \(\langle\alpha|\alpha\rangle\) must be the squared length of \(|\alpha\rangle\). Try it <em>without</em> the conjugate for \(|\alpha\rangle \doteq (1, i)^T\):</p>
+  <div class="eq">\[ \text{wrong: } \begin{pmatrix} 1 & i \end{pmatrix}\begin{pmatrix} 1 \\ i \end{pmatrix} = 1 + i^2 = 0, \qquad \text{right: } \begin{pmatrix} 1 & -i \end{pmatrix}\begin{pmatrix} 1 \\ i \end{pmatrix} = 1 + (-i)(i) = 2 \]</div>
+  <p>Without the conjugate, a non-zero ket would have length zero. With it, we get \(|c_1|^2 + |c_2|^2\), which is never negative and is zero only when both entries are zero. You can test this with the “forget the conjugate” switch in the <a href="#lab">ket and bra lab</a> below.</p>
+  <div class="plain warn"><p><strong>Careful.</strong> The bra of \(c|\alpha\rangle\) is \(c^*\langle\alpha|\), <em>not</em> \(c\langle\alpha|\). Forgetting the star is the most common mistake with bras.</p></div>
+</section>
+
+<!-- ============ 8. Inner product ============ -->
+<section class="section">
+  <h2 id="inner-product">The inner product</h2>
+  <p>Because \(\mathcal H\) is a Hilbert space, it comes with an <a href="glossary.html#inner-product">inner product</a>. It takes an <strong>ordered pair</strong> of kets \(\big(|\varphi\rangle, |\psi\rangle\big)\) and returns one complex number, written as “bra times ket”:</p>
+  <div class="eq">\[ \langle\varphi|\psi\rangle = \big(\langle\varphi|\big)\cdot\big(|\psi\rangle\big) \in \mathbb C \]</div>
+  <p>It is the complex version of the dot product \(\vec a\cdot\vec b\). It obeys three rules:</p>
+  <dl class="definition-list">
+    <dt>Positivity</dt><dd>A ket with itself never gives a negative number: \(\langle\psi|\psi\rangle \ge 0\).</dd>
+    <dt>Linearity</dt><dd>In the <em>second</em> slot (the ket), numbers come straight out and sums split up.</dd>
+    <dt>Skew symmetry</dt><dd>Swapping the two kets gives the complex conjugate.</dd>
+  </dl>
+  <div class="result"><span class="eq-label">Key result · rules of the inner product</span>
+    \[ \begin{aligned} \langle\psi|\psi\rangle &\ge 0 \\ \langle\phi|\big(a|\psi_1\rangle + b|\psi_2\rangle\big) &= a\langle\phi|\psi_1\rangle + b\langle\phi|\psi_2\rangle \\ \langle\psi|\varphi\rangle &= \langle\varphi|\psi\rangle^* \end{aligned} \]
+  </div>
+  <p>The order matters: \(\langle\varphi|\psi\rangle\) and \(\langle\psi|\varphi\rangle\) are usually different numbers (complex conjugates of each other).</p>
+
+  <h3>The inner product as a function of two kets</h3>
+  <p>In the lecture the inner product is also written as a function with two input slots, \(I_p\big(|\varphi\rangle, |\psi\rangle\big) = \langle\varphi|\psi\rangle\). Linearity in the 2nd argument then reads</p>
+  <div class="eq">\[ \begin{aligned} I_p\big(|\phi\rangle,\ a|\psi_1\rangle + b|\psi_2\rangle\big) &= I_p\big(|\phi\rangle, a|\psi_1\rangle\big) + I_p\big(|\phi\rangle, b|\psi_2\rangle\big) \\ &= a\, I_p\big(|\phi\rangle, |\psi_1\rangle\big) + b\, I_p\big(|\phi\rangle, |\psi_2\rangle\big) \end{aligned} \]</div>
+  <p>and skew symmetry reads \(I_p\big(|\psi\rangle, |\varphi\rangle\big) = I_p\big(|\varphi\rangle, |\psi\rangle\big)^*\).</p>
+
+  <h3>What happens in the first slot? Anti-linearity</h3>
+  <p>Numbers pulled out of the <em>first</em> slot (the bra) get conjugated. This is not a new rule: it follows from the two rules above.</p>
+  <div class="result"><span class="eq-label">Key result · anti-linear in the first slot</span>
+    \[ \big\langle a\phi_1 + b\phi_2 \big| \psi \big\rangle = a^*\langle\phi_1|\psi\rangle + b^*\langle\phi_2|\psi\rangle \]
+  </div>
+  <details class="more"><summary>Show the derivation</summary><div>
+    <ol class="steps">
+      <li><p>Swap the slots with skew symmetry:</p>
+        <div class="eq">\[ I_p\big(a|\phi_1\rangle + b|\phi_2\rangle,\ |\psi\rangle\big) = I_p\big(|\psi\rangle,\ a|\phi_1\rangle + b|\phi_2\rangle\big)^* \]</div></li>
+      <li><p>Now the sum sits in the second slot, where the inner product is linear:</p>
+        <div class="eq">\[ = \Big( a\, I_p\big(|\psi\rangle, |\phi_1\rangle\big) + b\, I_p\big(|\psi\rangle, |\phi_2\rangle\big) \Big)^* \]</div></li>
+      <li><p>Conjugate each term (the conjugate of a product is the product of conjugates):</p>
+        <div class="eq">\[ = a^*\, I_p\big(|\psi\rangle, |\phi_1\rangle\big)^* + b^*\, I_p\big(|\psi\rangle, |\phi_2\rangle\big)^* \]</div></li>
+      <li><p>Use skew symmetry once more to swap back:</p>
+        <div class="eq">\[ = a^*\, I_p\big(|\phi_1\rangle, |\psi\rangle\big) + b^*\, I_p\big(|\phi_2\rangle, |\psi\rangle\big) = a^*\langle\phi_1|\psi\rangle + b^*\langle\phi_2|\psi\rangle \]</div></li>
+    </ol>
+    <p>This is exactly the dual correspondence \(a|\phi_1\rangle + b|\phi_2\rangle \overset{\text{DC}}{\longleftrightarrow} a^*\langle\phi_1| + b^*\langle\phi_2|\). That is why the DC was chosen with a conjugate: it has to match the inner product.</p>
+  </div></details>
+  <p><strong>A bonus: \(\langle\psi|\psi\rangle\) is always real.</strong> Put \(\varphi = \psi\) into skew symmetry: \(\langle\psi|\psi\rangle = \langle\psi|\psi\rangle^*\). A number equal to its own conjugate is real. Positivity then says it is \(\ge 0\).</p>
+
+  <h3>In columns: a worked example</h3>
+  <p>In \(\mathbb C^2\), “bra times ket” is row times column:</p>
+  <div class="eq">\[ \langle\varphi|\psi\rangle = \begin{pmatrix} \varphi_1^* & \varphi_2^* \end{pmatrix}\begin{pmatrix} \psi_1 \\ \psi_2 \end{pmatrix} = \varphi_1^*\psi_1 + \varphi_2^*\psi_2 \]</div>
+  <p>Take \(|\varphi\rangle \doteq (1, i)^T\) and \(|\psi\rangle \doteq (2, 1)^T\):</p>
+  <div class="eq">\[ \begin{aligned} \langle\varphi|\psi\rangle &= 1\cdot 2 + (-i)\cdot 1 = 2 - i \\ \langle\psi|\varphi\rangle &= 2\cdot 1 + 1\cdot i = 2 + i = (2-i)^* \quad\checkmark \\ \langle\varphi|\varphi\rangle &= 1\cdot 1 + (-i)(i) = 2 \end{aligned} \]</div>
+
+  <h3>Length: the norm and the positive-definite metric</h3>
+  <p>The <a href="glossary.html#norm">norm</a> (length) of a ket is the square root of its inner product with itself. We also <em>assume</em> that the only ket with length zero is the null ket. This assumption is called the <strong>postulate of a positive-definite metric</strong>.</p>
+  <div class="result"><span class="eq-label">Key result · norm</span>
+    \[ \|\psi\| = \sqrt{\langle\psi|\psi\rangle}, \qquad \|\psi\| = 0 \iff |\psi\rangle = |\emptyset\rangle \]
+  </div>
+  <p>In the example above, \(\|\varphi\| = \sqrt2\).</p>
+  <div class="plain"><p><strong>Convention.</strong> Physicists (Dirac, Sakurai, this course) make the inner product linear in the <em>second</em> slot and anti-linear in the first. Many maths books do it the other way round. The physics is the same; just be careful when you read both.</p></div>
+
+  <h3>A bra is a function: “bra-c-ket”</h3>
+  <p>Seen through the inner product, a bra is a <strong>linear function</strong> that maps kets to complex numbers. Feed the ket \(|\psi\rangle\) into the bra \(\langle\varphi|\) and out comes the number \(\langle\varphi|\psi\rangle\):</p>
+  <div class="eq">\[ \langle\varphi| : \mathcal H \to \mathbb C, \qquad \langle\varphi|\big(|\psi\rangle\big) = \langle\varphi|\psi\rangle \]</div>
+  <p>This is Dirac’s pun: a <strong>bra</strong> and a <strong>ket</strong> together make a <strong>bra(c)ket</strong>.</p>
+  <div class="eq">\[ \underbrace{\langle\varphi|}_{\text{bra}}\ \underbrace{|\psi\rangle}_{\text{ket}} \;\longrightarrow\; \underbrace{\langle\varphi|\psi\rangle}_{\text{bracket: a number}} \]</div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>Suppose \(\langle\varphi|\psi\rangle = 2i\). What is the inner product with \(3i|\varphi\rangle\) in the first slot and \(|\psi\rangle\) in the second?</p>
+      <ol>
+        <li>\(-6\)</li>
+        <li>\(6\)</li>
+        <li>\(6i\)</li>
+        <li>\(-6i\)</li>
+      </ol>
+      <div class="why"><p>The first slot is anti-linear, so the number comes out conjugated: \(\langle 3i\varphi|\psi\rangle = (3i)^*\langle\varphi|\psi\rangle = (-3i)(2i) = -6i^2 = 6\). Answer A is what you get if you forget the conjugate.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. Orthogonality ============ -->
+<section class="section">
+  <h2 id="orthogonality">Orthogonal kets</h2>
+  <p>Two kets are <a href="glossary.html#orthogonal">orthogonal</a> (at “right angles”) when their inner product is zero:</p>
+  <div class="result"><span class="eq-label">Definition · orthogonal</span>
+    \[ \langle\psi|\varphi\rangle = 0 \iff \langle\varphi|\psi\rangle = 0 \]
+  </div>
+  <p>The two conditions are the same because of skew symmetry: \(\langle\varphi|\psi\rangle = \langle\psi|\varphi\rangle^* = 0^* = 0\). So orthogonality is symmetric even though the inner product is not.</p>
+  <p><strong>Physical meaning.</strong> Orthogonal states are <em>perfectly distinguishable</em>: a filter that lets one of them through completely blocks the other. The lecture shows two examples:</p>
+  <div class="eq">\[ \langle S_z;+|S_z;-\rangle = 0, \qquad \langle H|V\rangle = 0 \]</div>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 560 262" role="img" aria-label="Top: Oven, SGz, the S_z plus beam enters a second SGz magnet and only S_z plus comes out, no S_z minus. Bottom: light passes an x-filter and then a y-filter, and no light comes out.">
+      <rect x="8" y="54" width="62" height="40" rx="6" class="box"/>
+      <text x="39" y="79" text-anchor="middle">Oven</text>
+      <line x1="70" y1="74" x2="96" y2="74" class="beam"/>
+      <rect x="96" y="46" width="62" height="56" rx="6" class="box"/>
+      <text x="127" y="79" text-anchor="middle" class="big">SG<tspan font-weight="700" font-style="italic">z</tspan></text>
+      <polyline points="158,62 180,44 250,44" class="beam"/>
+      <text x="215" y="36" text-anchor="middle">S<tspan baseline-shift="sub" font-size="10">z</tspan>+</text>
+      <polyline points="158,86 180,104 204,104" class="beam"/>
+      <rect x="204" y="94" width="10" height="20" class="fill-accent2"/>
+      <rect x="250" y="16" width="62" height="56" rx="6" class="box"/>
+      <text x="281" y="49" text-anchor="middle" class="big">SG<tspan font-weight="700" font-style="italic">z</tspan></text>
+      <polyline points="312,32 334,18 396,18" class="beam"/>
+      <polyline points="312,56 334,70 396,70" class="accent dash" stroke-width="2"/>
+      <text x="402" y="23">S<tspan baseline-shift="sub" font-size="10">z</tspan>+ comp.</text>
+      <text x="402" y="75" class="muted">No S<tspan baseline-shift="sub" font-size="10">z</tspan>− comp.</text>
+      <text x="402" y="108" class="ser acc">⟨S<tspan baseline-shift="sub" font-size="11">z</tspan>;+|S<tspan baseline-shift="sub" font-size="11">z</tspan>;−⟩ = 0</text>
+      <line x1="16" y1="190" x2="120" y2="190" class="beam"/>
+      <text x="20" y="178" class="muted">light</text>
+      <rect x="120" y="150" width="60" height="80" rx="6" class="box"/>
+      <line x1="128" y1="166" x2="172" y2="166" class="filt-x"/><line x1="128" y1="180" x2="172" y2="180" class="filt-x"/><line x1="128" y1="194" x2="172" y2="194" class="filt-x"/><line x1="128" y1="208" x2="172" y2="208" class="filt-x"/><line x1="128" y1="222" x2="172" y2="222" class="filt-x"/>
+      <text x="150" y="250" text-anchor="middle">x-filter</text>
+      <line x1="180" y1="190" x2="250" y2="190" class="beam"/>
+      <rect x="250" y="150" width="60" height="80" rx="6" class="box"/>
+      <line x1="262" y1="158" x2="262" y2="222" class="filt-y"/><line x1="274" y1="158" x2="274" y2="222" class="filt-y"/><line x1="286" y1="158" x2="286" y2="222" class="filt-y"/><line x1="298" y1="158" x2="298" y2="222" class="filt-y"/>
+      <text x="280" y="250" text-anchor="middle">y-filter</text>
+      <line x1="310" y1="190" x2="396" y2="190" class="stroke dash" stroke-width="1.5" opacity=".6"/>
+      <text x="402" y="195" class="muted">No light</text>
+      <text x="402" y="226" class="ser acc">⟨H|V⟩ = 0</text>
+    </svg>
+    <figcaption>Top: after the first SG\(\hat z\) magnet keeps only \(S_z+\), a second SG\(\hat z\) magnet finds no \(S_z-\) at all. Bottom: light that passed an \(x\)-filter is blocked completely by a \(y\)-filter. In the language of kets, both pairs of states are orthogonal.</figcaption>
+  </figure>
+
+  <p>More examples, using the columns from above (the factors \(\tfrac{1}{\sqrt2}\) give \(\tfrac12\)):</p>
+  <div class="eq">\[ \begin{aligned} \langle S_x;+|S_x;-\rangle &= \tfrac12\begin{pmatrix} 1 & 1 \end{pmatrix}\begin{pmatrix} 1 \\ -1 \end{pmatrix} = \tfrac12(1 - 1) = 0 \\ \langle S_y;+|S_y;-\rangle &= \tfrac12\begin{pmatrix} 1 & -i \end{pmatrix}\begin{pmatrix} 1 \\ -i \end{pmatrix} = \tfrac12\big(1 + (-i)(-i)\big) = \tfrac12(1 - 1) = 0 \end{aligned} \]</div>
+  <p>In the second line the bra \(\langle S_y;+|\) has \(-i\), the conjugate of the \(+i\) in \(|S_y;+\rangle\). Without the conjugate you would wrongly get \(\tfrac12(1 + 1) = 1\).</p>
+  <p>The positive-definite metric is what makes the <strong>probability interpretation</strong> of quantum mechanics work (<a href="measurement.html">Chapter 1.6</a>): squared inner products like \(|\langle\varphi|\psi\rangle|^2\) will be probabilities, and orthogonal means “probability zero”.</p>
+
+  <details class="more"><summary>Why orthogonal kets are always linearly independent</summary><div>
+    <p>Take non-null kets \(|1\rangle, \dots, |n\rangle\) that are orthogonal to each other, and suppose some combination gives the null ket: \(\sum_i c_i|i\rangle = 0\). Take the inner product with \(\langle j|\) and use linearity:</p>
+    <div class="eq">\[ 0 = \langle j|\Big(\sum_i c_i|i\rangle\Big) = \sum_i c_i\langle j|i\rangle = c_j\langle j|j\rangle \]</div>
+    <p>Since \(|j\rangle\) is not the null ket, \(\langle j|j\rangle > 0\) (positive-definite metric), so \(c_j = 0\) for every \(j\). No ket can be built from the others. This is why the number of mutually exclusive outcomes (orthogonal kets) is the <a href="#dimension">dimension</a> of the space.</p>
+  </div></details>
+</section>
+
+<!-- ============ 10. Normalising ============ -->
+<section class="section">
+  <h2 id="normalising">Normalised kets</h2>
+  <p>Any ket that is not the null ket (so \(\|\psi\| \neq 0\)) can be rescaled to length 1. Just divide it by its own length. The result is called a <a href="glossary.html#normalised">normalised</a> ket:</p>
+  <div class="result"><span class="eq-label">Key result · normalising</span>
+    \[ |\tilde\psi\rangle = \frac{|\psi\rangle}{\|\psi\|} = \frac{|\psi\rangle}{\sqrt{\langle\psi|\psi\rangle}} \quad\Longrightarrow\quad \|\tilde\psi\| \equiv \sqrt{\langle\tilde\psi|\tilde\psi\rangle} = 1 \]
+  </div>
+  <ol class="steps">
+    <li><p>The factor \(1/\sqrt{\langle\psi|\psi\rangle}\) is a <em>real</em> number, so the dual correspondence does not change it: the bra of \(|\tilde\psi\rangle\) is \(\langle\psi|/\sqrt{\langle\psi|\psi\rangle}\).</p></li>
+    <li><p>Multiply bra and ket:</p>
+      <div class="eq">\[ \langle\tilde\psi|\tilde\psi\rangle = \frac{\langle\psi|}{\sqrt{\langle\psi|\psi\rangle}}\cdot\frac{|\psi\rangle}{\sqrt{\langle\psi|\psi\rangle}} = \frac{\langle\psi|\psi\rangle}{\langle\psi|\psi\rangle} = 1 \]</div></li>
+    <li><p>This only works if \(\langle\psi|\psi\rangle \neq 0\). By the positive-definite metric that fails only for the null ket, which is not a state anyway.</p></li>
+  </ol>
+  <p>Normalising does not change the physical state, because \(|\tilde\psi\rangle\) is on the same ray as \(|\psi\rangle\). So, <strong>by convention, we always write states as normalised kets.</strong></p>
+  <h3>Worked examples</h3>
+  <ol class="steps">
+    <li><p>Normalise \(|\psi\rangle = 3|S_z;+\rangle + 4i|S_z;-\rangle\):</p>
+      <div class="eq">\[ \begin{aligned} \langle\psi|\psi\rangle &= |3|^2 + |4i|^2 = 9 + 16 = 25, \qquad \|\psi\| = 5 \\ |\tilde\psi\rangle &= \tfrac35|S_z;+\rangle + \tfrac{4i}{5}|S_z;-\rangle \end{aligned} \]</div></li>
+    <li><p>Normalise \(|\psi\rangle = |S_z;+\rangle + |S_z;-\rangle\): its length is \(\sqrt{1 + 1} = \sqrt2\), so</p>
+      <div class="eq">\[ |\tilde\psi\rangle = \tfrac{1}{\sqrt2}\big(|S_z;+\rangle + |S_z;-\rangle\big) = |S_x;+\rangle \]</div></li>
+  </ol>
+  <div class="plain warn"><p><strong>Careful.</strong> Normalising fixes the length to 1, but it does not fix the overall phase: \(e^{i\phi}|\tilde\psi\rangle\) is normalised too. And normalisation is a convention for <em>states</em>, not one of the vector-space rules.</p></div>
+</section>
+
+<!-- ============ 11. Lab ============ -->
+<section class="section">
+  <h2 id="lab">Try it: the ket and bra lab</h2>
+  <p>Build your own spin-½ ket \(|\alpha\rangle \doteq (a_1, a_2)^T\) by choosing the size \(|a_k|\) and the phase \(\theta_k\) of each complex component, \(a_k = |a_k|\,e^{i\theta_k}\). The lab normalises it, builds its bra and computes the inner product with a second, normalised ket \(|\beta\rangle\) that you pick.</p>
+  <div class="widget" id="kt-lab">
+    <div class="widget-head"><h3>Ket and bra lab</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Your ket \(|\alpha\rangle \doteq (a_1, a_2)^T\)</p>
+        <div class="slider-row"><label for="kt-r1">\(|a_1|\)</label><input type="range" id="kt-r1" min="0" max="4" step="0.05" value="1"><output id="kt-r1-o" for="kt-r1">1.00</output></div>
+        <div class="slider-row"><label for="kt-t1">\(\theta_1\)</label><input type="range" id="kt-t1" min="-180" max="180" step="5" value="0"><output id="kt-t1-o" for="kt-t1">0°</output></div>
+        <div class="slider-row"><label for="kt-r2">\(|a_2|\)</label><input type="range" id="kt-r2" min="0" max="4" step="0.05" value="1"><output id="kt-r2-o" for="kt-r2">1.00</output></div>
+        <div class="slider-row"><label for="kt-t2">\(\theta_2\)</label><input type="range" id="kt-t2" min="-180" max="180" step="5" value="90"><output id="kt-t2-o" for="kt-t2">90°</output></div>
+        <p class="control-label">Quick choices for \(|\alpha\rangle\)</p>
+        <div class="btn-row kt-presets">
+          <button type="button" class="btn" data-p="1,0,1,90">(1, i)</button>
+          <button type="button" class="btn" data-p="3,0,4,90">(3, 4i)</button>
+          <button type="button" class="btn" data-p="1,0,1,0">(1, 1)</button>
+          <button type="button" class="btn" data-p="1,0,1,180">(1, −1)</button>
+          <button type="button" class="btn" data-p="0,0,0,0">null ket</button>
+        </div>
+        <p class="control-label" id="kt-beta-label">Second ket \(|\beta\rangle\)</p>
+        <div class="seg" id="kt-beta" role="group" aria-labelledby="kt-beta-label">
+          <button type="button" data-b="z+" aria-pressed="false">\(S_z{+}\)</button><button type="button" data-b="z-" aria-pressed="false">\(S_z{-}\)</button><button type="button" data-b="x+" aria-pressed="true">\(S_x{+}\)</button><button type="button" data-b="x-" aria-pressed="false">\(S_x{-}\)</button><button type="button" data-b="y+" aria-pressed="false">\(S_y{+}\)</button><button type="button" data-b="y-" aria-pressed="false">\(S_y{-}\)</button>
+        </div>
+        <label class="kt-toggle"><input type="checkbox" id="kt-forget"> <span>Forget the complex conjugate (the wrong way)</span></label>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="kt-planes">
+          <figure><svg class="kt-plane" id="kt-plane1" viewBox="-135 -135 270 270" role="img" aria-label="Complex plane with the components of the normalised ket (solid) and of its bra (dashed)"></svg><figcaption>ket parts (solid) and bra parts (dashed)</figcaption></figure>
+          <figure><svg class="kt-plane" id="kt-plane2" viewBox="-135 -135 270 270" role="img" aria-label="Complex plane with the inner products beta-alpha (solid) and alpha-beta (dashed)"></svg><figcaption>\(\langle\beta|\tilde\alpha\rangle\) (solid) and \(\langle\tilde\alpha|\beta\rangle\) (dashed)</figcaption></figure>
+        </div>
+        <div class="kt-line" id="kt-l-norm"></div>
+        <div class="kt-line" id="kt-l-ket"></div>
+        <div class="kt-line" id="kt-l-bra"></div>
+        <div class="kt-line" id="kt-l-beta"></div>
+        <div class="kt-line" id="kt-l-ip"></div>
+        <div class="out-label">Overlap \(|\langle\beta|\tilde\alpha\rangle|^2\)</div>
+        <div class="big-number" id="kt-ov">50.0%</div>
+        <div class="bar-bg"><div class="bar-fill" id="kt-ov-bar"></div></div>
+        <div class="kt-line" id="kt-l-naive" hidden></div>
+        <p class="widget-note" id="kt-lab-note"></p>
+      </div>
+    </div>
+  </div>
+  <p>Things to try:</p>
+  <ul>
+    <li>Start with \((1, i)\) and \(|\beta\rangle = |S_x;+\rangle\): the overlap is \(\big|\tfrac{1+i}{2}\big|^2 = \tfrac12\). Then pick \(S_y{-}\): the overlap drops to 0. The two kets are orthogonal.</li>
+    <li>Watch the two complex planes: each dashed bra arrow is the mirror image of its ket arrow across the real axis, and \(\langle\tilde\alpha|\beta\rangle\) is always the mirror image of \(\langle\beta|\tilde\alpha\rangle\) (skew symmetry).</li>
+    <li>Choose \((3, 4i)\): the lab finds \(\|\alpha\| = 5\) and \(|\tilde\alpha\rangle = (0.6, 0.8i)^T\), as in the worked example.</li>
+    <li>Turn on “forget the conjugate” with \((1, i)\): the naive “length” is 0 for a non-zero ket.</li>
+    <li>Move both phase sliders by the same amount: nothing in the overlap changes. That is the overall phase at work (next section).</li>
+  </ul>
+</section>
+
+<!-- ============ 12. Phase ============ -->
+<section class="section">
+  <h2 id="phase">Overall phase: why a state is a ray</h2>
+  <p>After normalising, one freedom is left. If \(|\tilde\psi\rangle\) has length 1, so does \(e^{i\phi}|\tilde\psi\rangle\) for any real \(\phi\). Axiom 1 says they are the same state. Why is that sensible?</p>
+  <p>Everything we can measure is built from <em>sizes</em> of inner products, \(|\langle\beta|\psi\rangle|^2\) (the probabilities of <a href="measurement.html">Chapter 1.6</a>). An overall phase drops out of all of them, by linearity in the second slot:</p>
+  <div class="eq">\[ \big|\langle\beta|\,e^{i\phi}\psi\rangle\big|^2 = \big|e^{i\phi}\langle\beta|\psi\rangle\big|^2 = \big|e^{i\phi}\big|^2\,\big|\langle\beta|\psi\rangle\big|^2 = \big|\langle\beta|\psi\rangle\big|^2 \]</div>
+  <div class="result"><span class="eq-label">Key result · what a physical state is</span>
+    \[ \text{physical state} \;\longleftrightarrow\; \text{normalised ket } |\tilde\psi\rangle, \text{ up to an overall phase } e^{i\phi} \]
+  </div>
+
+  <h3>Overall phase versus relative phase</h3>
+  <p>Only an <em>overall</em> phase, multiplying the whole ket, is invisible. A <em>relative</em> phase between the components changes the state. For example, \(|S_x;+\rangle\) and \(|S_x;-\rangle\) differ only by a factor \(-1 = e^{i\pi}\) on the \(|S_z;-\rangle\) part, yet they are orthogonal, the most different two states can be:</p>
+  <div class="eq">\[ |S_x;\pm\rangle = \tfrac{1}{\sqrt2}\big(|S_z;+\rangle \pm |S_z;-\rangle\big), \qquad \langle S_x;+|S_x;-\rangle = 0 \]</div>
+  <p><strong>A sign that does not matter.</strong> In <a href="polarization.html">Chapter 1.2</a> the slides guessed \(|S_x;-\rangle = -\tfrac{1}{\sqrt2}|S_z;+\rangle + \tfrac{1}{\sqrt2}|S_z;-\rangle\), while most books write \(\tfrac{1}{\sqrt2}|S_z;+\rangle - \tfrac{1}{\sqrt2}|S_z;-\rangle\). The two differ by an overall factor \(-1\), so they describe the same state.</p>
+
+  <h3>How many real numbers describe a spin-½ state?</h3>
+  <p>A ket \(a|S_z;+\rangle + b|S_z;-\rangle\) has two complex numbers, that is 4 real numbers. Normalisation (\(|a|^2 + |b|^2 = 1\)) removes one, and the free overall phase removes another. That leaves <strong>2</strong> real numbers, two angles \(\theta\) and \(\phi\):</p>
+  <div class="eq">\[ |\psi\rangle \sim \cos\tfrac{\theta}{2}\,|S_z;+\rangle + e^{i\phi}\sin\tfrac{\theta}{2}\,|S_z;-\rangle \]</div>
+  <p>These are exactly the two angles of a point on the <a href="glossary.html#bloch-sphere">Bloch sphere</a> (see <a href="qubit-projectors.html">Qubit projectors and the Bloch sphere</a>).</p>
+
+  <div class="widget" id="kt-ray">
+    <div class="widget-head"><h3>Ray explorer: overall vs relative phase</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="smalltext" style="margin:0 0 8px">Start: \(|\psi\rangle \doteq \begin{pmatrix} 0.8 \\ 0.6\,e^{i\,60^\circ} \end{pmatrix}\). Multiply the whole ket by \(c = r\,e^{i\chi}\), or change only the phase of the second component by \(e^{i\delta}\).</p>
+        <p class="control-label">Overall factor \(c = r\,e^{i\chi}\)</p>
+        <div class="slider-row"><label for="kt-cr">\(r\)</label><input type="range" id="kt-cr" min="0" max="2" step="0.05" value="1"><output id="kt-cr-o" for="kt-cr">1.00</output></div>
+        <div class="slider-row"><label for="kt-cx">\(\chi\)</label><input type="range" id="kt-cx" min="-180" max="180" step="5" value="0"><output id="kt-cx-o" for="kt-cx">0°</output></div>
+        <p class="control-label">Relative phase on the second component</p>
+        <div class="slider-row"><label for="kt-cd">\(\delta\)</label><input type="range" id="kt-cd" min="-180" max="180" step="5" value="0"><output id="kt-cd-o" for="kt-cd">0°</output></div>
+        <div class="btn-row"><button type="button" class="btn" id="kt-ray-reset">Reset</button></div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <svg class="kt-plane" id="kt-plane3" viewBox="-135 -135 270 270" role="img" aria-label="Complex plane with the two components of the scaled ket"></svg>
+        <p class="smalltext" style="text-align:center;margin:0 0 6px;line-height:1.35">solid: components of the new ket \(|\psi'\rangle\); dashed: the starting ket; dotted circle: size 1</p>
+        <div class="kt-line" id="kt-ray-ket"></div>
+        <div class="kt-line" id="kt-ray-bloch"></div>
+        <div class="out-label">Chance to pass each filter, \(|\langle n;+|\tilde\psi\rangle|^2\)</div>
+        <div class="kt-rows">
+          <div class="state-row"><span>SG\(\hat z\), \(+\)</span><div class="state-track"><div class="state-fill" id="kt-pz-bar"></div></div><output id="kt-pz">–</output></div>
+          <div class="state-row"><span>SG\(\hat x\), \(+\)</span><div class="state-track"><div class="state-fill" id="kt-px-bar"></div></div><output id="kt-px">–</output></div>
+          <div class="state-row"><span>SG\(\hat y\), \(+\)</span><div class="state-track"><div class="state-fill" id="kt-py-bar"></div></div><output id="kt-py">–</output></div>
+        </div>
+        <p class="widget-note" id="kt-ray-note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 13. Mistakes ============ -->
+<section class="section">
+  <h2 id="mistakes">Common mistakes</h2>
+  <dl class="definition-list">
+    <dt>Bra without the star</dt><dd>The bra of \((2+i)|\alpha\rangle\) is \((2-i)\langle\alpha|\). Always conjugate the numbers.</dd>
+    <dt>Swapping freely</dt><dd>\(\langle\varphi|\psi\rangle\) and \(\langle\psi|\varphi\rangle\) are complex conjugates. They are equal only when the result is real.</dd>
+    <dt>Pulling numbers out of the bra</dt><dd>\(\langle c\varphi|\psi\rangle = c^*\langle\varphi|\psi\rangle\), but \(\langle\varphi|c\psi\rangle = c\langle\varphi|\psi\rangle\).</dd>
+    <dt>Null ket vs \(|0\rangle\)</dt><dd>The null ket \(0\) has length 0 and is not a state. A ket <em>called</em> \(|0\rangle\) is a normal state.</dd>
+    <dt>Normalised = vector space?</dt><dd>No. The normalised kets are not closed under addition. Normalising is a convention for writing states.</dd>
+    <dt>Phases</dt><dd>An overall phase never matters; a relative phase between components does.</dd>
+    <dt>Counting dimensions</dt><dd>\(\dim\mathcal H\) counts mutually exclusive outcomes, not real parameters, and it is not the classical \(6N\).</dd>
+  </dl>
+</section>
+
+<!-- ============ 14. Quiz ============ -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="Kets, bras and state space">
+    <div class="quiz-q" data-type="number" data-answer="18" data-tol="0">
+      <p>What is the dimension of the classical phase space of 3 particles moving in 3D? Type a number.</p>
+      <div class="why"><p>Each particle needs \((\vec r, \vec p)\), which is 6 real numbers, so \(6N = 6\times 3 = 18\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>The state space \(\mathcal H\) for the spin of a silver atom is 2-dimensional. Why?</p>
+      <ol>
+        <li>Because the atom has one outer electron.</li>
+        <li>Because an \(S_z\) measurement has two mutually exclusive outcomes, \(\pm\hbar/2\).</li>
+        <li>Because there are three axes \(x, y, z\), minus one.</li>
+        <li>It is not: spin can point in any direction, so \(\mathcal H\) is infinite-dimensional.</li>
+      </ol>
+      <div class="why"><p>The dimension is set by the degree of freedom: two perfectly distinguishable \(S_z\) results give two basis kets. Spin can point along any axis, but every such state is a combination of \(|S_z;+\rangle\) and \(|S_z;-\rangle\), so D is wrong.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>According to Axiom 1, a quantum state is:</p>
+      <ol>
+        <li>a list of 6 real numbers \((\vec r, \vec p)\)</li>
+        <li>a ray in a Hilbert space over \(\mathbb C\)</li>
+        <li>a self-adjoint operator</li>
+        <li>any ket, including the null ket</li>
+      </ol>
+      <div class="why"><p>“A state is a complete description of a physical system; in quantum mechanics, a state is a ray in a Hilbert space over \(\mathbb C\).” A is the classical state, C is an observable (Axiom 2), and the null ket is not a physical state.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Let \(|\psi\rangle = a|S_z;+\rangle + b|S_z;-\rangle\) with \(a, b \neq 0\). Which ket <em>always</em> describes the same physical state as \(|\psi\rangle\)?</p>
+      <ol>
+        <li>\(0\cdot|\psi\rangle\)</li>
+        <li>\(a|S_z;+\rangle - b|S_z;-\rangle\)</li>
+        <li>\(e^{i\pi/3}\big(2|\psi\rangle\big)\)</li>
+        <li>\(|\psi\rangle + |S_z;+\rangle\)</li>
+      </ol>
+      <div class="why"><p>Multiplying by any non-zero complex number (here \(2e^{i\pi/3}\)) stays on the ray. A is the null ket. B changes the <em>relative</em> phase, which gives a different state (for \(a = b\) it turns \(|S_x;+\rangle\) into the orthogonal \(|S_x;-\rangle\)). D is a different superposition.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>Which of these is <em>not</em> one of the vector-space rules?</p>
+      <ol>
+        <li>\(|\alpha\rangle + |\beta\rangle = |\beta\rangle + |\alpha\rangle\)</li>
+        <li>\((a+b)|\alpha\rangle = a|\alpha\rangle + b|\alpha\rangle\)</li>
+        <li>there is a \(|\emptyset\rangle\) with \(|\emptyset\rangle + |\alpha\rangle = |\alpha\rangle\)</li>
+        <li>every vector has norm 1</li>
+      </ol>
+      <div class="why"><p>Normalisation is a convention for writing states, not a vector-space rule. In fact the set of normalised vectors is not even closed under addition, and it does not contain the null ket.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>The bra dual to \(c_\alpha|\alpha\rangle + c_\beta|\beta\rangle\) is:</p>
+      <ol>
+        <li>\(c_\alpha\langle\alpha| + c_\beta\langle\beta|\)</li>
+        <li>\(c_\alpha^*\langle\alpha| + c_\beta^*\langle\beta|\)</li>
+        <li>\(\langle\alpha|c_\alpha + \langle\beta|c_\beta\)</li>
+        <li>\(|c_\alpha|^2\langle\alpha| + |c_\beta|^2\langle\beta|\)</li>
+      </ol>
+      <div class="why"><p>The dual correspondence conjugates numbers: \(c|\alpha\rangle \overset{\text{DC}}{\longleftrightarrow} c^*\langle\alpha|\). A and C are the same expression and both forget the conjugate.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Let \(|\varphi\rangle \doteq (1, i)^T\) and \(|\psi\rangle \doteq (2, 1)^T\). What is \(\langle\varphi|\psi\rangle\)?</p>
+      <ol>
+        <li>\(2 + i\)</li>
+        <li>\(2 - i\)</li>
+        <li>\(3\)</li>
+        <li>\(1\)</li>
+      </ol>
+      <div class="why"><p>\(\langle\varphi| \doteq (1, -i)\), so \(\langle\varphi|\psi\rangle = 1\cdot 2 + (-i)\cdot 1 = 2 - i\). The other order gives \(\langle\psi|\varphi\rangle = 2 + i\), the complex conjugate, as skew symmetry demands.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>Suppose \(\langle\varphi|\psi\rangle = 1 + i\). What is \(\langle\psi|\,2i\varphi\rangle\), that is, the inner product with \(|\psi\rangle\) first and \(2i|\varphi\rangle\) second?</p>
+      <ol>
+        <li>\(2 + 2i\)</li>
+        <li>\(2 - 2i\)</li>
+        <li>\(-2 + 2i\)</li>
+        <li>\(-2 - 2i\)</li>
+      </ol>
+      <div class="why"><p>Skew symmetry gives \(\langle\psi|\varphi\rangle = (1+i)^* = 1 - i\). The number \(2i\) sits in the second slot, so it comes out unchanged: \(2i(1 - i) = 2i - 2i^2 = 2 + 2i\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>The “postulate of a positive-definite metric” says that:</p>
+      <ol>
+        <li>\(\langle\psi|\varphi\rangle = \langle\varphi|\psi\rangle^*\)</li>
+        <li>every ket has norm 1</li>
+        <li>the norm \(\|\psi\| = \sqrt{\langle\psi|\psi\rangle}\) is zero only for the null ket</li>
+        <li>all inner products are positive real numbers</li>
+      </ol>
+      <div class="why"><p>Together with \(\langle\psi|\psi\rangle \ge 0\), it makes the length zero only for the null ket. This is what lets us normalise every non-null ket and underlies the probability interpretation. A is skew symmetry; D is false (inner products of different kets can be any complex number).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.64" data-tol="0.005">
+      <p>Normalise \(|\psi\rangle = 3|S_z;+\rangle + 4i|S_z;-\rangle\) and call the result \(c_+|S_z;+\rangle + c_-|S_z;-\rangle\). What is \(|c_-|^2\)? (Give a decimal or a fraction.)</p>
+      <div class="why"><p>\(\langle\psi|\psi\rangle = 9 + 16 = 25\), so \(\|\psi\| = 5\) and \(c_- = 4i/5\). Then \(|c_-|^2 = 16/25 = 0.64\). (Check: \(|c_+|^2 = 9/25 = 0.36\), and \(0.36 + 0.64 = 1\).)</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Which experiment from the slides shows that \(\langle S_z;+|S_z;-\rangle = 0\)?</p>
+      <ol>
+        <li>After an SG\(\hat z\) magnet keeps \(S_z+\), an SG\(\hat x\) magnet gives 50% / 50%.</li>
+        <li>After an SG\(\hat z\) magnet keeps \(S_z+\), a second SG\(\hat z\) magnet finds no \(S_z-\) at all.</li>
+        <li>An oven sends out atoms with random spins.</li>
+        <li>Light passes through two parallel \(x\)-filters.</li>
+      </ol>
+      <div class="why"><p>A pure \(S_z+\) beam has nothing along \(|S_z;-\rangle\): the two states are perfectly distinguishable, i.e. orthogonal. The light version is \(\langle H|V\rangle = 0\) (an \(x\)-filter then a \(y\)-filter lets no light through).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.5" data-tol="0.01">
+      <p>With \(|S_x;+\rangle = \tfrac{1}{\sqrt2}\big(|S_z;+\rangle + |S_z;-\rangle\big)\) and \(|S_y;+\rangle = \tfrac{1}{\sqrt2}\big(|S_z;+\rangle + i|S_z;-\rangle\big)\), what is \(|\langle S_x;+|S_y;+\rangle|^2\)?</p>
+      <div class="why"><p>\(\langle S_x;+|S_y;+\rangle = \tfrac12(1\cdot 1 + 1\cdot i) = \tfrac12(1+i)\), so \(|\langle S_x;+|S_y;+\rangle|^2 = \tfrac{|1+i|^2}{4} = \tfrac24 = 0.5\): exactly the 50/50 split an \(S_y+\) beam shows in an SG\(\hat x\) magnet.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 15. Summary ============ -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>A classical state is a point in phase space: \((\vec r, \vec p)\) for one particle, \(6N\) real numbers for \(N\) particles. Thermodynamics coarse-grains this to a few variables such as \(T, P, V, \mu\).</li>
+    <li>The quantum state space \(\mathcal H\) is a complex vector space. Its dimension is the number of mutually exclusive outcomes: 2 for a spin ½, 3 for spin 1, \(\infty\) for position.</li>
+    <li>Five axioms: states, observables, measurement, dynamics, composite systems. <strong>Axiom 1:</strong> a state is a ray in a Hilbert space over \(\mathbb C\), written as a ket \(|\psi\rangle\).</li>
+    <li>Kets can be added (superposition) and scaled; \(c|\psi\rangle \sim |\psi\rangle\) for \(c \neq 0\). The null ket \(|\emptyset\rangle\) is needed by the eight vector-space rules but is not a state.</li>
+    <li>Each ket has a bra: \(c|\alpha\rangle \overset{\text{DC}}{\longleftrightarrow} c^*\langle\alpha|\). In columns, the bra is the conjugate transpose.</li>
+    <li>Inner product: \(\langle\psi|\psi\rangle \ge 0\), linear in the ket, \(\langle\psi|\varphi\rangle = \langle\varphi|\psi\rangle^*\), and therefore anti-linear in the bra.</li>
+    <li>Norm \(\|\psi\| = \sqrt{\langle\psi|\psi\rangle}\), zero only for the null ket (positive-definite metric).</li>
+    <li>Orthogonal: \(\langle\varphi|\psi\rangle = 0\), meaning perfectly distinguishable, e.g. \(\langle S_z;+|S_z;-\rangle = \langle H|V\rangle = 0\).</li>
+    <li>Normalise with \(|\psi\rangle/\sqrt{\langle\psi|\psi\rangle}\). A physical state is a normalised ket up to an overall phase; relative phases do matter.</li>
+  </ul>
+  <p>Next: <a href="operators.html">Operators and observables</a> (Axiom 2), then <a href="eigenkets.html">eigenkets, bases and matrices</a>. Terms are collected in the <a href="glossary.html">glossary</a>.</p>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

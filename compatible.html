@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compatible and incompatible observables · Quantum Wiki</title>
+<meta name="description" content="When two quantum measurements can be made together without spoiling each other, why commuting operators share eigenkets, complete sets of commuting observables, and how an extra measurement in the middle of a filter chain destroys interference. Explained in plain words.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/compatible.js"></script>
+<style>
+  .cp-chain { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; background: var(--accent-bg); border-radius: 10px; padding: 14px 10px; margin: 16px 0; }
+  .cp-chain .st { background: var(--paper); border: 1px solid var(--accent); border-radius: 8px; padding: 4px 10px; white-space: nowrap; }
+  .cp-chain .op { display: inline-flex; flex-direction: column; align-items: center; font-size: 12px; color: var(--muted); line-height: 1.3; }
+  .cp-chain .op b { font-size: 20px; color: var(--accent); line-height: 1; }
+  .cp-mline { overflow-x: auto; overflow-y: hidden; margin: 6px 0; font-size: 14px; }
+  .cp-verdict { font-size: 15px; font-weight: 650; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); margin: 0 0 10px; }
+  .cp-verdict.ok { color: var(--good); border-color: var(--good); }
+  .cp-verdict.no { color: var(--bad); border-color: var(--bad); }
+  .cp-grid { display: grid; gap: 3px; margin: 6px 0 4px; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .cp-grid > div { padding: 5px 2px; text-align: center; border-radius: 5px; min-width: 0; overflow: hidden; white-space: nowrap; }
+  .cp-grid .hd { color: var(--muted); font-size: 11px; }
+  .cp-grid .in { background: var(--accent-bg); color: var(--accent); font-weight: 700; }
+  .cp-grid .off { background: var(--paper); color: var(--muted); }
+  .cp-grid .bad { background: color-mix(in srgb, var(--bad) 16%, var(--paper)); color: var(--bad); font-weight: 700; }
+  .cp-table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 6px 0; }
+  .cp-table td, .cp-table th { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+  .cp-table th { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .cp-table th .katex { text-transform: none; letter-spacing: 0; font-size: 13px; }
+  .cp-table tr.rep td { color: var(--accent2); }
+  .cp-lm { display: grid; grid-template-columns: 40px repeat(7, minmax(0, 1fr)); gap: 3px; font-size: 11px; font-variant-numeric: tabular-nums; margin: 6px 0; }
+  .cp-lm > div { text-align: center; padding: 7px 0; border-radius: 5px; min-width: 0; white-space: nowrap; }
+  .cp-lm .cell { background: var(--paper); border: 1px solid var(--line); color: var(--muted); }
+  .cp-lm .cell.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+  .cp-lm .none { opacity: .2; }
+  .cp-lm .hd { color: var(--muted); font-weight: 700; }
+  .cp-log { font-size: 13px; padding-left: 20px; margin: 8px 0 0; }
+  .cp-log li { margin: 5px 0; }
+  .cp-log:empty::before { content: 'No measurements yet. Press a button.'; display: block; color: var(--muted); margin-left: -20px; }
+  .cp-amp { font-size: 12px; color: var(--muted); }
+  .cp-tiles .stat { border: 2px solid transparent; }
+  .cp-tiles .stat.cur { border-color: var(--accent); }
+  .cp-tiles .stat b { font-size: 20px; }
+  canvas.cp-phasor { display: block; width: 100%; height: 230px; background: var(--paper); border: 1px solid var(--line); border-radius: 9px; }
+  .cp-bench-fig { display: block; width: 100%; height: auto; margin: 0 0 8px; }
+  .cp-bench-fig .faded { opacity: .28; }
+  .cp-bench-fig .hide { display: none; }
+  .cp-small { font-size: 13px; }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="compatible"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part I · Chapter 1.8</div>
+<h1>Compatible and incompatible observables</h1>
+<p class="lead">Some pairs of measurements can be made one after the other without spoiling each other. Others cannot: the second one wipes out what the first one told you. This page shows that the difference is exactly whether the two operators commute, what that means for their eigenkets, and how an extra measurement in the middle of a chain changes the odds at the end.</p>
+<div class="meta"><span>Level: beginner → intermediate</span><span>About 45 minutes</span><span>4 interactive widgets</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Fundamental Concepts 7</em> (second half: compatible observables, degeneracy, simultaneous eigenkets, \(|\ell, m_\ell\rangle\)) and <em>Fundamental Concepts 8</em> (maximal commuting sets, measuring compatible and incompatible observables, the A–B–C filter chain). Sakurai, <em>Modern Quantum Mechanics</em>, §1.4.</p>
+
+<!-- ============ 1. Big idea ============ -->
+<section>
+  <h2 id="big-idea">The big idea: can two questions be asked together?</h2>
+  <p>Sort a box of coins by country, then by year, then by country again. The second sort does not mix up the countries: the last sort finds every coin exactly where the first sort put it. The two questions “which country?” and “which year?” get along.</p>
+  <p>Quantum measurements do not always get along. You met this in the <a href="stern-gerlach.html">Stern–Gerlach experiment</a>: measure the spin along \(z\), keep only “up”, then measure along \(x\), then along \(z\) again. The “down” beam that you threw away at the start comes back.</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 640 170" role="img" aria-label="Sequential Stern–Gerlach experiment. Oven, then SG z with the S z minus beam blocked, then SG x with the S x minus beam blocked, then SG z, which gives S z plus and S z minus beams of equal strength.">
+      <defs>
+        <pattern id="cp-hatch0" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--muted)" stroke-width="2"/></pattern>
+      </defs>
+      <rect class="fill-soft stroke" x="6" y="82" width="64" height="36" rx="6"/>
+      <text x="38" y="105" text-anchor="middle">Oven</text>
+      <line class="accent" x1="70" y1="100" x2="112" y2="100" stroke-width="2.5"/>
+      <rect class="fill-soft stroke" x="112" y="72" width="84" height="56" rx="6"/>
+      <text x="154" y="105" text-anchor="middle" font-weight="700">SG z</text>
+      <line class="accent" x1="196" y1="90" x2="252" y2="90" stroke-width="2.5"/>
+      <text x="212" y="82" font-size="12">Sz+</text>
+      <line class="accent" x1="196" y1="110" x2="222" y2="124" stroke-width="2"/>
+      <rect x="222" y="114" width="10" height="24" style="fill:url(#cp-hatch0)" class="stroke"/>
+      <text x="196" y="152" font-size="12" class="muted">Sz− blocked</text>
+      <rect class="fill-soft stroke" x="252" y="62" width="84" height="56" rx="6"/>
+      <text x="294" y="95" text-anchor="middle" font-weight="700">SG x</text>
+      <line class="accent" x1="336" y1="80" x2="392" y2="80" stroke-width="2.5"/>
+      <text x="352" y="72" font-size="12">Sx+</text>
+      <line class="accent" x1="336" y1="100" x2="362" y2="114" stroke-width="2"/>
+      <rect x="362" y="104" width="10" height="24" style="fill:url(#cp-hatch0)" class="stroke"/>
+      <text x="336" y="142" font-size="12" class="muted">Sx− blocked</text>
+      <rect class="fill-soft stroke" x="392" y="52" width="84" height="56" rx="6"/>
+      <text x="434" y="85" text-anchor="middle" font-weight="700">SG z</text>
+      <line class="accent" x1="476" y1="70" x2="546" y2="40" stroke-width="2.5"/>
+      <line class="accent" x1="476" y1="90" x2="546" y2="120" stroke-width="2.5"/>
+      <text x="552" y="44">Sz+ : ½</text>
+      <text x="552" y="125">Sz− : ½</text>
+    </svg>
+    <figcaption>The sequential Stern–Gerlach experiment. The \(S_z-\) beam was blocked after the first magnet, yet half of the particles leave the last magnet as \(S_z-\). Measuring \(S_x\) wiped out what the first \(S_z\) measurement had told us.</figcaption>
+  </figure>
+  <p>The tool that tells the two cases apart is the <a href="glossary.html#commutator">commutator</a> of two operators:</p>
+  <div class="eq">\[ [A,B] \equiv AB - BA . \]</div>
+  <p>It is zero when the order does not matter (“\(A\) then \(B\)” acts the same as “\(B\) then \(A\)”). Think of putting on a hat and a scarf: the order is irrelevant. Socks and shoes are different: the order matters a lot. This page shows that</p>
+  <ul>
+    <li>if \([A,B] = 0\), the two observables have a common set of eigenkets, and measuring one does not spoil the other;</li>
+    <li>if \([A,B] \neq 0\), there is no such common set, and measuring one can scramble the other. A measurement put in the middle of a chain can even change the odds at the end.</li>
+  </ul>
+  <div class="plain"><p><strong>In short.</strong> Two observables are <em>compatible</em> when their operators commute. Then they can be known at the same time. When they do not commute they are <em>incompatible</em>, and learning one can erase what you knew about the other.</p></div>
+</section>
+
+<!-- ============ 2. Definition ============ -->
+<section class="section">
+  <h2 id="definition">Compatible or incompatible?</h2>
+  <dl class="definition-list">
+    <dt>Compatible</dt><dd>Two <a href="glossary.html#observable">observables</a> \(A\) and \(B\) are <a href="glossary.html#compatible-observables">compatible</a> (相容可觀察量) when their operators commute: \([A,B] = 0\).</dd>
+    <dt>Incompatible</dt><dd>\(A\) and \(B\) are incompatible (不相容可觀察量) if and only if \([A,B] \neq 0\).</dd>
+  </dl>
+  <p>As we will see below, compatible observables can be measured without disturbing one another. In the language of the lecture, compatible observables are <strong>jointly measurable</strong>: one experiment can give the values of both. (For much more on joint measurability, see T. Heinosaari, D. Reitzner and P. Stano, <em>Found. Phys.</em> 38, 1133 (2008).)</p>
+
+  <h3>Spin ½ examples</h3>
+  <p>From <a href="spin-half.html">Spin ½ operators</a> we know how the spin components behave. With the Levi-Civita symbol \(\epsilon_{jk\ell}\) (it is \(+1\) when \(jk\ell\) is \(xyz\), \(yzx\) or \(zxy\), \(-1\) for the reversed orders, and \(0\) if an index repeats) the rule is \([S_j,S_k] = \sum_\ell i\hbar\,\epsilon_{jk\ell}\,S_\ell\). Written out:</p>
+  <div class="eq">\[ \begin{aligned} [S_x,S_y] &= i\hbar S_z, \qquad [S_y,S_z] = i\hbar S_x, \qquad [S_z,S_x] = i\hbar S_y, \\ \mathbf S^2 &= S_x^2+S_y^2+S_z^2 = \tfrac34\hbar^2\,\mathbb{I}, \\ [\mathbf S^2, S_i] &= 0 \quad \text{for every } i \in \{x,y,z\}. \end{aligned} \]</div>
+  <p>For spin ½ the last line is easy: \(\mathbf S^2\) is a number times the <a href="glossary.html#identity">identity</a>, and the identity commutes with everything. (It also holds when several spins are combined, for example two spin-½ particles together, where \(\mathbf S^2\) is no longer a number times \(\mathbb{I}\).) So:</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Pair</th><th>Commutator</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>\(\mathbf S^2\) and \(S_z\)</td><td>\(0\)</td><td>compatible</td></tr>
+      <tr><td>\(S_x\) and \(S_y\)</td><td>\(i\hbar S_z \neq 0\)</td><td>incompatible</td></tr>
+      <tr><td>\(S_z\) and \(S_x\)</td><td>\(i\hbar S_y \neq 0\)</td><td>incompatible</td></tr>
+      <tr><td>\(\mathbf L^2\) and \(L_z\) (orbital angular momentum)</td><td>\(0\)</td><td>compatible</td></tr>
+    </tbody>
+  </table></div>
+  <p>The third row explains the picture above: \(S_z\) and \(S_x\) are incompatible, so the \(S_x\) magnet destroys the information from the first \(S_z\) magnet.</p>
+  <div class="plain warn"><p><strong>Notation.</strong> On this site the spin-½ kets are written \(|S_z;\pm\rangle\), \(|S_x;\pm\rangle\), \(|S_y;\pm\rangle\). The slides often use the short names \(|0\rangle, |1\rangle\) for \(|S_z;+\rangle, |S_z;-\rangle\), \(|\pm\rangle\) for \(|S_x;\pm\rangle\) and \(|\pm i\rangle\) for \(|S_y;\pm\rangle\). (Sakurai uses \(|\pm\rangle\) for the \(S_z\) states instead, so take care.)</p></div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="C">
+      <p>Which pair of observables is <em>incompatible</em>?</p>
+      <ol>
+        <li>\(\mathbf S^2\) and \(S_z\)</li>
+        <li>\(\mathbf L^2\) and \(L_z\)</li>
+        <li>\(S_x\) and \(S_y\)</li>
+        <li>\(\mathbf S^2\) and \(S_x\)</li>
+      </ol>
+      <div class="why"><p>\([S_x,S_y] = i\hbar S_z \neq 0\). All the other pairs commute: \(\mathbf S^2\) commutes with every spin component, and \(\mathbf L^2\) commutes with \(L_z\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. Degeneracy ============ -->
+<section class="section">
+  <h2 id="degeneracy">Compatibility and degeneracy</h2>
+  <p>Take a pair of compatible observables \(A\) and \(B\). How are their eigenkets related? Before we answer, we need one more word.</p>
+  <dl class="definition-list">
+    <dt>Degenerate</dt><dd>If two (or more) linearly independent eigenkets of \(A\) have the same eigenvalue, that eigenvalue is called <a href="glossary.html#degeneracy">degenerate</a> (簡併). In symbols: there are two kets that are not multiples of each other (\(|\psi\rangle \nparallel |\varphi\rangle\)) with \(A|\psi\rangle = \lambda|\psi\rangle\) and \(A|\varphi\rangle = \lambda|\varphi\rangle\).</dd>
+    <dt>\(n\)-fold degenerate</dt><dd>The eigenvalue has \(n\) linearly independent eigenkets. An eigenvalue with only one eigenket (up to a factor) is <em>nondegenerate</em>.</dd>
+  </dl>
+  <p>If \(A\) has a degenerate eigenvalue, we <strong>cannot</strong> name every eigenstate of \(A\) by its eigenvalue alone: several different states share the same name. Luckily, the eigenvalues of <em>some other</em> commuting observable \(B\) may remove the doubt.</p>
+
+  <h3>Example: the total spin of a spin ½</h3>
+  <p>Every spin-½ state has \(\mathbf S^2 = \tfrac34\hbar^2\). Because the identity can be written with <em>any</em> <a href="glossary.html#orthonormal">orthonormal</a> basis, we can write \(\mathbf S^2\) in many ways:</p>
+  <div class="eq">\[ \begin{aligned} \mathbf S^2 = \tfrac34\hbar^2\,\mathbb{I} &= \tfrac34\hbar^2\bigl(|S_z;+\rangle\langle S_z;+| + |S_z;-\rangle\langle S_z;-|\bigr) \\ &= \tfrac34\hbar^2\bigl(|S_x;+\rangle\langle S_x;+| + |S_x;-\rangle\langle S_x;-|\bigr) \\ &= \tfrac34\hbar^2\bigl(|S_y;+\rangle\langle S_y;+| + |S_y;-\rangle\langle S_y;-|\bigr). \end{aligned} \]</div>
+  <p>So the eigenvalue \(\tfrac34\hbar^2\) is 2-fold degenerate, and <em>every</em> basis is an eigenbasis of \(\mathbf S^2\). A label like \(|\tfrac34\hbar^2\rangle\) is useless: which state is meant? Now add the eigenvalue of \(S_z\), which commutes with \(\mathbf S^2\). The double label</p>
+  <div class="eq">\[ |\tfrac34\hbar^2,\ +\tfrac{\hbar}{2}\rangle = |S_z;+\rangle, \qquad |\tfrac34\hbar^2,\ -\tfrac{\hbar}{2}\rangle = |S_z;-\rangle \]</div>
+  <p>names each state without any doubt.</p>
+  <div class="plain"><p><strong>In short.</strong> Degeneracy is what makes a second observable necessary. If \(A\) has no repeated eigenvalue, its eigenvalue alone already names each state. If it does, a commuting partner \(B\) can tell the states apart.</p></div>
+</section>
+
+<!-- ============ 4. Theorem ============ -->
+<section class="section">
+  <h2 id="shared-eigenkets" data-toc="Commuting means shared eigenkets">Commuting operators share eigenkets</h2>
+  <p>Here is the main fact about compatible observables, first in the simplest case. In words: write \(B\) as a matrix in the eigenbasis of \(A\). If \(A\) and \(B\) commute and \(A\) has no repeated eigenvalue, that matrix has zeros everywhere off the diagonal. A diagonal matrix just multiplies each basis ket by a number, so the eigenkets of \(A\) are also eigenkets of \(B\).</p>
+  <div class="result"><span class="eq-label">Theorem (nondegenerate case)</span>
+    <p>Suppose \(A\) and \(B\) are compatible observables, and the eigenvalues \(\{\lambda_i\}\) of \(A\) are nondegenerate, with eigenkets \(\{|i\rangle\}_{i=0}^{N-1}\). Then the matrix of \(B\) in this basis, with elements \(\langle i|B|j\rangle\), is diagonal.</p>
+  </div>
+
+  <h3>Two small facts first</h3>
+  <ol class="steps">
+    <li><p>\(A\) acting to the right on an eigenket gives a number times the ket:</p>
+      <div class="eq">\[ A|j\rangle = \lambda_j|j\rangle . \]</div></li>
+    <li><p>Take the bra of both sides of \(A|i\rangle = \lambda_i|i\rangle\) (the <em>dual correspondence</em>: numbers get complex-conjugated and \(A\) becomes \(A^\dagger\)):</p>
+      <div class="eq">\[ A|i\rangle = \lambda_i|i\rangle \;\xrightarrow{\ \text{D.C.}\ }\; \langle i|A^\dagger = \lambda_i^*\langle i| . \]</div></li>
+    <li><p>Every observable is <a href="glossary.html#hermitian">Hermitian</a>, \(A^\dagger = A\), so its eigenvalues are real, \(\lambda_i^* = \lambda_i\). Therefore \(A\) acting to the <em>left</em> on a bra also gives a number:</p>
+      <div class="eq">\[ \langle i|A = \lambda_i\langle i| . \]</div></li>
+  </ol>
+
+  <h3>The proof</h3>
+  <p>Sandwich the commutator between \(\langle i|\) and \(|j\rangle\). In the first term let \(A\) act to the left, in the second to the right:</p>
+  <div class="eq">\[ \begin{aligned} \langle i|[A,B]|j\rangle &= \langle i|AB|j\rangle - \langle i|BA|j\rangle \\ &= \lambda_i\langle i|B|j\rangle - \lambda_j\langle i|B|j\rangle \\ &= (\lambda_i - \lambda_j)\,\langle i|B|j\rangle . \end{aligned} \]</div>
+  <p>By assumption \([A,B] = 0\), so the left side is zero. Since the eigenvalues are nondegenerate, \(\lambda_i = \lambda_j\) only when \(i = j\). So for \(i \neq j\) the bracket \((\lambda_i - \lambda_j)\) is not zero, and</p>
+  <div class="result"><span class="eq-label">Key step</span>\[ (\lambda_i - \lambda_j)\,\langle i|B|j\rangle = 0 \quad\Longrightarrow\quad \langle i|B|j\rangle = 0 \ \text{ for } i \neq j . \qquad\blacksquare \]</div>
+  <p>As a picture: the general matrix of \(B\) loses all its off-diagonal entries, and \(A\) is diagonal in its own eigenbasis anyway.</p>
+  <div class="eq">\[ \begin{gathered} B \doteq \begin{pmatrix} \langle 0|B|0\rangle & \langle 0|B|1\rangle & \cdots \\ \langle 1|B|0\rangle & \langle 1|B|1\rangle & \cdots \\ \vdots & \vdots & \ddots \end{pmatrix} \;\longrightarrow\; \begin{pmatrix} \langle 0|B|0\rangle & 0 & \cdots \\ 0 & \langle 1|B|1\rangle & \cdots \\ \vdots & \vdots & \ddots \end{pmatrix}, \\[6pt] A = \sum_i \lambda_i |i\rangle\langle i| \doteq \begin{pmatrix} \lambda_0 & 0 & \cdots \\ 0 & \lambda_1 & \cdots \\ \vdots & \vdots & \ddots \end{pmatrix} \end{gathered} \]</div>
+  <p>(The symbol \(\doteq\) means “is represented by”: the operator on the left, its matrix in the chosen basis on the right.)</p>
+
+  <h3>What follows</h3>
+  <p>Put the identity \(\mathbb{I} = \sum_i |i\rangle\langle i|\) on both sides of \(B\). Only the terms with \(i = j\) survive:</p>
+  <div class="eq">\[ \begin{aligned} B = \mathbb{I}\,B\,\mathbb{I} &= \sum_i |i\rangle\langle i|\; B \;\sum_j |j\rangle\langle j| = \sum_{i,j} |i\rangle\langle i|B|j\rangle\langle j| \\ &= \sum_i |i\rangle\,\langle i|B|i\rangle\,\langle i| . \end{aligned} \]</div>
+  <p>So both \(A\) and \(B\) are diagonal matrices in the <em>same</em> basis. Now let \(B\) act on one basis ket and use \(\langle i|j\rangle = \delta_{ij}\):</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ B|j\rangle = \sum_i |i\rangle\langle i|B|i\rangle\langle i|j\rangle = \boxed{\;\langle j|B|j\rangle\,|j\rangle\;} \]</div>
+  <p>Each \(|j\rangle\) is an eigenket of \(B\) too, with eigenvalue \(\langle j|B|j\rangle\) (usually a different number from \(\lambda_j\)). <strong>Commuting observables share their eigenkets.</strong></p>
+
+  <h3>Example and counter-example</h3>
+  <div class="compare">
+    <div><h4>\(A = S_z\), \(B = \mathbf S^2\) (commute)</h4><p>\(S_z\) is nondegenerate with eigenkets \(|S_z;\pm\rangle\). In that basis \(\mathbf S^2 \doteq \tfrac34\hbar^2\begin{pmatrix}1&amp;0\\0&amp;1\end{pmatrix}\): diagonal, as the theorem says.</p></div>
+    <div><h4>\(A = S_z\), \(B = S_x\) (do not commute)</h4><p>In the same basis \(S_x \doteq \tfrac{\hbar}{2}\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix}\): not diagonal. No contradiction, because \([S_z,S_x] = i\hbar S_y \neq 0\).</p></div>
+  </div>
+  <div class="plain warn"><p><strong>Careful.</strong> The proof needed \(\lambda_i \neq \lambda_j\) for \(i \neq j\). If \(A\) has a repeated eigenvalue, then \(\lambda_i - \lambda_j = 0\) for some \(i \neq j\), and the argument says nothing about those entries of \(B\). That is the next section.</p></div>
+</section>
+
+<!-- ============ 5. Degenerate case ============ -->
+<section class="section">
+  <h2 id="degenerate-case" data-toc="Degenerate case">The degenerate case: simultaneous eigenkets</h2>
+  <p>Let \(A\) have repeated eigenvalues. Group its orthonormal eigenkets \(|i\rangle\) by eigenvalue: all \(i\) in a set \(I_j\) share the eigenvalue \(\lambda_j\).</p>
+  <div class="eq">\[ A|i\rangle = \lambda_j|i\rangle \ \ \text{for } i \in I_j \subset \{0,1,\dots,N-1\}, \qquad \langle i|k\rangle = \delta_{ik} . \]</div>
+  <p>For example, a particular \(A\) might group the indices like this (the lecturer's example):</p>
+  <div class="eq">\[ \begin{aligned} I_1 = \{0,1\}: &\quad A|i\rangle = \lambda_1|i\rangle \ \text{ for } i = 0, 1 \\ I_2 = \{2,3,4\}: &\quad A|i\rangle = \lambda_2|i\rangle \ \text{ for } i = 2, 3, 4 \\ I_3 = \{5\}: &\quad A|5\rangle = \lambda_3|5\rangle \end{aligned} \]</div>
+  <p>So \(\lambda_1\) is 2-fold degenerate, \(\lambda_2\) is 3-fold degenerate and \(\lambda_3\) is nondegenerate.</p>
+  <p>The sets do not overlap and together they cover every index (they form a <em>partition</em>):</p>
+  <div class="eq">\[ I_j \cap I_\ell = \emptyset \ \ \text{for all } j \neq \ell, \qquad \textstyle\bigcup_j I_j = \{0,1,\dots,N-1\} . \]</div>
+
+  <h3>Step 1: \(B\) is block diagonal</h3>
+  <p>Run the same proof with \(i \in I_j\) and \(k \in I_\ell\) from <em>different</em> groups (\(j \neq \ell\)):</p>
+  <div class="eq">\[ 0 = \langle i|[A,B]|k\rangle = (\lambda_j - \lambda_\ell)\,\langle i|B|k\rangle \quad\Longrightarrow\quad \langle i|B|k\rangle = 0 . \]</div>
+  <p>No matrix element of \(B\) connects two different eigenvalues of \(A\). What is left is one square <strong>block</strong> for each eigenvalue, of size equal to its degeneracy:</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 480 270" role="img" aria-label="The matrix of B drawn as block diagonal: a 2 by 2 block, a 3 by 3 block and a 1 by 1 block on the diagonal, zeros everywhere else.">
+      <text x="6" y="140" font-size="16">B ≐</text>
+      <path class="stroke" d="M58 12 h-8 v246 h8 M296 12 h8 v246 h-8" stroke-width="1.6"/>
+      <rect class="fill-bg accent" x="58" y="16" width="68" height="68" rx="4" stroke-width="1.6"/>
+      <rect class="fill-bg accent" x="126" y="84" width="102" height="102" rx="4" stroke-width="1.6"/>
+      <rect class="fill-bg accent" x="228" y="186" width="34" height="34" rx="4" stroke-width="1.6"/>
+      <text x="92" y="55" text-anchor="middle" font-weight="700">2×2</text>
+      <text x="177" y="140" text-anchor="middle" font-weight="700">3×3</text>
+      <text x="245" y="208" text-anchor="middle" font-size="11" font-weight="700">1×1</text>
+      <text x="278" y="250" text-anchor="middle" font-size="18" class="muted">⋱</text>
+      <text x="220" y="62" text-anchor="middle" font-size="40" class="muted">0</text>
+      <text x="100" y="208" text-anchor="middle" font-size="40" class="muted">0</text>
+      <text x="316" y="55">λ₁ : I₁ = {0, 1}</text>
+      <text x="316" y="140">λ₂ : I₂ = {2, 3, 4}</text>
+      <text x="316" y="208">λ₃ : I₃ = {5}</text>
+    </svg>
+    <figcaption>In the eigenbasis of \(A\), a commuting \(B\) is block diagonal: one block per eigenvalue of \(A\), and zeros everywhere else.</figcaption>
+  </figure>
+
+  <h3>Step 2: diagonalise each block</h3>
+  <p>Inside one block every ket has the same \(A\)-eigenvalue \(\lambda_j\). Any combination of them is <em>still</em> an eigenket of \(A\) with eigenvalue \(\lambda_j\) (because \(A\) is linear). So inside each block we are free to choose new basis kets. Each block of \(B\) is a Hermitian matrix, so it can be diagonalised by such a change of basis within the block. We pick exactly those combinations that diagonalise the block. Doing this for every block gives a basis in which <em>both</em> \(A\) and \(B\) are diagonal.</p>
+  <div class="result"><span class="eq-label">Theorem (any degeneracy)</span>
+    <p>Although the proof above assumed nondegenerate eigenvalues, the statement holds <em>even if</em> there is degeneracy: if \(A\) and \(B\) are compatible observables, they share a complete set of <a href="glossary.html#simultaneous-eigenket">simultaneous (common) eigenkets</a>. To show the eigenvalues, we write them as \(|a,b\rangle\):</p>
+    \[ \boxed{\;A|a,b\rangle = \lambda_a|a,b\rangle \qquad\text{and}\qquad B|a,b\rangle = \mu_b|a,b\rangle\;} \]
+  </div>
+
+  <h3>Examples</h3>
+  <p><strong>Spin ½.</strong> Take \(A = \mathbf S^2 = \tfrac34\hbar^2\mathbb{I}\): one single 2×2 block. If \(B = S_z\), the block is already diagonal in \(\{|S_z;\pm\rangle\}\), so the common eigenkets are \(|\tfrac34\hbar^2, \pm\tfrac{\hbar}{2}\rangle = |S_z;\pm\rangle\). If instead \(B = S_x\), the block is \(\tfrac{\hbar}{2}\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix}\); diagonalising it gives the common eigenkets \(|S_x;\pm\rangle\).</p>
+  <p><strong>A three-level toy model.</strong> Use the basis \(\{|1\rangle,|2\rangle,|3\rangle\}\) and</p>
+  <div class="eq">\[ A \doteq \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 2 \end{pmatrix}, \qquad C \doteq \begin{pmatrix} 0 & 1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{pmatrix}. \]</div>
+  <p>The eigenvalue 1 of \(A\) is 2-fold degenerate (\(|1\rangle\) and \(|2\rangle\)). You can check \(AC = CA\): both equal \(\begin{pmatrix} 0&amp;1&amp;0\\1&amp;0&amp;0\\0&amp;0&amp;2\end{pmatrix}\). \(C\) is not diagonal, but it is block diagonal, with a 2×2 block \(\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix}\) on \(\{|1\rangle,|2\rangle\}\) and a 1×1 block on \(|3\rangle\). Diagonalising the 2×2 block gives the common eigenkets:</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Common eigenket</th><th>\(A\) value</th><th>\(C\) value</th></tr></thead>
+    <tbody>
+      <tr><td>\(\tfrac{1}{\sqrt2}\bigl(|1\rangle + |2\rangle\bigr)\)</td><td>1</td><td>+1</td></tr>
+      <tr><td>\(\tfrac{1}{\sqrt2}\bigl(|1\rangle - |2\rangle\bigr)\)</td><td>1</td><td>−1</td></tr>
+      <tr><td>\(|3\rangle\)</td><td>2</td><td>+1</td></tr>
+    </tbody>
+  </table></div>
+  <p>Notice that \(|1\rangle\) and \(|2\rangle\) themselves are <em>not</em> eigenkets of \(C\). A degenerate \(A\) leaves you free to pick the basis inside the block, and only some choices are also eigenkets of \(B\).</p>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>\(A\) has eigenvalue \(\lambda_1\) on \(|0\rangle,|1\rangle\), \(\lambda_2\) on \(|2\rangle,|3\rangle,|4\rangle\) and \(\lambda_3\) on \(|5\rangle\) (all different). If \([A,B] = 0\), what does the matrix of \(B\) in this basis look like?</p>
+      <ol>
+        <li>Always fully diagonal</li>
+        <li>Block diagonal, with blocks of sizes 2, 3 and 1</li>
+        <li>Any 6×6 Hermitian matrix</li>
+        <li>A number times the identity</li>
+      </ol>
+      <div class="why"><p>Elements between different eigenvalues of \(A\) vanish, \((\lambda_j-\lambda_\ell)\langle i|B|k\rangle = 0\). Inside each degenerate group nothing forces the entries to be zero, so you get one block per eigenvalue. Diagonalising each block then gives the simultaneous eigenkets.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. Angular momentum ============ -->
+<section class="section">
+  <h2 id="angular-momentum" data-toc="Example: |ℓ, mℓ⟩">Example: orbital angular momentum \(|\ell, m_\ell\rangle\)</h2>
+  <p>A particle moving in space has an orbital angular momentum \(\mathbf L\). Its square \(\mathbf L^2\) and its \(z\)-component \(L_z\) are compatible, so states can be labelled by both of their eigenvalues:</p>
+  <div class="eq">\[ \mathbf L^2|\ell, m_\ell\rangle = \ell(\ell+1)\hbar^2\,|\ell, m_\ell\rangle, \qquad L_z|\ell, m_\ell\rangle = m_\ell\hbar\,|\ell, m_\ell\rangle, \]</div>
+  <p>where \(\ell = 0, 1, 2, \dots\) and \(m_\ell = -\ell, -\ell+1, \dots, +\ell\). Neither number alone is enough. An \(\ell = 1\) state can have \(m_\ell = 0\) or \(\pm1\), while \(m_\ell = 1\) is possible for \(\ell = 1, 2, \dots\). <strong>Only by giving both \(\ell\) and \(m_\ell\) do we name the state \(|\ell, m_\ell\rangle\) without doubt.</strong></p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>\(\ell\)</th><th>\(\mathbf L^2\) eigenvalue</th><th>allowed \(m_\ell\)</th><th>number of states \(2\ell+1\)</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>\(0\)</td><td>0</td><td>1</td></tr>
+      <tr><td>1</td><td>\(2\hbar^2\)</td><td>−1, 0, 1</td><td>3</td></tr>
+      <tr><td>2</td><td>\(6\hbar^2\)</td><td>−2, …, 2</td><td>5</td></tr>
+      <tr><td>3</td><td>\(12\hbar^2\)</td><td>−3, …, 3</td><td>7</td></tr>
+    </tbody>
+  </table></div>
+  <p>So the eigenvalue \(\ell(\ell+1)\hbar^2\) of \(\mathbf L^2\) is \((2\ell+1)\)-fold degenerate, and \(L_z\) lifts that degeneracy. This is the abstract \(|a,b\rangle\) labelling with \(A = \mathbf L^2\) and \(B = L_z\). (Spin ½ works the same way: \(\mathbf S^2 = s(s+1)\hbar^2\) with \(s = \tfrac12\) gives \(\tfrac34\hbar^2\), and \(m_s = \pm\tfrac12\).) The full theory of angular momentum comes later, in <a href="rotations.html">Rotations and angular momentum</a>.</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Which state is it?</h3><span>Interactive · pick measured values</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Measured \(\mathbf L^2\)</p>
+        <div class="seg" id="cp-lm-l" role="group" aria-label="Measured value of L squared">
+          <button type="button" data-v="-1" aria-pressed="true" aria-label="not measured">–</button><button type="button" data-v="0" aria-pressed="false">0</button><button type="button" data-v="1" aria-pressed="false">2ħ²</button><button type="button" data-v="2" aria-pressed="false">6ħ²</button><button type="button" data-v="3" aria-pressed="false">12ħ²</button>
+        </div>
+        <p class="control-label">Measured \(L_z\)</p>
+        <div class="seg" id="cp-lm-m" role="group" aria-label="Measured value of L z">
+          <button type="button" data-v="99" aria-pressed="true" aria-label="not measured">–</button><button type="button" data-v="-3" aria-pressed="false">−3ħ</button><button type="button" data-v="-2" aria-pressed="false">−2ħ</button><button type="button" data-v="-1" aria-pressed="false">−ħ</button><button type="button" data-v="0" aria-pressed="false">0</button><button type="button" data-v="1" aria-pressed="false">ħ</button><button type="button" data-v="2" aria-pressed="false">2ħ</button><button type="button" data-v="3" aria-pressed="false">3ħ</button>
+        </div>
+        <p class="widget-note">The “–” button means “not measured”. You can also click a cell in the grid. Each lit cell is a state \(|\ell, m_\ell\rangle\) that fits what you measured.</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">States \(|\ell, m_\ell\rangle\) (rows: \(\ell\), columns: \(m_\ell\))</div>
+        <div class="cp-lm" id="cp-lm-grid"></div>
+        <div class="out-label">States that fit</div>
+        <div class="big-number" id="cp-lm-count">16</div>
+        <p class="widget-note" id="cp-lm-note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. CSCO ============ -->
+<section class="section">
+  <h2 id="csco" data-toc="Maximal commuting sets">Maximal commuting sets (CSCO)</h2>
+  <p>Sometimes one symbol, a <strong>collective index</strong> \(K\), is used for the whole label of a simultaneous eigenket:</p>
+  <div class="eq">\[ |K\rangle = |a,b\rangle . \]</div>
+  <p>More generally there can be several <em>mutually</em> compatible observables, where every pair commutes:</p>
+  <div class="eq">\[ [A,B] = [B,C] = [A,C] = \cdots = 0 . \]</div>
+  <p>Keep adding commuting observables to the list until you cannot add any more. A <strong>maximal</strong> set of commuting observables is one where adding <em>any</em> further observable makes some commutator nonzero. The eigenvalues of each single operator may still be degenerate, but the simultaneous eigenket \(|K\rangle = |a,b,c,\dots\rangle\) is now named <em>uniquely</em>. Such a set is called a <a href="glossary.html#csco">complete set of commuting observables</a> (CSCO). Its eigenkets form an orthonormal basis:</p>
+  <div class="result"><span class="eq-label">Orthonormality and completeness</span>\[ \begin{aligned} \langle K'|K\rangle &= \delta_{K'K} = \delta_{a'a}\,\delta_{b'b}\,\delta_{c'c}\cdots \\ \sum_K |K\rangle\langle K| &= \sum_a\sum_b\sum_c\cdots\,|a,b,c,\dots\rangle\langle a,b,c,\dots| = \mathbb{I} \end{aligned} \]</div>
+  <p>The first line says: two such kets are orthogonal unless <em>all</em> their labels agree, and each has length 1. The second line (the <a href="glossary.html#completeness-relation">completeness relation</a>) says they span the whole space, so any ket can be expanded in them.</p>
+
+  <h3>Spin ½: what the lecturer wrote on the slide</h3>
+  <p>Next to \([A,B] = [B,C] = \cdots = 0\) the lecturer wrote \(A \to S_x\), \(B \to \mathbf S^2 \propto \mathbb{I}\), \(C \to S_y\), “but \([S_x,S_y] \neq 0\)!” So \(S_x\) and \(\mathbf S^2\) are compatible, but \(S_y\) cannot join them, because \([S_x,S_y] = i\hbar S_z \neq 0\). For one spin ½, \(\{\mathbf S^2, S_x\}\) is already maximal, and so is \(\{\mathbf S^2, S_z\}\), with simultaneous eigenkets \(|s = \tfrac12, m_s = \pm\tfrac12\rangle = |S_z;\pm\rangle\).</p>
+
+  <h3>More examples</h3>
+  <ul>
+    <li><strong>Hydrogen atom (ignoring spin).</strong> The lecturer's handwritten example: \(\{H, \mathbf L^2, L_z\}\) (energy, orbital angular momentum squared, its \(z\)-component). Together they label every state uniquely as \(|n, \ell, m_\ell\rangle\).</li>
+    <li><strong>The three-level toy model.</strong> With \(A\) from above and</li>
+  </ul>
+  <div class="eq">\[ A \doteq \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 2 \end{pmatrix}, \qquad B \doteq \begin{pmatrix} 1 & 0 & 0 \\ 0 & -1 & 0 \\ 0 & 0 & 1 \end{pmatrix}, \qquad [A,B] = 0 . \]</div>
+  <p>\(A\) alone is degenerate (value 1 for \(|1\rangle\) and \(|2\rangle\)), and \(B\) alone is degenerate too (value \(+1\) for \(|1\rangle\) and \(|3\rangle\)). But the pair \((a,b)\) is different for every ket: \(|1\rangle = |1,+1\rangle\), \(|2\rangle = |1,-1\rangle\), \(|3\rangle = |2,+1\rangle\). So \(\{A, B\}\) is a CSCO although neither operator alone is enough.</p>
+  <div class="plain warn"><p><strong>Two remarks.</strong> (1) “Maximal” means no further <em>independent</em> observable can be added. Functions of operators already in the set (like \(A^2\) or \(A + B\)) and multiples of \(\mathbb{I}\) always commute, but they bring no new information, so they do not count. (2) A CSCO is not unique. \(\{\mathbf S^2, S_x\}\) and \(\{\mathbf S^2, S_z\}\) are both maximal for spin ½, but they pick out different bases.</p></div>
+</section>
+
+<!-- ============ 8. Checker widget ============ -->
+<section class="section">
+  <h2 id="checker">Try it: commute or not?</h2>
+  <p>Pick two observables. The widget computes \(AB\), \(BA\) and the commutator, writes \(B\) as a matrix in the eigenbasis of \(A\) (so you can see the zeros the theorem promises), and looks for kets that are eigenkets of both. The three-level toy model adds a fourth matrix, \(D\), which mixes \(|2\rangle\) and \(|3\rangle\):</p>
+  <div class="eq">\[ D \doteq \begin{pmatrix} 1 & 0 & 0 \\ 0 & 0 & 1 \\ 0 & 1 & 0 \end{pmatrix}. \]</div>
+  <div class="widget">
+    <div class="widget-head"><h3>Commutator and shared eigenkets</h3><span>Interactive · spin numbers use ħ = 1</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">System</p>
+        <div class="seg" id="cp-cc-sys" role="group" aria-label="Choose the system">
+          <button type="button" data-v="spin" aria-pressed="true">Spin ½</button><button type="button" data-v="toy" aria-pressed="false">Three-level toy</button>
+        </div>
+        <p class="control-label"><label for="cp-cc-a">Observable \(A\)</label></p>
+        <p><select id="cp-cc-a"></select></p>
+        <p class="control-label"><label for="cp-cc-b">Observable \(B\)</label></p>
+        <p><select id="cp-cc-b"></select></p>
+        <div class="cp-mline" id="cp-cc-mats"></div>
+        <p class="widget-note">Try: \(\mathbf S^2\) with \(S_x\); \(S_z\) with \(S_x\); toy \(A\) with \(B\) (a CSCO); toy \(A\) with \(C\) (block diagonal); toy \(B\) with \(C\) (incompatible, yet one shared eigenket).</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="cp-verdict" id="cp-cc-verdict">…</div>
+        <div class="out-label">Order matters?</div>
+        <div class="cp-mline" id="cp-cc-ab"></div>
+        <div class="cp-mline" id="cp-cc-ba"></div>
+        <div class="cp-mline" id="cp-cc-comm"></div>
+        <div class="out-label">\(B\) in the eigenbasis of \(A\): entries \(\langle i|B|j\rangle\)</div>
+        <div class="cp-grid" id="cp-cc-grid"></div>
+        <p class="widget-note">Shaded cells sit inside a block (same \(A\) eigenvalue). Red cells are nonzero entries outside the blocks: impossible for commuting operators.</p>
+        <div class="out-label">Kets that are eigenkets of both</div>
+        <div id="cp-cc-shared"></div>
+        <p class="widget-note" id="cp-cc-note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. Measuring compatible observables ============ -->
+<section class="section">
+  <h2 id="measuring-compatible" data-toc="Measuring compatible observables">Measuring compatible observables</h2>
+  <p>Now we connect all this to experiments. Recall from <a href="measurement.html">Measurement</a> and <a href="projectors.html">Projectors</a> how a <a href="glossary.html#projective-measurement">projective measurement</a> works. For each outcome \(m\) there is a measurement operator \(M_m\) (it updates the state) and an <em>effect</em> \(E_m\) (it gives the probability). For a projective measurement the two are the same projector:</p>
+  <div class="eq">\[ \begin{aligned} & M_m^\dagger = M_m = E_m, \qquad E_m = M_m^\dagger M_m = E_m^2, \\ & p(m) = \langle\psi|E_m|\psi\rangle, \qquad |\psi\rangle \;\to\; \frac{M_m|\psi\rangle}{\sqrt{p(m)}} . \end{aligned} \]</div>
+  <p>So \(E_m\) is a <a href="glossary.html#projector">projector</a>, and an immediate repeat of the measurement gives the same outcome again (the “measurement axiom”, see <a href="glossary.html#state-update">state update</a>).</p>
+
+  <h3>No degeneracy</h3>
+  <p>Let \(A\) and \(B\) be compatible, with simultaneous eigenkets \(A|a,b\rangle = \lambda_a|a,b\rangle\) and \(B|a,b\rangle = \mu_b|a,b\rangle\). Measure \(A\) and get \(\lambda_a\). Then measure \(B\) and get \(\mu_b\). Then <em>immediately</em> measure \(A\) again. The measurement axiom says the third measurement gives \(\lambda_a\) again <em>with certainty</em>: the \(B\) measurement did not destroy what the first measurement found. If the eigenvalues are nondegenerate, we can understand this as</p>
+  <div class="cp-chain" role="img" aria-label="psi, measure A get lambda a, state a b, measure B get mu b, state a b, measure A get lambda a, state a b">
+    <span class="st">\(|\psi\rangle\)</span>
+    <span class="op">measure \(A\)<b>→</b>get \(\lambda_a\)</span>
+    <span class="st">\(|a,b\rangle\)</span>
+    <span class="op">measure \(B\)<b>→</b>get \(\mu_b\)</span>
+    <span class="st">\(|a,b\rangle\)</span>
+    <span class="op">measure \(A\)<b>→</b>get \(\lambda_a\)</span>
+    <span class="st">\(|a,b\rangle\)</span>
+  </div>
+  <details class="more"><summary>Why the state does not change</summary><div>
+    <p>After the outcome \(\lambda_a\), the projection postulate leaves the system in \(|a\rangle\), the only eigenket of \(A\) with eigenvalue \(\lambda_a\). Because \([A,B] = 0\),</p>
+    <div class="eq">\[ A\bigl(B|a\rangle\bigr) = BA|a\rangle = \lambda_a\bigl(B|a\rangle\bigr), \]</div>
+    <p>so \(B|a\rangle\) is again an eigenket of \(A\) with eigenvalue \(\lambda_a\) (or zero). Since \(\lambda_a\) is nondegenerate, \(B|a\rangle\) must be a multiple of \(|a\rangle\): \(|a\rangle\) is also an eigenket of \(B\), that is \(|a\rangle = |a,b\rangle\). Measuring \(B\) then gives \(\mu_b\) with probability 1 and leaves the state unchanged. The third measurement gives \(\lambda_a\) with probability \(|\langle a,b|a,b\rangle|^2 = 1\).</p>
+  </div></details>
+
+  <h3>With degeneracy</h3>
+  <p>Even if \(\lambda_a\) is shared by several kets, the story is the same:</p>
+  <div class="cp-chain" role="img" aria-label="psi, measure A get lambda a, state phi a, measure B get mu b j, state a b j, measure A get lambda a, state a b j">
+    <span class="st">\(|\psi\rangle\)</span>
+    <span class="op">measure \(A\)<b>→</b>get \(\lambda_a\)</span>
+    <span class="st">\(|\varphi_a\rangle\)</span>
+    <span class="op">measure \(B\)<b>→</b>get \(\mu_{b^{(j)}}\)</span>
+    <span class="st">\(|a,b^{(j)}\rangle\)</span>
+    <span class="op">measure \(A\)<b>→</b>get \(\lambda_a\)</span>
+    <span class="st">\(|a,b^{(j)}\rangle\)</span>
+  </div>
+  <p>Here the first measurement only tells us “we are somewhere in the \(\lambda_a\) eigen-subspace”. The state after it is some <a href="glossary.html#superposition">superposition</a> of the orthonormal eigenkets of \(A\) with eigenvalue \(\lambda_a\) (\(I_a\) is the set of their labels):</p>
+  <div class="eq">\[ |\varphi_a\rangle = \sum_{i \in I_a} c_a^{(i)}\,|a,b^{(i)}\rangle, \qquad A|a,b^{(i)}\rangle = \lambda_a|a,b^{(i)}\rangle \ \ \text{for all } i \in I_a . \]</div>
+  <p>Moreover, <em>each</em> \(|a,b^{(j)}\rangle\) is an eigenket of \(B\): \(B|a,b^{(j)}\rangle = \mu_{b^{(j)}}|a,b^{(j)}\rangle\). The \(B\) measurement picks out one of them. But every ket in that subspace still has \(A\)-value \(\lambda_a\). The lecturer's handwritten line shows that \(|\varphi_a\rangle\) itself is an eigenket of \(A\):</p>
+  <div class="eq">\[ \begin{aligned} A|\varphi_a\rangle &= A\Bigl(\sum_{i \in I_a} c_a^{(i)}|a,b^{(i)}\rangle\Bigr) \\ &= \sum_{i \in I_a} c_a^{(i)}\,A|a,b^{(i)}\rangle \qquad \text{(linearity)} \\ &= \sum_{i \in I_a} c_a^{(i)}\,\lambda_a|a,b^{(i)}\rangle \\ &= \lambda_a\sum_{i \in I_a} c_a^{(i)}|a,b^{(i)}\rangle = \lambda_a|\varphi_a\rangle . \end{aligned} \]</div>
+  <p>So any superposition inside the degenerate subspace has the definite value \(\lambda_a\), and a repeated \(A\) measurement gives \(\lambda_a\) with certainty.</p>
+  <div class="plain"><p><strong>Hence the name.</strong> Whether or not there is degeneracy, the two measurements do <em>not</em> interfere with each other. That is why such observables are called <em>compatible</em>.</p></div>
+
+  <h3>The projector now has a higher rank</h3>
+  <p>The only thing that changes with degeneracy is the projector for the outcome \(\lambda_a\). It is <em>not</em> a single \(E_m = |\psi_m\rangle\langle\psi_m|\) any more (the lecturer crossed that formula out in red). It is the projector onto the whole \(\lambda_a\) eigen-subspace:</p>
+  <div class="result"><span class="eq-label">Key result: degenerate outcome</span>\[ \begin{aligned} M_a = E_a &= \sum_{i \in I_a} |a,b^{(i)}\rangle\langle a,b^{(i)}|, \\ \operatorname{rank}E_a = \operatorname{Tr}E_a &= |I_a| \ \ (\text{the degeneracy}). \end{aligned} \]</div>
+  <details class="more"><summary>Show the details: probabilities, coefficients and \(E_a^2 = E_a\)</summary><div>
+    <p>From the measurement rules with \(M_a = E_a\):</p>
+    <div class="eq">\[ \begin{aligned} p(\lambda_a) &= \langle\psi|E_a|\psi\rangle = \sum_{i \in I_a} |\langle a,b^{(i)}|\psi\rangle|^2, \\ |\varphi_a\rangle &= \frac{E_a|\psi\rangle}{\sqrt{p(\lambda_a)}}, \qquad c_a^{(i)} = \frac{\langle a,b^{(i)}|\psi\rangle}{\sqrt{p(\lambda_a)}} . \end{aligned} \]</div>
+    <p>The following \(B\) measurement gives \(\mu_{b^{(j)}}\) with probability \(|c_a^{(j)}|^2\) and leaves \(|a,b^{(j)}\rangle\). And \(E_a\) really is a projector, thanks to orthonormality:</p>
+    <div class="eq">\[ E_a^2 = \sum_{i,i' \in I_a} |a,b^{(i)}\rangle\langle a,b^{(i)}|a,b^{(i')}\rangle\langle a,b^{(i')}| = \sum_{i \in I_a} |a,b^{(i)}\rangle\langle a,b^{(i)}| = E_a . \]</div>
+    <p>One quiet assumption: \(B\) takes <em>different</em> values on the kets in \(I_a\). If it does not, you need more compatible observables, which is exactly the maximal set from above.</p>
+  </div></details>
+
+  <h3>Worked example (three-level toy model)</h3>
+  <p>Start in \(|\psi\rangle = \tfrac{1}{\sqrt3}\bigl(|1\rangle + |2\rangle + |3\rangle\bigr)\) and use \(A = \operatorname{diag}(1,1,2)\), \(B = \operatorname{diag}(1,-1,1)\).</p>
+  <ol class="steps">
+    <li><p><strong>Measure \(A\).</strong> The outcome 1 has the rank-2 projector \(E_1 = |1\rangle\langle 1| + |2\rangle\langle 2| \doteq \operatorname{diag}(1,1,0)\), so</p>
+      <div class="eq">\[ \begin{aligned} p(1) &= \langle\psi|E_1|\psi\rangle = \tfrac13 + \tfrac13 = \tfrac23, \\ |\varphi_1\rangle &= \frac{E_1|\psi\rangle}{\sqrt{p(1)}} = \tfrac{1}{\sqrt2}\bigl(|1\rangle + |2\rangle\bigr). \end{aligned} \]</div></li>
+    <li><p><strong>Measure \(B\).</strong> \(+1\) with probability \(\tfrac12\), leaving \(|1\rangle = |1,+1\rangle\); or \(-1\) with probability \(\tfrac12\), leaving \(|2\rangle = |1,-1\rangle\).</p></li>
+    <li><p><strong>Measure \(A\) again.</strong> In either case the outcome is 1 with probability 1.</p></li>
+  </ol>
+  <p><strong>A physical example.</strong> Take \(A = \mathbf L^2\) and \(B = L_z\). Getting \(2\hbar^2\) (\(\ell = 1\)) projects onto the 3-dimensional \(\ell = 1\) subspace, with the rank-3 projector \(\sum_{m=-1}^{1}|1,m\rangle\langle 1,m|\). Measuring \(L_z\) then gives \(m\hbar\) with \(m \in \{-1, 0, 1\}\), and measuring \(\mathbf L^2\) again gives \(2\hbar^2\) for sure.</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Measure, measure, measure</h3><span>Interactive · three-level toy model</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Start state (weights, rescaled to add up to 100%)</p>
+        <div class="slider-row"><label for="cp-seq-w1">\(|1\rangle\)</label><input id="cp-seq-w1" type="range" min="0" max="100" step="1" value="100"><output for="cp-seq-w1" id="cp-seq-w1o">33%</output></div>
+        <div class="slider-row"><label for="cp-seq-w2">\(|2\rangle\)</label><input id="cp-seq-w2" type="range" min="0" max="100" step="1" value="100"><output for="cp-seq-w2" id="cp-seq-w2o">33%</output></div>
+        <div class="slider-row"><label for="cp-seq-w3">\(|3\rangle\)</label><input id="cp-seq-w3" type="range" min="0" max="100" step="1" value="100"><output for="cp-seq-w3" id="cp-seq-w3o">33%</output></div>
+        <p class="control-label">Measure one observable</p>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="cp-seq-mA">Measure A</button>
+          <button type="button" class="btn" id="cp-seq-mB">Measure B</button>
+          <button type="button" class="btn" id="cp-seq-mC">Measure C</button>
+          <button type="button" class="btn" id="cp-seq-mD">Measure D</button>
+        </div>
+        <button type="button" class="linkbtn" id="cp-seq-reset">Back to the start state</button>
+        <p class="control-label" style="margin-top:14px">Test many times: \(A\), then \(X\), then \(A\)</p>
+        <div class="seg" id="cp-seq-x" role="group" aria-label="Middle observable X">
+          <button type="button" data-v="B" aria-pressed="true">X = B</button><button type="button" data-v="C" aria-pressed="false">X = C</button><button type="button" data-v="D" aria-pressed="false">X = D</button>
+        </div>
+        <button type="button" class="btn" id="cp-seq-run">Run 1000 times</button>
+        <p class="widget-note" id="cp-seq-runout">\(B\) and \(C\) commute with \(A\); \(D\) does not.</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Current state (probabilities and amplitudes)</div>
+        <div id="cp-seq-state"></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Last \(A\) result</span><b id="cp-seq-lastA">–</b></div>
+          <div class="stat"><span class="out-label">Chance \(A\) gives it again now</span><b id="cp-seq-again">–</b></div>
+        </div>
+        <div class="out-label">What happened</div>
+        <ol class="cp-log" id="cp-seq-log"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10. Incompatible ============ -->
+<section class="section">
+  <h2 id="incompatible">Incompatible observables</h2>
+  <p>Now let \([A,B] \neq 0\). The incompatibility means that \(A\) and \(B\) do <strong>not</strong> have a <strong>complete set</strong> of simultaneous eigenkets.</p>
+  <p>To see this, suppose the opposite: \(A\) and \(B\) share a complete set \(\{|a,b\rangle\}_{a,b}\) with \(A|a,b\rangle = \lambda_a|a,b\rangle\) and \(B|a,b\rangle = \mu_b|a,b\rangle\). Then (pull the number out by linearity, then use the other eigenvalue equation):</p>
+  <div class="eq">\[ \begin{aligned} AB|a,b\rangle &= A\bigl(\mu_b|a,b\rangle\bigr) = \mu_b\,A|a,b\rangle = \lambda_a\mu_b|a,b\rangle, \\ BA|a,b\rangle &= B\bigl(\lambda_a|a,b\rangle\bigr) = \lambda_a\,B|a,b\rangle = \lambda_a\mu_b|a,b\rangle, \\ \text{so}\quad AB|a,b\rangle &= BA|a,b\rangle . \end{aligned} \]</div>
+  <ol class="steps">
+    <li><p>The same holds for every basis ket: \(AB|a',b'\rangle = BA|a',b'\rangle\) for all \(a', b'\).</p></li>
+    <li><p>Because the set is complete, any ket can be expanded in it: \(|\psi\rangle = \sum_{a,b} c_{a,b}|a,b\rangle\).</p></li>
+    <li><p>By linearity, for <strong>every</strong> \(|\psi\rangle\):</p>
+      <div class="eq">\[ AB|\psi\rangle = \sum_{a,b} c_{a,b}\,AB|a,b\rangle = \sum_{a,b} c_{a,b}\,BA|a,b\rangle = BA|\psi\rangle . \]</div></li>
+    <li><p>Two operators that agree on every ket are equal: \(AB = BA\), that is \([A,B] = 0\). This contradicts the starting assumption \([A,B] \neq 0\). \(\blacksquare\)</p></li>
+  </ol>
+  <p>Completeness was essential in step 2. That is why only a <em>complete</em> set of common eigenkets is ruled out.</p>
+  <div class="result"><span class="eq-label">Key result</span><p>If \([A,B] \neq 0\), then \(A\) and \(B\) have no complete (basis-forming) set of simultaneous eigenkets. Equivalently: a complete set of common eigenkets forces \([A,B] = 0\).</p></div>
+
+  <h3>But a few common eigenkets can exist</h3>
+  <p>Even if \(A\) and \(B\) are incompatible, they could still share simultaneous eigenkets in some <a href="glossary.html#subspace">subspace</a>. The lecture's example: the state with \(\ell = 0\) is a simultaneous eigenket of \(L_x\) and \(L_z\), although \([L_z,L_x] = i\hbar L_y \neq 0\).</p>
+  <details class="more"><summary>Why the \(\ell = 0\) state works</summary><div>
+    <p>For \(|0,0\rangle\) we have \(\mathbf L^2|0,0\rangle = 0\). Each \(L_i\) is Hermitian, so \(\langle L_i^2\rangle = \|L_i|0,0\rangle\|^2\), and</p>
+    <div class="eq">\[ 0 = \langle 0,0|\mathbf L^2|0,0\rangle = \sum_{i=x,y,z} \bigl\| L_i|0,0\rangle \bigr\|^2 . \]</div>
+    <p>A sum of non-negative numbers is zero only if each one is zero, so \(L_x|0,0\rangle = L_y|0,0\rangle = L_z|0,0\rangle = 0\). The state is an eigenket of \(L_x\) and of \(L_z\), both with eigenvalue 0. There is no contradiction: \([L_z,L_x]|0,0\rangle = i\hbar L_y|0,0\rangle = 0\). The commutator happens to give zero on this one ket, but the common eigenkets do not form a complete set.</p>
+  </div></details>
+  <p>Spin ½ is the opposite extreme: \(S_x\) and \(S_z\) share <em>no</em> eigenket at all. The \(S_z\) eigenkets are not \(S_x\) eigenkets, since \(S_x|S_z;+\rangle = \tfrac{\hbar}{2}|S_z;-\rangle\). In the checker above, the toy pairs (\(B\), \(C\)), (\(A\), \(D\)), (\(B\), \(D\)) and (\(C\), \(D\)) are incompatible but each shares exactly one eigenket, just like \(\ell = 0\).</p>
+</section>
+
+<!-- ============ 11. Filter chain ============ -->
+<section class="section">
+  <h2 id="filter-chain" data-toc="The A–B–C filter chain">Sequential selective measurements: the A–B–C chain</h2>
+  <p>We already met strange effects of incompatible observables in the sequential Stern–Gerlach experiments. Here is a more general version. Three measuring devices \(A\), \(B\), \(C\) stand in a row. Each one is a <a href="glossary.html#selective-measurement">selective measurement</a> (a <strong>filter</strong>): it lets through only one outcome and blocks all the others in an absorber.</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 640 130" role="img" aria-label="A chain of three boxes: Measure A lets through a, Measure B lets through b, Measure C lets through c. All other outcomes of each box run into absorbers.">
+      <defs>
+        <pattern id="cp-hatch1" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--muted)" stroke-width="2"/></pattern>
+      </defs>
+      <line class="accent" x1="6" y1="48" x2="56" y2="48" stroke-width="2.5"/><path class="fill-accent" d="M58 48 l-9 -5 v10 z"/>
+      <text x="16" y="38">|ψ⟩</text>
+      <rect class="fill-soft stroke" x="58" y="24" width="100" height="76" rx="8"/>
+      <text x="108" y="58" text-anchor="middle">Measure</text><text x="108" y="80" text-anchor="middle" font-weight="700" font-size="16">A</text>
+      <line class="accent" x1="158" y1="40" x2="246" y2="40" stroke-width="2.5"/><path class="fill-accent" d="M250 40 l-9 -5 v10 z"/>
+      <text x="196" y="31">|a⟩</text>
+      <path class="stroke" d="M158 62 h30 M158 72 h30 M158 82 h30 M158 92 h30" stroke-width="1"/>
+      <rect x="188" y="56" width="12" height="42" style="fill:url(#cp-hatch1)" class="stroke"/>
+      <rect class="fill-soft stroke" x="250" y="24" width="100" height="76" rx="8"/>
+      <text x="300" y="58" text-anchor="middle">Measure</text><text x="300" y="80" text-anchor="middle" font-weight="700" font-size="16">B</text>
+      <line class="accent" x1="350" y1="40" x2="438" y2="40" stroke-width="2.5"/><path class="fill-accent" d="M442 40 l-9 -5 v10 z"/>
+      <text x="388" y="31">|b⟩</text>
+      <path class="stroke" d="M350 62 h30 M350 72 h30 M350 82 h30 M350 92 h30" stroke-width="1"/>
+      <rect x="380" y="56" width="12" height="42" style="fill:url(#cp-hatch1)" class="stroke"/>
+      <rect class="fill-soft stroke" x="442" y="24" width="100" height="76" rx="8"/>
+      <text x="492" y="58" text-anchor="middle">Measure</text><text x="492" y="80" text-anchor="middle" font-weight="700" font-size="16">C</text>
+      <line class="accent" x1="542" y1="40" x2="628" y2="40" stroke-width="2.5"/><path class="fill-accent" d="M632 40 l-9 -5 v10 z"/>
+      <text x="580" y="31">|c⟩</text>
+      <path class="stroke" d="M542 62 h30 M542 72 h30 M542 82 h30 M542 92 h30" stroke-width="1"/>
+      <rect x="572" y="56" width="12" height="42" style="fill:url(#cp-hatch1)" class="stroke"/>
+    </svg>
+    <figcaption>Sequential selective measurements (after Sakurai §1.4). Each box keeps one outcome and absorbs the rest (hatched blocks).</figcaption>
+  </figure>
+
+  <h3>The chance of passing B and then C</h3>
+  <p>Say the state leaving \(A\) is \(|a\rangle\). \(B\) gives \(b\) with probability \(|\langle b|a\rangle|^2\) (the <a href="glossary.html#born-rule">Born rule</a>), and the state becomes \(|b\rangle\). From then on the device \(C\) only “sees” \(|b\rangle\), so \(C\) gives \(c\) with probability \(|\langle c|b\rangle|^2\). The two steps multiply. The <strong>conditional probability</strong> of finding \(b\) and then \(c\), given that \(|a\rangle\) was found after the first measurement, is</p>
+  <div class="result"><span class="eq-label">Key result: B selects one outcome</span>\[ \mathrm{Prob}(b \to c\,|\,a) = \mathrm{Prob}(c|b)\,\mathrm{Prob}(b|a) = |\langle c|b\rangle|^2\,|\langle b|a\rangle|^2 . \]</div>
+  <p><strong>Example.</strong> Spin ½ with \(|a\rangle = |S_z;+\rangle\), \(B = S_x\) keeping \(|b\rangle = |S_x;+\rangle\), and \(C\) keeping \(|c\rangle = |S_z;-\rangle\):</p>
+  <div class="eq">\[ \mathrm{Prob}(b \to c\,|\,a) = |\langle S_z;-|S_x;+\rangle|^2\,|\langle S_x;+|S_z;+\rangle|^2 = \tfrac12\cdot\tfrac12 = \tfrac14 . \]</div>
+  <p>A handy rule for spin ½: the chance that a spin pointing “up” along \(\hat n_1\) is found “up” along \(\hat n_2\) is</p>
+  <div class="eq">\[ |\langle\hat n_2;+|\hat n_1;+\rangle|^2 = \cos^2\frac{\theta_{12}}{2} = \tfrac12\bigl(1 + \hat n_1\cdot\hat n_2\bigr), \]</div>
+  <p>where \(\theta_{12}\) is the angle between the two directions. Two directions at right angles give \(\tfrac12\).</p>
+
+  <h3>Ignoring the intermediate outcome: all \(b\) routes</h3>
+  <p>Now add up over every possible outcome \(b\) of the middle device:</p>
+  <div class="result"><span class="eq-label">B measured, outcome ignored</span>\[ \sum_b \mathrm{Prob}(b \to c\,|\,a) = \sum_b |\langle c|b\rangle|^2\,|\langle b|a\rangle|^2 = \sum_b \langle c|b\rangle\langle b|a\rangle\langle a|b\rangle\langle b|c\rangle . \]</div>
+  <p>The last step uses \(|\langle x|y\rangle|^2 = \langle x|y\rangle\langle x|y\rangle^* = \langle x|y\rangle\langle y|x\rangle\): the factors \(\langle c|b\rangle\cdots\langle b|c\rangle\) come from \(|\langle c|b\rangle|^2\), and the inner factors \(\langle b|a\rangle\langle a|b\rangle\) from \(|\langle b|a\rangle|^2\).</p>
+  <p>This is the probability of going through <em>all</em> possible \(b\) routes. Operationally, you first record \(\mathrm{Prob}(b \to c|a)\) with all \(b\) routes blocked except the first. Then you repeat with all but the second route blocked, and so on, and add up all the results. (Equivalently: \(B\) stays in place, all its output beams go on to \(C\), but each particle's \(b\) value is recorded, or could be known. After \(B\), each particle is in one definite \(|b\rangle\), so the statistics are the same.) Written as \(\sum_b|\langle c|b\rangle\langle b|a\rangle|^2\), it is a sum of squares: one probability per route, and no cross terms.</p>
+</section>
+
+<!-- ============ 12. Interference ============ -->
+<section class="section">
+  <h2 id="interference" data-toc="Removing B: interference">Remove the B filter: interference</h2>
+  <p>Now compare with the arrangement where the \(B\) filter is <strong>absent</strong>. The state \(|a\rangle\) goes straight into \(C\):</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 640 130" role="img" aria-label="The same chain with the B box faded out. The beam a goes from Measure A straight over the absent B box into Measure C.">
+      <defs>
+        <pattern id="cp-hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--muted)" stroke-width="2"/></pattern>
+      </defs>
+      <line class="accent" x1="6" y1="48" x2="56" y2="48" stroke-width="2.5"/><path class="fill-accent" d="M58 48 l-9 -5 v10 z"/>
+      <text x="16" y="38">|ψ⟩</text>
+      <rect class="fill-soft stroke" x="58" y="24" width="100" height="76" rx="8"/>
+      <text x="108" y="58" text-anchor="middle">Measure</text><text x="108" y="80" text-anchor="middle" font-weight="700" font-size="16">A</text>
+      <path class="stroke" d="M158 62 h30 M158 72 h30 M158 82 h30 M158 92 h30" stroke-width="1"/>
+      <rect x="188" y="56" width="12" height="42" style="fill:url(#cp-hatch2)" class="stroke"/>
+      <g opacity="0.25">
+        <rect class="fill-soft stroke" x="250" y="24" width="100" height="76" rx="8"/>
+        <text x="300" y="66" text-anchor="middle">Measure</text><text x="300" y="88" text-anchor="middle" font-weight="700" font-size="16">B</text>
+        <path class="stroke" d="M350 62 h30 M350 72 h30 M350 82 h30 M350 92 h30" stroke-width="1"/>
+        <rect x="380" y="56" width="12" height="42" style="fill:url(#cp-hatch2)" class="stroke"/>
+        <text x="388" y="22">|b⟩</text>
+      </g>
+      <line class="accent" x1="158" y1="40" x2="438" y2="40" stroke-width="2.5"/><path class="fill-accent" d="M442 40 l-9 -5 v10 z"/>
+      <text x="196" y="31">|a⟩</text>
+      <rect class="fill-soft stroke" x="442" y="24" width="100" height="76" rx="8"/>
+      <text x="492" y="58" text-anchor="middle">Measure</text><text x="492" y="80" text-anchor="middle" font-weight="700" font-size="16">C</text>
+      <line class="accent" x1="542" y1="40" x2="628" y2="40" stroke-width="2.5"/><path class="fill-accent" d="M632 40 l-9 -5 v10 z"/>
+      <text x="580" y="31">|c⟩</text>
+      <path class="stroke" d="M542 62 h30 M542 72 h30 M542 82 h30 M542 92 h30" stroke-width="1"/>
+      <rect x="572" y="56" width="12" height="42" style="fill:url(#cp-hatch2)" class="stroke"/>
+    </svg>
+    <figcaption>The same chain with the \(B\) filter taken away (drawn faded). Input \(|a\rangle\) and output \(|c\rangle\) are the same as before.</figcaption>
+  </figure>
+  <p>The probability is simply \(|\langle c|a\rangle|^2\). Insert the completeness relation \(\sum_b|b\rangle\langle b| = \mathbb{I}\) of the \(B\) basis twice: once in \(\langle c|a\rangle\) (index \(b\)) and once in \(\langle a|c\rangle\) (an independent index \(b'\)):</p>
+  <div class="result"><span class="eq-label">Key result: B absent</span>\[ \mathrm{Prob}(c|a) = |\langle c|a\rangle|^2 = \langle c|a\rangle\langle a|c\rangle = \sum_{b}\sum_{b'} \langle c|b\rangle\langle b|a\rangle\langle a|b'\rangle\langle b'|c\rangle . \]</div>
+  <p>Put it next to the “B present” result \(\sum_b \langle c|b\rangle\langle b|a\rangle\langle a|b\rangle\langle b|c\rangle\). That one has a <em>single</em> sum: it keeps only the terms with \(b = b'\). <strong>The two are different</strong>, even though in both cases the input state is \(|a\rangle = \sum_b |b\rangle\langle b|a\rangle\) and the output state is \(|c\rangle\).</p>
+
+  <h3>Route amplitudes</h3>
+  <p>Give each route its own <strong>amplitude</strong>, \(x_b \equiv \langle c|b\rangle\langle b|a\rangle\). Then the lecturer's two arrows read:</p>
+  <div class="compare">
+    <div><h4>B present (outcome ignored)</h4><p>\(\displaystyle \sum_b \bigl|\langle c|b\rangle\langle b|a\rangle\bigr|^2 = \sum_b |x_b|^2\)</p><p>Square each route, then add: probabilities add.</p></div>
+    <div><h4>B absent</h4><p>\(\displaystyle \Bigl|\sum_b \langle c|b\rangle\langle b|a\rangle\Bigr|^2 = \Bigl|\sum_b x_b\Bigr|^2\)</p><p>Add the routes, then square: amplitudes add.</p></div>
+  </div>
+  <p>Expanding the square shows the difference: the <strong>cross terms</strong> with \(b \neq b'\).</p>
+  <div class="result"><span class="eq-label">Key result: the interference terms</span>\[ \Bigl|\sum_b x_b\Bigr|^2 - \sum_b |x_b|^2 = \sum_{b \neq b'} x_b\,x_{b'}^{*} = 2\sum_{b &lt; b'} \operatorname{Re}\bigl(x_b\,x_{b'}^{*}\bigr) . \]</div>
+  <p>These are the <a href="glossary.html#interference-term">interference terms</a>. Carrying out the \(B\) measurement (even if you then ignore its result) destroys them.</p>
+  <div class="plain warn"><p><strong>N.B.</strong> The result coming out of the \(C\) filter <em>does</em> depend on whether the \(B\) measurements have actually been carried out or not.</p></div>
+
+  <h3>When are the two equal?</h3>
+  <p>The lecturer's handwritten note: <strong>they are equal if \([A,B] = 0\) or \([B,C] = 0\)</strong>. Here is why (nondegenerate case). If \([A,B] = 0\), then \(|a\rangle\) is itself an eigenket of \(B\), so \(\langle b|a\rangle\) is nonzero for only one \(b\). The sum has a single term, and \(|\sum_b x_b|^2 = \sum_b|x_b|^2\). Likewise, if \([B,C] = 0\), then \(|c\rangle\) is an eigenket of \(B\) and \(\langle c|b\rangle\) is nonzero for only one \(b\). Either way there are no cross terms.</p>
+  <div class="plain warn"><p><strong>Careful.</strong> This condition is <em>sufficient</em>, not necessary. For special set-ups the interference terms can cancel by accident. Example: \(|a\rangle = |S_z;+\rangle\), \(B = S_y\), \(|c\rangle = |S_x;+\rangle\) gives \(\tfrac12\) in both set-ups, although \(S_y\) commutes with neither \(S_z\) nor \(S_x\). Try it in the widget below.</p></div>
+
+  <h3>Worked example: the Stern–Gerlach case</h3>
+  <p>Take \(|a\rangle = |S_z;+\rangle\), \(B = S_x\), \(|c\rangle = |S_z;-\rangle\), with \(|S_x;\pm\rangle = \tfrac{1}{\sqrt2}\bigl(|S_z;+\rangle \pm |S_z;-\rangle\bigr)\). The two route amplitudes are</p>
+  <div class="eq">\[ \begin{aligned} x_+ &= \langle S_z;-|S_x;+\rangle\langle S_x;+|S_z;+\rangle = \tfrac{1}{\sqrt2}\cdot\tfrac{1}{\sqrt2} = +\tfrac12, \\ x_- &= \langle S_z;-|S_x;-\rangle\langle S_x;-|S_z;+\rangle = \bigl(-\tfrac{1}{\sqrt2}\bigr)\cdot\tfrac{1}{\sqrt2} = -\tfrac12 . \end{aligned} \]</div>
+  <div class="compare">
+    <div><h4>B present</h4><p>\(|x_+|^2 + |x_-|^2 = \tfrac14 + \tfrac14 = \tfrac12\)</p></div>
+    <div><h4>B absent</h4><p>\(|x_+ + x_-|^2 = |\tfrac12 - \tfrac12|^2 = 0 = |\langle S_z;-|S_z;+\rangle|^2\)</p></div>
+  </div>
+  <p>Without \(B\), the two routes cancel completely: perfect destructive interference. With \(B\), half of the particles reach the end. This is the sequential Stern–Gerlach experiment of the first figure, now written for general operators.</p>
+
+  <h3>General spin-½ formula</h3>
+  <p>Let \(A\) keep spin “up” along \(\hat n_a\), \(C\) keep “up” along \(\hat n_c\), and let \(B\) measure along \(\hat n_b\) with its outcome ignored. Then</p>
+  <div class="result"><span class="eq-label">Spin ½, any directions</span>\[ \begin{aligned} P_{\text{with }B} &= \tfrac12\bigl[1 + (\hat n_b\cdot\hat n_a)(\hat n_b\cdot\hat n_c)\bigr], \\ P_{\text{without }B} &= \tfrac12\bigl[1 + \hat n_a\cdot\hat n_c\bigr] . \end{aligned} \]</div>
+  <details class="more"><summary>Show the derivation</summary><div>
+    <p>The two outcomes of \(B\) are “up” along \(s\,\hat n_b\) with \(s = \pm1\). Use the handy rule \(|\langle\hat n_2;+|\hat n_1;+\rangle|^2 = \tfrac12(1 + \hat n_1\cdot\hat n_2)\) twice:</p>
+    <div class="eq">\[ \begin{aligned} P_{\text{with }B} &= \sum_{s=\pm1} \tfrac12\bigl(1 + s\,\hat n_b\cdot\hat n_c\bigr)\,\tfrac12\bigl(1 + s\,\hat n_b\cdot\hat n_a\bigr) \\ &= \tfrac14\Bigl[\bigl(1 + \hat n_b\cdot\hat n_c\bigr)\bigl(1 + \hat n_b\cdot\hat n_a\bigr) + \bigl(1 - \hat n_b\cdot\hat n_c\bigr)\bigl(1 - \hat n_b\cdot\hat n_a\bigr)\Bigr] \\ &= \tfrac12\bigl[1 + (\hat n_b\cdot\hat n_a)(\hat n_b\cdot\hat n_c)\bigr] . \end{aligned} \]</div>
+    <p>The terms linear in \(s\) cancel between the two routes. Without \(B\), the rule gives \(P_{\text{without }B} = |\langle\hat n_c;+|\hat n_a;+\rangle|^2 = \tfrac12(1 + \hat n_a\cdot\hat n_c)\) directly.</p>
+  </div></details>
+  <p>For \(\hat n_a = \hat z\), \(\hat n_c = -\hat z\) and \(\hat n_b\) at angle \(\theta\) from \(\hat z\): \(\hat n_b\cdot\hat n_a = \cos\theta\) and \(\hat n_b\cdot\hat n_c = -\cos\theta\), so</p>
+  <div class="eq">\[ \begin{aligned} P_{\text{with }B} &= \tfrac12\bigl(1 - \cos^2\theta\bigr) = \tfrac12\sin^2\theta, \\ P_{\text{without }B} &= \tfrac12(1 - 1) = 0 . \end{aligned} \]</div>
+  <p>They agree at \(\theta = 0\) and \(\theta = \pi\) (then \(B\) is along \(z\), so \([A,B] = 0\)). They differ the most at \(\theta = \pi/2\) (\(B = S_x\) or \(S_y\)). In general the two agree exactly when \((\hat n_b\cdot\hat n_a)(\hat n_b\cdot\hat n_c) = \hat n_a\cdot\hat n_c\).</p>
+  <div class="plain"><p><strong>Which way did it go?</strong> This is the heart of the “which-path” idea in the double-slit experiment. Knowing (or being able to know) which route \(b\) a particle took kills the interference between the routes.</p></div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-type="number" data-answer="0.375" data-tol="0.005">
+      <p>Spin ½: \(|a\rangle = |S_z;+\rangle\), \(|c\rangle = |S_z;-\rangle\), and \(B\) measures the spin along a direction at \(\theta = 60^\circ\) from \(z\). \(B\)'s outcome is recorded, but both of its output beams are sent on to \(C\). What is the probability of reaching \(|c\rangle\)? (Give a decimal.)</p>
+      <div class="why"><p>\(P_{\text{with }B} = \tfrac12\sin^2\theta = \tfrac12\cdot\tfrac34 = \tfrac38 = 0.375\). Route by route: \(\cos^2(30^\circ)\sin^2(30^\circ) + \sin^2(30^\circ)\cos^2(30^\circ) = 2\cdot\tfrac34\cdot\tfrac14 = \tfrac38\). Without \(B\) the answer would be 0.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 13. Bench widget ============ -->
+<section class="section">
+  <h2 id="bench" data-toc="Try it: the filter bench">Try it: the A–B–C filter bench</h2>
+  <p>Point the three filters in any directions (polar angle \(\theta\) from \(z\), azimuth \(\phi\) around \(z\)). \(A\) and \(C\) let through spin “up” along their own axes. Choose what \(B\) does, and compare the three cases. The arrow picture shows the two route amplitudes \(x_\pm = \langle c|b_\pm\rangle\langle b_\pm|a\rangle\) in the complex plane.</p>
+  <div class="widget">
+    <div class="widget-head"><h3>Filter bench (spin ½)</h3><span>Interactive · exact probabilities and a 1000-particle run</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Filter A (keeps “up” along \(\hat n_a\))</p>
+        <div class="slider-row"><label for="cp-abc-ta">θ<sub>A</sub></label><input id="cp-abc-ta" type="range" min="0" max="180" step="1" value="0"><output for="cp-abc-ta" id="cp-abc-tao">0°</output></div>
+        <div class="slider-row"><label for="cp-abc-pa">φ<sub>A</sub></label><input id="cp-abc-pa" type="range" min="0" max="359" step="1" value="0"><output for="cp-abc-pa" id="cp-abc-pao">0°</output></div>
+        <p class="control-label">Device B (measures along \(\hat n_b\))</p>
+        <div class="slider-row"><label for="cp-abc-tb">θ<sub>B</sub></label><input id="cp-abc-tb" type="range" min="0" max="180" step="1" value="90"><output for="cp-abc-tb" id="cp-abc-tbo">90°</output></div>
+        <div class="slider-row"><label for="cp-abc-pb">φ<sub>B</sub></label><input id="cp-abc-pb" type="range" min="0" max="359" step="1" value="0"><output for="cp-abc-pb" id="cp-abc-pbo">0°</output></div>
+        <p class="control-label">Filter C (keeps “up” along \(\hat n_c\))</p>
+        <div class="slider-row"><label for="cp-abc-tc">θ<sub>C</sub></label><input id="cp-abc-tc" type="range" min="0" max="180" step="1" value="180"><output for="cp-abc-tc" id="cp-abc-tco">180°</output></div>
+        <div class="slider-row"><label for="cp-abc-pc">φ<sub>C</sub></label><input id="cp-abc-pc" type="range" min="0" max="359" step="1" value="0"><output for="cp-abc-pc" id="cp-abc-pco">0°</output></div>
+        <p class="control-label">What does B do?</p>
+        <div class="seg" id="cp-abc-mode" role="group" aria-label="What the B device does">
+          <button type="button" data-v="absent" aria-pressed="false">No B</button><button type="button" data-v="plus" aria-pressed="false">Keep b = +</button><button type="button" data-v="minus" aria-pressed="false">Keep b = −</button><button type="button" data-v="all" aria-pressed="true">All b routes</button>
+        </div>
+        <p class="control-label">Presets</p>
+        <div class="btn-row">
+          <button type="button" class="btn" data-preset="zxz">z, x, −z</button>
+          <button type="button" class="btn" data-preset="lecture">Keep b = + (¼)</button>
+          <button type="button" class="btn" data-preset="sixty">B at 60°</button>
+          <button type="button" class="btn" data-preset="accident">z, y, x (accident)</button>
+          <button type="button" class="btn" data-preset="parallel">B along A</button>
+        </div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <svg class="cp-bench-fig fig" viewBox="0 0 360 112" role="img" aria-label="Diagram of the filter bench" id="cp-abc-fig">
+          <rect class="fill-soft stroke" x="8" y="34" width="56" height="48" rx="6"/>
+          <text x="36" y="63" text-anchor="middle" font-weight="700">A</text>
+          <g id="cp-abc-bgroup">
+            <line class="accent" x1="64" y1="58" x2="118" y2="58" stroke-width="2.4"/>
+            <text x="78" y="50" font-size="12">|a⟩</text>
+            <rect class="fill-soft stroke" x="118" y="34" width="56" height="48" rx="6"/>
+            <text x="146" y="63" text-anchor="middle" font-weight="700">B</text>
+            <path class="accent" id="cp-abc-rp" d="M174 46 H218 L236 56" stroke-width="2.4"/>
+            <path class="accent" id="cp-abc-rm" d="M174 70 H218 L236 60" stroke-width="2.4"/>
+            <text x="180" y="40" font-size="11">b = +</text>
+            <text x="180" y="92" font-size="11">b = −</text>
+            <rect id="cp-abc-blkp" x="200" y="38" width="9" height="16" class="stroke" style="fill:var(--muted)"/>
+            <rect id="cp-abc-blkm" x="200" y="62" width="9" height="16" class="stroke" style="fill:var(--muted)"/>
+            <text id="cp-abc-rec" x="146" y="106" text-anchor="middle" font-size="11" class="muted">b recorded</text>
+          </g>
+          <path id="cp-abc-bypass" class="accent hide" d="M64 58 C 110 4, 190 4, 236 58" stroke-width="2.4"/>
+          <rect class="fill-soft stroke" x="236" y="34" width="56" height="48" rx="6"/>
+          <text x="264" y="63" text-anchor="middle" font-weight="700">C</text>
+          <line class="accent" x1="292" y1="58" x2="342" y2="58" stroke-width="2.4"/>
+          <path class="fill-accent" d="M350 58 l-9 -5 v10 z"/>
+          <text x="306" y="50" font-size="12">|c⟩</text>
+        </svg>
+        <div class="out-label" id="cp-abc-curlabel">Probability of reaching the end (this set-up)</div>
+        <div class="big-number" id="cp-abc-big">0.500</div>
+        <div class="stat-grid cp-tiles">
+          <div class="stat" id="cp-abc-s-plus"><span class="out-label">Keep b = +</span><b id="cp-abc-pp">–</b></div>
+          <div class="stat" id="cp-abc-s-minus"><span class="out-label">Keep b = −</span><b id="cp-abc-pm">–</b></div>
+          <div class="stat" id="cp-abc-s-all"><span class="out-label">All b routes (sum)</span><b id="cp-abc-ps">–</b></div>
+          <div class="stat" id="cp-abc-s-absent"><span class="out-label">No B</span><b id="cp-abc-pn">–</b></div>
+        </div>
+        <p class="cp-small" id="cp-abc-int"></p>
+        <canvas class="cp-phasor" id="cp-abc-phasor" aria-label="Route amplitudes drawn as arrows in the complex plane"></canvas>
+        <p class="widget-note">Solid arrows: \(x_+\) then \(x_-\), head to tail. Dashed arrow: their sum \(\langle c|a\rangle\). <strong>No B</strong>: square the length of the sum. <strong>All b routes</strong>: square each arrow's length, then add. Dotted circle: length 1.</p>
+        <p class="widget-note" id="cp-abc-note"></p>
+        <div class="btn-row"><button type="button" class="btn primary" id="cp-abc-run">Send 1000 particles</button></div>
+        <p class="widget-note" id="cp-abc-runout"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 14. Games ============ -->
+<section class="section">
+  <h2 id="play">Play with it</h2>
+  <div class="cards">
+    <a class="card" href="commute-game.html"><span class="tag">Minigame</span><h3>Commute or Not?</h3><p>Decide quickly whether pairs of operators commute, and find the commutator when they do not.</p><span class="go">Play →</span></a>
+    <a class="card" href="sg-lab-game.html"><span class="tag">Minigame</span><h3>Stern–Gerlach Lab</h3><p>Build chains of Stern–Gerlach magnets, block beams, and watch incompatible measurements bring blocked beams back.</p><span class="go">Play →</span></a>
+  </div>
+  <p>Next, <a href="uncertainty.html">Variance and uncertainty</a> turns “incompatible observables cannot both be sharp” into an inequality.</p>
+</section>
+
+<!-- ============ 15. Quiz ============ -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="Compatible and incompatible observables">
+    <div class="quiz-q" data-answer="B">
+      <p>In the proof that commuting \(A\) and \(B\) (with nondegenerate \(A\)) give a diagonal matrix for \(B\), which equation is the key step?</p>
+      <ol>
+        <li>\(\langle i|B|j\rangle = \lambda_i\lambda_j\)</li>
+        <li>\((\lambda_i - \lambda_j)\,\langle i|B|j\rangle = 0\)</li>
+        <li>\((\lambda_i + \lambda_j)\,\langle i|B|j\rangle = 0\)</li>
+        <li>\(\langle i|B|j\rangle = \delta_{ij}\)</li>
+      </ol>
+      <div class="why"><p>\(\langle i|[A,B]|j\rangle = (\lambda_i - \lambda_j)\langle i|B|j\rangle = 0\). For \(i \neq j\) we have \(\lambda_i \neq \lambda_j\), so the off-diagonal elements must vanish.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>In that proof, \(A|i\rangle = \lambda_i|i\rangle\) is turned into \(\langle i|A = \lambda_i\langle i|\). Which property of \(A\) makes this step work?</p>
+      <ol>
+        <li>\(A\) is unitary</li>
+        <li>\(A\) is Hermitian, so \(A^\dagger = A\) and \(\lambda_i^* = \lambda_i\)</li>
+        <li>\(A\) is nondegenerate</li>
+        <li>\(A\) commutes with \(B\)</li>
+      </ol>
+      <div class="why"><p>The dual correspondence gives \(\langle i|A^\dagger = \lambda_i^*\langle i|\). Hermiticity (true for every observable) turns this into \(\langle i|A = \lambda_i\langle i|\). Nondegeneracy and compatibility are used later in the proof, not in this step.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>For a single spin-½ particle, which of these is a maximal commuting set?</p>
+      <ol>
+        <li>\(\{S_x, S_y\}\)</li>
+        <li>\(\{\mathbf S^2, S_z\}\)</li>
+        <li>\(\{\mathbf S^2, S_x, S_z\}\)</li>
+        <li>\(\{S_x, S_y, S_z\}\)</li>
+      </ol>
+      <div class="why"><p>\(\mathbf S^2 \propto \mathbb{I}\) commutes with everything, and \(S_z\) names the two states uniquely. Adding any other component fails, since for example \([S_z,S_x] = i\hbar S_y \neq 0\). The other options contain pairs that do not commute.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Simultaneous eigenkets \(|K\rangle = |a,b,c\rangle\) of a maximal commuting set satisfy \(\langle K'|K\rangle = \)</p>
+      <ol>
+        <li>\(\delta_{a'a}\) only</li>
+        <li>\(\delta_{a'a} + \delta_{b'b} + \delta_{c'c}\)</li>
+        <li>\(\delta_{a'a}\,\delta_{b'b}\,\delta_{c'c}\)</li>
+        <li>1 for all \(K, K'\)</li>
+      </ol>
+      <div class="why"><p>Two such kets are orthogonal unless <em>all</em> labels match, so \(\delta_{K'K} = \delta_{a'a}\delta_{b'b}\delta_{c'c}\). A product is 1 only when every factor is 1. Together with \(\sum_K|K\rangle\langle K| = \mathbb{I}\), they form an orthonormal basis.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="7" data-tol="0.01">
+      <p>Orbital angular momentum: how many linearly independent states \(|\ell, m_\ell\rangle\) share the \(\mathbf L^2\) eigenvalue \(12\hbar^2\)?</p>
+      <div class="why"><p>\(\ell(\ell+1)\hbar^2 = 12\hbar^2\) gives \(\ell = 3\). Then \(m_\ell\) runs over \(-3, \dots, 3\): \(2\ell + 1 = 7\) states. Measuring \(L_z\) as well tells them apart.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>\([A,B] = 0\). You measure \(A\) (get \(\lambda_a\)), then \(B\) (get \(\mu_b\)), then immediately \(A\) again. The third result is</p>
+      <ol>
+        <li>\(\lambda_a\), with certainty</li>
+        <li>\(\lambda_a\), with probability \(\tfrac12\)</li>
+        <li>\(\mu_b\)</li>
+        <li>random, with probabilities set by the first state \(|\psi\rangle\)</li>
+      </ol>
+      <div class="why"><p>For compatible observables the \(B\) measurement leaves the state inside the \(\lambda_a\) eigen-subspace (\(|a,b\rangle\) or \(|a,b^{(j)}\rangle\)), so \(A\) gives \(\lambda_a\) again for sure. This holds with or without degeneracy.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>The eigenvalue \(\lambda_a\) of \(A\) is 3-fold degenerate. Which statement about its projective measurement operator \(M_a = E_a\) is right?</p>
+      <ol>
+        <li>\(E_a = |\psi_a\rangle\langle\psi_a|\) for one ket, so its rank is 1</li>
+        <li>\(E_a\) has trace 1 but rank 3</li>
+        <li>\(E_a = \sum_{i \in I_a}|a,b^{(i)}\rangle\langle a,b^{(i)}|\), a projector of rank (and trace) 3</li>
+        <li>\(E_a\) is not a projector, because \(E_a^2 \neq E_a\)</li>
+      </ol>
+      <div class="why"><p>With degeneracy the projector covers the whole eigen-subspace. It is a sum of three orthonormal rank-1 projectors, so its rank and trace both equal the degeneracy, 3, and \(E_a^2 = E_a\) still holds.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.6667" data-tol="0.01">
+      <p>Three-level toy model: \(A = \operatorname{diag}(1,1,2)\) and \(|\psi\rangle = \tfrac{1}{\sqrt3}(|1\rangle + |2\rangle + |3\rangle)\). What is the probability that measuring \(A\) gives the outcome 1? (Give a decimal.)</p>
+      <div class="why"><p>The outcome 1 has the rank-2 projector \(E_1 = |1\rangle\langle1| + |2\rangle\langle2|\), so \(p(1) = \langle\psi|E_1|\psi\rangle = \tfrac13 + \tfrac13 = \tfrac23 \approx 0.667\). The state afterwards is \(\tfrac{1}{\sqrt2}(|1\rangle + |2\rangle)\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Which statement about incompatible observables (\([A,B] \neq 0\)) is correct?</p>
+      <ol>
+        <li>They can never have any common eigenket.</li>
+        <li>They cannot have a complete set (a basis) of simultaneous eigenkets, but they may share some eigenkets in a subspace.</li>
+        <li>They always have a complete set of simultaneous eigenkets if both are Hermitian.</li>
+        <li>\(AB|\psi\rangle = BA|\psi\rangle\) for every ket.</li>
+      </ol>
+      <div class="why"><p>A complete common eigenbasis would give \(AB|\psi\rangle = BA|\psi\rangle\) for every \(|\psi\rangle\) (expand in the basis and use linearity), so \([A,B] = 0\). A few shared eigenkets are possible: the \(\ell = 0\) state is an eigenket of both \(L_x\) and \(L_z\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.25" data-tol="0.005">
+      <p>Spin ½: \(|a\rangle = |S_z;+\rangle\), \(B\) measures \(S_x\) and keeps only \(|S_x;+\rangle\), and \(C\) keeps \(|S_z;+\rangle\). What is \(\mathrm{Prob}(b \to c\,|\,a)\)? (Give a decimal.)</p>
+      <div class="why"><p>\(|\langle S_z;+|S_x;+\rangle|^2\,|\langle S_x;+|S_z;+\rangle|^2 = \tfrac12\cdot\tfrac12 = \tfrac14 = 0.25\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Same chain with \(|a\rangle = |S_z;+\rangle\), \(B = S_x\), \(|c\rangle = |S_z;-\rangle\). Compare “B present, outcome ignored” with “B removed”.</p>
+      <ol>
+        <li>\(\tfrac12\) and \(\tfrac12\)</li>
+        <li>\(\tfrac12\) and \(0\)</li>
+        <li>\(0\) and \(\tfrac12\)</li>
+        <li>\(\tfrac14\) and \(0\)</li>
+      </ol>
+      <div class="why"><p>With \(B\): \(\tfrac12\cdot\tfrac12 + \tfrac12\cdot\tfrac12 = \tfrac12\). Without \(B\): \(|\langle S_z;-|S_z;+\rangle|^2 = 0\). The two route amplitudes \(+\tfrac12\) and \(-\tfrac12\) cancel when \(B\) is absent.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>When are “B present, outcome ignored” and “B removed” equal?</p>
+      <ol>
+        <li>Only when \(B\) commutes with \(A\) or with \(C\).</li>
+        <li>Always when \(B\) commutes with \(A\) or with \(C\); they can also be equal by accident, e.g. \(|a\rangle = |S_z;+\rangle\), \(B = S_y\), \(|c\rangle = |S_x;+\rangle\).</li>
+        <li>Always, because input and output are the same.</li>
+        <li>Never, because measuring \(B\) always changes the result.</li>
+      </ol>
+      <div class="why"><p>\([A,B] = 0\) or \([B,C] = 0\) removes all cross terms, so it guarantees equality. But it is not necessary: for \(\hat n_a = \hat z\), \(\hat n_b = \hat y\), \(\hat n_c = \hat x\), both cases give \(\tfrac12\), since \((\hat n_b\cdot\hat n_a)(\hat n_b\cdot\hat n_c) = 0 = \hat n_a\cdot\hat n_c\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 16. Summary ============ -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li><strong>Compatible</strong> observables commute, \([A,B] = 0\); <strong>incompatible</strong> ones do not. Example: \(\mathbf S^2\) and \(S_z\) are compatible, \(S_x\) and \(S_y\) are not (\([S_x,S_y] = i\hbar S_z\)).</li>
+    <li>A <strong>degenerate</strong> eigenvalue has several linearly independent eigenkets, so the eigenvalue alone does not name the state. A commuting partner can tell them apart, e.g. \(|\tfrac34\hbar^2, \pm\tfrac{\hbar}{2}\rangle\) or \(|\ell, m_\ell\rangle\).</li>
+    <li><strong>Theorem:</strong> if \([A,B] = 0\) and \(A\) is nondegenerate, then \((\lambda_i - \lambda_j)\langle i|B|j\rangle = 0\), so \(B\) is diagonal in \(A\)'s eigenbasis and \(B|j\rangle = \langle j|B|j\rangle|j\rangle\).</li>
+    <li>With degeneracy, \(B\) is <strong>block diagonal</strong>; diagonalising each block gives a complete set of <strong>simultaneous eigenkets</strong> \(|a,b\rangle\).</li>
+    <li>A <strong>maximal commuting set (CSCO)</strong> labels every basis ket uniquely, \(|K\rangle = |a,b,c,\dots\rangle\), with \(\langle K'|K\rangle = \delta_{a'a}\delta_{b'b}\cdots\) and \(\sum_K|K\rangle\langle K| = \mathbb{I}\). Examples: \(\{\mathbf S^2, S_z\}\), \(\{H, \mathbf L^2, L_z\}\).</li>
+    <li>Measuring compatible observables: \(A \to B \to A\) returns \(\lambda_a\) with certainty. With degeneracy, the outcome projector is \(E_a = \sum_{i \in I_a}|a,b^{(i)}\rangle\langle a,b^{(i)}|\), of rank equal to the degeneracy.</li>
+    <li>Incompatible observables have <strong>no complete set</strong> of common eigenkets (proof by contradiction), though some may exist (the \(\ell = 0\) state for \(L_x\), \(L_z\)).</li>
+    <li>Filter chain: \(\mathrm{Prob}(b \to c|a) = |\langle c|b\rangle|^2|\langle b|a\rangle|^2\). With \(B\) measured: \(\sum_b|x_b|^2\). With \(B\) removed: \(|\sum_b x_b|^2\), where \(x_b = \langle c|b\rangle\langle b|a\rangle\). The difference is the <strong>interference term</strong> \(\sum_{b \neq b'}x_bx_{b'}^*\). The two agree if \([A,B] = 0\) or \([B,C] = 0\) (sufficient, not necessary).</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

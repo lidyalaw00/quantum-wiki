@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ladder Climber · Quantum Wiki</title>
+<meta name="description" content="A minigame: climb the harmonic-oscillator energy ladder with the cards a†, a, N and X. Hit exact targets like √6|3⟩, discover [a, a†] = 1, and learn the selection rule for ⟨m|x|n⟩.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/oscillator-game.js"></script>
+<style>
+.lc-game { position: relative; }
+.lc-game [hidden] { display: none !important; }
+.lc-game:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.lc-levels { margin-top: 14px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.lc-levels button { min-width: 0; padding: 6px 2px; line-height: 1.2; overflow: hidden; }
+.lc-levels button small { display: block; font-size: 11px; color: var(--accent2); letter-spacing: 1px; font-weight: 400; min-height: 13px; }
+.lc-brief { background: var(--soft); border-radius: 9px; padding: 10px 14px; margin: 0 0 10px; }
+.lc-brief p { margin: 4px 0 0; font-size: 15px; }
+.lc-brief b { font-size: 16px; }
+#lc-ladder { height: 360px; }
+.lc-keys { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+.kbd { display: inline-block; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-family: var(--mono); font-size: 11px; background: var(--paper); color: var(--ink); line-height: 1.5; font-weight: 400; }
+.lc-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; margin: 12px 0 4px; }
+.lc-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); cursor: pointer; font: inherit; transition: border-color .15s, transform .15s; }
+.lc-card:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-2px); }
+.lc-card:disabled { opacity: .4; cursor: not-allowed; }
+.lc-card-sym { font-family: var(--serif); font-size: 26px; color: var(--accent); font-weight: 700; line-height: 1.1; }
+.lc-card-sub { font-size: 12px; color: var(--muted); }
+.lc-card-fx { font-size: 11.5px; font-family: var(--mono); min-height: 16px; text-align: center; }
+.lc-card-count { position: absolute; top: 4px; right: 7px; font-size: 12px; font-weight: 700; color: var(--accent2); }
+.lc-ket { overflow-x: auto; overflow-y: hidden; font-size: 18px; padding: 2px 0; }
+.lc-dec { font-family: var(--mono); font-size: 12px; color: var(--muted); margin: 2px 0 8px; word-break: break-word; }
+.lc-stars-live { font-size: 22px; color: var(--accent2); letter-spacing: 3px; }
+#lc-target-stat b { display: block; overflow-x: auto; overflow-y: hidden; font-size: 17px; }
+.lc-shake { animation: lc-shake .35s; }
+@keyframes lc-shake { 0%, 100% { transform: none; } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { .lc-shake { animation: none; } .lc-card { transition: none; } }
+.lc-zq { font-size: 26px; text-align: center; padding: 18px 8px; background: var(--soft); border-radius: 10px; margin: 10px 0; overflow-x: auto; }
+.lc-zbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lc-zbtns .btn { padding: 14px 8px; font-size: 16px; }
+.lc-tally { border-collapse: collapse; width: 100%; font-size: 14px; margin-top: 10px; }
+.lc-tally th, .lc-tally td { border: 1px solid var(--line); padding: 4px 6px; text-align: center; }
+.lc-tally th { background: var(--soft); font-weight: 700; }
+.lc-cq-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.lc-overlay { position: absolute; inset: 0; z-index: 5; display: flex; align-items: flex-start; justify-content: center; padding: 80px 12px 12px; border-radius: 12px; background: color-mix(in srgb, var(--bg) 78%, transparent); }
+.lc-win { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; max-width: 470px; width: 100%; text-align: center; box-shadow: var(--shadow); }
+.lc-win h3 { margin: 0 0 4px; }
+.lc-win p { font-size: 15px; margin: 8px 0; }
+.lc-big-stars { font-size: 40px; color: var(--accent2); letter-spacing: 6px; line-height: 1.2; }
+.lc-win .btn-row { justify-content: center; }
+@media (max-width: 760px) { .lc-levels { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 640px) { #lc-ladder { height: 320px; } .lc-overlay { padding-top: 30px; } .lc-zq { font-size: 22px; } }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="oscillator-game"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Minigame · Part II</div>
+<h1>Ladder Climber</h1>
+<p class="lead">The quantum harmonic oscillator has energy levels like the rungs of a ladder. In this game you climb that ladder with three operator cards, \(a^\dagger\), \(a\) and \(N\), and later a fourth one, \(X\). Every card changes the number in front of the state by an exact square root. Hit the target with as few cards as you can, and do not fall off the bottom rung!</p>
+<div class="meta"><span>Level: beginner → intermediate</span><span>About 20 minutes</span><span>Game · 10 levels + bonus</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Quantum Dynamics 4–6</em> (the simple harmonic oscillator: creation, annihilation and number operators, energy eigenkets, wave functions). Sakurai, <em>Modern Quantum Mechanics</em>, §2.3. The full theory is on <a href="harmonic-oscillator.html">2.5 The harmonic oscillator</a>.</p>
+
+<section>
+  <h2 id="big-idea">The big idea</h2>
+  <p>A mass on a spring is the most important model in quantum physics. Its energy cannot take any value: it comes in equal steps of size \(\hbar\omega\), starting at \(\tfrac12\hbar\omega\). We label the levels \(|0\rangle, |1\rangle, |2\rangle, \dots\) and call \(n\) the number of <em>quanta</em> (energy packets) in the oscillator.</p>
+  <p>Two operators move you between the levels. The <strong>creation operator</strong> \(a^\dagger\) adds one quantum (one rung up). The <strong>annihilation operator</strong> \(a\) removes one (one rung down). They do not just move you; they also multiply the state by a square root. That square root is the whole puzzle of this game.</p>
+  <div class="result"><span class="eq-label">The three rules of the game</span>\[ a^\dagger|n\rangle = \sqrt{n+1}\,|n+1\rangle, \qquad a|n\rangle = \sqrt{n}\,|n-1\rangle, \qquad N|n\rangle = n\,|n\rangle \]</div>
+  <div class="plain"><p><strong>In short.</strong> Up: multiply by the square root of the rung you land on. Down: multiply by the square root of the rung you leave. Count: multiply by the rung number and stay. And \(a|0\rangle = 0\): below the bottom rung there is nothing at all.</p></div>
+</section>
+
+<section class="section">
+  <h2 id="play">Play Ladder Climber</h2>
+  <div class="widget lc-game" id="lc-game" tabindex="0" aria-label="Ladder Climber game. Keyboard: up arrow plays a dagger, down arrow plays a, N plays the number card, X plays the position card, U undoes, R resets.">
+    <div class="widget-head"><h3>Ladder Climber</h3><span id="lc-total">Stars 0 / 33</span></div>
+    <div class="seg lc-levels" id="lc-levels" role="group" aria-label="Choose a level"></div>
+    <div class="lc-brief"><b id="lc-lvl-name">Level 1</b><p id="lc-lvl-goal"></p></div>
+    <details class="more" id="lc-hint-box"><summary>Hint</summary><div><p id="lc-hint"></p></div></details>
+    <div class="widget-grid">
+      <div>
+        <div id="lc-play-panel">
+          <canvas id="lc-ladder" class="stage" role="img" aria-label="The energy ladder inside the parabola-shaped potential. Climbers stand on the occupied rungs; the goal rungs are dashed and flagged."></canvas>
+          <p class="lc-keys">Keys (click the game first): <span class="kbd">↑</span> \(a^\dagger\) · <span class="kbd">↓</span> \(a\) · <span class="kbd">N</span> number · <span class="kbd">X</span> position · <span class="kbd">U</span> undo · <span class="kbd">R</span> reset</p>
+          <div id="lc-free-group" hidden>
+            <p class="control-label" style="margin-top:12px">Starting state</p>
+            <div class="seg" id="lc-free-start" role="group" aria-label="Starting state for free play"></div>
+          </div>
+          <div class="lc-cards" id="lc-cards" role="group" aria-label="Operator cards"></div>
+          <div class="btn-row">
+            <button type="button" class="btn" id="lc-undo">Undo</button>
+            <button type="button" class="btn" id="lc-reset">Reset level</button>
+          </div>
+        </div>
+        <div id="lc-commute-q" hidden>
+          <p class="control-label">The big question</p>
+          <p id="lc-cq-recap"></p>
+          <div class="lc-cq-opts" id="lc-cq-opts" role="group" aria-label="Answers"></div>
+          <p class="widget-note" id="lc-cq-fb" aria-live="polite"></p>
+          <div id="lc-cq-table" hidden></div>
+        </div>
+      </div>
+      <div class="widget-out" id="lc-play-out" aria-live="polite">
+        <div class="stat-grid">
+          <div class="stat" id="lc-target-stat"><span class="out-label">Target</span><b id="lc-target"></b></div>
+          <div class="stat" id="lc-used-stat"><span class="out-label">Cards used</span><b id="lc-used">0</b></div>
+          <div class="stat" id="lc-stars-stat"><span class="out-label">Stars now</span><b id="lc-stars-now" class="lc-stars-live">☆☆☆</b></div>
+        </div>
+        <div class="out-label">Your state (exact)</div>
+        <div class="lc-ket" id="lc-state"></div>
+        <p class="lc-dec" id="lc-dec"></p>
+        <div class="out-label">Cards played (the rightmost acts first)</div>
+        <div class="lc-ket" id="lc-ops"></div>
+        <p class="widget-note" id="lc-energy"></p>
+        <div id="lc-probs"></div>
+        <div class="out-label" style="margin-top:10px">Wave function of your state (normalised)</div>
+        <canvas class="plot short" id="lc-wave" aria-label="Plot of the wave function psi of x and the probability density"></canvas>
+        <p class="widget-note" id="lc-msg"></p>
+      </div>
+    </div>
+    <div id="lc-zero-panel" hidden>
+      <div class="stat-grid">
+        <div class="stat"><span class="out-label">Question</span><b id="lc-z-count">1 / 10</b></div>
+        <div class="stat"><span class="out-label">Score</span><b id="lc-z-score">0</b></div>
+        <div class="stat"><span class="out-label">Streak</span><b id="lc-z-streak">0</b></div>
+      </div>
+      <div class="lc-zq" id="lc-zq" aria-live="polite"></div>
+      <div class="lc-zbtns">
+        <button type="button" class="btn" id="lc-z-zero">← Zero</button>
+        <button type="button" class="btn" id="lc-z-nonzero">Not zero →</button>
+      </div>
+      <p class="widget-note" id="lc-z-fb" aria-live="polite"></p>
+      <div class="btn-row"><button type="button" class="btn primary" id="lc-z-next" hidden>Next (Enter)</button></div>
+    </div>
+    <div class="lc-overlay" id="lc-overlay" hidden>
+      <div class="lc-win" role="dialog" aria-modal="false" aria-labelledby="lc-ov-title">
+        <h3 id="lc-ov-title">Level complete</h3>
+        <div class="lc-big-stars" id="lc-ov-stars">★★★</div>
+        <p id="lc-ov-score"></p>
+        <p id="lc-ov-why"></p>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="lc-ov-next">Next level</button>
+          <button type="button" class="btn" id="lc-ov-retry">Play again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="how">How to play</h2>
+  <dl class="definition-list">
+    <dt>Goal</dt><dd>Each level gives a start state and a target state, with an exact number in front, such as \(\sqrt6\,|3\rangle\). Plain \(|3\rangle\) does not count: the number must match too.</dd>
+    <dt>Cards</dt><dd>\(a^\dagger\) (raise), \(a\) (lower), \(N\) (count) and, from level 6, \(X = a + a^\dagger\) (position). Each card has a limited count, shown in its corner. A card shows what it will do before you play it.</dd>
+    <dt>Reading order</dt><dd>Operators act from right to left. If you play \(a^\dagger\) and then \(a\), the game writes \(a\,a^\dagger|n\rangle\): the card played first sits next to the ket.</dd>
+    <dt>Game over</dt><dd>Playing \(a\) on \(|0\rangle\) gives the null ket \(0\) (the zero vector). So does \(N\) on \(|0\rangle\), because it multiplies by \(n = 0\). The state is gone. Press Undo or Reset.</dd>
+    <dt>Stars</dt><dd>3 stars if you use the fewest possible cards (the game works this out for every level), 2 stars for up to two extra cards, 1 star otherwise. In “Order matters”, every wrong try costs a star. In the bonus round you need 6, 8 or 10 right answers out of 10.</dd>
+    <dt>Free play</dt><dd>No target and unlimited cards. Start from any rung and watch the numbers, the energy and the wave function.</dd>
+  </dl>
+  <div class="plain warn"><p><strong>Careful.</strong> \(|0\rangle\) and \(0\) are very different. \(|0\rangle\) is the ground state: a real, normalised state with energy \(\tfrac12\hbar\omega\). \(0\) is the null ket: no state at all. The game ends when you reach \(0\), never when you reach \(|0\rangle\).</p></div>
+</section>
+
+<section class="section">
+  <h2 id="ladder" data-toc="The energy ladder">The energy ladder: \(H = \hbar\omega\,(N + \tfrac12)\)</h2>
+  <p>Classically, a mass \(m\) on a spring with spring constant \(k\) swings with angular frequency \(\omega = \sqrt{k/m}\). Its energy is kinetic plus potential. In quantum mechanics we keep the same formula and turn \(x\) and \(p\) into operators:</p>
+  <div class="eq">\[ H = \frac{p^2}{2m} + \frac{m\omega^2 x^2}{2} = \frac12 m\omega^2\Big(x^2 + \frac{p^2}{m^2\omega^2}\Big). \]</div>
+  <p>Why care? Near the bottom of <em>any</em> smooth valley, the potential looks like a parabola. So small wobbles of molecules, of nuclei and of every mode of a light field behave like this oscillator.</p>
+  <h3>The ladder operators</h3>
+  <p>From the <a href="glossary.html#hermitian">Hermitian</a> operators \(x\) and \(p\) we build two new ones, which are each other's <a href="glossary.html#dagger">dagger</a> (conjugate transpose):</p>
+  <div class="eq">\[ a = \sqrt{\frac{m\omega}{2\hbar}}\Big(x + \frac{ip}{m\omega}\Big), \qquad a^\dagger = \sqrt{\frac{m\omega}{2\hbar}}\Big(x - \frac{ip}{m\omega}\Big). \]</div>
+  <p>The number operator is \(N \equiv a^\dagger a\). Multiplying out (and keeping the order, because \(xp \neq px\)) gives</p>
+  <ol class="steps">
+    <li><p>Expand the product. The cross terms do not cancel; they leave a commutator:</p>
+      <div class="eq">\[ N = \frac{m\omega}{2\hbar}\Big(x - \frac{ip}{m\omega}\Big)\Big(x + \frac{ip}{m\omega}\Big) = \frac{m\omega}{2\hbar}\Big(x^2 + \frac{p^2}{m^2\omega^2}\Big) + \frac{i}{2\hbar}[x, p]. \]</div></li>
+    <li><p>The first term is \(H/\hbar\omega\). For the second, use \([x,p] = i\hbar\): \(\frac{i}{2\hbar}\cdot i\hbar = -\frac12\).</p>
+      <div class="eq">\[ N = \frac{H}{\hbar\omega} - \frac12 \quad\Longrightarrow\quad H = \hbar\omega\Big(N + \frac12\Big). \]</div></li>
+  </ol>
+  <p>So every eigenstate of \(N\) is an energy eigenstate. Label it by its \(N\)-value: \(N|n\rangle = n|n\rangle\). Then</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \boxed{\,E_n = \Big(n + \tfrac12\Big)\hbar\omega, \qquad n = 0, 1, 2, \dots\,} \]</div>
+  <p>The rungs are <strong>equally spaced</strong> by \(\hbar\omega\), and the lowest rung sits at \(\tfrac12\hbar\omega\), not at zero. That leftover is the <a href="glossary.html#zero-point-energy">zero-point energy</a>: the oscillator can never be completely still.</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 520 270" role="img" aria-label="Energy ladder: five evenly spaced rungs inside a parabola. An arrow going up is labelled a dagger, times square root of n plus 1; an arrow going down is labelled a, times square root of n. The ground rung sits half a step above the bottom of the parabola, and below it a dashed region is labelled a acting on ket zero gives the null ket.">
+      <path class="stroke" fill="none" stroke-width="1.6" d="M60 22 Q 230 470 400 22"/>
+      <path class="stroke dash" fill="none" stroke-width="1" d="M40 246 H420"/>
+      <g class="accent" stroke-width="3">
+        <path d="M189 223 H271"/><path d="M160 181 H300"/><path d="M139 139 H321"/><path d="M121 97 H339"/><path d="M106 55 H354"/>
+      </g>
+      <text x="152" y="227">|0⟩</text><text x="124" y="185">|1⟩</text><text x="103" y="143">|2⟩</text><text x="85" y="101">|3⟩</text><text x="70" y="59">|4⟩</text>
+      <text x="430" y="227" class="muted">½ ħω</text><text x="430" y="185" class="muted">3⁄2 ħω</text><text x="430" y="143" class="muted">5⁄2 ħω</text><text x="430" y="101" class="muted">7⁄2 ħω</text><text x="430" y="59" class="muted">9⁄2 ħω</text>
+      <text x="430" y="250" class="muted">E = 0</text>
+      <path class="accent2" fill="none" stroke-width="2" d="M245 178 C 262 165, 262 152, 247 142 M241 150 L247 142 L238 141"/>
+      <text x="266" y="164">a†: × √(n+1)</text>
+      <path class="accent2" fill="none" stroke-width="2" d="M212 142 C 196 152, 196 166, 210 178 M202 176 L210 178 L211 170"/>
+      <text x="108" y="166" class="muted">a: × √n</text>
+      <path class="stroke" fill="none" stroke-width="1" d="M372 223 H380 V181 H372"/>
+      <text x="384" y="206" class="muted">ħω</text>
+      <text x="196" y="264" class="muted">a|0⟩ = 0 (null ket)</text>
+    </svg>
+    <figcaption>The oscillator's energy ladder. Every rung is \(\hbar\omega\) above the one below; the bottom rung is \(\tfrac12\hbar\omega\) above the floor of the parabola. \(a^\dagger\) climbs, \(a\) descends, and there is no rung under \(|0\rangle\).</figcaption>
+  </figure>
+  <details class="more"><summary>Why the energy can never go below \(\tfrac12\hbar\omega\) (the lecturer's “completing the square” trick)</summary><div>
+    <p>If an operator can be written as \(O^\dagger O + c\) (with \(c\) a number), then for every normalised state</p>
+    <div class="eq">\[ \langle\psi|O^\dagger O + c|\psi\rangle = \big\lVert O|\psi\rangle\big\rVert^2 + c\,\langle\psi|\psi\rangle \;\ge\; c , \]</div>
+    <p>because a squared length is never negative. For the oscillator, the trial factorisation \(\tfrac12 m\omega^2(x - \tfrac{ip}{m\omega})(x + \tfrac{ip}{m\omega})\) almost gives \(H\); the cross terms leave \(-\tfrac{\hbar}{m\omega}\cdot\tfrac12 m\omega^2 = -\tfrac12\hbar\omega\). So</p>
+    <div class="eq">\[ H = \hbar\omega\,a^\dagger a + \tfrac12\hbar\omega, \qquad O = \sqrt{\hbar\omega}\,a, \quad c = \tfrac12\hbar\omega, \]</div>
+    <p>and every state has \(\langle H\rangle \ge \tfrac12\hbar\omega\). The ground state \(|0\rangle\) reaches this floor exactly.</p>
+  </div></details>
+</section>
+
+<section class="section">
+  <h2 id="cards" data-toc="Where the √ factors come from">The cards: where the square roots come from</h2>
+  <p>Everything in the game follows from one commutator. First we find it, then we use it.</p>
+  <h3>Step 1: \([a, a^\dagger] = 1\)</h3>
+  <ol class="steps">
+    <li><p>Put in the definitions. The \([x,x]\) and \([p,p]\) parts are zero:</p>
+      <div class="eq">\[ [a, a^\dagger] = \frac{m\omega}{2\hbar}\Big[x + \frac{ip}{m\omega},\; x - \frac{ip}{m\omega}\Big] = \frac{1}{2\hbar}\big(-i[x,p] + i[p,x]\big). \]</div></li>
+    <li><p>Use \([x,p] = i\hbar\) and \([p,x] = -i\hbar\):</p>
+      <div class="eq">\[ [a, a^\dagger] = \frac{1}{2\hbar}(\hbar + \hbar) = 1 . \]</div></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result</span>\[ [a, a^\dagger] = a a^\dagger - a^\dagger a = 1 \qquad\Longleftrightarrow\qquad a a^\dagger = N + 1 . \]</div>
+  <h3>Step 2: \(a^\dagger\) and \(a\) move you one rung</h3>
+  <p>Use the product rule \([AB, C] = A[B,C] + [A,C]B\) with \(N = a^\dagger a\):</p>
+  <div class="eq">\[ \begin{aligned} [N, a] &= a^\dagger[a, a] + [a^\dagger, a]\,a = 0 - a = -a, \\ [N, a^\dagger] &= a^\dagger[a, a^\dagger] + [a^\dagger, a^\dagger]\,a = a^\dagger . \end{aligned} \]</div>
+  <p>Now act on an eigenstate \(|n\rangle\). Write \(N a^\dagger = [N, a^\dagger] + a^\dagger N\):</p>
+  <div class="eq">\[ \begin{aligned} N\big(a^\dagger|n\rangle\big) &= \big([N,a^\dagger] + a^\dagger N\big)|n\rangle = (n+1)\,\big(a^\dagger|n\rangle\big), \\ N\big(a|n\rangle\big) &= \big([N,a] + a N\big)|n\rangle = (n-1)\,\big(a|n\rangle\big). \end{aligned} \]</div>
+  <p>So \(a^\dagger|n\rangle\) has one more quantum (energy up by \(\hbar\omega\)) and \(a|n\rangle\) one fewer. That is why they are called the <em>creation</em> and <em>annihilation</em> operators, together the <a href="glossary.html#ladder-operators">ladder operators</a>.</p>
+  <h3>Step 3: the exact numbers in front</h3>
+  <p>We know \(a|n\rangle = b\,|n-1\rangle\) for some number \(b\). Take the squared length of both sides. On the left, the bra of \(a|n\rangle\) is \(\langle n|a^\dagger\):</p>
+  <div class="eq">\[ \langle n|a^\dagger a|n\rangle = \langle n|N|n\rangle = n \qquad\text{and}\qquad |b|^2\langle n-1|n-1\rangle = |b|^2 \quad\Longrightarrow\quad |b|^2 = n . \]</div>
+  <p>For going up, \(a^\dagger|n\rangle = c\,|n+1\rangle\) and</p>
+  <div class="eq">\[ |c|^2 = \langle n|a\,a^\dagger|n\rangle = \langle n|(N + 1)|n\rangle = n + 1 . \]</div>
+  <p>We choose the numbers real and positive (a <a href="glossary.html#phase">phase</a> convention; any other phase gives the same physics):</p>
+  <div class="result"><span class="eq-label">The card rules</span>\[ \boxed{\; a|n\rangle = \sqrt{n}\,|n-1\rangle, \qquad a^\dagger|n\rangle = \sqrt{n+1}\,|n+1\rangle, \qquad N|n\rangle = n\,|n\rangle \;} \]</div>
+  <div class="plain"><p><strong>Memory aid.</strong> The square root always holds the <em>bigger</em> of the two rung numbers. \(|3\rangle \leftrightarrow |4\rangle\) costs or gives \(\sqrt4 = 2\) in either direction.</p></div>
+  <h3>Worked examples (try them in free play)</h3>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Cards</th><th>Steps</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>\(a|4\rangle\)</td><td>\(\sqrt4\)</td><td>\(2\,|3\rangle\)</td></tr>
+      <tr><td>\(a^\dagger|3\rangle\)</td><td>\(\sqrt4\)</td><td>\(2\,|4\rangle\)</td></tr>
+      <tr><td>\(a^2|3\rangle\)</td><td>\(\sqrt3\cdot\sqrt2\)</td><td>\(\sqrt6\,|1\rangle\)</td></tr>
+      <tr><td>\((a^\dagger)^3|0\rangle\)</td><td>\(\sqrt1\cdot\sqrt2\cdot\sqrt3\)</td><td>\(\sqrt6\,|3\rangle\)</td></tr>
+      <tr><td>\(a^\dagger a|5\rangle\)</td><td>\(\sqrt5\cdot\sqrt5\)</td><td>\(5\,|5\rangle\)</td></tr>
+      <tr><td>\(a\,a^\dagger|5\rangle\)</td><td>\(\sqrt6\cdot\sqrt6\)</td><td>\(6\,|5\rangle\)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="C">
+      <p>You are on \(|2\rangle\) and play \(a\), then \(a\) again. What do you get?</p>
+      <ol><li>\(2\,|0\rangle\)</li><li>\(|0\rangle\)</li><li>\(\sqrt2\,|0\rangle\)</li><li>the null ket \(0\)</li></ol>
+      <div class="why"><p>\(a|2\rangle = \sqrt2\,|1\rangle\), then \(a|1\rangle = \sqrt1\,|0\rangle\). Together \(\sqrt2\cdot1 = \sqrt2\). You land on the ground state, which is fine; only a third \(a\) would give \(0\).</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="floor" data-toc="The floor: a|0⟩ = 0">The floor: why \(a|0\rangle = 0\) and \(n\) is a whole number</h2>
+  <p>Two facts force the ladder to stop at the bottom.</p>
+  <ol class="steps">
+    <li><p><strong>\(n\) can never be negative.</strong> It is a squared length:</p>
+      <div class="eq">\[ n = \langle n|N|n\rangle = \langle n|a^\dagger a|n\rangle = \big\lVert a|n\rangle \big\rVert^2 \ge 0 . \]</div></li>
+    <li><p><strong>Going down repeatedly</strong> gives a product of square roots:</p>
+      <div class="eq">\[ a^k|n\rangle = \sqrt{n(n-1)(n-2)\cdots(n-k+1)}\;|n-k\rangle . \]</div></li>
+    <li><p>If \(n\) were not a whole number (say \(n = 2.5\)), no factor would ever be zero. After enough steps we would reach \(N\)-eigenvalue \(-0.5\), which step 1 forbids. The only escape is that some factor <em>is</em> zero, which happens only when \(n\) is a whole number: then \(a^{n+1}|n\rangle = 0\).</p></li>
+    <li><p>So \(n = 0, 1, 2, \dots\) The lowest state is \(|0\rangle\), the <strong>ground state</strong>, with</p>
+      <div class="eq">\[ a|0\rangle = 0 \qquad\text{(the null ket, because } \lVert a|0\rangle\rVert^2 = \langle 0|N|0\rangle = 0). \]</div></li>
+  </ol>
+  <h3>Building every rung from the ground</h3>
+  <p>Turn the raising rule around: \(|n+1\rangle = a^\dagger|n\rangle/\sqrt{n+1}\). Climbing from \(|0\rangle\):</p>
+  <div class="eq">\[ |1\rangle = a^\dagger|0\rangle, \qquad |2\rangle = \frac{a^\dagger}{\sqrt2}|1\rangle = \frac{(a^\dagger)^2}{\sqrt2}|0\rangle, \qquad |3\rangle = \frac{a^\dagger}{\sqrt3}|2\rangle = \frac{(a^\dagger)^3}{\sqrt{3!}}|0\rangle, \;\dots \]</div>
+  <div class="result"><span class="eq-label">Key result</span>\[ |n\rangle = \frac{(a^\dagger)^n}{\sqrt{n!}}\,|0\rangle \qquad\Longleftrightarrow\qquad (a^\dagger)^n|0\rangle = \sqrt{n!}\,|n\rangle \]</div>
+  <p>This is level 2 of the game: three \(a^\dagger\) cards on \(|0\rangle\) give \(\sqrt{3!}\,|3\rangle = \sqrt6\,|3\rangle\). Four give \(\sqrt{24}\,|4\rangle = 2\sqrt6\,|4\rangle\).</p>
+</section>
+
+<section class="section">
+  <h2 id="order" data-toc="Order matters: [a, a†] = 1">Order matters: discovering \([a, a^\dagger] = 1\) by playing</h2>
+  <p>In level 9 you get one \(a\) and one \(a^\dagger\) and start on \(|2\rangle\). The two possible orders give different answers:</p>
+  <div class="compare">
+    <div><h4>\(a^\dagger\) first, then \(a\)</h4><p>\(a\,a^\dagger|2\rangle = a\,\sqrt3\,|3\rangle = \sqrt3\cdot\sqrt3\,|2\rangle = 3\,|2\rangle\)</p></div>
+    <div><h4>\(a\) first, then \(a^\dagger\)</h4><p>\(a^\dagger a|2\rangle = a^\dagger\sqrt2\,|1\rangle = \sqrt2\cdot\sqrt2\,|2\rangle = 2\,|2\rangle\)</p></div>
+  </div>
+  <p>The difference is \(1\cdot|2\rangle\). Try any other rung: \(a a^\dagger|n\rangle = (n+1)|n\rangle\) and \(a^\dagger a|n\rangle = n|n\rangle\), so the difference is always \(1\cdot|n\rangle\). An operator that does this to every basis state is the identity:</p>
+  <div class="result"><span class="eq-label">What the game teaches</span>\[ \big(a a^\dagger - a^\dagger a\big)|n\rangle = |n\rangle \;\text{ for all } n \quad\Longrightarrow\quad [a, a^\dagger] = 1 . \]</div>
+  <p>Up-then-down is <em>not</em> “doing nothing”. That is why level 3 asks for \(2\,|1\rangle\): the detour \(a\,a^\dagger\) on rung 1 multiplies by 2. For more practice with operators that do or do not commute, play <a href="commute-game.html">Commute or Not?</a></p>
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-type="number" data-answer="6" data-tol="0.001">
+      <p>\(a\,a^\dagger|5\rangle = c\,|5\rangle\). What is \(c\)?</p>
+      <div class="why"><p>\(a^\dagger\) acts first: \(\sqrt6\,|6\rangle\). Then \(a\): another \(\sqrt6\). So \(c = 6 = n + 1\), in agreement with \(a a^\dagger = N + 1\).</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="position" data-toc="The X card and ⟨m|x|n⟩">The position card, superpositions and \(\langle m|x|n\rangle\)</h2>
+  <p>Turning the definitions of \(a\) and \(a^\dagger\) around gives position and momentum:</p>
+  <div class="eq">\[ x = \sqrt{\frac{\hbar}{2m\omega}}\,\big(a + a^\dagger\big), \qquad p = -i\sqrt{\frac{m\hbar\omega}{2}}\,\big(a - a^\dagger\big). \]</div>
+  <p>The game's \(X\) card is \(a + a^\dagger\), which is \(x\) measured in units of \(\sqrt{\hbar/2m\omega}\). It moves one rung up <em>and</em> one rung down at the same time and adds the two results, so it makes a <a href="glossary.html#superposition">superposition</a>:</p>
+  <div class="eq">\[ X|0\rangle = |1\rangle, \qquad X|1\rangle = |0\rangle + \sqrt2\,|2\rangle, \qquad X^3|0\rangle = 3\,|1\rangle + \sqrt6\,|3\rangle . \]</div>
+  <p>In \(X^3|0\rangle\) two different routes end on rung 1: \(0\to1\to0\to1\) (worth \(1\)) and \(0\to1\to2\to1\) (worth \(\sqrt2\cdot\sqrt2 = 2\)). Amplitudes of routes to the same rung <strong>add</strong>: \(1 + 2 = 3\). Any card acts on each part of a superposition separately (operators are linear), so \(a(|0\rangle + |2\rangle) = 0 + \sqrt2\,|1\rangle\): one branch is wiped out, the other survives.</p>
+  <h3>Matrices and the selection rule</h3>
+  <p>Sandwiching the card rules between basis bras and using \(\langle n'|n\rangle = \delta_{n'n}\) (the rungs are <a href="glossary.html#orthonormal">orthonormal</a>):</p>
+  <div class="eq">\[ \langle n'|a|n\rangle = \sqrt{n}\,\delta_{n',n-1}, \qquad \langle n'|a^\dagger|n\rangle = \sqrt{n+1}\,\delta_{n',n+1} , \]</div>
+  <div class="eq">\[ \langle n'|x|n\rangle = \sqrt{\frac{\hbar}{2m\omega}}\Big(\sqrt{n}\,\delta_{n',n-1} + \sqrt{n+1}\,\delta_{n',n+1}\Big), \qquad \langle n'|p|n\rangle = i\sqrt{\frac{m\hbar\omega}{2}}\Big(\sqrt{n+1}\,\delta_{n',n+1} - \sqrt{n}\,\delta_{n',n-1}\Big). \]</div>
+  <p>As matrices (rows \(n' = 0,1,2,3\), columns \(n = 0,1,2,3\)):</p>
+  <div class="eq">\[ a \doteq \begin{pmatrix} 0 & 1 & 0 & 0 \\ 0 & 0 & \sqrt2 & 0 \\ 0 & 0 & 0 & \sqrt3 \\ 0 & 0 & 0 & 0 \end{pmatrix}, \quad a^\dagger \doteq \begin{pmatrix} 0 & 0 & 0 & 0 \\ 1 & 0 & 0 & 0 \\ 0 & \sqrt2 & 0 & 0 \\ 0 & 0 & \sqrt3 & 0 \end{pmatrix}, \quad N \doteq \begin{pmatrix} 0 & 0 & 0 & 0 \\ 0 & 1 & 0 & 0 \\ 0 & 0 & 2 & 0 \\ 0 & 0 & 0 & 3 \end{pmatrix} \]</div>
+  <div class="eq">\[ x \doteq \sqrt{\frac{\hbar}{2m\omega}}\begin{pmatrix} 0 & 1 & 0 & 0 \\ 1 & 0 & \sqrt2 & 0 \\ 0 & \sqrt2 & 0 & \sqrt3 \\ 0 & 0 & \sqrt3 & 0 \end{pmatrix}, \qquad p \doteq i\sqrt{\frac{m\hbar\omega}{2}}\begin{pmatrix} 0 & -1 & 0 & 0 \\ 1 & 0 & -\sqrt2 & 0 \\ 0 & \sqrt2 & 0 & -\sqrt3 \\ 0 & 0 & \sqrt3 & 0 \end{pmatrix} \]</div>
+  <p>\(N\) and \(H\) are diagonal; \(x\) and \(p\) are not. That is the matrix way of saying \([x, H] \neq 0\) and \([p, H] \neq 0\): an energy eigenstate is not a position or momentum eigenstate.</p>
+  <div class="result"><span class="eq-label">Selection rule (the bonus round)</span>\[ \langle m|x|n\rangle \neq 0 \quad\text{only if}\quad m = n \pm 1 . \]</div>
+  <p>The trick for “zero or not?”: count rungs. \(a\) goes down 1, \(a^\dagger\) up 1, \(x\) and \(p\) up or down 1, \(x^2\) by 0 or \(\pm2\). If the operator cannot carry \(|n\rangle\) exactly to \(|m\rangle\), the answer is 0.</p>
+  <div class="plain warn"><p><strong>Careful with truncation.</strong> The \(4\times4\) corners above are only pieces of infinite matrices. If you compute \(a a^\dagger - a^\dagger a\) with the \(4\times4\) pieces you get \(\mathrm{diag}(1,1,1,-3)\), not the identity. The last entry is an artefact of cutting the ladder off: no finite matrices can obey \([a, a^\dagger] = 1\), because the trace of a commutator is 0 while the trace of the \(d\times d\) identity is \(d\). The oscillator really needs infinitely many rungs. (That is also why the game picture stops at \(n = 12\), but the real ladder does not.)</p></div>
+  <details class="more"><summary>Averages and spreads in \(|n\rangle\), and the uncertainty product</summary><div>
+    <p>\(x\) only connects neighbouring rungs, so in any single rung \(\langle x\rangle = \langle n|x|n\rangle = 0\), and likewise \(\langle p\rangle = 0\). For the square, expand \((a + a^\dagger)^2\) keeping the order:</p>
+    <ol class="steps">
+      <li><div class="eq">\[ \langle x^2\rangle = \frac{\hbar}{2m\omega}\,\langle n|\,a^2 + (a^\dagger)^2 + a a^\dagger + a^\dagger a\,|n\rangle . \]</div></li>
+      <li><p>\(a^2\) and \((a^\dagger)^2\) move two rungs, so they give 0 against \(\langle n|\). Use \(a a^\dagger = a^\dagger a + 1\):</p>
+        <div class="eq">\[ \langle x^2\rangle = \frac{\hbar}{2m\omega}\,\langle n|2N + 1|n\rangle = \frac{\hbar}{m\omega}\Big(n + \frac12\Big). \]</div></li>
+      <li><p>In the same way \(\langle p^2\rangle = m\hbar\omega\,(n + \tfrac12)\). Since the averages are zero, these are the variances, and</p>
+        <div class="eq">\[ \langle(\Delta x)^2\rangle\,\langle(\Delta p)^2\rangle = \hbar^2\Big(n + \frac12\Big)^2 \;\ge\; \frac{\hbar^2}{4}. \]</div></li>
+    </ol>
+    <p>The product is smallest for \(n = 0\), where it equals the Heisenberg minimum \(\hbar^2/4\). Kinetic and potential energy each carry half: \(\langle p^2/2m\rangle = \langle \tfrac12 m\omega^2 x^2\rangle = \tfrac12 E_n\).</p>
+  </div></details>
+</section>
+
+<section class="section">
+  <h2 id="waves" data-toc="The wave function you see">The wave function in the game</h2>
+  <p>The plot under your state shows \(\psi(x) = \langle x|\psi\rangle\), with \(x\) in units of the oscillator length</p>
+  <div class="eq">\[ x_0 \equiv \sqrt{\frac{\hbar}{m\omega}} . \]</div>
+  <h3>The ground state: a Gaussian</h3>
+  <ol class="steps">
+    <li><p>Write \(a|0\rangle = 0\) in position space, using \(p \doteq -i\hbar\,\frac{d}{dx}\):</p>
+      <div class="eq">\[ \langle x|a|0\rangle = \sqrt{\frac{m\omega}{2\hbar}}\Big(x + \frac{\hbar}{m\omega}\frac{d}{dx}\Big)\psi_0(x) = 0 \quad\Longrightarrow\quad x_0^2\,\frac{d\psi_0}{dx} = -x\,\psi_0 . \]</div></li>
+    <li><p>Separate and integrate: \(\int \frac{d\psi_0}{\psi_0} = -\int \frac{x}{x_0^2}\,dx\), so \(\ln\psi_0 = -\frac{x^2}{2x_0^2} + \text{const}\).</p></li>
+    <li><p>Normalise with \(\int e^{-x^2/x_0^2}dx = \sqrt\pi\,x_0\):</p>
+      <div class="result"><span class="eq-label">Ground state</span>\[ \psi_0(x) = \frac{1}{\pi^{1/4}\sqrt{x_0}}\,\exp\!\Big[-\frac12\Big(\frac{x}{x_0}\Big)^2\Big] \]</div></li>
+  </ol>
+  <h3>Every other rung: Hermite polynomials</h3>
+  <p>In position space \(a^\dagger\) is the operator \(\frac{1}{\sqrt2\,x_0}\big(x - x_0^2\frac{d}{dx}\big)\). Playing it \(n\) times on the Gaussian, and dividing by \(\sqrt{n!}\), gives</p>
+  <div class="eq">\[ \psi_n(x) = \frac{1}{\sqrt{n!}}\Big(\frac{1}{\sqrt2\,x_0}\Big)^n\Big(x - x_0^2\frac{d}{dx}\Big)^n\psi_0(x) = \Big(\frac{m\omega}{\pi\hbar}\Big)^{1/4}\frac{1}{\sqrt{2^n n!}}\,e^{-x^2/2x_0^2}\,H_n\!\Big(\frac{x}{x_0}\Big), \]</div>
+  <p>with the Hermite polynomials \(H_n(z) = (-1)^n e^{z^2}\frac{d^n}{dz^n}e^{-z^2}\): \(H_0 = 1\), \(H_1 = 2z\), \(H_2 = 4z^2 - 2\), \(H_3 = 8z^3 - 12z\). For example \(\psi_1 = \sqrt2\,\frac{x}{x_0}\,\psi_0\). Things to spot in free play:</p>
+  <ul>
+    <li>\(\psi_n\) has exactly \(n\) nodes (zeros), and parity \(\psi_n(-x) = (-1)^n\psi_n(x)\).</li>
+    <li>The dotted lines are the classical turning points \(x = \pm x_0\sqrt{2n+1}\), where \(E_n = \tfrac12 m\omega^2x^2\). The wave function leaks a little beyond them (about 16% of the probability for \(n = 0\)).</li>
+    <li>For a superposition, the game normalises the state before plotting, and the probability bars give \(|c_n|^2/\sum_k|c_k|^2\).</li>
+  </ul>
+  <div class="plain"><p><strong>Does anything move?</strong> A single rung is a stationary state: \(\langle x\rangle = 0\) forever. A superposition of <em>neighbouring</em> rungs, like \(|0\rangle + |1\rangle\), has an average position that swings at frequency \(\omega\). (In the Heisenberg picture this is \(a(t) = a(0)\,e^{-i\omega t}\) and \(a^\dagger(t) = a^\dagger(0)\,e^{i\omega t}\), so \(x(t) = x(0)\cos\omega t + \frac{p(0)}{m\omega}\sin\omega t\), just like a classical spring.) But \(|0\rangle + |2\rangle\) still has \(\langle x\rangle = 0\) at all times, because \(x\) only links neighbours (the selection rule again). The state that swings most like a classical mass is the <em>coherent state</em>, an eigenstate of the \(a\) card: see <a href="coherent-states.html">2.6 Oscillator motion and coherent states</a>.</p></div>
+</section>
+
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="The physics behind Ladder Climber">
+    <div class="quiz-q" data-answer="B">
+      <p>What is \(a^\dagger|3\rangle\)?</p>
+      <ol><li>\(\sqrt3\,|4\rangle\)</li><li>\(2\,|4\rangle\)</li><li>\(4\,|4\rangle\)</li><li>\(\sqrt3\,|2\rangle\)</li></ol>
+      <div class="why"><p>\(a^\dagger|n\rangle = \sqrt{n+1}\,|n+1\rangle\). With \(n = 3\): \(\sqrt4 = 2\), and you land on \(|4\rangle\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="4.899" data-tol="0.01">
+      <p>Four \(a^\dagger\) cards on \(|0\rangle\) give \((a^\dagger)^4|0\rangle = c\,|4\rangle\). What is \(c\) as a decimal (3 decimals)?</p>
+      <div class="why"><p>\(c = \sqrt1\sqrt2\sqrt3\sqrt4 = \sqrt{4!} = \sqrt{24} = 2\sqrt6 \approx 4.899\). This is \((a^\dagger)^n|0\rangle = \sqrt{n!}\,|n\rangle\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>What is \(a|0\rangle\)?</p>
+      <ol><li>\(|-1\rangle\)</li><li>the null ket \(0\)</li><li>\(|0\rangle\)</li><li>\(|1\rangle\)</li></ol>
+      <div class="why"><p>\(\lVert a|0\rangle\rVert^2 = \langle 0|N|0\rangle = 0\), so \(a|0\rangle\) is the zero vector. There is no state \(|-1\rangle\). The null ket \(0\) is not the ground state \(|0\rangle\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>Why must \(n\) be a whole number?</p>
+      <ol><li>Otherwise repeated \(a\) would never give 0 and would reach a negative \(N\)-value, but \(n = \lVert a|n\rangle\rVert^2 \ge 0\).</li><li>Because \(a^\dagger\) is only defined on whole numbers.</li><li>Because \(H\) would not be Hermitian.</li><li>Because the matrices of \(a\) have whole-number entries.</li></ol>
+      <div class="why"><p>\(a^k|n\rangle = \sqrt{n(n-1)\cdots(n-k+1)}\,|n-k\rangle\) stops only if a factor is zero, which needs a whole \(n\). Otherwise the descent would reach a negative squared length, which is impossible.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>In the game you find \(a a^\dagger|2\rangle = 3|2\rangle\) and \(a^\dagger a|2\rangle = 2|2\rangle\), and the same pattern on every rung. What does this tell you?</p>
+      <ol><li>\(a\) and \(a^\dagger\) commute.</li><li>\([a, a^\dagger] = 2\)</li><li>\([a, a^\dagger] = 1\), so \(a a^\dagger = N + 1\)</li><li>\([a, a^\dagger] = N\)</li></ol>
+      <div class="why"><p>The difference is \(1\cdot|n\rangle\) for every \(n\), so \(a a^\dagger - a^\dagger a\) is the identity. The same follows from \([x, p] = i\hbar\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="3.5" data-tol="0.001">
+      <p>You reach the rung \(|3\rangle\). What is its energy in units of \(\hbar\omega\)?</p>
+      <div class="why"><p>\(E_n = (n + \tfrac12)\hbar\omega\), so \(E_3 = 3.5\,\hbar\omega\). The numbers in front do not change the energy of a single rung.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Which matrix element is <em>not</em> zero?</p>
+      <ol><li>\(\langle 3|x|1\rangle\)</li><li>\(\langle 2|x|2\rangle\)</li><li>\(\langle 2|x|3\rangle\)</li><li>\(\langle 0|x|3\rangle\)</li></ol>
+      <div class="why"><p>\(x \propto a + a^\dagger\) moves exactly one rung, so only \(m = n\pm1\) survives. \(\langle 2|x|3\rangle = \sqrt{\hbar/2m\omega}\,\sqrt3\) comes from the \(a\) part.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Which state has an average position \(\langle x\rangle\) that stays zero at all times?</p>
+      <ol><li>\((|0\rangle + |1\rangle)/\sqrt2\)</li><li>\((|0\rangle + |2\rangle)/\sqrt2\)</li><li>\((|1\rangle + |2\rangle)/\sqrt2\)</li><li>the coherent state with \(\alpha = 1\)</li></ol>
+      <div class="why"><p>\(x\) only links neighbouring rungs. Rungs 0 and 2 are not neighbours, so every cross term in \(\langle x\rangle\) vanishes. The other states contain neighbours, so their \(\langle x\rangle\) swings at frequency \(\omega\).</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>\(H = \hbar\omega(N + \tfrac12)\) with \(N = a^\dagger a\), so \(E_n = (n + \tfrac12)\hbar\omega\), \(n = 0, 1, 2, \dots\): equally spaced rungs, lowest at \(\tfrac12\hbar\omega\).</li>
+    <li>\(a^\dagger|n\rangle = \sqrt{n+1}\,|n+1\rangle\), \(a|n\rangle = \sqrt n\,|n-1\rangle\), \(N|n\rangle = n|n\rangle\). The square root holds the bigger rung number.</li>
+    <li>\(a|0\rangle = 0\), the null ket, which is not the ground state \(|0\rangle\). This floor forces \(n\) to be a whole number.</li>
+    <li>\(|n\rangle = (a^\dagger)^n|0\rangle/\sqrt{n!}\); for example \((a^\dagger)^3|0\rangle = \sqrt6\,|3\rangle\).</li>
+    <li>\(a a^\dagger|n\rangle = (n+1)|n\rangle\) and \(a^\dagger a|n\rangle = n|n\rangle\), so \([a, a^\dagger] = 1\).</li>
+    <li>\(x = \sqrt{\hbar/2m\omega}\,(a + a^\dagger)\) moves one rung either way: \(\langle m|x|n\rangle \ne 0\) only for \(m = n\pm1\).</li>
+    <li>\(\psi_0\) is a Gaussian of width \(x_0 = \sqrt{\hbar/m\omega}\); \(\psi_n\) is a Gaussian times a Hermite polynomial with \(n\) nodes.</li>
+  </ul>
+  <p>Read the full story on <a href="harmonic-oscillator.html">2.5 The harmonic oscillator</a>, see the oscillator move on <a href="coherent-states.html">2.6 Coherent states</a>, or pick another game from <a href="minigames.html">all minigames</a>.</p>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

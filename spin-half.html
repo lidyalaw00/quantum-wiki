@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spin ½ operators · Quantum Wiki</title>
+<meta name="description" content="How the spin ½ eigenkets and the spin operators Sx, Sy, Sz (the Pauli matrices) follow from Stern–Gerlach experiments, and the commutation rules they obey.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/spin-half.js"></script>
+<style>
+  .sh-tex { overflow-x: auto; overflow-y: hidden; margin: 2px 0 10px; min-height: 1.6em; }
+  .sh-tex .katex-display { margin: 4px 0; }
+  .sh-hist { font-size: 13px; color: var(--muted); margin: 0 0 6px; min-height: 1.2em; }
+  .sh-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1px solid var(--line); }
+  .sh-badge.ok { color: var(--good); border-color: var(--good); }
+  .sh-badge.no { color: var(--bad); border-color: var(--bad); }
+  canvas.sh-canvas { display: block; width: 100%; height: 230px; background: var(--paper); border: 1px solid var(--line); border-radius: 9px; margin: 6px 0 4px; }
+  canvas.sh-canvas.short { height: 160px; }
+  .sh-rows .state-row { grid-template-columns: 92px minmax(0, 1fr) 48px; }
+  .sh-mark { position: relative; }
+  .sh-sel { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 10px; align-items: center; margin: 0 0 12px; font-size: 14px; }
+  .sh-sel select { width: 100%; min-width: 0; }
+  .sh-steps-ctrl { margin-top: 4px; }
+  ol.steps li.sh-hidden { display: none; }
+  .fig-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .seg.sh-small button { flex: 0 1 auto; }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="spin-half"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part I · Chapter 1.7</div>
+<h1>Spin ½ operators</h1>
+<p class="lead">A spin ½ particle is the simplest quantum system there is: only two outcomes, “up” or “down”. On this page we start from Stern–Gerlach experiments and nothing else, and we build the states and the operators for the spin along \(x\), \(y\) and \(z\). On the way we meet the Pauli matrices, the raising and lowering operators, and the rules that tell us which spin measurements disturb each other.</p>
+<div class="meta"><span>Level: beginner → intermediate</span><span>About 40 minutes</span><span>6 interactive widgets</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Fundamental Concepts 5</em> (§5–6) and <em>Fundamental Concepts 7</em> (§1–6) (Sakurai, <em>Modern Quantum Mechanics</em>, §1.3–1.4), with a pointer to <em>Theory of Angular Momentum 2</em> (Pauli matrices).</p>
+
+<section>
+  <h2 id="big-idea">The big idea</h2>
+  <p>Send silver atoms through a <a href="stern-gerlach.html">Stern–Gerlach</a> (SG) magnet and the beam splits in two: spin “up” or spin “down”, never anything in between. So the spin of one atom is described by a state space with just <strong>two</strong> dimensions. A two-level quantum system like this is called a <a href="glossary.html#qubit">qubit</a>.</p>
+  <p>In earlier chapters we learned the rules of the game: states are kets, measurable quantities are <a href="glossary.html#hermitian">Hermitian</a> operators (equal to their own conjugate transpose), and <a href="glossary.html#born-rule">Born’s rule</a> gives probabilities. Now we use these rules on the spin. The plan is:</p>
+  <div class="chain"><span>SG experiments</span><span class="arrow">→</span><span>eigenkets of \(\mathbf S_x\), \(\mathbf S_y\)</span><span class="arrow">→</span><span>matrices (Pauli)</span><span class="arrow">→</span><span>commutation rules</span></div>
+  <p>Nothing new is assumed. The surprising part is how much we get: the experiments alone force complex numbers into quantum mechanics, and they fix the whole algebra of spin.</p>
+  <h3>Notation used on this page</h3>
+  <dl class="definition-list">
+    <dt>\(|0\rangle \equiv |S_z;+\rangle \equiv |{\uparrow_z}\rangle\)</dt><dd>spin up along \(z\) (eigenvalue \(+\hbar/2\) of \(\mathbf S_z\))</dd>
+    <dt>\(|1\rangle \equiv |S_z;-\rangle \equiv |{\downarrow_z}\rangle\)</dt><dd>spin down along \(z\) (eigenvalue \(-\hbar/2\))</dd>
+    <dt>\(|\pm\rangle \equiv |S_x;\pm\rangle\)</dt><dd>spin up / down along \(x\)</dd>
+    <dt>\(|\pm i\rangle \equiv |S_y;\pm\rangle\)</dt><dd>spin up / down along \(y\)</dd>
+    <dt>\(\doteq\)</dt><dd>“is represented by”: a ket or operator on the left, its column vector or matrix (in the basis \(|0\rangle, |1\rangle\)) on the right</dd>
+  </dl>
+  <div class="plain warn"><p><strong>Careful with books.</strong> Sakurai writes \(|\pm\rangle\) for the \(S_z\) states. In this course (and in quantum information) \(|\pm\rangle\) means the \(S_x\) states, and the \(S_z\) states are \(|0\rangle, |1\rangle\). Always check which convention a text uses.</p></div>
+</section>
+
+<section class="section">
+  <h2 id="sz" data-toc="Sz and the qubit">\(\mathbf S_z\) in its own basis: the qubit</h2>
+  <p>Take the observable \(\mathbf S_z\), the spin component along \(z\). Its two eigenkets are our basis kets:</p>
+  <div class="eq">\[ \begin{gathered} \mathbf S_z|0\rangle = +\frac{\hbar}{2}|0\rangle, \\ \mathbf S_z|1\rangle = -\frac{\hbar}{2}|1\rangle . \end{gathered} \]</div>
+  <p>Remember two facts from <a href="eigenkets.html">Chapter 1.5</a>: an observable can be written as “eigenvalue times projector, summed” (the <em>spectral decomposition</em>), and the projectors onto a full <a href="glossary.html#orthonormal">orthonormal</a> basis add up to the identity (<em>completeness</em>):</p>
+  <div class="eq">\[ \begin{gathered} \mathbf A = \sum_i \lambda_i |i\rangle\langle i| = \sum_i \lambda_i \Pi_i, \\ \sum_i |i\rangle\langle i| = \mathbb I . \end{gathered} \]</div>
+  <p>For the spin this gives</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \begin{gathered} \mathbf S_z = \frac{\hbar}{2}\big(|0\rangle\langle 0| - |1\rangle\langle 1|\big), \\ \mathbb I = |0\rangle\langle 0| + |1\rangle\langle 1| . \end{gathered} \]</div>
+  <details class="more"><summary>Why an observable is diagonal in its own eigenbasis</summary><div>
+    <p>Put the identity on both sides of \(\mathbf A\) and use \(\mathbf A|j\rangle = \lambda_j|j\rangle\) and \(\langle i|j\rangle = \delta_{ij}\):</p>
+    <div class="eq">\[ \begin{aligned} \mathbf A = \mathbb I\,\mathbf A\,\mathbb I &= \sum_{i,j} |i\rangle\langle i|\mathbf A|j\rangle\langle j| \\ &= \sum_{i,j} \lambda_j \langle i|j\rangle\, |i\rangle\langle j| \\ &= \sum_i \lambda_i |i\rangle\langle i| . \end{aligned} \]</div>
+    <p>Only the terms with \(i=j\) survive, so the matrix has the eigenvalues on the diagonal and zeros everywhere else.</p>
+  </div></details>
+  <h3>Columns and matrices</h3>
+  <p>In the basis \(|0\rangle, |1\rangle\), kets become columns of two numbers and operators become \(2\times 2\) matrices:</p>
+  <div class="eq">\[ \begin{gathered} |0\rangle \doteq \begin{pmatrix} 1 \\ 0 \end{pmatrix}, \quad |1\rangle \doteq \begin{pmatrix} 0 \\ 1 \end{pmatrix}, \\ |0\rangle\langle 0| \doteq \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}, \quad |1\rangle\langle 1| \doteq \begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix}, \end{gathered} \]</div>
+  <div class="eq">\[ \mathbf S_z \doteq \frac{\hbar}{2}\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix} . \]</div>
+  <h3>Any spin state</h3>
+  <p>Any spin ½ state is a <a href="glossary.html#superposition">superposition</a> of the two basis kets, with complex coefficients whose squared sizes add to 1:</p>
+  <div class="result"><span class="eq-label">A qubit</span>\[ \begin{gathered} |\psi\rangle = c_0|0\rangle + c_1|1\rangle \doteq \begin{pmatrix} c_0 \\ c_1 \end{pmatrix}, \\ |c_0|^2 + |c_1|^2 = 1 . \end{gathered} \]</div>
+  <p><strong>Example.</strong> \(|\psi\rangle = \tfrac{\sqrt3}{2}|0\rangle + \tfrac12|1\rangle\) is <a href="glossary.html#normalised">normalised</a> because \(\tfrac34 + \tfrac14 = 1\). Measuring \(\mathbf S_z\) gives \(+\hbar/2\) with probability \(\tfrac34\) and \(-\hbar/2\) with probability \(\tfrac14\).</p>
+  <p>A handy way to write every state (up to an overall phase) uses two angles, \(c_0 = \cos\tfrac{\theta}{2}\) and \(c_1 = e^{i\phi}\sin\tfrac{\theta}{2}\). These are the angles of a point on the <a href="glossary.html#bloch-sphere">Bloch sphere</a>; we use them in the <a href="#any-direction">spin-direction explorer</a> below.</p>
+</section>
+
+<section class="section">
+  <h2 id="ladder" data-toc="Raising and lowering">Raising and lowering operators: the spin components are related</h2>
+  <p>Here are two new operators. They are not observables, but they turn out to be very useful:</p>
+  <div class="result"><span class="eq-label">Definition</span>\[ \begin{gathered} \mathbf S_+ \equiv \hbar\,|0\rangle\langle 1|, \\ \mathbf S_- \equiv \hbar\,|1\rangle\langle 0| . \end{gathered} \]</div>
+  <p>Read them from right to left. \(\mathbf S_+\) looks for the \(|1\rangle\) part of a state and turns it into \(|0\rangle\): it <em>raises</em> spin down to spin up. \(\mathbf S_-\) does the opposite: it <em>lowers</em> spin up to spin down.</p>
+  <div class="eq">\[ \begin{aligned} \mathbf S_+|1\rangle &= \hbar|0\rangle\langle 1|1\rangle = \hbar|0\rangle, \\ \mathbf S_+|0\rangle &= \hbar|0\rangle\langle 1|0\rangle = 0, \\ \mathbf S_-|0\rangle &= \hbar|1\rangle\langle 0|0\rangle = \hbar|1\rangle, \\ \mathbf S_-|1\rangle &= \hbar|1\rangle\langle 0|1\rangle = 0 . \end{aligned} \]</div>
+  <p>The “0” on the right is the <strong>null ket</strong>: the zero vector. You cannot raise spin up any higher, so \(\mathbf S_+\) kills it.</p>
+  <div class="eq">\[ \begin{gathered} \mathbf S_+ \doteq \hbar\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}, \\ \mathbf S_- \doteq \hbar\begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix} . \end{gathered} \]</div>
+  <h3>Not Hermitian, so not observables</h3>
+  <p>Take the <a href="glossary.html#dagger">dagger</a> (conjugate transpose): \(\mathbf S_+^\dagger = \hbar\big(|0\rangle\langle 1|\big)^\dagger = \hbar|1\rangle\langle 0| = \mathbf S_-\). So \(\mathbf S_+ \neq \mathbf S_+^\dagger\): the raising operator is <em>non-self-adjoint</em>. Its matrix is not equal to its conjugate transpose, so it cannot stand for a measurement. Two more products you can check with the matrices:</p>
+  <div class="eq">\[ \begin{gathered} \mathbf S_+\mathbf S_- = \hbar^2|0\rangle\langle 0|, \\ \mathbf S_-\mathbf S_+ = \hbar^2|1\rangle\langle 1| . \end{gathered} \]</div>
+  <h3>The surprise</h3>
+  <p>The lecture states a claim that we will prove <a href="#pauli">further down</a>, once we know \(\mathbf S_x\) and \(\mathbf S_y\):</p>
+  <div class="result"><span class="eq-label">Claim (proved below)</span>\[ \begin{gathered} \mathbf S_\pm = \mathbf S_x \pm i\,\mathbf S_y \\ \Longleftrightarrow \\ \mathbf S_x = \tfrac12(\mathbf S_+ + \mathbf S_-), \quad \mathbf S_y = \tfrac{1}{2i}(\mathbf S_+ - \mathbf S_-) . \end{gathered} \]</div>
+  <p>So the three spin components are not independent objects. They are all built from the same few outer products of \(|0\rangle\) and \(|1\rangle\).</p>
+  <div class="plain warn"><p><strong>Common mistake.</strong> \(\mathbf S_+|0\rangle = 0\) does <em>not</em> mean “the state \(|0\rangle\)” or “probability zero”. It is the null ket, which is not a physical state at all (it cannot be normalised).</p></div>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Spin ladder playground</h3><span>Interactive · apply operators to a ket</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">1. Start from</p>
+        <div class="seg" id="sh-lad-start" role="group" aria-label="Starting ket">
+          <button type="button" data-k="0" aria-pressed="true">|0⟩</button><button type="button" data-k="1" aria-pressed="false">|1⟩</button><button type="button" data-k="p" aria-pressed="false">|+⟩</button><button type="button" data-k="m" aria-pressed="false">|−⟩</button><button type="button" data-k="pi" aria-pressed="false">|+i⟩</button><button type="button" data-k="mi" aria-pressed="false">|−i⟩</button>
+        </div>
+        <p class="control-label">2. Apply an operator (it acts on the left)</p>
+        <div class="btn-row" id="sh-lad-ops">
+          <button type="button" class="btn" data-op="Sp">S₊</button><button type="button" class="btn" data-op="Sm">S₋</button><button type="button" class="btn" data-op="Sx">Sx</button><button type="button" class="btn" data-op="Sy">Sy</button><button type="button" class="btn" data-op="Sz">Sz</button>
+        </div>
+        <div class="btn-row"><button type="button" class="btn primary" id="sh-lad-reset">Reset</button></div>
+        <p class="widget-note">Each operator brings one factor of \(\hbar\). Try \(\mathbf S_+\) on \(|0\rangle\), then \(\mathbf S_-\mathbf S_+\) on \(|1\rangle\), then \(\mathbf S_x\) on \(|+\rangle\).</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Operators applied so far</div>
+        <div class="sh-tex" id="sh-lad-expr"></div>
+        <div class="out-label">As a column</div>
+        <div class="sh-tex" id="sh-lad-col"></div>
+        <p class="widget-note" id="sh-lad-msg"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="sx" data-toc="Deriving the Sx states">Deriving \(|S_x;\pm\rangle\) from the Stern–Gerlach experiment</h2>
+  <p>Now the main event. We want the eigenkets of \(\mathbf S_x\) written in the \(\mathbf S_z\) basis. We do not guess them: we <em>derive</em> them from one experimental fact plus the postulates. Three reminders:</p>
+  <div class="eq">\[ \begin{gathered} \text{Prob}(m|\psi) = |\langle \psi_m|\psi\rangle|^2, \\ |\psi\rangle = \sum_i c_i|i\rangle \ \ (c_i \in \mathbb C), \\ c_i = \langle i|\psi\rangle . \end{gathered} \]</div>
+  <p>The first is Born’s rule: the chance of outcome \(m\) (with eigenket \(|\psi_m\rangle\)). The other two say how to expand a state in a basis.</p>
+  <h3>The experimental fact</h3>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 520 132" role="img" aria-label="Sequential Stern-Gerlach experiment: oven, SG z, SG x, SG z"><g font-size="15"><rect x="2" y="46" width="54" height="38" rx="6" class="fill-soft" stroke="var(--ink)"/><text x="29" y="70" text-anchor="middle">Oven</text><line x1="56" y1="65" x2="92" y2="65" stroke="var(--accent)" stroke-width="3"/><rect x="92" y="42" width="62" height="46" rx="6" class="fill-bg" stroke="var(--accent)" stroke-width="1.5"/><text x="123" y="70" text-anchor="middle" font-weight="700">SGẑ</text><rect x="222" y="42" width="62" height="46" rx="6" class="fill-bg" stroke="var(--accent)" stroke-width="1.5"/><text x="253" y="70" text-anchor="middle" font-weight="700">SGx̂</text><rect x="352" y="42" width="62" height="46" rx="6" class="fill-bg" stroke="var(--accent)" stroke-width="1.5"/><text x="383" y="70" text-anchor="middle" font-weight="700">SGẑ</text><line x1="154" y1="65" x2="222" y2="65" stroke="var(--accent)" stroke-width="3"/><line x1="154" y1="74" x2="184" y2="104" stroke="var(--accent2)" stroke-width="2.4"/><rect x="182" y="100" width="12" height="16" fill="var(--muted)"/><text x="188" y="58" text-anchor="middle" font-size="13">S<tspan baseline-shift="sub" font-size="11">z</tspan>+</text><text x="184" y="128" text-anchor="middle" font-size="12" class="muted">S<tspan baseline-shift="sub" font-size="11">z</tspan>− blocked</text><line x1="284" y1="65" x2="352" y2="65" stroke="var(--accent)" stroke-width="3"/><line x1="284" y1="74" x2="314" y2="104" stroke="var(--accent2)" stroke-width="2.4"/><rect x="312" y="100" width="12" height="16" fill="var(--muted)"/><text x="318" y="58" text-anchor="middle" font-size="13">S<tspan baseline-shift="sub" font-size="11">x</tspan>+</text><text x="314" y="128" text-anchor="middle" font-size="12" class="muted">S<tspan baseline-shift="sub" font-size="11">x</tspan>− blocked</text><line x1="414" y1="58" x2="454" y2="34" stroke="var(--accent)" stroke-width="2.6"/><line x1="414" y1="72" x2="454" y2="96" stroke="var(--accent)" stroke-width="2.6"/><text x="458" y="26" font-size="13">S<tspan baseline-shift="sub" font-size="11">z</tspan>+</text><text x="458" y="47" font-size="12" class="muted">Prob ½</text><text x="458" y="101" font-size="13">S<tspan baseline-shift="sub" font-size="11">z</tspan>−</text><text x="458" y="118" font-size="12" class="muted">Prob ½</text></g></svg>
+    <figcaption>Sequential SG experiment. The first magnet keeps only \(S_z+\) atoms, the second keeps only \(S_x+\). The last \(SG\hat z\) splits this \(S_x+\) beam into two beams of <em>equal</em> intensity.</figcaption>
+  </figure>
+  <div class="eq">\[ \begin{gathered} \text{Prob}(S_z;+\,|\,S_x;+) = \tfrac12, \\ \text{Prob}(S_z;-\,|\,S_x;+) = \tfrac12 . \end{gathered} \]</div>
+  <p>Note what this rules out. One might guess that half of the atoms leaving the first magnet carry the labels “\(S_z+\) and \(S_x+\)” and the other half “\(S_z+\) and \(S_x-\)”. But then the \(S_z-\) beam, which was blocked at the start, could never come back in the last magnet. It does come back, so this classical picture fails (see <a href="stern-gerlach.html">Chapter 1.1</a>). Instead we describe \(|S_x;+\rangle\) as one ket written in the \(z\) basis.</p>
+  <h3>The derivation, step by step</h3>
+  <ol class="steps" id="sh-xsteps">
+    <li><p>Expand the unknown ket in the \(z\) basis.</p><div class="eq">\[ \begin{gathered} |S_x;+\rangle = c_0|0\rangle + c_1|1\rangle, \\ c_0 = \langle 0|S_x;+\rangle,\ \ c_1 = \langle 1|S_x;+\rangle . \end{gathered} \]</div></li>
+    <li><p>Born’s rule turns the 50/50 split into a condition on the sizes. The coefficients <em>must</em> have size \(1/\sqrt2\):</p><div class="eq">\[ \begin{gathered} \text{Prob}(m|S_x;+) = |c_m|^2 = \tfrac12 \\ \Longrightarrow\quad |\langle 0|S_x;+\rangle| = |\langle 1|S_x;+\rangle| = \tfrac{1}{\sqrt2} . \end{gathered} \]</div></li>
+    <li><p>A complex number of size \(1/\sqrt2\) is \(\tfrac{1}{\sqrt2}e^{i\alpha}\) for some real angle \(\alpha\). Pull the first phase out in front:</p><div class="eq">\[ \begin{aligned} |S_x;+\rangle &= \tfrac{1}{\sqrt2}e^{i\alpha_0}|0\rangle + \tfrac{1}{\sqrt2}e^{i\alpha_1}|1\rangle \\ &= e^{i\alpha_0}\Big(\tfrac{1}{\sqrt2}|0\rangle + e^{i(\alpha_1-\alpha_0)}\tfrac{1}{\sqrt2}|1\rangle\Big) . \end{aligned} \]</div></li>
+    <li><p>The overall factor \(e^{i\alpha_0}\) changes no probability, so it has no physical meaning: drop it. Call the <em>relative</em> phase \(\delta_x \equiv \alpha_1 - \alpha_0\), a real number we do not know yet.</p><div class="eq">\[ |S_x;+\rangle = \tfrac{1}{\sqrt2}|0\rangle + \tfrac{1}{\sqrt2}e^{i\delta_x}|1\rangle . \]</div></li>
+    <li><p>The same 50/50 argument works for \(|S_x;-\rangle\) (an \(S_x-\) beam also splits evenly in \(SG\hat z\)). So it has the same shape with its own unknown phase \(\gamma\), and its bra has complex-conjugated coefficients:</p><div class="eq">\[ \begin{gathered} |S_x;-\rangle = \tfrac{1}{\sqrt2}|0\rangle + \tfrac{1}{\sqrt2}e^{i\gamma}|1\rangle, \\ \langle S_x;-| = \tfrac{1}{\sqrt2}\langle 0| + \tfrac{1}{\sqrt2}e^{-i\gamma}\langle 1| . \end{gathered} \]</div></li>
+    <li><p>\(|S_x;-\rangle\) and \(|S_x;+\rangle\) are eigenkets of the Hermitian operator \(\mathbf S_x\) with different eigenvalues, so they <em>ought to be</em> orthogonal. Use \(\langle i|j\rangle = \delta_{ij}\):</p><div class="eq">\[ \begin{aligned} \langle S_x;-|S_x;+\rangle &= \tfrac12\langle 0|0\rangle + \tfrac12 e^{i(\delta_x-\gamma)}\langle 1|1\rangle \\ &= \tfrac12\big(1 + e^{i(\delta_x-\gamma)}\big) = 0 . \end{aligned} \]</div></li>
+    <li><p>So \(e^{i(\delta_x-\gamma)} = -1\), which means \(e^{i\gamma} = -e^{i\delta_x}\). Put this back in.</p><div class="eq">\[ |S_x;-\rangle = \tfrac{1}{\sqrt2}|0\rangle - \tfrac{1}{\sqrt2}e^{i\delta_x}|1\rangle . \]</div></li>
+  </ol>
+  <div class="btn-row sh-steps-ctrl" id="sh-xsteps-ctrl" hidden><button type="button" class="btn primary" id="sh-xsteps-next">Show next step</button><button type="button" class="btn" id="sh-xsteps-all">Show all steps</button><button type="button" class="btn" id="sh-xsteps-restart">Start again</button></div>
+  <div class="result"><span class="eq-label">Key result</span>\[ \begin{gathered} |S_x;\pm\rangle = \tfrac{1}{\sqrt2}|0\rangle \pm \tfrac{1}{\sqrt2}e^{i\delta_x}|1\rangle \\ (\delta_x \text{ real, still unknown}) . \end{gathered} \]</div>
+  <div class="plain"><p><strong>In short.</strong> The 50/50 split fixes the <em>sizes</em> of the coefficients. Orthogonality fixes \(|S_x;-\rangle\) once \(|S_x;+\rangle\) is known. Only one number is still free: the relative <a href="glossary.html#phase">phase</a> \(\delta_x\). An overall phase never matters; a relative phase does.</p></div>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Sequential Stern–Gerlach bench</h3><span>Interactive · fire atoms, compare with Born’s rule</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Experiment (the first magnet is always \(SG\hat z\), keeping \(S_z+\))</p>
+        <div class="seg" id="sh-sg-pre" role="group" aria-label="Experiment presets">
+          <button type="button" data-p="zxz" aria-pressed="true">z→x→z</button><button type="button" data-p="zyz" aria-pressed="false">z→y→z</button><button type="button" data-p="zxy" aria-pressed="false">z→x→y</button><button type="button" data-p="zxx" aria-pressed="false">z→x→x</button>
+        </div>
+        <div class="sh-sel">
+          <label for="sh-sg-mid">2nd magnet</label><select id="sh-sg-mid"><option value="x">SG x̂</option><option value="y">SG ŷ</option><option value="z">SG ẑ</option></select>
+          <label for="sh-sg-keep">keeps beam</label><select id="sh-sg-keep"><option value="1">+ (block −)</option><option value="-1">− (block +)</option></select>
+          <label for="sh-sg-last">3rd magnet</label><select id="sh-sg-last"><option value="z">SG ẑ</option><option value="x">SG x̂</option><option value="y">SG ŷ</option></select>
+        </div>
+        <div class="btn-row"><button type="button" class="btn primary" id="sh-sg-fire">Fire 1000 atoms</button><button type="button" class="btn" id="sh-sg-clear">Clear</button></div>
+        <p class="widget-note">The oven sends out unpolarised atoms, so half of them pass the first magnet. Counts are random; the theory line is Born’s rule.</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="chain" id="sh-sg-chain"></div>
+        <div class="sh-rows">
+          <div class="state-row"><span id="sh-sg-l1">3rd: +</span><div class="state-track"><div class="state-fill" id="sh-sg-b1" style="width:0%"></div></div><output id="sh-sg-o1">–</output></div>
+          <div class="state-row"><span id="sh-sg-l2">3rd: −</span><div class="state-track"><div class="state-fill" id="sh-sg-b2" style="width:0%"></div></div><output id="sh-sg-o2">–</output></div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Atoms fired</span><b id="sh-sg-n">0</b></div>
+          <div class="stat"><span class="out-label">Reach 3rd magnet</span><b id="sh-sg-reach">0</b></div>
+          <div class="stat"><span class="out-label">Born’s rule, “+”</span><b id="sh-sg-th">–</b></div>
+        </div>
+        <p class="widget-note" id="sh-sg-msg"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>An \(S_x+\) beam enters an \(SG\hat z\) magnet and splits into two beams of equal intensity. What does Born’s rule then say about \(|\langle 0|S_x;+\rangle|\)?</p>
+      <ol><li>\(1/2\)</li><li>\(1/\sqrt2\)</li><li>\(1\)</li><li>\(0\)</li></ol>
+      <div class="why"><p>The probability is the <em>square</em>: \(|\langle 0|S_x;+\rangle|^2 = \tfrac12\), so the size of the amplitude is \(1/\sqrt2\). Answer A mixes up the probability with the amplitude.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="sy" data-toc="Sy states and the phases">Constraining \(|S_y;\pm\rangle\) and the phases \(\delta_x, \delta_y\)</h2>
+  <p>A completely analogous argument works with \(S_x\) replaced by \(S_y\). An \(S_y+\) beam also splits 50/50 in a later \(SG\hat z\):</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 520 132" role="img" aria-label="Sequential Stern-Gerlach experiment: oven, SG z, SG y, SG z"><g font-size="15"><rect x="2" y="46" width="54" height="38" rx="6" class="fill-soft" stroke="var(--ink)"/><text x="29" y="70" text-anchor="middle">Oven</text><line x1="56" y1="65" x2="92" y2="65" stroke="var(--accent)" stroke-width="3"/><rect x="92" y="42" width="62" height="46" rx="6" class="fill-bg" stroke="var(--accent)" stroke-width="1.5"/><text x="123" y="70" text-anchor="middle" font-weight="700">SGẑ</text><rect x="222" y="42" width="62" height="46" rx="6" class="fill-bg" stroke="var(--accent)" stroke-width="1.5"/><text x="253" y="70" text-anchor="middle" font-weight="700">SGŷ</text><rect x="352" y="42" width="62" height="46" rx="6" class="fill-bg" stroke="var(--accent)" stroke-width="1.5"/><text x="383" y="70" text-anchor="middle" font-weight="700">SGẑ</text><line x1="154" y1="65" x2="222" y2="65" stroke="var(--accent)" stroke-width="3"/><line x1="154" y1="74" x2="184" y2="104" stroke="var(--accent2)" stroke-width="2.4"/><rect x="182" y="100" width="12" height="16" fill="var(--muted)"/><text x="188" y="58" text-anchor="middle" font-size="13">S<tspan baseline-shift="sub" font-size="11">z</tspan>+</text><text x="184" y="128" text-anchor="middle" font-size="12" class="muted">S<tspan baseline-shift="sub" font-size="11">z</tspan>− blocked</text><line x1="284" y1="65" x2="352" y2="65" stroke="var(--accent)" stroke-width="3"/><line x1="284" y1="74" x2="314" y2="104" stroke="var(--accent2)" stroke-width="2.4"/><rect x="312" y="100" width="12" height="16" fill="var(--muted)"/><text x="318" y="58" text-anchor="middle" font-size="13">S<tspan baseline-shift="sub" font-size="11">y</tspan>+</text><text x="314" y="128" text-anchor="middle" font-size="12" class="muted">S<tspan baseline-shift="sub" font-size="11">y</tspan>− blocked</text><line x1="414" y1="58" x2="454" y2="34" stroke="var(--accent)" stroke-width="2.6"/><line x1="414" y1="72" x2="454" y2="96" stroke="var(--accent)" stroke-width="2.6"/><text x="458" y="26" font-size="13">S<tspan baseline-shift="sub" font-size="11">z</tspan>+</text><text x="458" y="47" font-size="12" class="muted">Prob ½</text><text x="458" y="101" font-size="13">S<tspan baseline-shift="sub" font-size="11">z</tspan>−</text><text x="458" y="118" font-size="12" class="muted">Prob ½</text></g></svg>
+    <figcaption>Same experiment with the middle magnet turned to \(\hat y\). Again the last \(SG\hat z\) gives two equal beams.</figcaption>
+  </figure>
+  <p>So the \(S_y\) eigenkets have the same shape, with their own unknown relative phase \(\delta_y\):</p>
+  <div class="eq">\[ \begin{gathered} |S_y;\pm\rangle = \tfrac{1}{\sqrt2}|0\rangle \pm \tfrac{1}{\sqrt2}e^{i\delta_y}|1\rangle, \\ |S_x;\pm\rangle = \tfrac{1}{\sqrt2}|0\rangle \pm \tfrac{1}{\sqrt2}e^{i\delta_x}|1\rangle . \end{gathered} \]</div>
+  <h3>An experiment that links \(x\) and \(y\)</h3>
+  <p>Experiments with \(SG\hat z\) at the end cannot see \(\delta_x\) or \(\delta_y\). To learn about the phases we need an experiment that involves <em>both</em> \(x\) and \(y\): send an \(S_x\) beam into an \(SG\hat y\).</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 520 132" role="img" aria-label="Sequential Stern-Gerlach experiment: oven, SG z, SG x, SG y"><g font-size="15"><rect x="2" y="46" width="54" height="38" rx="6" class="fill-soft" stroke="var(--ink)"/><text x="29" y="70" text-anchor="middle">Oven</text><line x1="56" y1="65" x2="92" y2="65" stroke="var(--accent)" stroke-width="3"/><rect x="92" y="42" width="62" height="46" rx="6" class="fill-bg" stroke="var(--accent)" stroke-width="1.5"/><text x="123" y="70" text-anchor="middle" font-weight="700">SGẑ</text><rect x="222" y="42" width="62" height="46" rx="6" class="fill-bg" stroke="var(--accent)" stroke-width="1.5"/><text x="253" y="70" text-anchor="middle" font-weight="700">SGx̂</text><rect x="352" y="42" width="62" height="46" rx="6" class="fill-bg" stroke="var(--accent)" stroke-width="1.5"/><text x="383" y="70" text-anchor="middle" font-weight="700">SGŷ</text><line x1="154" y1="65" x2="222" y2="65" stroke="var(--accent)" stroke-width="3"/><line x1="154" y1="74" x2="184" y2="104" stroke="var(--accent2)" stroke-width="2.4"/><rect x="182" y="100" width="12" height="16" fill="var(--muted)"/><text x="188" y="58" text-anchor="middle" font-size="13">S<tspan baseline-shift="sub" font-size="11">z</tspan>+</text><text x="184" y="128" text-anchor="middle" font-size="12" class="muted">S<tspan baseline-shift="sub" font-size="11">z</tspan>− blocked</text><line x1="284" y1="65" x2="352" y2="65" stroke="var(--accent)" stroke-width="3"/><line x1="284" y1="74" x2="314" y2="104" stroke="var(--accent2)" stroke-width="2.4"/><rect x="312" y="100" width="12" height="16" fill="var(--muted)"/><text x="318" y="58" text-anchor="middle" font-size="13">S<tspan baseline-shift="sub" font-size="11">x</tspan>+</text><text x="314" y="128" text-anchor="middle" font-size="12" class="muted">S<tspan baseline-shift="sub" font-size="11">x</tspan>− blocked</text><line x1="414" y1="58" x2="454" y2="34" stroke="var(--accent)" stroke-width="2.6"/><line x1="414" y1="72" x2="454" y2="96" stroke="var(--accent)" stroke-width="2.6"/><text x="458" y="26" font-size="13">S<tspan baseline-shift="sub" font-size="11">y</tspan>+</text><text x="458" y="47" font-size="12" class="muted">Prob ½</text><text x="458" y="101" font-size="13">S<tspan baseline-shift="sub" font-size="11">y</tspan>−</text><text x="458" y="118" font-size="12" class="muted">Prob ½</text></g></svg>
+    <figcaption>The \(S_x+\) beam (or the \(S_x-\) beam) entering an \(SG\hat y\) magnet also splits into two equal beams.</figcaption>
+  </figure>
+  <div class="eq">\[ \begin{gathered} \text{Prob}(S_y;\pm\,|\,S_x;\pm) = \tfrac12 \\ \Longrightarrow\quad |\langle S_y;\pm|S_x;+\rangle| = |\langle S_y;\pm|S_x;-\rangle| = \tfrac{1}{\sqrt2} . \end{gathered} \]</div>
+  <ol class="steps">
+    <li><p>Write the bra (conjugate the coefficients) and use \(\langle i|j\rangle = \delta_{ij}\):</p><div class="eq">\[ \langle S_y;\pm| = \tfrac{1}{\sqrt2}\langle 0| \pm \tfrac{1}{\sqrt2}e^{-i\delta_y}\langle 1| . \]</div></li>
+    <li><p>Compute the inner product with \(|S_x;+\rangle\):</p><div class="eq">\[ \begin{gathered} |\langle S_y;\pm|S_x;+\rangle| = \Big|\tfrac12 \pm \tfrac12 e^{i(\delta_x-\delta_y)}\Big| = \tfrac{1}{\sqrt2} \\ \Longrightarrow\quad \big|1 \pm e^{i(\delta_x-\delta_y)}\big| = \sqrt2 . \end{gathered} \]</div></li>
+    <li><p>Pull out half of the phase. Its size is 1, so it drops out:</p><div class="eq">\[ \tfrac12\underbrace{\Big|e^{i\frac{\delta_x-\delta_y}{2}}\Big|}_{=\,1}\;\Big|e^{-i\frac{\delta_x-\delta_y}{2}} \pm e^{i\frac{\delta_x-\delta_y}{2}}\Big| = \tfrac{1}{\sqrt2} . \]</div></li>
+    <li><p>Use \(e^{-i\theta} + e^{i\theta} = 2\cos\theta\) (upper sign) and \(e^{i\theta} - e^{-i\theta} = 2i\sin\theta\) (lower sign):</p><div class="eq">\[ \Big|\cos\tfrac{\delta_x-\delta_y}{2}\Big| = \Big|\sin\tfrac{\delta_x-\delta_y}{2}\Big| = \tfrac{1}{\sqrt2} . \]</div></li>
+    <li><p>Both hold only when \(\tfrac{\delta_x-\delta_y}{2} = \tfrac{\pi}{4} + k\tfrac{\pi}{2}\), that is \(\delta_x - \delta_y = \tfrac{\pi}{2} + k\pi\). Up to whole turns (\(2\pi\)) that is \(\pm\tfrac{\pi}{2}\). Using \(|S_x;-\rangle\) instead gives the same condition.</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result</span>\[ \delta_x - \delta_y = \pm\frac{\pi}{2} . \]</div>
+  <p>The two relative phases differ by a quarter turn. The experiments fix only this <em>difference</em>; each phase on its own is still free.</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Phase detective</h3><span>Interactive · which phases agree with experiment?</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="sh-ph-dx">δx</label><input type="range" id="sh-ph-dx" min="-180" max="180" step="1" value="30"><output id="sh-ph-dx-o" for="sh-ph-dx">30°</output></div>
+        <div class="slider-row"><label for="sh-ph-dy">δy</label><input type="range" id="sh-ph-dy" min="-180" max="180" step="1" value="-160"><output id="sh-ph-dy-o" for="sh-ph-dy">−160°</output></div>
+        <div class="slider-row"><label for="sh-ph-a0">α₀</label><input type="range" id="sh-ph-a0" min="0" max="359" step="1" value="0"><output id="sh-ph-a0-o" for="sh-ph-a0">0°</output></div>
+        <p class="widget-note">α₀ is an overall phase put in front of every ket. Watch it change the arrows but not a single probability.</p>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="sh-ph-right">δx = 0, δy = +90° (right-handed)</button>
+          <button type="button" class="btn" id="sh-ph-left">δx = 0, δy = −90° (left-handed)</button>
+        </div>
+        <canvas class="sh-canvas short" id="sh-ph-canvas" aria-label="Coefficients of |Sx;+> and |Sy;+> drawn as arrows in the complex plane"></canvas>
+        <p class="widget-note">Arrows: the coefficients of \(|0\rangle\) (orange) and \(|1\rangle\) (teal) in \(|S_x;+\rangle\) and \(|S_y;+\rangle\), drawn in the complex plane.</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Predicted probabilities (bars) vs. experiment (all ½)</div>
+        <div class="sh-rows">
+          <div class="state-row"><span>z+ after x+</span><div class="state-track"><div class="state-fill" id="sh-ph-b1"></div></div><output id="sh-ph-p1">–</output></div>
+          <div class="state-row"><span>z+ after y+</span><div class="state-track"><div class="state-fill" id="sh-ph-b2"></div></div><output id="sh-ph-p2">–</output></div>
+          <div class="state-row"><span>y+ after x+</span><div class="state-track"><div class="state-fill" id="sh-ph-b3"></div></div><output id="sh-ph-p3">–</output></div>
+          <div class="state-row"><span>y− after x+</span><div class="state-track"><div class="state-fill" id="sh-ph-b4"></div></div><output id="sh-ph-p4">–</output></div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">δx − δy</span><b id="sh-ph-diff">–</b></div>
+          <div class="stat"><span class="out-label">Matches experiment?</span><b id="sh-ph-ok">–</b></div>
+        </div>
+        <p class="widget-note">\(\text{Prob}(S_y;\pm|S_x;+) = \tfrac12\big(1 \pm \cos(\delta_x-\delta_y)\big)\)</p>
+        <p class="widget-note" id="sh-ph-msg"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="conventions" data-toc="Conventions and handedness">Other spin components: conventions and handedness</h2>
+  <p>Since \(\delta_x - \delta_y = \pm\pi/2\), the two phases can never both be \(0\) or \(\pi\). So at least one of the \(x\) or \(y\) eigenkets needs a coefficient that is not real:</p>
+  <div class="plain"><p><strong>Complex numbers are unavoidable.</strong> We <em>cannot</em> expand both \(|S_x;\pm\rangle\) and \(|S_y;\pm\rangle\) in terms of \(|0\rangle, |1\rangle\) using only real coefficients. Plain experiments with magnets force \(i\) into quantum mechanics.</p></div>
+  <h3>The convention</h3>
+  <p>It is conventional to make the coefficients of \(|S_x;\pm\rangle\) real by choosing \(\delta_x = 0\). Then \(\delta_y = \pm\pi/2\), and the coefficient becomes \(\pm i\):</p>
+  <div class="eq">\[ \begin{gathered} \delta_x = 0 \;\Rightarrow\; \delta_y = \pm\tfrac{\pi}{2}, \\ e^{\pm i\pi/2} = \cos\big(\pm\tfrac{\pi}{2}\big) + i\sin\big(\pm\tfrac{\pi}{2}\big) = \pm i . \end{gathered} \]</div>
+  <p>Which sign? That depends on the <strong>handedness</strong> of the axes. In a right-handed system \(\hat x \times \hat y = +\hat z\) (curl the fingers of your right hand from \(x\) to \(y\) and the thumb points along \(z\)). Swapping the roles of \(x\) and \(y\) gives a left-handed system. The correct choice is “+” for right-handed and “−” for left-handed. We always use right-handed axes.</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 400 190" role="img" aria-label="A right-handed and a left-handed set of axes"><line x1="110" y1="100" x2="110" y2="30" class="stroke" stroke-width="2"/><path d="M110 26 l-5 9 h10 z" fill="var(--ink)"/><line x1="110" y1="100" x2="182" y2="100" class="stroke" stroke-width="2"/><path d="M186 100 l-9 -5 v10 z" fill="var(--ink)"/><line x1="110" y1="100" x2="64" y2="134" class="stroke" stroke-width="2"/><path d="M60 137 l3 -10 l6 8 z" fill="var(--ink)"/><text x="117" y="34" font-style="italic" font-size="16">z</text><text x="184" y="120" font-style="italic" font-size="16">y</text><text x="44" y="140" font-style="italic" font-size="16">x</text><path d="M95 112 A 20 20 0 0 0 128 108" class="accent" stroke-width="1.8"/><text x="120" y="162" text-anchor="middle" font-weight="700" font-size="14" fill="var(--accent)">Right-handed (R)</text><line x1="300" y1="100" x2="300" y2="30" class="stroke" stroke-width="2"/><path d="M300 26 l-5 9 h10 z" fill="var(--ink)"/><line x1="300" y1="100" x2="372" y2="100" class="stroke" stroke-width="2"/><path d="M376 100 l-9 -5 v10 z" fill="var(--ink)"/><line x1="300" y1="100" x2="254" y2="134" class="stroke" stroke-width="2"/><path d="M250 137 l3 -10 l6 8 z" fill="var(--ink)"/><text x="307" y="34" font-style="italic" font-size="16">z</text><text x="374" y="120" font-style="italic" font-size="16">x</text><text x="234" y="140" font-style="italic" font-size="16">y</text><path d="M285 112 A 20 20 0 0 0 318 108" class="accent" stroke-width="1.8"/><text x="310" y="162" text-anchor="middle" font-weight="700" font-size="14" fill="var(--accent)">Left-handed (L)</text></svg>
+    <figcaption>Left: right-handed axes (\(x\) toward you, \(y\) to the right, \(z\) up). Right: left-handed axes (\(x\) and \(y\) swapped). The small arc shows the turn from \(x\) to \(y\).</figcaption>
+  </figure>
+  <div class="result"><span class="eq-label">Key result (right-handed, \(\delta_x = 0\), \(\delta_y = +\pi/2\))</span>\[ \begin{gathered} |S_x;\pm\rangle = \tfrac{1}{\sqrt2}|S_z;+\rangle \pm \tfrac{1}{\sqrt2}|S_z;-\rangle, \\ \text{i.e. } |\pm\rangle = \tfrac{1}{\sqrt2}\big(|0\rangle \pm |1\rangle\big), \\[6pt] |S_y;\pm\rangle = \tfrac{1}{\sqrt2}|S_z;+\rangle \pm \tfrac{i}{\sqrt2}|S_z;-\rangle, \\ \text{i.e. } |\pm i\rangle = \tfrac{1}{\sqrt2}\big(|0\rangle \pm i|1\rangle\big). \end{gathered} \]</div>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Spin along</th><th>Eigenvalue \(+\hbar/2\)</th><th>Eigenvalue \(-\hbar/2\)</th></tr></thead>
+    <tbody>
+      <tr><td>\(z\)</td><td>\(|0\rangle \doteq \begin{pmatrix}1\\0\end{pmatrix}\)</td><td>\(|1\rangle \doteq \begin{pmatrix}0\\1\end{pmatrix}\)</td></tr>
+      <tr><td>\(x\)</td><td>\(|+\rangle \doteq \tfrac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix}\)</td><td>\(|-\rangle \doteq \tfrac{1}{\sqrt2}\begin{pmatrix}1\\-1\end{pmatrix}\)</td></tr>
+      <tr><td>\(y\)</td><td>\(|+i\rangle \doteq \tfrac{1}{\sqrt2}\begin{pmatrix}1\\i\end{pmatrix}\)</td><td>\(|-i\rangle \doteq \tfrac{1}{\sqrt2}\begin{pmatrix}1\\-i\end{pmatrix}\)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Two questions from the slide</h3>
+  <details class="more"><summary>Is \(|S_x;\pm\rangle = \pm\tfrac{1}{\sqrt2}|S_z;+\rangle + \tfrac{1}{\sqrt2}|S_z;-\rangle\) also correct?</summary><div>
+    <p>Yes, it describes the same physical states. (In the lecture this is rewritten as \(\pm\big[\tfrac{1}{\sqrt2}|S_z;+\rangle \pm \tfrac{1}{\sqrt2}|S_z;-\rangle\big]\), which is the same thing.) For the upper sign nothing changes. For the lower sign,</p>
+    <div class="eq">\[ \begin{aligned} &-\tfrac{1}{\sqrt2}|S_z;+\rangle + \tfrac{1}{\sqrt2}|S_z;-\rangle \\ &= -\Big[\tfrac{1}{\sqrt2}|S_z;+\rangle - \tfrac{1}{\sqrt2}|S_z;-\rangle\Big] \\ &= -|S_x;-\rangle , \end{aligned} \]</div>
+    <p>which differs from \(|S_x;-\rangle\) only by the overall phase \(-1 = e^{i\pi}\). Some textbooks use this form.</p>
+  </div></details>
+  <details class="more"><summary>Is \(|S_y;\pm\rangle = \tfrac{1}{\sqrt2}|S_z;+\rangle \pm \tfrac{i}{\sqrt2}|S_z;-\rangle\)?</summary><div>
+    <p>Yes. This is exactly our result with \(\delta_x = 0\), \(\delta_y = +\pi/2\) (right-handed axes). It is also the form in Sakurai, where it is written \(\tfrac{1}{\sqrt2}|+\rangle \pm \tfrac{i}{\sqrt2}|-\rangle\) because Sakurai’s \(|\pm\rangle\) are the \(S_z\) states.</p>
+  </div></details>
+</section>
+
+<section class="section">
+  <h2 id="pauli" data-toc="Sx, Sy: the Pauli matrices">The observables \(\mathbf S_x\), \(\mathbf S_y\): Pauli matrices and ladder operators</h2>
+  <p>We now know the eigenkets of \(\mathbf S_x\) and \(\mathbf S_y\), and their eigenvalues are \(\pm\hbar/2\) (the same two SG outcomes). The spectral decomposition rebuilds each operator: eigenvalue times projector, summed.</p>
+  <div class="eq">\[ \begin{gathered} \mathbf S_x = \tfrac{\hbar}{2}\big(|+\rangle\langle +| - |-\rangle\langle -|\big), \\ \mathbf S_y = \tfrac{\hbar}{2}\big(|+i\rangle\langle +i| - |-i\rangle\langle -i|\big) . \end{gathered} \]</div>
+  <h3>Building \(\mathbf S_x\) from outer products</h3>
+  <p>An outer product \(|v\rangle\langle v|\) is a column times a row:</p>
+  <ol class="steps">
+    <li><p>Projector onto \(|+\rangle\):</p><div class="eq">\[ \begin{aligned} |+\rangle\langle +| &\doteq \tfrac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix}\tfrac{1}{\sqrt2}\begin{pmatrix}1 & 1\end{pmatrix} \\ &= \tfrac12\begin{pmatrix}1 & 1\\ 1 & 1\end{pmatrix} . \end{aligned} \]</div></li>
+    <li><p>Projector onto \(|-\rangle\):</p><div class="eq">\[ \begin{aligned} |-\rangle\langle -| &\doteq \tfrac{1}{\sqrt2}\begin{pmatrix}1\\-1\end{pmatrix}\tfrac{1}{\sqrt2}\begin{pmatrix}1 & -1\end{pmatrix} \\ &= \tfrac12\begin{pmatrix}1 & -1\\ -1 & 1\end{pmatrix} . \end{aligned} \]</div></li>
+    <li><p>Subtract and multiply by \(\hbar/2\):</p><div class="eq">\[ \mathbf S_x \doteq \tfrac{\hbar}{2}\begin{pmatrix}0 & 1\\ 1 & 0\end{pmatrix} . \]</div></li>
+  </ol>
+  <h3>Building \(\mathbf S_y\): conjugate the bra!</h3>
+  <p>The same method works, but the row for a bra has complex-conjugated entries: \(\langle \pm i| \doteq \tfrac{1}{\sqrt2}\begin{pmatrix}1 & \mp i\end{pmatrix}\).</p>
+  <div class="eq">\[ \begin{gathered} |+i\rangle\langle +i| \doteq \tfrac12\begin{pmatrix}1 & -i\\ i & 1\end{pmatrix}, \\ |-i\rangle\langle -i| \doteq \tfrac12\begin{pmatrix}1 & i\\ -i & 1\end{pmatrix}, \\ \text{difference} \doteq \begin{pmatrix}0 & -i\\ i & 0\end{pmatrix} . \end{gathered} \]</div>
+  <div class="result"><span class="eq-label">Key result: the Pauli matrices</span>\[ \begin{gathered} \mathbf S_k \doteq \tfrac{\hbar}{2}\sigma_k \quad (k = x, y, z), \\ \sigma_x = \begin{pmatrix}0 & 1\\ 1 & 0\end{pmatrix}, \ \ \sigma_y = \begin{pmatrix}0 & -i\\ i & 0\end{pmatrix}, \\ \sigma_z = \begin{pmatrix}1 & 0\\ 0 & -1\end{pmatrix} . \end{gathered} \]</div>
+  <p>These are the <a href="glossary.html#pauli">Pauli matrices</a>. Each one is Hermitian, as an observable must be.</p>
+  <h3>Check: the eigenkets really are eigenkets</h3>
+  <div class="eq">\[ \begin{aligned} \mathbf S_x|\pm\rangle &\doteq \tfrac{\hbar}{2}\begin{pmatrix}0 & 1\\ 1 & 0\end{pmatrix}\tfrac{1}{\sqrt2}\begin{pmatrix}1\\ \pm 1\end{pmatrix} = \tfrac{\hbar}{2}\tfrac{1}{\sqrt2}\begin{pmatrix}\pm 1\\ 1\end{pmatrix} \\ &= \pm\tfrac{\hbar}{2}\,\tfrac{1}{\sqrt2}\begin{pmatrix}1\\ \pm 1\end{pmatrix}, \\ \mathbf S_y|\pm i\rangle &\doteq \tfrac{\hbar}{2}\begin{pmatrix}0 & -i\\ i & 0\end{pmatrix}\tfrac{1}{\sqrt2}\begin{pmatrix}1\\ \pm i\end{pmatrix} = \tfrac{\hbar}{2}\tfrac{1}{\sqrt2}\begin{pmatrix}\pm 1\\ i\end{pmatrix} \\ &= \pm\tfrac{\hbar}{2}\,\tfrac{1}{\sqrt2}\begin{pmatrix}1\\ \pm i\end{pmatrix}. \end{aligned} \]</div>
+  <p>So \(\mathbf S_x|S_x;\pm\rangle = \pm\tfrac{\hbar}{2}|S_x;\pm\rangle\) and \(\mathbf S_y|S_y;\pm\rangle = \pm\tfrac{\hbar}{2}|S_y;\pm\rangle\), as they should.</p>
+  <h3>Proof of the claim \(\mathbf S_\pm = \mathbf S_x \pm i\mathbf S_y\)</h3>
+  <ol class="steps">
+    <li><p>Read the matrices back as outer products of \(|0\rangle, |1\rangle\) (entry in row \(i\), column \(j\) goes with \(|i\rangle\langle j|\)):</p><div class="eq">\[ \begin{gathered} \mathbf S_x = \tfrac{\hbar}{2}\big(|0\rangle\langle 1| + |1\rangle\langle 0|\big), \\ \mathbf S_y = \tfrac{\hbar}{2}\, i\big(-|0\rangle\langle 1| + |1\rangle\langle 0|\big) . \end{gathered} \]</div></li>
+    <li><p>Form \(\mathbf S_x \pm i\mathbf S_y\). Because \(i \cdot i = -1\), the \(\mathbf S_y\) part changes sign:</p><div class="eq">\[ \begin{aligned} \mathbf S_x \pm i\mathbf S_y = {} &\tfrac{\hbar}{2}\big(|0\rangle\langle 1| + |1\rangle\langle 0|\big) \\ &\mp \tfrac{\hbar}{2}\big(-|0\rangle\langle 1| + |1\rangle\langle 0|\big) . \end{aligned} \]</div></li>
+    <li><p>Collect the terms:</p><div class="eq">\[ \begin{gathered} \mathbf S_x + i\mathbf S_y = \hbar|0\rangle\langle 1| = \mathbf S_+, \\ \mathbf S_x - i\mathbf S_y = \hbar|1\rangle\langle 0| = \mathbf S_- . \end{gathered} \]</div></li>
+  </ol>
+  <p>The same with matrices: \(\tfrac{\hbar}{2}\begin{pmatrix}0 & 1\\ 1 & 0\end{pmatrix} + i\,\tfrac{\hbar}{2}\begin{pmatrix}0 & -i\\ i & 0\end{pmatrix} = \tfrac{\hbar}{2}\begin{pmatrix}0 & 1\\ 1 & 0\end{pmatrix} + \tfrac{\hbar}{2}\begin{pmatrix}0 & 1\\ -1 & 0\end{pmatrix} = \hbar\begin{pmatrix}0 & 1\\ 0 & 0\end{pmatrix}\). ✓</p>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>In the basis \(|0\rangle, |1\rangle\), which matrix represents \(\mathbf S_y\)?</p>
+      <ol><li>\(\tfrac{\hbar}{2}\begin{pmatrix}0 & 1\\ 1 & 0\end{pmatrix}\)</li><li>\(\tfrac{\hbar}{2}\begin{pmatrix}0 & -i\\ i & 0\end{pmatrix}\)</li><li>\(\tfrac{\hbar}{2}\begin{pmatrix}0 & i\\ i & 0\end{pmatrix}\)</li><li>\(\tfrac{\hbar}{2}\begin{pmatrix}1 & 0\\ 0 & -1\end{pmatrix}\)</li></ol>
+      <div class="why"><p>\(\tfrac{\hbar}{2}\big(|+i\rangle\langle +i| - |-i\rangle\langle -i|\big)\) gives \(\tfrac{\hbar}{2}\sigma_y\). A is \(\mathbf S_x\), D is \(\mathbf S_z\), and C is not even Hermitian (its conjugate transpose has \(-i\) off the diagonal).</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="any-direction" data-toc="Spin along any direction">Spin along any direction \(\hat n\)</h2>
+  <p>This section is a small look ahead (it is not on the FC07 slides, but it follows directly from them). An SG magnet can point along any unit vector \(\hat n = (\sin\theta\cos\phi,\ \sin\theta\sin\phi,\ \cos\theta)\). The spin along \(\hat n\) is</p>
+  <div class="eq">\[ \begin{aligned} \mathbf S\cdot\hat n &= n_x\mathbf S_x + n_y\mathbf S_y + n_z\mathbf S_z \\ &\doteq \frac{\hbar}{2}\begin{pmatrix}\cos\theta & e^{-i\phi}\sin\theta\\ e^{i\phi}\sin\theta & -\cos\theta\end{pmatrix} . \end{aligned} \]</div>
+  <p>Its eigenvalues are again \(\pm\hbar/2\) for every direction. Quick check: the two eigenvalues must add up to the sum of the diagonal entries (the <em>trace</em>, here 0) and multiply to the <em>determinant</em> (here \(-\tfrac{\hbar^2}{4}\cos^2\theta - \tfrac{\hbar^2}{4}\sin^2\theta = -\hbar^2/4\)); only \(+\hbar/2\) and \(-\hbar/2\) do both. Its eigenkets are</p>
+  <div class="eq">\[ \begin{gathered} |\hat n;+\rangle = \cos\tfrac{\theta}{2}|0\rangle + e^{i\phi}\sin\tfrac{\theta}{2}|1\rangle, \\ |\hat n;-\rangle = \sin\tfrac{\theta}{2}|0\rangle - e^{i\phi}\cos\tfrac{\theta}{2}|1\rangle . \end{gathered} \]</div>
+  <p>With \(\theta = 90^\circ\), \(\phi = 0\) you get \(|+\rangle\); with \(\theta = 90^\circ\), \(\phi = 90^\circ\) you get \(|+i\rangle\). The probability that a spin prepared along \(\hat m\) is found “+” along \(\hat n\) is \(\tfrac12(1 + \hat n\cdot\hat m)\): it is \(\tfrac12\) whenever the two axes are at right angles, which is exactly the SG data we used above. The full story of these states (the <a href="glossary.html#bloch-sphere">Bloch sphere</a>) is in the deep dive <a href="qubit-projectors.html">Qubit projectors and the Bloch sphere</a>, and how to turn one into another is <a href="spin-rotations.html">Chapter 3.2</a>. You can also play the <a href="bloch-sphere-game.html">Bloch Sphere Explorer</a>.</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Spin-direction explorer</h3><span>Interactive · choose the magnet direction n̂</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="sh-dir-th">θ</label><input type="range" id="sh-dir-th" min="0" max="180" step="1" value="60"><output id="sh-dir-th-o" for="sh-dir-th">60°</output></div>
+        <div class="slider-row"><label for="sh-dir-ph">φ</label><input type="range" id="sh-dir-ph" min="0" max="359" step="1" value="0"><output id="sh-dir-ph-o" for="sh-dir-ph">0°</output></div>
+        <div class="seg sh-small" id="sh-dir-pre" role="group" aria-label="Direction presets">
+          <button type="button" data-t="0" data-p="0" aria-pressed="false">+z</button><button type="button" data-t="90" data-p="0" aria-pressed="false">+x</button><button type="button" data-t="90" data-p="90" aria-pressed="false">+y</button><button type="button" data-t="180" data-p="0" aria-pressed="false">−z</button><button type="button" data-t="90" data-p="180" aria-pressed="false">−x</button>
+        </div>
+        <canvas class="sh-canvas" id="sh-dir-canvas" aria-label="3D sketch of the axes and the direction n-hat"></canvas>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">The direction \(\hat n\) and the matrix of \(\mathbf S\cdot\hat n\)</div>
+        <div class="sh-tex" id="sh-dir-mat"></div>
+        <div class="out-label">Eigenvalues and eigenkets</div>
+        <div class="sh-tex" id="sh-dir-kets"></div>
+        <div class="out-label">If the spin is in \(|\hat n;+\rangle\), chance of “+” when we measure</div>
+        <div class="sh-rows">
+          <div class="state-row"><span>\(\mathbf S_z\)</span><div class="state-track"><div class="state-fill" id="sh-dir-bz"></div></div><output id="sh-dir-pz">–</output></div>
+          <div class="state-row"><span>\(\mathbf S_x\)</span><div class="state-track"><div class="state-fill" id="sh-dir-bx"></div></div><output id="sh-dir-px">–</output></div>
+          <div class="state-row"><span>\(\mathbf S_y\)</span><div class="state-track"><div class="state-fill" id="sh-dir-by"></div></div><output id="sh-dir-py">–</output></div>
+        </div>
+        <p class="widget-note" id="sh-dir-msg"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="commutators" data-toc="(Anti)commutation relations">Commutation and anticommutation relations</h2>
+  <p>Do the spin operators care about order? Is “\(\mathbf S_x\) then \(\mathbf S_y\)” the same as “\(\mathbf S_y\) then \(\mathbf S_x\)”? Two tools measure this:</p>
+  <div class="result"><span class="eq-label">Definitions</span>\[ \begin{gathered} [\mathbf A,\mathbf B] \equiv \mathbf A\mathbf B - \mathbf B\mathbf A \ \ \text{(commutator)}, \\ \{\mathbf A,\mathbf B\} \equiv \mathbf A\mathbf B + \mathbf B\mathbf A \ \ \text{(anticommutator)} . \end{gathered} \]</div>
+  <p>If the <a href="glossary.html#commutator">commutator</a> is zero, the order does not matter. Any product splits into a commutator half and an <a href="glossary.html#anticommutator">anticommutator</a> half:</p>
+  <div class="eq">\[ \mathbf A\mathbf B = \tfrac12\big([\mathbf A,\mathbf B] + \{\mathbf A,\mathbf B\}\big) . \]</div>
+  <h3>The Levi-Civita symbol</h3>
+  <p>The spin results follow a cyclic pattern \(x \to y \to z \to x\). The <a href="glossary.html#levi-civita">Levi-Civita symbol</a> is short-hand bookkeeping for that pattern. With \(j, k, \ell \in \{x, y, z\}\), a <em>permutation</em> of \(xyz\) is a reordering of the three letters; it is <em>even</em> if it takes an even number of swaps of two letters to reach it from \(xyz\), and <em>odd</em> otherwise:</p>
+  <div class="eq">\[ \epsilon_{jk\ell} \equiv \begin{cases} +1 & \text{even: } xyz,\ yzx,\ zxy, \\ -1 & \text{odd: } yxz,\ xzy,\ zyx, \\ \ \ 0 & \text{some index repeats.} \end{cases} \]</div>
+  <div class="fig-row">
+    <figure class="figure">
+      <svg class="fig" viewBox="0 0 300 190" role="img" aria-label="Wheel x to y to z: going round with the arrows gives plus one, against them minus one"><circle cx="150" cy="92" r="58" class="accent" stroke-width="2"/><path d="M204.7 70.8 L202.9 55.7 L192.5 61.7 Z" fill="var(--accent)"/><path d="M141.0 150.0 L155.0 156.0 L155.0 144.0 Z" fill="var(--accent)"/><path d="M104.3 55.2 L92.1 64.3 L102.5 70.3 Z" fill="var(--accent)"/><circle cx="150.0" cy="34.0" r="15" class="fill-bg" stroke="var(--accent)" stroke-width="1.5"/><text x="150.0" y="40.0" text-anchor="middle" font-style="italic" font-size="17">x</text><circle cx="200.2" cy="121.0" r="15" class="fill-bg" stroke="var(--accent)" stroke-width="1.5"/><text x="200.2" y="127.0" text-anchor="middle" font-style="italic" font-size="17">y</text><circle cx="99.8" cy="121.0" r="15" class="fill-bg" stroke="var(--accent)" stroke-width="1.5"/><text x="99.8" y="127.0" text-anchor="middle" font-style="italic" font-size="17">z</text><text x="150" y="98" text-anchor="middle" font-size="13" class="muted">x → y → z → x</text><text x="150" y="172" text-anchor="middle" font-size="13">with the arrows: +1 · against: −1 · repeat: 0</text></svg>
+      <figcaption>Going round the wheel with the arrows (cyclic order) gives \(+1\); against them gives \(-1\).</figcaption>
+    </figure>
+    <div>
+      <p>“Totally antisymmetric” means: swap any two indices and the sign flips. Examples from the lecture:</p>
+      <div class="eq">\[ \begin{gathered} \epsilon_{xyz} = +1 \;\xrightarrow{\text{swap}}\; \epsilon_{yxz} = -1 \;\xrightarrow{\text{swap}}\; \epsilon_{yzx} = +1, \\ \epsilon_{xyy} = 0 = \epsilon_{xyx} . \end{gathered} \]</div>
+    </div>
+  </div>
+  <h3>The rules for spin ½</h3>
+  <div class="result"><span class="eq-label">Key result</span>\[ \begin{gathered} [\mathbf S_j,\mathbf S_k] = \sum_{\ell} i\hbar\,\epsilon_{jk\ell}\,\mathbf S_\ell, \\ \{\mathbf S_j,\mathbf S_k\} = \tfrac12\hbar^2\,\delta_{jk}\,\mathbb I . \end{gathered} \]</div>
+  <p>Here \(\delta_{jk}\) is 1 if \(j = k\) and 0 otherwise. Worked example: in the sum only \(\ell = z\) survives, because \(\epsilon_{xyx} = \epsilon_{xyy} = 0\):</p>
+  <div class="eq">\[ [\mathbf S_x,\mathbf S_y] = \sum_{\ell = x,y,z} i\hbar\,\epsilon_{xy\ell}\,\mathbf S_\ell = i\hbar\,\epsilon_{xyz}\,\mathbf S_z = i\hbar\,\mathbf S_z . \]</div>
+  <p>Written out, the commutation relations are \([\mathbf S_x,\mathbf S_y] = i\hbar\mathbf S_z\), \([\mathbf S_y,\mathbf S_z] = i\hbar\mathbf S_x\), \([\mathbf S_z,\mathbf S_x] = i\hbar\mathbf S_y\), and reversing the order flips the sign.</p>
+  <details class="more"><summary>Check it all with the matrices</summary><div>
+    <p>First, a square is half an anticommutator: \(\mathbf S_j^2 = \tfrac12(\mathbf S_j\mathbf S_j + \mathbf S_j\mathbf S_j) = \tfrac12\{\mathbf S_j,\mathbf S_j\}\). With matrices,</p>
+    <div class="eq">\[ \mathbf S_x^2 \doteq \tfrac{\hbar^2}{4}\begin{pmatrix}0 & 1\\ 1 & 0\end{pmatrix}\begin{pmatrix}0 & 1\\ 1 & 0\end{pmatrix} = \tfrac{\hbar^2}{4}\,\mathbb I , \]</div>
+    <p>and the same for \(\mathbf S_y^2\) and \(\mathbf S_z^2\). So \(\{\mathbf S_j,\mathbf S_j\} = 2\mathbf S_j^2 = \tfrac{\hbar^2}{2}\mathbb I\). Next, multiply two different Pauli matrices:</p>
+    <div class="eq">\[ \begin{aligned} \sigma_x\sigma_y &= \begin{pmatrix}0 & 1\\ 1 & 0\end{pmatrix}\begin{pmatrix}0 & -i\\ i & 0\end{pmatrix} \\ &= \begin{pmatrix}i & 0\\ 0 & -i\end{pmatrix} = i\sigma_z, \\ \sigma_y\sigma_x &= -i\sigma_z . \end{aligned} \]</div>
+    <p>So \(\mathbf S_x\mathbf S_y = \tfrac{\hbar^2}{4}i\sigma_z = \tfrac{i\hbar}{2}\mathbf S_z\) and \(\mathbf S_y\mathbf S_x = -\tfrac{i\hbar}{2}\mathbf S_z\). Their difference is \([\mathbf S_x,\mathbf S_y] = i\hbar\mathbf S_z\) and their sum is \(\{\mathbf S_x,\mathbf S_y\} = 0\). The other pairs work the same way, cyclically.</p>
+  </div></details>
+  <div class="plain"><p><strong>What it means.</strong> \([\mathbf S_x,\mathbf S_y] \neq 0\): the spin components are <em>incompatible</em>. You cannot know \(S_x\) and \(S_y\) sharply at the same time, which is why the SG beams keep “forgetting” earlier results. <a href="compatible.html">Chapter 1.8</a> makes this precise.</p></div>
+  <div class="plain warn"><p><strong>Two remarks.</strong> The commutation relation is the simplest example of the general angular momentum rule \([\mathbf J_j,\mathbf J_k] = i\hbar\epsilon_{jk\ell}\mathbf J_\ell\), which we meet again in <a href="rotations.html">Chapter 3.1</a>. The <em>anti</em>commutation relation, however, is <em>unique</em> to spin ½: it fails for spin 1 and higher.</p></div>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Levi-Civita picker</h3><span>Interactive · pick j, k, ℓ</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">j</p>
+        <div class="seg" id="sh-eps-j" role="group" aria-label="Index j"><button type="button" data-v="x" aria-pressed="true">x</button><button type="button" data-v="y" aria-pressed="false">y</button><button type="button" data-v="z" aria-pressed="false">z</button></div>
+        <p class="control-label">k</p>
+        <div class="seg" id="sh-eps-k" role="group" aria-label="Index k"><button type="button" data-v="x" aria-pressed="false">x</button><button type="button" data-v="y" aria-pressed="true">y</button><button type="button" data-v="z" aria-pressed="false">z</button></div>
+        <p class="control-label">ℓ</p>
+        <div class="seg" id="sh-eps-l" role="group" aria-label="Index l"><button type="button" data-v="x" aria-pressed="false">x</button><button type="button" data-v="y" aria-pressed="false">y</button><button type="button" data-v="z" aria-pressed="true">z</button></div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="sh-tex" id="sh-eps-val"></div>
+        <p class="widget-note" id="sh-eps-why"></p>
+        <div class="out-label">So the commutator of \(\mathbf S_j\) and \(\mathbf S_k\) is</div>
+        <div class="sh-tex" id="sh-eps-comm"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Commutator calculator</h3><span>Interactive · 2×2 matrices, ħ kept as a symbol</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="sh-sel">
+          <label for="sh-cm-a">\(\mathbf A\)</label><select id="sh-cm-a"></select>
+          <label for="sh-cm-b">\(\mathbf B\)</label><select id="sh-cm-b"></select>
+        </div>
+        <div class="btn-row"><button type="button" class="btn" id="sh-cm-swap">Swap A and B</button><button type="button" class="btn" id="sh-cm-rand">Random pair</button></div>
+        <p class="widget-note">The widget multiplies the matrices, then writes the answer back in terms of \(\mathbb I\), \(\mathbf S_x\), \(\mathbf S_y\), \(\mathbf S_z\) (or \(\mathbf S_\pm\) when that is shorter).</p>
+        <p><span class="sh-badge" id="sh-cm-badge">–</span></p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">Products</div>
+        <div class="sh-tex" id="sh-cm-ab"></div>
+        <div class="sh-tex" id="sh-cm-ba"></div>
+        <div class="out-label">Commutator</div>
+        <div class="sh-tex" id="sh-cm-c"></div>
+        <div class="out-label">Anticommutator</div>
+        <div class="sh-tex" id="sh-cm-a2"></div>
+        <p class="widget-note" id="sh-cm-msg"></p>
+      </div>
+    </div>
+  </div>
+  <p>Want speed practice? Try the minigame <a href="commute-game.html">Commute or Not?</a></p>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="A">
+      <p>What is \(\epsilon_{zxy}\)?</p>
+      <ol><li>\(+1\)</li><li>\(-1\)</li><li>\(0\)</li><li>\(i\)</li></ol>
+      <div class="why"><p>\(zxy\) is a cyclic (even) permutation of \(xyz\): go round the wheel \(z \to x \to y\) with the arrows. So \(\epsilon_{zxy} = +1\), and \([\mathbf S_z,\mathbf S_x] = i\hbar\mathbf S_y\).</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="s-squared" data-toc="Total spin squared">The total spin squared \(\boldsymbol S^2\)</h2>
+  <p>Bundle the three components into one vector operator and take its “length squared”:</p>
+  <div class="eq">\[ \begin{gathered} \boldsymbol S \equiv \hat i\,\mathbf S_x + \hat j\,\mathbf S_y + \hat k\,\mathbf S_z, \\ \boldsymbol S^2 = \boldsymbol S\cdot\boldsymbol S \equiv \mathbf S_x^2 + \mathbf S_y^2 + \mathbf S_z^2 . \end{gathered} \]</div>
+  <p>For spin ½ each square is \(\mathbf S_i^2 = \tfrac12\{\mathbf S_i,\mathbf S_i\} = \tfrac12\cdot\tfrac12\hbar^2\mathbb I = \tfrac14\hbar^2\mathbb I\). Add three of them:</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \begin{gathered} \boldsymbol S^2 = \underbrace{\tfrac14\hbar^2\mathbb I}_{\mathbf S_x^2} + \underbrace{\tfrac14\hbar^2\mathbb I}_{\mathbf S_y^2} + \underbrace{\tfrac14\hbar^2\mathbb I}_{\mathbf S_z^2} = \tfrac34\hbar^2\,\mathbb I, \\ [\boldsymbol S^2, \mathbf S_i] = 0 \ \ \text{for } i = x, y, z . \end{gathered} \]</div>
+  <p>For spin ½ the commutator is zero trivially, because the <a href="glossary.html#identity">identity</a> commutes with every operator.</p>
+  <div class="fig-row">
+    <figure class="figure">
+      <svg class="fig" viewBox="0 0 320 222" role="img" aria-label="Vector picture: an arrow of length 0.87 hbar whose z component is 0.5 hbar"><line x1="160" y1="196" x2="160" y2="14" class="stroke" stroke-width="1.5"/><path d="M160 10 l-5 9 h10 z" fill="var(--ink)"/><text x="168" y="22" font-style="italic">z</text><ellipse cx="160" cy="120" rx="99" ry="18" class="stroke dash" fill="none"/><line x1="160" y1="190" x2="61" y2="120" class="stroke dash" opacity="0.6"/><line x1="160" y1="190" x2="255" y2="123" stroke="var(--accent)" stroke-width="3"/><circle cx="259" cy="120" r="4.5" class="fill-accent"/><line x1="150" y1="190" x2="150" y2="120" stroke="var(--accent2)" stroke-width="4"/><text x="143" y="160" text-anchor="end" fill="var(--accent2)" font-size="13">S<tspan baseline-shift="sub" font-size="10">z</tspan> = ħ/2</text><text x="200" y="186" fill="var(--accent)" font-size="13">|S| ≈ 0.87ħ</text><text x="160" y="216" text-anchor="middle" class="muted" font-size="12">The tip can lie anywhere on the dashed circle</text></svg>
+      <figcaption>A picture, not a literal arrow: the “length” \(\sqrt{3/4}\,\hbar \approx 0.87\hbar\) is longer than the largest possible component \(\hbar/2\).</figcaption>
+    </figure>
+    <div>
+      <h3>What it means</h3>
+      <ul>
+        <li><strong>Every</strong> spin ½ ket is an eigenket of \(\boldsymbol S^2\) with eigenvalue \(\tfrac34\hbar^2\). For example \(\boldsymbol S^2|-i\rangle = \tfrac34\hbar^2|-i\rangle\).</li>
+        <li>So the eigenvalue \(\tfrac34\hbar^2\) is 2-fold <a href="glossary.html#degeneracy">degenerate</a>: knowing \(S^2\) alone does not tell you the state. You need a second, commuting observable such as \(\mathbf S_z\) to label states. This is the topic of <a href="compatible.html">Chapter 1.8</a>.</li>
+        <li>The spin can never point exactly along an axis: the total length is always bigger than any one component.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Higher spins</h3>
+  <p>The lecture warns that for spins higher than ½, \(\boldsymbol S^2\) <em>may no longer be proportional to the identity</em>. For one particle with a single spin value \(s\) it still is: \(\boldsymbol S^2 = s(s+1)\hbar^2\,\mathbb I\) (for \(s = \tfrac12\): \(\tfrac12\cdot\tfrac32 = \tfrac34\), as above). It fails when the state space holds several spin values at once, for example the total spin of two spin ½ particles, where \(\boldsymbol S^2\) is \(2\hbar^2\) on some states and \(0\) on another. The commutation relation \([\boldsymbol S^2,\mathbf S_i] = 0\), however, still holds in general.</p>
+</section>
+
+<section class="section">
+  <h2 id="ahead" data-toc="Pauli toolkit (ahead)">Looking ahead: the Pauli matrix toolkit</h2>
+  <p>Because \(\sigma_k = 2\mathbf S_k/\hbar\), the Pauli matrices inherit everything above. These properties are used again for rotating spins in <a href="spin-rotations.html">Chapter 3.2</a>:</p>
+  <div class="eq">\[ \begin{gathered} \{\sigma_i,\sigma_j\} = 2\delta_{ij}\,\mathbb I_2, \qquad [\sigma_i,\sigma_j] = 2i\textstyle\sum_k\epsilon_{ijk}\,\sigma_k, \\ \sigma_i^2 = \mathbb I_2, \qquad \sigma_x\sigma_y = -\sigma_y\sigma_x = i\sigma_z \ \text{(and cyclic)}, \\ \sigma_i^\dagger = \sigma_i, \qquad \det\sigma_i = -1, \qquad \operatorname{Tr}\sigma_i = 0, \\ (\vec a\cdot\boldsymbol\sigma)(\vec b\cdot\boldsymbol\sigma) = (\vec a\cdot\vec b)\,\mathbb I_2 + i(\vec a\times\vec b)\cdot\boldsymbol\sigma . \end{gathered} \]</div>
+</section>
+
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="Spin ½ operators: final quiz">
+    <div class="quiz-q" data-answer="C">
+      <p>With \(\mathbf S_+ \equiv \hbar|0\rangle\langle 1|\), what is \(\mathbf S_+|0\rangle\)?</p>
+      <ol><li>\(\hbar|0\rangle\)</li><li>\(\hbar|1\rangle\)</li><li>the null ket \(0\)</li><li>\(|0\rangle\)</li></ol>
+      <div class="why"><p>\(\mathbf S_+|0\rangle = \hbar|0\rangle\langle 1|0\rangle = 0\) because \(\langle 1|0\rangle = 0\). Spin up cannot be raised further.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Why is \(\mathbf S_+\) not an observable?</p>
+      <ol><li>Its eigenvalues are \(\pm\hbar/2\).</li><li>It is not Hermitian: \(\mathbf S_+^\dagger = \mathbf S_- \neq \mathbf S_+\).</li><li>It does not commute with \(\boldsymbol S^2\).</li><li>It contains \(\hbar\).</li></ol>
+      <div class="why"><p>Observables must equal their own adjoint. \(\big(\hbar|0\rangle\langle 1|\big)^\dagger = \hbar|1\rangle\langle 0| = \mathbf S_-\), so \(\mathbf S_+\) is not self-adjoint. (It does commute with \(\boldsymbol S^2 = \tfrac34\hbar^2\mathbb I\), so C is false.)</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Given \(|S_x;+\rangle = \tfrac{1}{\sqrt2}|0\rangle + \tfrac{1}{\sqrt2}e^{i\delta_x}|1\rangle\), which ket is orthogonal to it for <em>every</em> value of \(\delta_x\)?</p>
+      <ol><li>\(\tfrac{1}{\sqrt2}|0\rangle + \tfrac{1}{\sqrt2}e^{-i\delta_x}|1\rangle\)</li><li>\(\tfrac{1}{\sqrt2}|0\rangle - \tfrac{1}{\sqrt2}e^{i\delta_x}|1\rangle\)</li><li>\(\tfrac{1}{\sqrt2}|0\rangle + \tfrac{i}{\sqrt2}e^{i\delta_x}|1\rangle\)</li><li>\(\tfrac{1}{\sqrt2}e^{i\delta_x}|0\rangle + \tfrac{1}{\sqrt2}|1\rangle\)</li></ol>
+      <div class="why"><p>For a ket \(\tfrac{1}{\sqrt2}(|0\rangle + e^{i\gamma}|1\rangle)\) the inner product is \(\tfrac12(1 + e^{i(\delta_x-\gamma)})\), which vanishes only if \(e^{i\gamma} = -e^{i\delta_x}\). A and D work only for special values like \(\delta_x = \pi/2\); C never does.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Why can we drop the factor \(e^{i\alpha_0}\) in \(|S_x;+\rangle = e^{i\alpha_0}\big(\tfrac{1}{\sqrt2}|0\rangle + e^{i(\alpha_1-\alpha_0)}\tfrac{1}{\sqrt2}|1\rangle\big)\)?</p>
+      <ol><li>Because \(\alpha_0\) is always zero for spin ½.</li><li>Because an overall phase changes no probability \(|\langle\phi|\psi\rangle|^2\), so it is physically irrelevant.</li><li>Because \(\mathbf S_x\) is Hermitian.</li><li>Because kets must have real coefficients.</li></ol>
+      <div class="why"><p>Multiplying a ket by \(e^{i\alpha_0}\) multiplies every amplitude by a number of size 1, so every Born-rule probability stays the same. Only the relative phase \(\delta_x = \alpha_1 - \alpha_0\) matters.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>The \(SG\hat x \to SG\hat y\) experiment gives \(|\langle S_y;\pm|S_x;\pm\rangle| = 1/\sqrt2\). What does this imply?</p>
+      <ol><li>\(\delta_x = \delta_y\)</li><li>\(\delta_x - \delta_y = \pi\)</li><li>\(\delta_x - \delta_y = \pm\pi/2\)</li><li>\(\delta_x + \delta_y = 0\)</li></ol>
+      <div class="why"><p>\(\tfrac12|1 \pm e^{i(\delta_x-\delta_y)}|= 1/\sqrt2\) means \(|\cos\tfrac{\delta_x-\delta_y}{2}| = |\sin\tfrac{\delta_x-\delta_y}{2}| = 1/\sqrt2\), so \(\delta_x - \delta_y = \pm\pi/2\). With A or B one of the \(SG\hat y\) beams would be empty.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>With the lecture’s conventions (right-handed axes, \(\delta_x = 0\)), which ket is \(|S_y;-\rangle\)?</p>
+      <ol><li>\(\tfrac{1}{\sqrt2}(|0\rangle - |1\rangle)\)</li><li>\(\tfrac{1}{\sqrt2}(|0\rangle + i|1\rangle)\)</li><li>\(\tfrac{1}{\sqrt2}(|0\rangle - i|1\rangle)\)</li><li>\(\tfrac{1}{\sqrt2}(i|0\rangle - |1\rangle)\)</li></ol>
+      <div class="why"><p>\(|S_y;\pm\rangle = |\pm i\rangle = \tfrac{1}{\sqrt2}(|0\rangle \pm i|1\rangle)\). Option A is \(|S_x;-\rangle\) and B is \(|S_y;+\rangle\). D equals \(i\cdot\tfrac{1}{\sqrt2}(|0\rangle + i|1\rangle) = i|S_y;+\rangle\), the wrong state.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Which expression equals \(\mathbf S_+ = \hbar|0\rangle\langle 1|\)?</p>
+      <ol><li>\(\mathbf S_x - i\mathbf S_y\)</li><li>\(\mathbf S_x + i\mathbf S_y\)</li><li>\(\mathbf S_x + \mathbf S_y\)</li><li>\(i\mathbf S_x + \mathbf S_y\)</li></ol>
+      <div class="why"><p>\(\tfrac{\hbar}{2}(|0\rangle\langle 1| + |1\rangle\langle 0|) - \tfrac{\hbar}{2}(-|0\rangle\langle 1| + |1\rangle\langle 0|) = \hbar|0\rangle\langle 1|\). Option A gives \(\mathbf S_-\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>What is \([\mathbf S_z,\mathbf S_y]\)?</p>
+      <ol><li>\(i\hbar\mathbf S_x\)</li><li>\(-i\hbar\mathbf S_x\)</li><li>\(0\)</li><li>\(\tfrac12\hbar^2\mathbb I\)</li></ol>
+      <div class="why"><p>\([\mathbf S_z,\mathbf S_y] = i\hbar\,\epsilon_{zyx}\mathbf S_x\), and \(zyx\) is an odd permutation (one swap from \(xyz\)), so \(\epsilon_{zyx} = -1\). Equivalently, \([\mathbf S_z,\mathbf S_y] = -[\mathbf S_y,\mathbf S_z] = -i\hbar\mathbf S_x\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>For spin ½, what is \(\{\mathbf S_x,\mathbf S_z\}\)?</p>
+      <ol><li>\(i\hbar\mathbf S_y\)</li><li>\(\tfrac12\hbar^2\mathbb I\)</li><li>\(0\)</li><li>\(\tfrac14\hbar^2\mathbb I\)</li></ol>
+      <div class="why"><p>\(\{\mathbf S_j,\mathbf S_k\} = \tfrac12\hbar^2\delta_{jk}\mathbb I\) and \(x \neq z\), so \(\delta_{xz} = 0\). Different spin ½ components anticommute.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Using \(\mathbf A\mathbf B = \tfrac12([\mathbf A,\mathbf B] + \{\mathbf A,\mathbf B\})\), the product \(\mathbf S_x\mathbf S_y\) for spin ½ equals</p>
+      <ol><li>\(i\hbar\mathbf S_z\)</li><li>\(\tfrac{i\hbar}{2}\mathbf S_z\)</li><li>\(0\)</li><li>\(\tfrac14\hbar^2\mathbb I\)</li></ol>
+      <div class="why"><p>\(\tfrac12(i\hbar\mathbf S_z + 0) = \tfrac{i\hbar}{2}\mathbf S_z\). Check with matrices: \(\tfrac{\hbar^2}{4}\sigma_x\sigma_y = \tfrac{\hbar^2}{4}i\sigma_z = \tfrac{i\hbar}{2}\mathbf S_z\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.75" data-tol="0.01">
+      <p>A spin ½ particle is in the state \(|-i\rangle\). It is an eigenket of \(\boldsymbol S^2\). What is the eigenvalue, in units of \(\hbar^2\)? (Give a decimal number.)</p>
+      <div class="why"><p>\(\boldsymbol S^2 = \tfrac34\hbar^2\mathbb I\), so <em>every</em> spin ½ state has eigenvalue \(\tfrac34\hbar^2 = 0.75\,\hbar^2\) (that is \(s(s+1)\hbar^2\) with \(s = \tfrac12\)).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.75" data-tol="0.01">
+      <p>A spin is prepared in \(|\hat n;+\rangle\) with \(\theta = 60^\circ\), \(\phi = 0\), then sent into an \(SG\hat z\) magnet. What is the probability of the “+” beam? (Give a decimal number.)</p>
+      <div class="why"><p>\(|\langle 0|\hat n;+\rangle|^2 = \cos^2\tfrac{\theta}{2} = \cos^2 30^\circ = \tfrac34 = 0.75\). The same comes from \(\tfrac12(1 + \hat n\cdot\hat z) = \tfrac12(1 + \cos 60^\circ) = 0.75\). Check it in the spin-direction explorer.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>Spin ½ lives in a 2-dimensional space with basis \(|0\rangle = |S_z;+\rangle\), \(|1\rangle = |S_z;-\rangle\); a general state (qubit) is \(c_0|0\rangle + c_1|1\rangle\) with \(|c_0|^2 + |c_1|^2 = 1\), and \(\mathbf S_z = \tfrac{\hbar}{2}(|0\rangle\langle 0| - |1\rangle\langle 1|)\).</li>
+    <li>Raising and lowering operators: \(\mathbf S_+ = \hbar|0\rangle\langle 1|\), \(\mathbf S_- = \hbar|1\rangle\langle 0|\). They are not Hermitian (\(\mathbf S_+^\dagger = \mathbf S_-\)), give the null ket on the “wrong” state, and equal \(\mathbf S_x \pm i\mathbf S_y\).</li>
+    <li>The 50/50 SG splits plus Born’s rule and orthogonality give \(|S_x;\pm\rangle = \tfrac{1}{\sqrt2}(|0\rangle \pm e^{i\delta_x}|1\rangle)\) and the same for \(y\); the \(x \to y\) experiment forces \(\delta_x - \delta_y = \pm\pi/2\). Overall phases never matter, relative phases do.</li>
+    <li>Convention \(\delta_x = 0\) and right-handed axes give \(|\pm\rangle = \tfrac{1}{\sqrt2}(|0\rangle \pm |1\rangle)\), \(|\pm i\rangle = \tfrac{1}{\sqrt2}(|0\rangle \pm i|1\rangle)\): complex numbers are unavoidable.</li>
+    <li>\(\mathbf S_k \doteq \tfrac{\hbar}{2}\sigma_k\) with the Pauli matrices \(\sigma_x = \begin{pmatrix}0 & 1\\ 1 & 0\end{pmatrix}\), \(\sigma_y = \begin{pmatrix}0 & -i\\ i & 0\end{pmatrix}\), \(\sigma_z = \begin{pmatrix}1 & 0\\ 0 & -1\end{pmatrix}\).</li>
+    <li>\([\mathbf S_j,\mathbf S_k] = i\hbar\,\epsilon_{jk\ell}\mathbf S_\ell\) (all angular momenta) and \(\{\mathbf S_j,\mathbf S_k\} = \tfrac12\hbar^2\delta_{jk}\mathbb I\) (spin ½ only); \(\epsilon_{jk\ell}\) is \(+1\) for cyclic, \(-1\) for anticyclic, \(0\) for repeated indices.</li>
+    <li>\(\boldsymbol S^2 = \mathbf S_x^2 + \mathbf S_y^2 + \mathbf S_z^2 = \tfrac34\hbar^2\mathbb I\) for spin ½ (\(s(s+1)\hbar^2\) for spin \(s\)), and \([\boldsymbol S^2,\mathbf S_i] = 0\) always.</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

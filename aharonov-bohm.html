@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gauge freedom and Aharonov–Bohm · Quantum Wiki</title>
+<meta name="description" content="Why the zero of the potential does not matter in quantum mechanics, what a gauge transformation is, and how potentials still shift interference fringes where no force acts: the Aharonov–Bohm effect.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/aharonov-bohm.js"></script>
+<style>
+  canvas.plot.ab-phasor { height: 230px; }
+  canvas.plot.ab-dots { height: 120px; }
+  .ab-status { margin: 10px 0 0; font-size: 14px; line-height: 1.5; }
+  .ab-status.good { color: var(--good); }
+  .ab-status.bad { color: var(--bad); }
+  .ab-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  .fig .thick { stroke-width: 2.4; }
+  .fig .soft-fill { fill: var(--soft); }
+  .fig text.small { font-size: 12px; }
+  .fig text.big { font-size: 15px; font-weight: 700; }
+  .fig text.accent2-text { fill: var(--accent2); font-weight: 700; }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="aharonov-bohm"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part II · Chapter 2.8</div>
+<h1>Gauge freedom and Aharonov–Bohm</h1>
+<p class="lead">In classical physics only forces matter, and the zero of the potential energy is a free choice. Quantum mechanics agrees about the zero, but it adds a twist: a potential can change the <em>phase</em> of a wave even where there is no force at all. When two parts of a beam pick up different phases, the interference pattern moves. This is the Aharonov–Bohm effect.</p>
+<div class="meta"><span>Level: intermediate</span><span>About 35 minutes</span><span>5 interactive widgets</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Quantum Dynamics 8 — Gauge transformation, the Aharonov–Bohm effect</em> (slides 3–7; Sakurai, <em>Modern Quantum Mechanics</em>, §2.7). The first slide of that lecture, on how classical mechanics hides inside the Schrödinger equation, belongs with <a href="wave-equation.html">Chapter 2.7</a>.</p>
+
+<!-- ============ 1. Big idea ============ -->
+<section>
+  <h2 id="big-idea">The big idea</h2>
+  <p>Think of the height of a hill. You can measure it from sea level or from the floor of your house. The numbers change, but a ball rolls down the hill in exactly the same way, because only <em>differences</em> in height (the slope) push the ball.</p>
+  <p>Potential energy works the same way in classical mechanics. The force is minus the slope (gradient) of the potential, \(\mathbf F = -\nabla V\), so adding a constant to \(V\) changes nothing.</p>
+  <p>In quantum mechanics a potential does one more thing: it makes the <a href="glossary.html#phase">phase</a> of the wave turn. This page answers three questions in order:</p>
+  <ol>
+    <li><strong>Does the zero of the potential matter?</strong> No. Every state gets the same extra phase, and nobody can see a phase that everything shares. Such a harmless change of description is called a <a href="glossary.html#gauge-transformation">gauge transformation</a>.</li>
+    <li><strong>Do potential differences matter, even with no force?</strong> Yes. If two parts of one wave sit at different potentials, they get <em>different</em> phases, and interference shows the difference.</li>
+    <li><strong>Can a magnetic field act where it is zero?</strong> In a sense, yes. Electrons going around a solenoid feel no magnetic field, but the <a href="glossary.html#vector-potential">vector potential</a> there shifts their fringes. This is the magnetic <a href="glossary.html#aharonov-bohm">Aharonov–Bohm effect</a>.</li>
+  </ol>
+  <div class="plain"><p><strong>In short.</strong> A phase shared by everything is invisible. A phase <em>difference</em> between two paths is visible. Potentials can create phase differences without any force.</p></div>
+</section>
+
+<!-- ============ 2. Zero point ============ -->
+<section class="section">
+  <h2 id="zero-point">Shifting the zero of the potential</h2>
+  <p>Recall how a state moves in time (see <a href="time-evolution.html">Chapter 2.1</a>). For a particle of mass \(m\) in a potential \(V(\mathbf r)\) that does not change in time:</p>
+  <div class="eq">\[ |\psi(t)\rangle = \mathcal U(t)\,|\psi(0)\rangle, \qquad \mathcal U(t) = \exp\!\left(-\frac{iHt}{\hbar}\right), \qquad H = \frac{\mathbf p^{2}}{2m} + V(\mathbf r). \]</div>
+  <p>Throughout this page \(V\) means potential <em>energy</em>. For a charge \(q\) sitting at electric potential \(U\) (in volts), \(V = qU\).</p>
+
+  <h3>Two copies of the same system</h3>
+  <p>Take two copies of a system. Both start in the same state \(|\psi(0)\rangle\). Copy 1 feels the potential \(V(\mathbf r)\). Copy 2 feels the same potential plus a constant \(V_0\):</p>
+  <div class="eq">\[ \tilde V(\mathbf r) = V(\mathbf r) + V_0 , \qquad \tilde H = H + V_0 . \]</div>
+  <p>Does copy 2 behave differently in any way we could measure?</p>
+  <ol class="steps">
+    <li><p>Write down the evolution of copy 2 with its own Hamiltonian:</p>
+      <div class="eq">\[ |\tilde\psi(t)\rangle = e^{-i\tilde H t/\hbar}\,|\psi(0)\rangle = \exp\!\left\{-\frac{it}{\hbar}\left[\frac{\mathbf p^{2}}{2m} + V(\mathbf r) + V_0\right]\right\}|\psi(0)\rangle . \]</div></li>
+    <li><p>\(V_0\) is just a number (a number times the identity operator), so it commutes with \(H\). For commuting operators the exponential splits: \(e^{A+B} = e^{A}e^{B}\) when \([A,B]=0\). So</p>
+      <div class="eq">\[ e^{-i(H+V_0)t/\hbar} = e^{-iV_0 t/\hbar}\; e^{-iHt/\hbar}. \]</div></li>
+    <li><p>The second factor acting on \(|\psi(0)\rangle\) is just the evolution of copy 1: \(e^{-iHt/\hbar}|\psi(0)\rangle = |\psi(t)\rangle\).</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result</span>\[ \boxed{\;|\tilde\psi(t)\rangle = e^{-iV_0 t/\hbar}\,|\psi(t)\rangle\;} \]</div>
+  <p>The two evolved kets differ <strong>only by a phase factor</strong> (a complex number of size 1). The factor is the same for every state the system could be in.</p>
+  <div class="plain warn"><p><strong>Careful.</strong> The splitting \(e^{A+B}=e^Ae^B\) is <em>not</em> allowed for general operators. It works here only because a constant commutes with everything.</p></div>
+  <p><strong>How fast does this phase turn?</strong> For \(V_0 = 1\ \text{eV}\) the phase turns at \(V_0/\hbar = (1.602\times10^{-19}\ \text{J})/(1.055\times10^{-34}\ \text{J s}) \approx 1.52\times10^{15}\ \text{rad/s}\). Very fast, yet invisible, as we see next.</p>
+</section>
+
+<!-- ============ 3. Gauge ============ -->
+<section class="section">
+  <h2 id="gauge">Gauge transformations: nothing observable changes</h2>
+  <p>We found that moving the zero of the potential from \(V(\mathbf r)\) to \(V(\mathbf r) + V_0\) does this to every state:</p>
+  <div class="eq">\[ |\psi(t)\rangle \;\to\; |\tilde\psi(t)\rangle = e^{-iV_0 t/\hbar}\,|\psi(t)\rangle , \qquad \psi(\mathbf r,t) \;\to\; e^{-iV_0 t/\hbar}\,\psi(\mathbf r,t) . \]</div>
+  <p>The second form is the same change for the wave function \(\psi(\mathbf r,t) = \langle\mathbf r|\psi(t)\rangle\).</p>
+
+  <h3>Stationary states: the energy label moves</h3>
+  <p>For a <a href="stationary-states.html">stationary state</a> (an energy eigenstate) \(|\psi(t)\rangle = e^{-iEt/\hbar}|E\rangle\), so</p>
+  <div class="eq">\[ |\tilde\psi(t)\rangle = e^{-i(E+V_0)t/\hbar}\,|E\rangle , \qquad \tilde H|E\rangle = (H+V_0)|E\rangle = (E+V_0)|E\rangle . \]</div>
+  <p>Same eigenkets, every energy shifted by the same amount: \(E \to E + V_0\).</p>
+
+  <h3>Why nothing measurable changes</h3>
+  <p>Every state ket is multiplied by the <em>same</em> factor, so it cancels in everything we can measure:</p>
+  <ul>
+    <li><strong>Expectation values</strong> (average results): for any observable \(\Omega\): \(\langle\tilde\psi|\Omega|\tilde\psi\rangle = e^{+iV_0t/\hbar}e^{-iV_0t/\hbar}\langle\psi|\Omega|\psi\rangle = \langle\psi|\Omega|\psi\rangle\).</li>
+    <li><strong>Probabilities:</strong> \(|\tilde\psi(\mathbf r,t)|^2 = |\psi(\mathbf r,t)|^2\), and overlaps \(\langle\tilde\phi(t)|\tilde\psi(t)\rangle = \langle\phi(t)|\psi(t)\rangle\).</li>
+    <li><strong>Energy differences</strong> \(E_n - E_m\), and so the Bohr frequencies \(\omega_{nm} = (E_n-E_m)/\hbar\) of spectral lines, do not change.</li>
+    <li><strong>Heisenberg picture</strong> (see <a href="heisenberg-picture.html">Chapter 2.4</a>): \([\tilde H, \Omega] = [H, \Omega]\) for every operator \(\Omega\), so the equation of motion \(d\Omega_H/dt = \frac{1}{i\hbar}[\Omega_H, H]\) is unchanged. Position and momentum operators move exactly as before.</li>
+  </ul>
+  <div class="result"><span class="eq-label">Definition</span><p style="margin:0">A <strong>gauge transformation</strong> (規範變換) is a change in how we describe a system that <strong>leaves the physics unchanged</strong>. The shift \(V \to V + V_0\) together with \(|\psi\rangle \to e^{-iV_0t/\hbar}|\psi\rangle\) is the simplest example.</p></div>
+  <p><strong>Example.</strong> Put a particle in a box with energies \(E_n\). Raise the floor and walls of the potential by \(V_0\). The energies become \(E_n + V_0\), but the wave functions \(\psi_n(x)\), the densities \(|\psi_n|^2\) and all transition frequencies \((E_n-E_m)/\hbar\) stay the same. For a superposition \(c_1\psi_1 + c_2\psi_2\), both parts get the same extra phase, so their <em>relative</em> phase, and the “sloshing” of \(|\psi|^2\) at the beat frequency \((E_2-E_1)/\hbar\), are unchanged. The widget below shows exactly this.</p>
+
+  <div class="widget" id="ab-g">
+    <div class="widget-head"><h3>Gauge playground: raise the floor</h3><span>Interactive · box of width 1, \(\hbar = m = 1\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">The state is \(\tfrac{1}{\sqrt2}\big(\psi_1 e^{-iE_1t} + \psi_2 e^{-iE_2t}\big)\), with \(E_n = n^2\pi^2/2\).</p>
+        <div class="slider-row"><label for="ab-g-v0">\(V_0\)</label><input type="range" id="ab-g-v0" min="-20" max="20" step="0.5" value="8"><output id="ab-g-v0-o">8.0</output></div>
+        <div class="slider-row"><label for="ab-g-t">\(t\)</label><input type="range" id="ab-g-t" min="0" max="1" step="0.002" value="0.1"><output id="ab-g-t-o">0.100</output></div>
+        <div class="btn-row"><button type="button" class="btn primary" id="ab-g-play">Play</button><button type="button" class="btn" id="ab-g-zero">Set \(V_0 = 0\)</button></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Extra phase \(-V_0t/\hbar\)</span><b id="ab-g-ph">−0.80</b></div>
+          <div class="stat"><span class="out-label">\(\langle x\rangle\), both copies</span><b id="ab-g-x">0.484</b></div>
+          <div class="stat"><span class="out-label">\(E_1+V_0,\ E_2+V_0\)</span><b id="ab-g-e">12.9, 27.7</b></div>
+          <div class="stat"><span class="out-label">Beat \((E_2-E_1)/\hbar\)</span><b id="ab-g-w">14.80</b></div>
+        </div>
+      </div>
+      <div class="widget-out">
+        <div class="out-label">Real part of the wave function: changes with \(V_0\)</div>
+        <canvas class="plot short" id="ab-g-re" aria-label="Real part of psi with and without the shift"></canvas>
+        <div class="out-label" style="margin-top:10px">Probability density \(|\psi|^2\): identical for every \(V_0\)</div>
+        <canvas class="plot short" id="ab-g-rho" aria-label="Probability density, the same for both copies"></canvas>
+        <p class="widget-note" id="ab-g-note" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="C">
+      <p>After the gauge transformation \(\psi(\mathbf r,t)\to e^{-iV_0t/\hbar}\psi(\mathbf r,t)\), which of these changes?</p>
+      <ol>
+        <li>The probability density \(|\psi(\mathbf r,t)|^2\)</li>
+        <li>The average position \(\langle x\rangle\)</li>
+        <li>The phase of \(\psi\) at a given point, at a time \(t\neq0\)</li>
+        <li>The energy difference \(E_2-E_1\)</li>
+      </ol>
+      <div class="why"><p>The phase of the wave function moves by \(-V_0t/\hbar\) (zero only at \(t=0\)). But \(|\psi|^2\), every expectation value and every energy difference stay the same, because the factor has size 1 and is shared by everything.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. EM gauge ============ -->
+<section class="section">
+  <h2 id="em-gauge" data-toc="Gauge freedom of φ and A">Gauge freedom of the potentials \(\phi\) and \(\mathbf A\)</h2>
+  <p>The constant shift is one case of a bigger freedom. Electric and magnetic fields come from two potentials: the scalar potential \(\phi(\mathbf r,t)\) (volts) and the vector potential \(\mathbf A(\mathbf r,t)\). In SI units</p>
+  <div class="eq">\[ \mathbf E = -\nabla\phi - \frac{\partial\mathbf A}{\partial t}, \qquad \mathbf B = \nabla\times\mathbf A . \]</div>
+  <p>Pick <em>any</em> smooth function \(\Lambda(\mathbf r,t)\) and change the potentials like this:</p>
+  <div class="result"><span class="eq-label">Gauge transformation (SI units)</span>\[ \boxed{\;\phi \to \phi - \frac{\partial\Lambda}{\partial t}, \qquad \mathbf A \to \mathbf A + \nabla\Lambda, \qquad \psi \to e^{iq\Lambda/\hbar}\,\psi\;} \]</div>
+  <p>The fields do not change: \(\nabla\times\nabla\Lambda = 0\), so \(\mathbf B\) stays the same; and in \(\mathbf E\) the extra pieces \(+\nabla\partial_t\Lambda\) and \(-\partial_t\nabla\Lambda\) cancel. Classically, only the fields push on a charge, so this is a free choice. Quantum mechanically, the wave function must also pick up the position- and time-dependent phase \(e^{iq\Lambda/\hbar}\).</p>
+
+  <details class="more"><summary>Show that the Schrödinger equation keeps its form</summary><div>
+    <p>For a charge \(q\) the Hamiltonian is \(H = \dfrac{(\mathbf p - q\mathbf A)^2}{2m} + q\phi\), with \(\mathbf p = -i\hbar\nabla\). Write \(\psi' = e^{iq\Lambda/\hbar}\psi\), \(\mathbf A' = \mathbf A + \nabla\Lambda\), \(\phi' = \phi - \partial_t\Lambda\).</p>
+    <ol class="steps">
+      <li><p>Kinetic part. The gradient also hits the phase, and that extra term is cancelled by \(\nabla\Lambda\) in \(\mathbf A'\):</p>
+        <div class="eq">\[ \begin{aligned} (\mathbf p - q\mathbf A')\psi' &= e^{iq\Lambda/\hbar}\left(-i\hbar\nabla\psi + q\nabla\Lambda\,\psi - q\mathbf A\psi - q\nabla\Lambda\,\psi\right) \\ &= e^{iq\Lambda/\hbar}\,(\mathbf p - q\mathbf A)\psi . \end{aligned} \]</div>
+        <p>Doing it twice gives \((\mathbf p - q\mathbf A')^2\psi' = e^{iq\Lambda/\hbar}(\mathbf p - q\mathbf A)^2\psi\).</p></li>
+      <li><p>Time part. The time derivative also hits the phase:</p>
+        <div class="eq">\[ i\hbar\,\partial_t\psi' = e^{iq\Lambda/\hbar}\left(i\hbar\,\partial_t\psi - q\,\partial_t\Lambda\,\psi\right). \]</div></li>
+      <li><p>Potential part: \(q\phi'\psi' = e^{iq\Lambda/\hbar}\left(q\phi\,\psi - q\,\partial_t\Lambda\,\psi\right)\). The two \(-q\,\partial_t\Lambda\,\psi\) terms match.</p></li>
+      <li><p>So \(i\hbar\,\partial_t\psi' = H'\psi'\) holds exactly when \(i\hbar\,\partial_t\psi = H\psi\). The new description is just as good as the old one, and \(|\psi'|^2 = |\psi|^2\).</p></li>
+    </ol>
+  </div></details>
+
+  <h3>The constant shift is a special case</h3>
+  <p>Choose \(\Lambda = -V_0 t/q\). Then \(\mathbf A\) does not change (\(\nabla\Lambda = 0\)), \(q\phi \to q\phi + V_0\) (the potential energy is raised by \(V_0\)), and</p>
+  <div class="eq">\[ \psi \to e^{iq\Lambda/\hbar}\psi = e^{-iV_0t/\hbar}\,\psi , \]</div>
+  <p>which is exactly the result of the previous section.</p>
+
+  <h3>Units: SI and Gaussian</h3>
+  <p>The slides use SI units. Sakurai uses Gaussian units, where a factor \(c\) (the speed of light) appears. Both say the same thing:</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th></th><th>SI (slides)</th><th>Gaussian (Sakurai)</th></tr></thead>
+    <tbody>
+      <tr><td>Hamiltonian</td><td>\(\frac{(\mathbf p - q\mathbf A)^2}{2m} + q\phi\)</td><td>\(\frac{(\mathbf p - q\mathbf A/c)^2}{2m} + q\phi\)</td></tr>
+      <tr><td>Gauge change of \(\phi\)</td><td>\(\phi - \partial_t\Lambda\)</td><td>\(\phi - \frac1c\partial_t\Lambda\)</td></tr>
+      <tr><td>Phase of \(\psi\)</td><td>\(e^{iq\Lambda/\hbar}\)</td><td>\(e^{iq\Lambda/\hbar c}\)</td></tr>
+      <tr><td>Path phase from \(\mathbf A\)</td><td>\(\frac{q}{\hbar}\int\mathbf A\cdot d\mathbf l\)</td><td>\(\frac{q}{\hbar c}\int\mathbf A\cdot d\mathbf l\)</td></tr>
+      <tr><td>AB phase difference</td><td>\(e\Phi_B/\hbar\)</td><td>\(e\Phi_B/\hbar c\)</td></tr>
+      <tr><td>Flux for one full fringe</td><td>\(h/e\)</td><td>\(hc/e\)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ 5. Time-dependent ============ -->
+<section class="section">
+  <h2 id="time-dependent">A potential that changes in time</h2>
+  <p>Now let the offset change in time, \(V_0(t)\), but stay the same everywhere in space. For a time-dependent Hamiltonian the slide reminds us of</p>
+  <div class="eq">\[ |\psi(t)\rangle = \mathcal U(t)|\psi(0)\rangle, \qquad \mathcal U(t) = \exp\!\left[-\frac{i}{\hbar}\int_0^t dt'\,H(t')\right]. \]</div>
+  <p>This simple form is fine here because the added piece \(V_0(t)\) is a number, so it commutes with \(H\) and with itself at different times. The phase now <em>adds up over time</em>:</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \boxed{\;|\psi(t)\rangle \;\to\; \exp\!\left[-i\int_0^t dt'\,\frac{V_0(t')}{\hbar}\right]|\psi(t)\rangle\;} \]</div>
+  <p>For a constant \(V_0\) the integral is \(V_0t\), and we get back \(e^{-iV_0t/\hbar}\).</p>
+  <details class="more"><summary>Check that this solves the Schrödinger equation</summary><div>
+    <p>Let \(|\tilde\psi(t)\rangle = e^{-\frac{i}{\hbar}\int_0^t V_0(t')dt'}|\psi(t)\rangle\), where \(i\hbar\,\partial_t|\psi\rangle = H|\psi\rangle\). Take \(i\hbar\,\partial_t\) with the product rule:</p>
+    <ul>
+      <li>On the phase: the derivative of \(\int_0^t V_0\,dt'\) is \(V_0(t)\) (fundamental theorem of calculus), so this part gives \(V_0(t)|\tilde\psi\rangle\).</li>
+      <li>On the ket: \(i\hbar\,\partial_t|\psi\rangle = H|\psi\rangle\), which gives \(H|\tilde\psi\rangle\).</li>
+    </ul>
+    <p>Together: \(i\hbar\,\partial_t|\tilde\psi\rangle = \big(H + V_0(t)\big)|\tilde\psi\rangle\). Both start from \(|\psi(0)\rangle\) at \(t=0\), and the solution is unique, so this is the answer.</p>
+  </div></details>
+  <p>Still a phase shared by the whole state, so still unobservable on its own. But here is the trick: <strong>the zero of the potential is arbitrary, yet potential differences can be detected in a striking way</strong>. We just need two parts of one wave that feel <em>different</em> \(V_0(t)\).</p>
+</section>
+
+<!-- ============ 6. Global vs relative ============ -->
+<section class="section">
+  <h2 id="relative-phase">Global phase vs relative phase</h2>
+  <p>Split one wave into two parts, let them travel, and bring them together again. If the two parts arrive with phases \(\phi_1\) and \(\phi_2\) and equal sizes, the detector sees</p>
+  <div class="eq">\[ I \;\propto\; \left|e^{i\phi_1} + e^{i\phi_2}\right|^2 = 2 + 2\cos(\phi_1-\phi_2) = 4\cos^2\!\frac{\phi_1-\phi_2}{2} . \]</div>
+  <p>Only the difference \(\phi_1 - \phi_2\) appears. Adding the same phase to both parts (a global phase, like a gauge transformation) changes nothing. Adding a phase to <em>one</em> part (a relative phase) moves the result between bright (\(\phi_1-\phi_2 = 2\pi n\)) and dark (\(\phi_1-\phi_2 = (2n+1)\pi\)).</p>
+
+  <div class="widget" id="ab-p">
+    <div class="widget-head"><h3>Two arrows, one detector</h3><span>Interactive · equal amplitudes</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Where does the extra phase go?</p>
+        <div class="seg" id="ab-p-mode" role="group" aria-label="Where the extra phase is added">
+          <button type="button" data-m="both" aria-pressed="false">Both paths (global)</button><button type="button" data-m="one" aria-pressed="true">Path 1 only (relative)</button>
+        </div>
+        <div class="slider-row"><label for="ab-p-a">\(\alpha\)</label><input type="range" id="ab-p-a" min="0" max="360" step="1" value="90"><output id="ab-p-a-o">90°</output></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">\(\phi_1-\phi_2\)</span><b id="ab-p-d">90°</b></div>
+          <div class="stat"><span class="out-label">\(I/I_{\max}\)</span><b id="ab-p-i">0.50</b></div>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="ab-p-bar" style="width:50%"></div></div>
+      </div>
+      <div class="widget-out">
+        <div class="out-label">Path arrows \(\tfrac12 e^{i\phi_1}\), \(\tfrac12 e^{i\phi_2}\) and their sum</div>
+        <canvas class="plot ab-phasor" id="ab-p-c" aria-label="Two phase arrows added tip to tail and their sum"></canvas>
+        <p class="widget-note" id="ab-p-note" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. Cages ============ -->
+<section class="section">
+  <h2 id="cages" data-toc="Two cages: scalar AB">Two Faraday cages: the scalar Aharonov–Bohm effect</h2>
+  <p>Aharonov and Bohm (1959) proposed this thought experiment. A beam of charged particles is split into two parts. Each part enters its own metal tube (a <em>Faraday cage</em>: a closed metal box, inside which the potential is the same everywhere). Each particle is a <a href="wave-functions.html">wave packet</a> much smaller than a tube, so it can sit completely inside.</p>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 640 250" role="img" aria-label="Beam split at A into an upper path through metal tube M1 and a lower path through metal tube M2, recombined at F">
+      <rect x="196" y="30" width="250" height="40" rx="18" class="soft-fill"/>
+      <rect x="196" y="30" width="250" height="40" rx="18" class="stroke thick"/>
+      <rect x="196" y="180" width="250" height="40" rx="18" class="soft-fill"/>
+      <rect x="196" y="180" width="250" height="40" rx="18" class="stroke thick"/>
+      <path class="accent thick" d="M16 125 H96 L166 50 H476 L560 125 M96 125 L166 200 H476 L560 125"/>
+      <path class="accent" d="M560 125 L600 105 M560 125 L600 145"/>
+      <ellipse cx="320" cy="50" rx="20" ry="9" class="fill-accent2"/>
+      <ellipse cx="320" cy="200" rx="20" ry="9" class="fill-accent2"/>
+      <g class="fill-bg"><circle cx="96" cy="125" r="8"/><circle cx="166" cy="50" r="8"/><circle cx="166" cy="200" r="8"/><circle cx="476" cy="50" r="8"/><circle cx="476" cy="200" r="8"/></g>
+      <g class="stroke"><circle cx="96" cy="125" r="8"/><circle cx="166" cy="50" r="8"/><circle cx="166" cy="200" r="8"/><circle cx="476" cy="50" r="8"/><circle cx="476" cy="200" r="8"/></g>
+      <text x="90" y="150" class="big">A</text><text x="150" y="30" class="big">B</text><text x="150" y="234" class="big">C</text><text x="476" y="30" class="big">D</text><text x="476" y="234" class="big">E</text><text x="566" y="118" class="big">F</text>
+      <text x="14" y="115" class="small muted">electron beam</text>
+      <text x="206" y="24" class="big">M₁</text><text x="206" y="244" class="big">M₂</text>
+      <text x="346" y="46" class="small">W₁</text><text x="346" y="196" class="small">W₂</text>
+      <text x="290" y="96" class="accent2-text">V₁</text><text x="270" y="166">V₂ ≠ V₁</text>
+      <text x="112" y="130" class="small muted">reg. I</text><text x="400" y="96" class="small muted">reg. II</text><text x="490" y="130" class="small muted">reg. III</text>
+      <text x="530" y="170" class="small muted">interference</text>
+    </svg>
+    <figcaption>Redrawn after Aharonov and Bohm, Phys. Rev. 115, 485 (1959), Fig. 1. A–E split and steer the beam; M₁, M₂ are metal tubes; W₁, W₂ are the two halves of the wave packet; the halves meet again at F. The tubes are held at potential energies \(V_1\) and \(V_2\).</figcaption>
+  </figure>
+
+  <h3>The recipe</h3>
+  <ol>
+    <li>Switch <strong>on</strong> the potentials of the cages only <em>after</em> each wave packet is fully inside its cage.</li>
+    <li>Switch them <strong>off</strong> <em>before</em> the packets leave.</li>
+  </ol>
+  <p>Inside a cage the potential is the same everywhere, so there is <strong>no electric field and no force</strong>. The particle's motion is not changed at all. But each half of the wave still picks up a phase from the time-dependent offset of the last section:</p>
+  <div class="eq">\[ \phi_k = -\frac{1}{\hbar}\int_{t_i}^{t_f} V_k(t)\,dt \qquad (k = 1, 2), \]</div>
+  <p>where \(t_i\) is the switch-on time and \(t_f\) the switch-off time. Subtract:</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \boxed{\;\phi_1 - \phi_2 = \frac{1}{\hbar}\int_{t_i}^{t_f} dt\,\big[V_2(t) - V_1(t)\big]\;} \]</div>
+  <ul>
+    <li>Anything common to \(V_1\) and \(V_2\) cancels. Only the <em>difference</em> matters, as gauge freedom demands.</li>
+    <li>For a charge \(q\) in cages at electric potentials \(U_1, U_2\) (volts): \(V_k = qU_k\), so \(\phi_1-\phi_2 = \frac{q}{\hbar}\int (U_2 - U_1)\,dt\).</li>
+    <li>When the halves meet at F, the intensity is \(I \propto 4\cos^2\frac{\phi_1-\phi_2}{2}\). The pattern shifts, although <em>no force ever acted</em>. This is a purely quantum effect.</li>
+  </ul>
+  <p><strong>Worked example.</strong> An electron, with \(V_2 - V_1 = 1\ \mu\text{eV} = 1.602\times10^{-25}\ \text{J}\) held for \(1\ \text{ns}\):</p>
+  <div class="eq">\[ \Delta\phi = \frac{(1.602\times10^{-25}\ \text{J})(10^{-9}\ \text{s})}{1.0546\times10^{-34}\ \text{J s}} \approx 1.52\ \text{rad}. \]</div>
+  <p>To make the output dark (\(\Delta\phi = \pi\)) at \(1\ \mu\text{eV}\), hold it for \(t = \pi\hbar/\Delta V = h/(2\Delta V) \approx 2.07\ \text{ns}\).</p>
+  <div class="plain warn"><p><strong>Why the small packet matters.</strong> If the potential were on while a packet crossed a cage wall, the packet would sit where the potential changes in space: there is an electric field there and a real, classical force. Keeping the packet fully inside while the potential is on is what makes the effect “force-free”.</p></div>
+
+  <div class="widget" id="ab-s">
+    <div class="widget-head"><h3>Phase Pilot: pulse the cages</h3><span>Interactive · electron, \(\hbar = 0.6582\ \mu\text{eV}\cdot\text{ns}\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Cage potential energies (μeV)</p>
+        <div class="slider-row"><label for="ab-s-v1">\(V_1\)</label><input type="range" id="ab-s-v1" min="-2" max="2" step="0.05" value="0"><output id="ab-s-v1-o">0.00</output></div>
+        <div class="slider-row"><label for="ab-s-v2">\(V_2\)</label><input type="range" id="ab-s-v2" min="-2" max="2" step="0.05" value="1"><output id="ab-s-v2-o">1.00</output></div>
+        <p class="control-label">Switch on and off (ns)</p>
+        <div class="slider-row"><label for="ab-s-ti">\(t_i\)</label><input type="range" id="ab-s-ti" min="0" max="10" step="0.05" value="3"><output id="ab-s-ti-o">3.00</output></div>
+        <div class="slider-row"><label for="ab-s-tf">\(t_f\)</label><input type="range" id="ab-s-tf" min="0" max="10" step="0.05" value="4"><output id="ab-s-tf-o">4.00</output></div>
+        <div class="btn-row"><button type="button" class="btn" id="ab-s-both">Shift both cages equally</button><button type="button" class="btn" id="ab-s-reset">Reset</button></div>
+        <p class="widget-note"><strong>Challenge:</strong> make the detector go dark (\(I &lt; 1\%\)) with a pulse that stays inside the green window.</p>
+      </div>
+      <div class="widget-out">
+        <div class="out-label">Potentials vs time. Green: both packets inside. Red: packets crossing the walls.</div>
+        <canvas class="plot short" id="ab-s-plot" aria-label="Timeline of the two cage potentials"></canvas>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">\(\phi_1-\phi_2\) (rad)</span><b id="ab-s-d">1.52</b></div>
+          <div class="stat"><span class="out-label">\(I/I_{\max}\) at F</span><b id="ab-s-i">0.53</b></div>
+          <div class="stat"><span class="out-label">Force on the packets</span><b id="ab-s-f">0</b></div>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="ab-s-bar" style="width:53%"></div></div>
+        <p class="ab-status" id="ab-s-status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>Inside cage 1 the potential energy is \(V_1(t)\). Why does the electron feel no force there?</p>
+      <ol>
+        <li>Because the cage is grounded</li>
+        <li>Because the potential is the same everywhere inside, so its gradient (the electric field) is zero</li>
+        <li>Because the electron is a wave, not a particle</li>
+        <li>Because the potential is switched on too briefly</li>
+      </ol>
+      <div class="why"><p>The force is \(-\nabla V\). A uniform potential has zero gradient, so there is no field and no force. Yet the wave still picks up the phase \(-\frac1\hbar\int V_1\,dt\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. Magnetic ============ -->
+<section class="section">
+  <h2 id="magnetic" data-toc="The magnetic AB effect">The magnetic Aharonov–Bohm effect</h2>
+  <p>The cage effect is purely quantum mechanical and is one form of the <strong>Aharonov–Bohm (AB) effect</strong>. The more famous form uses a magnetic field instead of an electric potential.</p>
+  <p>Send an electron beam along two paths that pass on either side of a long, thin <strong>solenoid</strong> (螺線管, a long coil of wire). An ideal solenoid keeps all of its magnetic field inside. Outside it, \(\mathbf B = 0\), so there is no magnetic (Lorentz) force \(q\mathbf v\times\mathbf B\) on the electrons. But the vector potential \(\mathbf A\) outside is <em>not</em> zero.</p>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 640 270" role="img" aria-label="Electron beam split at A, paths pass above and below a solenoid behind a metal foil and meet at F">
+      <path class="fill-bg" d="M140 112 L330 70 L330 190 L140 148 Z" opacity="0.8"/>
+      <path class="accent thick" d="M16 130 H100 L330 34 L560 130 L330 226 L100 130"/>
+      <path class="accent" d="M560 130 L604 110 M560 130 L604 150"/>
+      <rect x="136" y="108" width="8" height="44" class="fill-accent2"/>
+      <circle cx="330" cy="130" r="54" class="accent2 dash"/>
+      <path class="fill-accent2" d="M384 120 l-6 10 l12 0 z M276 140 l-6 -10 l12 0 z M330 76 l10 -6 l0 12 z M330 184 l-10 -6 l0 12 z"/>
+      <circle cx="330" cy="130" r="20" class="soft-fill"/>
+      <circle cx="330" cy="130" r="20" class="stroke thick"/>
+      <g class="fill-accent"><circle cx="322" cy="124" r="2.4"/><circle cx="338" cy="124" r="2.4"/><circle cx="322" cy="137" r="2.4"/><circle cx="338" cy="137" r="2.4"/></g>
+      <g class="fill-bg"><circle cx="100" cy="130" r="8"/><circle cx="330" cy="34" r="8"/><circle cx="330" cy="226" r="8"/></g>
+      <g class="stroke"><circle cx="100" cy="130" r="8"/><circle cx="330" cy="34" r="8"/><circle cx="330" cy="226" r="8"/></g>
+      <text x="92" y="156" class="big">A</text><text x="324" y="20" class="big">B</text><text x="324" y="254" class="big">C</text><text x="566" y="122" class="big">F</text>
+      <text x="14" y="120" class="small muted">electron beam</text>
+      <text x="112" y="178" class="small">metal foil</text>
+      <text x="200" y="136" class="small muted">shadow</text>
+      <path class="stroke" d="M342 146 L392 240"/><text x="396" y="252" class="small">solenoid (B inside only)</text>
+      <text x="390" y="136" class="small accent2-text">A circulates</text>
+      <text x="520" y="170" class="small muted">interference</text>
+    </svg>
+    <figcaption>Redrawn after Aharonov and Bohm (1959), Fig. 2. A thin metal foil casts a “shadow”, so no electron goes near the solenoid. The field \(\mathbf B\) (dots, pointing out of the page) is only inside the solenoid; the vector potential \(\mathbf A\) (dashed circle) circles around outside it.</figcaption>
+  </figure>
+
+  <h3>The phase from a vector potential</h3>
+  <p>A charge \(q\) moving along a path in a vector potential picks up an extra phase (compared with \(\mathbf A = 0\)):</p>
+  <div class="eq">\[ \varphi_{\text{path}} = \frac{q}{\hbar}\int_{\text{path}}\mathbf A\cdot d\mathbf l . \]</div>
+  <details class="more"><summary>Why? (a gauge argument)</summary><div>
+    <p>In a region where \(\mathbf B = \nabla\times\mathbf A = 0\), we can (locally) write \(\mathbf A = \nabla\Lambda\) with \(\Lambda(\mathbf r) = \int^{\mathbf r}\mathbf A\cdot d\mathbf l\) along the path. A gauge transformation with \(-\Lambda\) removes \(\mathbf A\) completely. So the wave function with \(\mathbf A\) equals the free wave function times \(e^{iq\Lambda/\hbar} = \exp\!\big(\frac{iq}{\hbar}\int^{\mathbf r}\mathbf A\cdot d\mathbf l\big)\). Along each path this is fine; the catch is that the two paths around the solenoid cannot share one single-valued \(\Lambda\), and that is where the effect comes from.</p>
+  </div></details>
+
+  <h3>The phase difference between the two paths</h3>
+  <ol class="steps">
+    <li><p>Both paths start at A and end at F. Their phase difference is</p>
+      <div class="eq">\[ \Delta\varphi = \frac{q}{\hbar}\left(\int_{\text{upper}} - \int_{\text{lower}}\right)\mathbf A\cdot d\mathbf l = \frac{q}{\hbar}\oint\mathbf A\cdot d\mathbf l , \]</div>
+      <p>because going out along one path and back along the other is a closed loop.</p></li>
+    <li><p>Stokes' theorem turns the loop integral into the flux of the curl through the loop:</p>
+      <div class="eq">\[ \oint\mathbf A\cdot d\mathbf l = \int(\nabla\times\mathbf A)\cdot d\mathbf a = \int\mathbf B\cdot d\mathbf a = \Phi_B , \]</div>
+      <p>the <a href="glossary.html#magnetic-flux">magnetic flux</a> (磁通量) through the loop. It is not zero because the loop goes around the solenoid, where all the flux is.</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result (slide, SI units; \(e\) is the size of the electron charge)</span>\[ \boxed{\;\Delta\varphi = \frac{e}{\hbar}\oint\mathbf A\cdot d\mathbf l = \frac{e\,\Phi_B}{\hbar}\;} \qquad\text{Gaussian units (Sakurai): }\ \Delta\varphi = \frac{e}{\hbar c}\oint\mathbf A\cdot d\mathbf l = \frac{e\,\Phi_B}{\hbar c}. \]</div>
+  <p>This holds even though \(\mathbf B = 0\) everywhere on the paths. The sign of \(\Delta\varphi\) depends on the sign of the charge and the direction of the field; only its size matters for the pattern.</p>
+
+  <h3>What \(\mathbf A\) looks like outside a solenoid</h3>
+  <p>For an ideal solenoid of radius \(R\) and flux \(\Phi_B\), one convenient choice (gauge) is</p>
+  <div class="eq">\[ \mathbf A = \frac{\Phi_B}{2\pi r}\,\hat{\boldsymbol\theta} \qquad (r &gt; R). \]</div>
+  <p>Its curl is zero for \(r &gt; R\) (no field), but its circulation around any loop that encloses the solenoid is \(\frac{\Phi_B}{2\pi r}\cdot 2\pi r = \Phi_B\). Around a loop that does <em>not</em> enclose the solenoid, it is zero.</p>
+
+  <h3>Gauge invariance: the effect is real</h3>
+  <p>Change \(\mathbf A \to \mathbf A + \nabla\Lambda\) with a single-valued \(\Lambda\) (a function with one value at each point). Then \(\oint\nabla\Lambda\cdot d\mathbf l = 0\) (you come back to the same value of \(\Lambda\)), so \(\oint\mathbf A\cdot d\mathbf l\) and hence \(\Delta\varphi\) do not change. The phase difference is gauge invariant, so it is physical.</p>
+
+  <h3>Fringes repeat every flux quantum</h3>
+  <p>The pattern looks the same when \(\Delta\varphi\) changes by \(2\pi\), that is when \(\Phi_B\) changes by</p>
+  <div class="eq">\[ \Phi_0 = \frac{2\pi\hbar}{e} = \frac{h}{e} = \frac{6.626\times10^{-34}\ \text{J s}}{1.602\times10^{-19}\ \text{C}} \approx 4.14\times10^{-15}\ \text{Wb} \qquad \Big(= \frac{hc}{e}\ \text{in Gaussian units}\Big). \]</div>
+  <p><strong>Example.</strong> A solenoid of radius \(1\ \mu\text{m}\) with \(B = 1\ \text{T}\) inside carries \(\Phi_B = \pi(10^{-6}\ \text{m})^2(1\ \text{T}) \approx 3.14\times10^{-12}\ \text{Wb} \approx 760\,h/e\). The fringes shift by about 760 fringe spacings, with no field where the electrons go.</p>
+
+  <div class="widget" id="ab-m">
+    <div class="widget-head"><h3>Flux dial: watch the fringes slide</h3><span>Interactive · \(\Phi_0 = h/e\) (SI) \(= hc/e\) (Gaussian)</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="ab-m-f">\(\Phi_B/\Phi_0\)</label><input type="range" id="ab-m-f" min="-2" max="2" step="0.01" value="0.25"><output id="ab-m-f-o">0.25</output></div>
+        <div class="btn-row"><button type="button" class="btn primary" id="ab-m-send">Send 400 electrons</button><button type="button" class="btn" id="ab-m-clear">Clear screen</button></div>
+        <div class="checks"><label class="check"><input type="checkbox" id="ab-m-ref" checked> Show the pattern for zero flux</label></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">\(\Delta\varphi = e\Phi_B/\hbar\)</span><b id="ab-m-d">1.57</b></div>
+          <div class="stat"><span class="out-label">\(\Phi_B\) (Wb)</span><b id="ab-m-w">1.03e-15</b></div>
+          <div class="stat"><span class="out-label">Shift (fringes)</span><b id="ab-m-s">0.25</b></div>
+          <div class="stat"><span class="out-label">\(\mathbf B\) on the paths</span><b>0</b></div>
+        </div>
+      </div>
+      <div class="widget-out">
+        <div class="out-label">Intensity on the screen \(I(y)\propto\cos^2(\pi y/\Delta y - \Delta\varphi/2)\) under a smooth envelope</div>
+        <canvas class="plot short" id="ab-m-plot" aria-label="Fringe pattern on the screen"></canvas>
+        <div class="out-label" style="margin-top:8px">Electron hits, one dot each</div>
+        <canvas class="plot ab-dots" id="ab-m-dots" aria-label="Dots where electrons hit the screen"></canvas>
+        <p class="widget-note" id="ab-m-note" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="C">
+      <p>An electron path forms a closed loop that does <strong>not</strong> go around the solenoid. What AB phase does it pick up from the solenoid?</p>
+      <ol>
+        <li>\(e\Phi_B/\hbar\)</li>
+        <li>\(2\pi\)</li>
+        <li>Zero</li>
+        <li>\(-e\Phi_B/\hbar\)</li>
+      </ol>
+      <div class="why"><p>By Stokes' theorem \(\oint\mathbf A\cdot d\mathbf l\) is the flux through the loop. All the flux is inside the solenoid, which this loop does not contain, so the phase is zero.</p></div>
+    </div>
+  </div>
+
+  <h3>Flux Hunter</h3>
+  <p>A solenoid with a secret flux sits between the paths. Watch the fringes build up and guess the flux. Because a shift of one whole fringe looks like no shift at all, you can only find the flux <em>up to whole multiples</em> of \(h/e\). Give your guess as the fraction part, between 0 and 1.</p>
+  <div class="widget" id="ab-h">
+    <div class="widget-head"><h3>Flux Hunter</h3><span>Game · guess \(\Phi_B\) modulo \(h/e\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Difficulty (number of electrons)</p>
+        <div class="seg" id="ab-h-lvl" role="group" aria-label="Difficulty">
+          <button type="button" data-n="1500" aria-pressed="true">Easy</button><button type="button" data-n="300" aria-pressed="false">Medium</button><button type="button" data-n="80" aria-pressed="false">Hard</button>
+        </div>
+        <div class="slider-row"><label for="ab-h-g">guess</label><input type="range" id="ab-h-g" min="0" max="0.99" step="0.01" value="0"><output id="ab-h-g-o">0.00</output></div>
+        <div class="btn-row"><button type="button" class="btn primary" id="ab-h-check">Check my guess</button><button type="button" class="btn" id="ab-h-new">New solenoid</button></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Round</span><b id="ab-h-round">1</b></div>
+          <div class="stat"><span class="out-label">Score</span><b id="ab-h-score">0</b></div>
+        </div>
+      </div>
+      <div class="widget-out">
+        <div class="out-label">Hits on the screen (dashed lines: bright fringes for zero flux; solid lines: your guess)</div>
+        <canvas class="plot ab-dots" id="ab-h-dots" aria-label="Electron hits from the secret solenoid"></canvas>
+        <p class="ab-status" id="ab-h-status" aria-live="polite">Move the guess slider until the solid lines sit on the dense stripes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. Experiments ============ -->
+<section class="section">
+  <h2 id="experiments">Has it been seen?</h2>
+  <p>Yes. The slide notes that a modified version was observed in 1998 (it gives no reference; a likely candidate is van Oudenaarden <em>et al.</em>, Nature 391, 768 (1998), on “magneto-electric” AB oscillations in tiny metal rings). Some history:</p>
+  <ul>
+    <li><strong>1959:</strong> Y. Aharonov and D. Bohm, Phys. Rev. 115, 485, propose both the cage and the solenoid experiments (both figures on this page come from that paper).</li>
+    <li><strong>1960:</strong> R. G. Chambers sees the fringe shift with a tiny magnetic whisker between two electron paths.</li>
+    <li><strong>1986:</strong> A. Tonomura <em>et al.</em>, Phys. Rev. Lett. 56, 792, “Evidence for Aharonov–Bohm effect with magnetic field completely shielded from electron wave”: a ring-shaped magnet wrapped in a superconductor, so no field can leak out. The fringes still shift.</li>
+  </ul>
+  <p>For further reading (the slide links two sources): a classic review is S. Olariu and I. I. Popescu, “The quantum effects of electromagnetic fluxes”, Rev. Mod. Phys. 57, 339 (1985); the Tonomura paper above is the cleanest experiment.</p>
+  <div class="plain"><p><strong>What it means.</strong> In classical physics the potentials are just a handy tool and the fields are “real”. In quantum mechanics a charge can be affected by potentials in places where the fields vanish. What is physical is not \(\mathbf A\) itself (it changes with the gauge) but its loop integral \(\oint\mathbf A\cdot d\mathbf l\), which is gauge invariant.</p></div>
+</section>
+
+<!-- ============ 10. Mistakes ============ -->
+<section class="section">
+  <h2 id="mistakes">Common mistakes</h2>
+  <dl class="definition-list">
+    <dt>“A phase can never be seen.”</dt><dd>A <em>global</em> phase (the same for every part of the state) cannot. A <em>relative</em> phase between two parts of a superposition can, through interference.</dd>
+    <dt>“The potential energy itself is measurable.”</dt><dd>No. Adding a constant only shifts every energy by \(V_0\) and multiplies every ket by \(e^{-iV_0t/\hbar}\). Only differences are measurable.</dd>
+    <dt>“No force means no effect.”</dt><dd>In quantum mechanics, a potential difference between two paths shifts the interference even with zero force on each path.</dd>
+    <dt>“Splitting the exponential is always fine.”</dt><dd>Writing \(e^{-i(H+V_0)t/\hbar} = e^{-iHt/\hbar}e^{-iV_0t/\hbar}\) works only because \(V_0\) is a constant. For a potential that changes in space, it does not commute with \(\mathbf p^2\), and you cannot split the exponential.</dd>
+    <dt>“\(h/2e\) is the AB period for electrons.”</dt><dd>\(h/2e\) is the flux quantum of superconductors (charge \(2e\) Cooper pairs). For single electrons the AB pattern repeats every \(h/e\).</dd>
+  </dl>
+</section>
+
+<!-- ============ Quiz ============ -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="Gauge freedom and Aharonov–Bohm">
+    <div class="quiz-q" data-answer="B">
+      <p>A system starts in \(|\psi(0)\rangle\). The potential changes from \(V(\mathbf r)\) to \(V(\mathbf r)+V_0\) with constant \(V_0\). The evolved state is:</p>
+      <ol>
+        <li>\(|\tilde\psi(t)\rangle = |\psi(t)\rangle + V_0|\psi(0)\rangle\)</li>
+        <li>\(|\tilde\psi(t)\rangle = e^{-iV_0t/\hbar}|\psi(t)\rangle\)</li>
+        <li>\(|\tilde\psi(t)\rangle = e^{+iV_0/\hbar}|\psi(t)\rangle\)</li>
+        <li>\(|\tilde\psi(t)\rangle = |\psi(t + V_0/\hbar)\rangle\)</li>
+      </ol>
+      <div class="why"><p>\(\tilde H = H + V_0\), and \(V_0\) commutes with \(H\), so \(e^{-i\tilde Ht/\hbar} = e^{-iV_0t/\hbar}e^{-iHt/\hbar}\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Why may we write \(e^{-i(H+V_0)t/\hbar} = e^{-iV_0t/\hbar}e^{-iHt/\hbar}\)?</p>
+      <ol>
+        <li>Because \(H\) is Hermitian</li>
+        <li>Because \(V_0\) is small</li>
+        <li>Because \(V_0\) is a constant (a multiple of the identity), so it commutes with \(H\)</li>
+        <li>It is always allowed for any two operators</li>
+      </ol>
+      <div class="why"><p>\(e^{A+B} = e^Ae^B\) holds when \([A,B]=0\). A constant times the identity commutes with every operator. For general operators the rule fails.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>For a stationary state of energy \(E\), adding a constant \(V_0\) to the potential:</p>
+      <ol>
+        <li>Changes the eigenket and leaves \(E\) unchanged</li>
+        <li>Shifts \(E \to E+V_0\) and leaves the eigenket unchanged</li>
+        <li>Shifts \(E\to E-V_0\)</li>
+        <li>Changes nothing at all, not even the energy label</li>
+      </ol>
+      <div class="why"><p>\((H+V_0)|E\rangle = (E+V_0)|E\rangle\). Energy <em>differences</em> stay the same.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>Under \(\phi\to\phi-\partial_t\Lambda\), \(\mathbf A\to\mathbf A+\nabla\Lambda\) (SI units), how must the wave function of a charge \(q\) change so that the Schrödinger equation keeps its form?</p>
+      <ol>
+        <li>It does not change</li>
+        <li>\(\psi\to\psi + \Lambda\)</li>
+        <li>\(\psi\to e^{-iq\Lambda t/\hbar}\psi\) only when \(\Lambda\) is constant</li>
+        <li>\(\psi\to e^{iq\Lambda/\hbar}\psi\)</li>
+      </ol>
+      <div class="why"><p>The extra \(\nabla\Lambda\) from the gradient of the phase cancels the change in \(\mathbf A\), and the extra \(\partial_t\Lambda\) from the time derivative cancels the change in \(\phi\). With \(\Lambda = -V_0t/q\) this gives back \(e^{-iV_0t/\hbar}\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>If the offset potential depends on time, \(V_0(t)\), the state picks up the factor:</p>
+      <ol>
+        <li>\(e^{-iV_0(t)\,t/\hbar}\)</li>
+        <li>\(\exp\!\left[-\frac{i}{\hbar}\frac{dV_0}{dt}\right]\)</li>
+        <li>\(\exp\!\left[-i\int_0^t dt'\,\frac{V_0(t')}{\hbar}\right]\)</li>
+        <li>\(\exp\!\left[-\frac{i}{\hbar}V_0(0)\,t\right]\)</li>
+      </ol>
+      <div class="why"><p>The phase adds up as the time integral of \(V_0/\hbar\). Only for constant \(V_0\) does this become \(e^{-iV_0t/\hbar}\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>Two beam halves sit in cages with potential energies \(V_1(t)\) and \(V_2(t)\) between \(t_i\) and \(t_f\). Their phase difference \(\phi_1-\phi_2\) is:</p>
+      <ol>
+        <li>\(\frac1\hbar\int_{t_i}^{t_f}dt\,[V_2(t)-V_1(t)]\)</li>
+        <li>\(\frac1\hbar\int_{t_i}^{t_f}dt\,[V_1(t)+V_2(t)]\)</li>
+        <li>\(\hbar\int_{t_i}^{t_f}dt\,[V_2(t)-V_1(t)]\)</li>
+        <li>Zero, because no force acts</li>
+      </ol>
+      <div class="why"><p>Each half gets \(\phi_k = -\frac1\hbar\int V_k\,dt\); subtracting gives A. It is not zero even though no force acts.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="2.07" data-tol="0.08">
+      <p>The two halves of an electron beam see a potential-energy difference \(V_2-V_1 = 1\ \mu\text{eV}\). For how many <strong>nanoseconds</strong> must it be on to make the output dark (\(\Delta\phi = \pi\))? Use \(h = 4.136\times10^{-15}\ \text{eV s}\).</p>
+      <div class="why"><p>\(t = \pi\hbar/\Delta V = h/(2\Delta V) = 4.136\times10^{-15}/(2\times10^{-6})\ \text{s} \approx 2.07\times10^{-9}\ \text{s} = 2.07\ \text{ns}\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.5" data-tol="0.01">
+      <p>With equal amplitudes the recombined intensity is \(I\propto|e^{i\phi_1}+e^{i\phi_2}|^2\). If \(\phi_1-\phi_2 = \pi/2\), what is \(I/I_{\max}\)?</p>
+      <div class="why"><p>\(I\propto 2+2\cos(\pi/2) = 2\), while the maximum is 4. So \(I/I_{\max} = \cos^2(\pi/4) = 0.5\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>In the magnetic AB effect, the electrons going around the solenoid experience:</p>
+      <ol>
+        <li>A strong magnetic field and zero vector potential</li>
+        <li>Zero magnetic field but a non-zero vector potential</li>
+        <li>Zero magnetic field and zero vector potential everywhere</li>
+        <li>An electric field produced by the solenoid</li>
+      </ol>
+      <div class="why"><p>Outside an ideal solenoid \(\mathbf B = 0\), but \(\mathbf A\neq0\): its loop integral equals the enclosed flux, giving the phase difference \(e\Phi_B/\hbar\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Which enclosed flux gives \(\Delta\varphi = e\Phi_B/\hbar = 2\pi\), so the fringes look the same as with no flux?</p>
+      <ol>
+        <li>\(\hbar/e\approx 6.6\times10^{-16}\ \text{Wb}\)</li>
+        <li>\(h/e\approx 4.1\times10^{-15}\ \text{Wb}\)</li>
+        <li>\(h/2e\approx 2.1\times10^{-15}\ \text{Wb}\)</li>
+        <li>\(e/h\approx 2.4\times10^{14}\ \text{Wb}\)</li>
+      </ol>
+      <div class="why"><p>\(\Phi_B = 2\pi\hbar/e = h/e\approx 4.14\times10^{-15}\ \text{Wb}\). (\(h/2e\) is the superconducting flux quantum, for charge-\(2e\) Cooper pairs.)</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="760" data-tol="15">
+      <p>A solenoid of radius \(1\ \mu\text{m}\) holds \(B = 1\ \text{T}\). By about how many whole fringe spacings does it shift the electron pattern? (\(h/e \approx 4.14\times10^{-15}\ \text{Wb}\))</p>
+      <div class="why"><p>\(\Phi_B = \pi R^2B = \pi\times10^{-12}\ \text{Wb}\approx 3.14\times10^{-12}\ \text{Wb}\). Divide by \(h/e\): \(3.14\times10^{-12}/4.14\times10^{-15}\approx 760\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Why is a constant shift of the potential unobservable, while a potential <em>difference</em> between two cages is observable?</p>
+      <ol>
+        <li>A constant shift changes the force; a difference does not</li>
+        <li>A constant shift multiplies every ket by the same phase; a difference changes the <em>relative</em> phase of the two parts, which shows in interference</li>
+        <li>A constant shift is too small to measure</li>
+        <li>A difference changes the probability density inside each cage</li>
+      </ol>
+      <div class="why"><p>Global phases cancel in every expectation value. Relative phases between superposed parts change \(|\psi_1+\psi_2|^2\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Summary ============ -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>Shifting the potential by a constant, \(V\to V+V_0\), gives \(|\tilde\psi(t)\rangle = e^{-iV_0t/\hbar}|\psi(t)\rangle\) and \(E\to E+V_0\). Since every ket gets the same phase, nothing observable changes.</li>
+    <li>A <strong>gauge transformation</strong> is a change of description that leaves the physics unchanged. In general: \(\phi\to\phi-\partial_t\Lambda\), \(\mathbf A\to\mathbf A+\nabla\Lambda\), \(\psi\to e^{iq\Lambda/\hbar}\psi\) (SI).</li>
+    <li>A time-dependent, uniform offset gives the phase \(\exp\!\big[-\frac{i}{\hbar}\int_0^t V_0(t')\,dt'\big]\).</li>
+    <li>Two beam halves in force-free cages get the relative phase \(\phi_1-\phi_2 = \frac1\hbar\int_{t_i}^{t_f}[V_2-V_1]\,dt\), which shifts the interference \(I\propto 4\cos^2\frac{\phi_1-\phi_2}{2}\) (scalar AB effect).</li>
+    <li>Around a solenoid, \(\mathbf B = 0\) on the paths but \(\Delta\varphi = \frac{e}{\hbar}\oint\mathbf A\cdot d\mathbf l = \frac{e\Phi_B}{\hbar}\) (SI; \(e\Phi_B/\hbar c\) in Gaussian units). The fringes repeat every \(h/e\) of flux.</li>
+    <li>Global phases are invisible; relative phases are not. In quantum mechanics potentials matter even where the fields vanish, but only through gauge-invariant combinations like \(\oint\mathbf A\cdot d\mathbf l\).</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

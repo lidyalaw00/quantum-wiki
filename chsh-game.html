@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHSH Bell Test · Quantum Wiki</title>
+<meta name="description" content="A minigame about the CHSH Bell test: entangled spin pairs give correlations so strong that no local hidden-variable model can copy them.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/chsh-game.js"></script>
+<style>
+  .chsh-scale { position: relative; height: 12px; background: var(--line); border-radius: 6px; margin: 8px 0 4px; }
+  .chsh-scale .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 6px; transition: width .15s; }
+  .chsh-scale .fill.over { background: var(--accent2); }
+  .chsh-scale .mark { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+  .chsh-scale-labels { position: relative; height: 18px; font-size: 12px; color: var(--muted); }
+  .chsh-scale-labels span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .chsh-scale-labels span:first-child { transform: none; }
+  .chsh-scale-labels span:last-child { transform: translateX(-100%); }
+  .chsh-e-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* The game's canvas fills whatever height is left: 620/660 px fits the controls without large empty space. */
+  .game-shell.chsh iframe { height: 620px; }
+  @media (max-width: 780px) { .game-shell.chsh iframe { height: 660px; } }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="chsh-game"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Minigame · QNFI</div>
+<h1>CHSH Bell Test</h1>
+<p class="lead">A source sends out pairs of entangled spins, one to Alice and one to Bob. Each of them measures along one of two directions and writes down +1 or −1. Combine the results into one number, \(S\). Any “ordinary” explanation gives \(|S| \le 2\). Quantum mechanics reaches \(2\sqrt2 \approx 2.83\). Run the test and watch it happen.</p>
+<ul class="learn" aria-label="What you will learn"><li>Entangled pairs</li><li>Correlators E(a, b)</li><li>The CHSH number S</li><li>Why classical models stop at 2</li><li>Tsirelson's bound 2√2</li><li>Counting noise</li></ul>
+<p class="source-note">Game by the QNFI group at NCKU. The physics uses spin ½ (<a href="spin-half.html">Chapter 1.7</a>) and measurement (<a href="measurement.html">Chapter 1.6</a>). Entangled pairs and Bell tests go a little beyond the lectures; this page explains everything you need.</p>
+
+<section>
+  <h2 id="play">Play</h2>
+  <div class="game-shell chsh">
+    <div class="game-bar"><span>CHSH Bell Test</span><a href="games/chsh.html" target="_blank" rel="noopener">Open full screen ↗</a></div>
+    <iframe src="games/chsh.html" title="CHSH Bell test game"></iframe>
+  </div>
+  <p class="smalltext">Game from the QNFI group at NCKU.</p>
+</section>
+
+<section class="section">
+  <h2 id="how">How to play</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Control</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Alice A₀</strong>, <strong>Alice A₁</strong> sliders (−180° to 180°)</td><td>Alice's two measurement directions. For each pair she uses one of them. They are drawn as the two lines in Alice's circle.</td></tr>
+      <tr><td><strong>Bob B₀</strong>, <strong>Bob B₁</strong> sliders (−180° to 180°)</td><td>Bob's two measurement directions, drawn in Bob's circle.</td></tr>
+      <tr><td><strong>Experiment speed</strong> (1 to 1,000 pairs/s)</td><td>How many pairs are measured each second. The slider is logarithmic: the left end is 1 pair/s, the middle about 30 pairs/s, the right end 1,000 pairs/s. It starts at 51 pairs/s. Changing the speed does not clear the counts.</td></tr>
+      <tr><td><strong>Run Bell Test</strong> / <strong>Pause Test</strong></td><td>Starts sending pairs. Press again to pause. The counts are kept while paused.</td></tr>
+      <tr><td><strong>Optimal Angles</strong></td><td>Sets A₀ = 0°, A₁ = 90°, B₀ = 45°, B₁ = −45°, stops the run and clears the counts. These angles give the largest quantum value of \(S\).</td></tr>
+      <tr><td><strong>Reset Counts</strong></td><td>Stops the run and throws away all counted pairs.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="plain warn"><p><strong>Moving any angle slider</strong> also stops the run and clears the counts. That is on purpose: pairs measured with old angles must not be mixed with new ones.</p></div>
+  <p><strong>Reading the screen.</strong></p>
+  <ul>
+    <li><strong>Top line:</strong> \(S = |E_{00} + E_{01} + E_{10} - E_{11}|\) and its value in pink. Below it, a status: “Quantum violation” or “Within classical bound” before you run, and “Observed quantum violation” or “No observed violation” while counting. “Violation” means \(S\) is above 2 (the game checks \(S &gt; 2.001\)).</li>
+    <li><strong>The four numbers</strong> \(E_{00}, E_{01}, E_{10}, E_{11}\) are the correlators (explained <a href="#correlators">below</a>). The first index is Alice's setting, the second is Bob's: \(E_{10}\) uses A₁ and B₀.</li>
+    <li><strong>The pair counter</strong> next to the buttons (“0 pairs measured” at the start) shows how many pairs have been counted since the last reset.</li>
+    <li><strong>Before you run</strong>, the game shows the exact quantum predictions. <strong>While it runs</strong>, it shows the averages of the pairs it has really counted, so the numbers jitter a little.</li>
+    <li><strong>The picture:</strong> two glowing particles fly from the entangled source to Alice and Bob. The thick line in each circle is the setting used for that pair, and the result (+1 or −1) flashes in the middle.</li>
+    <li><strong>The bottom line</strong> repeats the rules: classical bound \(S \le 2\), quantum bound \(S \le 2\sqrt2 \approx 2.828\), and the formula \(E(a,b) = -\cos(a-b)\) that the game uses.</li>
+  </ul>
+</section>
+
+<section class="section">
+  <h2 id="idea">The idea in one minute</h2>
+  <ul>
+    <li>Two particles are made together in an <a href="glossary.html#entanglement">entangled</a> state. Then they fly far apart.</li>
+    <li>Alice and Bob each measure their own particle. Each picks one of two settings at random and gets +1 or −1.</li>
+    <li>On its own, each list of results looks like fair coin tosses. But when Alice and Bob compare their lists, the results are <em>correlated</em>: they agree or disagree more often than chance.</li>
+    <li>Could the particles simply carry a hidden “answer sheet” from the source? Bell showed that any such model limits a certain combination of correlations: \(|S| \le 2\).</li>
+    <li>Quantum mechanics predicts values up to \(2\sqrt2 \approx 2.83\), and real experiments find values clearly above 2. So nature cannot be described by local answer sheets.</li>
+  </ul>
+</section>
+
+<section class="section">
+  <h2 id="setup">The experiment</h2>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 560 190" role="img" aria-label="A source in the middle sends one particle left to Alice and one right to Bob. Each has a circle with two measurement directions.">
+      <line x1="280" y1="95" x2="135" y2="95" class="stroke dash"/>
+      <line x1="280" y1="95" x2="425" y2="95" class="stroke dash"/>
+      <circle cx="280" cy="95" r="16" class="fill-accent2"/>
+      <text x="280" y="140" text-anchor="middle">entangled source</text>
+      <circle cx="90" cy="95" r="52" class="stroke" fill="none"/>
+      <line x1="40" y1="95" x2="140" y2="95" class="accent" stroke-width="3"/>
+      <line x1="90" y1="45" x2="90" y2="145" class="accent2" stroke-width="2"/>
+      <text x="146" y="90">A₀</text><text x="96" y="40">A₁</text>
+      <text x="90" y="176" text-anchor="middle">Alice: +1 or −1</text>
+      <circle cx="470" cy="95" r="52" class="stroke" fill="none"/>
+      <line x1="433" y1="132" x2="507" y2="58" class="accent" stroke-width="2"/>
+      <line x1="433" y1="58" x2="507" y2="132" class="accent2" stroke-width="2"/>
+      <text x="512" y="54">B₀</text><text x="512" y="146">B₁</text>
+      <text x="470" y="176" text-anchor="middle">Bob: +1 or −1</text>
+      <circle cx="200" cy="95" r="6" class="fill-accent"/>
+      <circle cx="360" cy="95" r="6" class="fill-accent"/>
+    </svg>
+    <figcaption>The set-up at the game's “optimal” angles: Alice's directions are 0° and 90°, Bob's are 45° and −45°. Each angle is the direction of a Stern–Gerlach-type spin measurement, drawn in one plane.</figcaption>
+  </figure>
+
+  <h3>The entangled pair</h3>
+  <p>The source makes two spin-½ particles in the <a href="glossary.html#singlet-state">singlet state</a>:</p>
+  <div class="eq">\[ |\psi^-\rangle = \frac{1}{\sqrt2}\Bigl( |{+}\rangle_A\,|{-}\rangle_B \;-\; |{-}\rangle_A\,|{+}\rangle_B \Bigr). \]</div>
+  <p>Read it as: “Alice's spin is up and Bob's is down, <em>or</em> the other way round, both at once”. It is not a list of two separate states, one per particle. That is what <strong>entangled</strong> means: the pair has a definite joint state, but neither particle has a state of its own. (On its own, each particle is a fully <a href="glossary.html#mixed-state">mixed state</a>, \(\rho = \tfrac12 I\); see <a href="density-operator.html">the density operator</a>.)</p>
+  <p>The singlet has total spin zero, and it looks the same whichever axis you write it in. So if Alice and Bob measure along the <em>same</em> direction, they always get <strong>opposite</strong> results.</p>
+
+  <h3>Settings and outcomes</h3>
+  <ul>
+    <li>Alice has two settings, A₀ and A₁ (two directions). Bob has two, B₀ and B₁.</li>
+    <li>For each pair, each of them picks one setting <strong>at random</strong>. The game picks each of the four combinations (00, 01, 10, 11) with chance 1/4.</li>
+    <li>Each measurement of spin along a direction \(\hat n\) gives \(\pm\hbar/2\). We drop the \(\hbar/2\) and just write the result as \(+1\) or \(-1\). This is measuring the <a href="spin-half.html#any-direction">spin operator along \(\hat n\)</a>, \(\boldsymbol\sigma\cdot\hat n\), whose eigenvalues are \(\pm1\).</li>
+  </ul>
+</section>
+
+<section class="section">
+  <h2 id="correlators">Correlators E(a, b)</h2>
+  <p>For one pair, multiply the two results. The product is \(+1\) if they agree and \(-1\) if they disagree. The <strong>correlator</strong> is the average of this product over many pairs measured with settings \(a\) and \(b\):</p>
+  <div class="result"><span class="eq-label">Definition</span>\[ \begin{aligned} E(a,b) &= \langle A\,B \rangle = P(\text{same}) - P(\text{different}) \\ &\approx \frac{1}{N_{ab}}\sum_{\text{pairs}} A_k B_k . \end{aligned} \]</div>
+  <p>Here \(A_k, B_k = \pm1\) are Alice's and Bob's results for pair number \(k\), and \(N_{ab}\) is how many pairs were measured with settings \(a\) and \(b\). \(E = +1\): always the same. \(E = -1\): always opposite. \(E = 0\): no link at all. The game computes the second line: for each of the four setting combinations it adds up the products and divides by the number of pairs.</p>
+
+  <h3>The quantum prediction</h3>
+  <p>For the singlet, with spin directions at angles \(a\) and \(b\) in one plane, quantum mechanics gives</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \boxed{\,E(a,b) = -\cos(a-b)\,} \]</div>
+  <p>For directions that are not in one plane the rule is \(E = -\hat a\cdot\hat b\), minus the dot product of the two unit vectors. Same direction (\(a = b\)): \(E = -1\), always opposite. At right angles: \(E = 0\). Opposite directions: \(E = +1\).</p>
+
+  <details class="more"><summary>Show the derivation (uses only spin ½ and the measurement rule)</summary><div>
+    <ol class="steps">
+      <li><p><strong>Alice measures first</strong> along \(\hat a\). Because the singlet looks the same along every axis, she gets \(+1\) or \(-1\) with chance \(\tfrac12\) each.</p></li>
+      <li><p><strong>Bob's particle is updated.</strong> The singlet always gives opposite results along the same axis. So if Alice got \(+1\), Bob's spin now points along \(-\hat a\); if she got \(-1\), it points along \(+\hat a\). (This is the <a href="measurement.html#collapse">state update after a measurement</a>.)</p></li>
+      <li><p><strong>Bob measures</strong> along \(\hat b\). For a spin pointing along \(\hat m\), the chance of \(+1\) along \(\hat b\) is \(\tfrac12(1 + \hat m\cdot\hat b)\). With \(\hat m = -\hat a\) and \(\hat a\cdot\hat b = \cos\theta\), where \(\theta = a - b\):</p>
+        <div class="eq">\[ \begin{gathered} P(\text{same}) = \frac{1 - \cos\theta}{2} = \sin^2\frac{\theta}{2}, \\ P(\text{different}) = \frac{1 + \cos\theta}{2} = \cos^2\frac{\theta}{2}. \end{gathered} \]</div></li>
+      <li><p><strong>Put it together:</strong></p>
+        <div class="eq">\[ \begin{aligned} E &= P(\text{same}) - P(\text{different}) \\ &= \sin^2\frac{\theta}{2} - \cos^2\frac{\theta}{2} = -\cos\theta . \end{aligned} \]</div></li>
+    </ol>
+    <p>The same answer in one line: \(\langle\psi^-|\,(\boldsymbol\sigma\cdot\hat a)\otimes(\boldsymbol\sigma\cdot\hat b)\,|\psi^-\rangle = -\hat a\cdot\hat b\). The order does not matter: if Bob measures first, the same numbers come out.</p>
+  </div></details>
+
+  <h3>How the game makes each pair</h3>
+  <p>The game follows those steps exactly. For every pair it</p>
+  <ol>
+    <li>picks one of the four setting combinations at random (chance 1/4 each);</li>
+    <li>gives Alice \(+1\) or \(-1\) with chance \(\tfrac12\) each;</li>
+    <li>gives Bob the <em>same</em> result with chance \(\tfrac12\bigl(1 + E\bigr) = \tfrac12\bigl(1 - \cos(a-b)\bigr)\), and the opposite result otherwise.</li>
+  </ol>
+  <div class="plain"><p><strong>Careful: this is a simulation.</strong> The computer knows both angles when it makes Bob's result, so the game itself is not a Bell test. It shows the statistics that real entangled particles produce, which real experiments have confirmed.</p></div>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Quantum curve vs a classical straight line</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="ch-d">\(a-b\)</label><input id="ch-d" type="range" min="-180" max="180" step="1" value="45"><output id="ch-d-out" for="ch-d">45°</output></div>
+        <canvas class="plot" id="ch-eplot" style="height:250px" aria-label="Plot of the correlator against the angle difference"></canvas>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Quantum curve</span><b id="ch-eq">−0.707</b></div>
+          <div class="stat"><span class="out-label">Classical line</span><b id="ch-ec">−0.500</b></div>
+        </div>
+        <div class="out-label">P(same) for the quantum pair</div>
+        <div class="bar-bg"><div class="bar-fill" id="ch-psame-bar"></div></div>
+        <p id="ch-e-note" class="widget-note"></p>
+        <p class="widget-note">The <strong>classical line</strong> is a simple “answer sheet” model: each pair carries a random hidden direction \(\lambda\); Alice answers \(+1\) if her direction is within 90° of \(\lambda\), and Bob gives the opposite of that rule. It gives \(E_{\text{cl}} = -1 + 2|a-b|/180^\circ\), a straight-line zig-zag. The quantum curve is “stronger” near 45° and 135°.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-type="number" data-answer="-0.5" data-tol="0.01">
+      <p>Alice measures at 0°, Bob at 60°. What is the quantum correlator \(E\)?</p>
+      <div class="why"><p>\(E = -\cos(0^\circ - 60^\circ) = -\cos 60^\circ = -0.5\). So the results are “same” with chance \(\tfrac12(1 - 0.5) = 25\%\) and “different” with chance 75%.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="s-value">The CHSH number S</h2>
+  <p>Clauser, Horne, Shimony and Holt (CHSH, 1969) combined the four correlators into one number. The game uses</p>
+  <div class="result"><span class="eq-label">As shown in the game</span>\[ S = \bigl|\,E_{00} + E_{01} + E_{10} - E_{11}\,\bigr| \]</div>
+  <p>Here \(E_{ij} = E(A_i, B_j)\) is the correlator when Alice uses setting \(A_i\) and Bob uses \(B_j\).</p>
+  <p>Three terms get a plus sign and one gets a minus sign. Which one has the minus does not matter much: changing it just means relabelling the settings. The absolute value means the overall sign does not matter either.</p>
+  <h3>At the optimal angles</h3>
+  <p>With \(A_0 = 0^\circ,\ A_1 = 90^\circ,\ B_0 = 45^\circ,\ B_1 = -45^\circ\):</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Correlator</th><th>Angle difference \(a-b\)</th><th>\(E = -\cos(a-b)\)</th></tr></thead>
+    <tbody>
+      <tr><td>\(E_{00}\)</td><td>\(0^\circ - 45^\circ = -45^\circ\)</td><td>\(-0.707\)</td></tr>
+      <tr><td>\(E_{01}\)</td><td>\(0^\circ + 45^\circ = 45^\circ\)</td><td>\(-0.707\)</td></tr>
+      <tr><td>\(E_{10}\)</td><td>\(90^\circ - 45^\circ = 45^\circ\)</td><td>\(-0.707\)</td></tr>
+      <tr><td>\(E_{11}\)</td><td>\(90^\circ + 45^\circ = 135^\circ\)</td><td>\(+0.707\)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="eq">\[ \begin{aligned} S &= \Bigl|-\tfrac{1}{\sqrt2} - \tfrac{1}{\sqrt2} - \tfrac{1}{\sqrt2} - \tfrac{1}{\sqrt2}\Bigr| \\ &= \frac{4}{\sqrt2} = 2\sqrt2 \approx 2.828 . \end{aligned} \]</div>
+  <p>These are exactly the numbers the game shows when it opens.</p>
+</section>
+
+<section class="section">
+  <h2 id="classical">Why classical models stop at 2</h2>
+  <p>Suppose each pair leaves the source with a hidden “answer sheet” \(\lambda\), a <a href="glossary.html#local-hidden-variables">local hidden variable</a>. It says in advance what each particle will answer for each setting:</p>
+  <div class="eq">\[ \lambda \;\longrightarrow\; \begin{cases} a_0, a_1 & \text{(Alice)} \\ b_0, b_1 & \text{(Bob)} \end{cases} \quad \text{all } \pm1 . \]</div>
+  <p>The plain reason for the bound: for one pair, look at the combination</p>
+  <ol class="steps">
+    <li><p>Group the four products by Alice's answers:</p>
+      <div class="eq">\[ \begin{aligned} s &= a_0 b_0 + a_0 b_1 + a_1 b_0 - a_1 b_1 \\ &= a_0\,(b_0 + b_1) + a_1\,(b_0 - b_1). \end{aligned} \]</div></li>
+    <li><p>Bob's two answers are either equal or opposite. If equal, \(b_0 + b_1 = \pm2\) and \(b_0 - b_1 = 0\). If opposite, \(b_0 + b_1 = 0\) and \(b_0 - b_1 = \pm2\). Either way <strong>one bracket is 0 and the other is \(\pm2\)</strong>.</p></li>
+    <li><p>So for every single pair, \(s = +2\) or \(s = -2\). Nothing else is possible.</p></li>
+    <li><p>Each correlator is an average over many pairs, and the average of numbers that are each \(\pm2\) lies between \(-2\) and \(2\):</p>
+      <div class="result"><span class="eq-label">CHSH inequality</span>\[ \boxed{\,S = \bigl|\langle s\rangle_\lambda\bigr| \le 2\,} \]</div>
+      <p>Here \(\langle s\rangle_\lambda\) is the average of \(s\) over the answer sheets, and it equals \(E_{00} + E_{01} + E_{10} - E_{11}\).</p></li>
+  </ol>
+  <p>This is the <a href="glossary.html#chsh-inequality">CHSH inequality</a>. It needs three plain assumptions:</p>
+  <dl class="definition-list">
+    <dt>Realism</dt><dd>The answers exist before the measurement (they are written on the answer sheet). Random answers do not help: a random model is just a mixture of answer sheets, and a mixture of numbers in \([-2, 2]\) stays in \([-2, 2]\).</dd>
+    <dt>Locality</dt><dd>Alice's answer depends only on \(\lambda\) and her own setting, never on Bob's setting (and the other way round). That is why the same \(a_0\) appears in both \(a_0 b_0\) and \(a_0 b_1\).</dd>
+    <dt>Free choice</dt><dd>The settings are chosen at random, independently of \(\lambda\). Then all four correlators average over the same mix of answer sheets.</dd>
+  </dl>
+  <div class="plain"><p><strong>In short.</strong> With answer sheets, Bob's two answers either agree or disagree, so the four products always add up to \(\pm2\). The average can never pass 2.</p></div>
+  <p>The straight-line model from the widget above is such an answer-sheet model. At the optimal angles it gives \(E = -0.5, -0.5, -0.5, +0.5\), so \(S = 2\) exactly: it touches the bound but cannot cross it.</p>
+</section>
+
+<section class="section">
+  <h2 id="quantum">The quantum value and Tsirelson's bound</h2>
+  <p>Put the quantum correlator \(E = -\cos(a-b)\) into \(S\):</p>
+  <div class="eq">\[ \begin{aligned} S = \bigl|\,&\cos(A_0 - B_0) + \cos(A_0 - B_1) \\ &+ \cos(A_1 - B_0) - \cos(A_1 - B_1)\,\bigr| . \end{aligned} \]</div>
+  <p>A good family to try: take \(A_0 = 0,\ B_0 = \theta,\ A_1 = 2\theta,\ B_1 = -\theta\). Three angle differences are \(\pm\theta\) and the fourth is \(3\theta\), so</p>
+  <div class="eq">\[ S(\theta) = \bigl|\,3\cos\theta - \cos 3\theta\,\bigr| . \]</div>
+  <p>This is largest at \(\theta = 45^\circ\): \(3 \cdot 0.707 + 0.707 = 2.828\). That is the game's “Optimal Angles” setting. No choice of angles, and in fact no quantum state or measurement at all, can do better:</p>
+  <div class="result"><span class="eq-label">Tsirelson's bound</span>\[ \begin{gathered} \boxed{\,S_{\text{quantum}} \le 2\sqrt2 \approx 2.828\,} \\ \text{while } S_{\text{classical}} \le 2 . \end{gathered} \]</div>
+  <p>This is <a href="glossary.html#tsirelson-bound">Tsirelson's bound</a> (Boris Tsirelson, 1980). Notice also that the largest value <em>any</em> four numbers between −1 and 1 could give is 4. Nature sits in between: stronger than classical, but not as strong as it could be.</p>
+
+  <details class="more"><summary>Show why quantum mechanics cannot pass 2√2</summary><div>
+    <p>Let \(A_0, A_1\) be Alice's observables and \(B_0, B_1\) Bob's. Each has eigenvalues \(\pm1\), so \(A_i^2 = B_j^2 = I\). Alice's operators commute with Bob's (they act on different particles). Define</p>
+    <div class="eq">\[ C = A_0B_0 + A_0B_1 + A_1B_0 - A_1B_1 . \]</div>
+    <ol class="steps">
+      <li><p>Square it and use \(A_i^2 = B_j^2 = I\). The 16 terms collapse to</p>
+        <div class="eq">\[ C^2 = 4I - [A_0, A_1]\,[B_0, B_1] . \]</div></li>
+      <li><p>Each commutator is at most 2 in size (\(\|A_0A_1\| \le 1\) and \(\|A_1A_0\| \le 1\)), so the product is at most 4 and \(\langle C^2\rangle \le 8\).</p></li>
+      <li><p>Since a variance is never negative, \(\langle C\rangle^2 \le \langle C^2\rangle \le 8\), so</p>
+        <div class="eq">\[ S = |\langle C\rangle| \le \sqrt8 = 2\sqrt2 . \]</div></li>
+    </ol>
+    <p>If Alice's two observables commuted (\([A_0, A_1] = 0\)), we would get \(C^2 = 4I\) and \(S \le 2\). So the violation needs <a href="compatible.html">incompatible observables</a> on <em>both</em> sides, as well as entanglement. At the optimal angles, \(A_0 = \sigma_z\) and \(A_1 = \sigma_x\) are as incompatible as spin-½ observables can be.</p>
+  </div></details>
+
+  <div class="widget" id="ch-calc">
+    <div class="widget-head"><h3>S calculator</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Model</p>
+        <div class="seg" id="ch-model" role="group" aria-label="Model for the correlator">
+          <button type="button" data-model="q" aria-pressed="true">Quantum: −cos(a−b)</button><button type="button" data-model="c" aria-pressed="false">Classical line</button>
+        </div>
+        <div class="slider-row"><label for="ch-a0">A₀</label><input id="ch-a0" type="range" min="-180" max="180" step="1" value="0"><output id="ch-a0-out" for="ch-a0">0°</output></div>
+        <div class="slider-row"><label for="ch-a1">A₁</label><input id="ch-a1" type="range" min="-180" max="180" step="1" value="90"><output id="ch-a1-out" for="ch-a1">90°</output></div>
+        <div class="slider-row"><label for="ch-b0">B₀</label><input id="ch-b0" type="range" min="-180" max="180" step="1" value="45"><output id="ch-b0-out" for="ch-b0">45°</output></div>
+        <div class="slider-row"><label for="ch-b1">B₁</label><input id="ch-b1" type="range" min="-180" max="180" step="1" value="-45"><output id="ch-b1-out" for="ch-b1">−45°</output></div>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="ch-opt">Optimal angles</button>
+          <button type="button" class="btn" id="ch-zero">All 0°</button>
+          <button type="button" class="btn" id="ch-rand">Random</button>
+        </div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="stat-grid chsh-e-grid">
+          <div class="stat"><span class="out-label">E₀₀</span><b id="ch-e00">−0.707</b></div>
+          <div class="stat"><span class="out-label">E₀₁</span><b id="ch-e01">−0.707</b></div>
+          <div class="stat"><span class="out-label">E₁₀</span><b id="ch-e10">−0.707</b></div>
+          <div class="stat"><span class="out-label">E₁₁</span><b id="ch-e11">0.707</b></div>
+        </div>
+        <div class="out-label">\(S = |E_{00} + E_{01} + E_{10} - E_{11}|\)</div>
+        <div class="big-number" id="ch-s">2.828</div>
+        <div class="chsh-scale" aria-hidden="true"><div class="fill" id="ch-s-fill"></div><div class="mark" style="left:50%"></div><div class="mark" style="left:70.7%"></div></div>
+        <div class="chsh-scale-labels" aria-hidden="true"><span style="left:0">0</span><span style="left:50%">2</span><span style="left:70.7%">2√2</span><span style="left:100%">4</span></div>
+        <p class="widget-note" id="ch-s-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="widget">
+    <div class="widget-head"><h3>S along the best family of angles</h3><span>Plot</span></div>
+    <p class="widget-note">Angles \(A_0 = 0,\ B_0 = \theta,\ A_1 = 2\theta,\ B_1 = -\theta\). Quantum: \(|3\cos\theta - \cos3\theta|\). Classical line model: flat at exactly 2 up to \(\theta = 60^\circ\), then lower. Drag the slider to move the marker.</p>
+    <div class="slider-row"><label for="ch-th">\(\theta\)</label><input id="ch-th" type="range" min="0" max="90" step="1" value="45"><output id="ch-th-out" for="ch-th">45°</output></div>
+    <canvas class="plot" id="ch-splot" style="height:240px" aria-label="Plot of S against theta for the quantum and classical models"></canvas>
+    <p class="widget-note" id="ch-th-note" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="C">
+      <p>A friend claims a model with hidden answer sheets gave \(S = 2.4\) for some angles. What do you say?</p>
+      <ol>
+        <li>Possible, if the angles are well chosen.</li>
+        <li>Possible, but only with very many pairs.</li>
+        <li>Impossible on average: every answer sheet gives \(s = \pm2\), so the average is at most 2 (a short run can overshoot only by chance).</li>
+        <li>Impossible, because \(S\) can never be above 2 in any theory.</li>
+      </ol>
+      <div class="why"><p>For each pair, \(a_0(b_0 + b_1) + a_1(b_0 - b_1) = \pm2\). The average is at most 2. Quantum mechanics, which has no answer sheets, does go above 2 (up to \(2\sqrt2\)), so D is wrong.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="noise">Counting noise: why S jitters</h2>
+  <p>When the game runs, each \(E_{ij}\) is an average over a finite number of pairs, about \(N/4\) each when \(N\) pairs have been measured. Averages of random ±1 products wobble. For one correlator from \(n\) pairs,</p>
+  <div class="eq">\[ \sigma_E = \sqrt{\frac{1 - E^2}{n}} , \]</div>
+  <p>because each product is \(\pm1\) with mean \(E\), so its variance is \(1 - E^2\). At the optimal angles every \(E^2 = \tfrac12\) and \(n \approx N/4\), so \(\sigma_E \approx \sqrt{2/N}\). The four correlators come from different pairs, so their wobbles add “in quadrature” (square, add, square-root):</p>
+  <div class="result"><span class="eq-label">Typical wobble of S at the optimal angles</span>\[ \sigma_S \approx \sqrt{4 \cdot \frac{2}{N}} = \sqrt{\frac{8}{N}} \approx \frac{2.83}{\sqrt N} . \]</div>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Pairs \(N\)</th><th>\(\sigma_S\)</th><th>Gap to the bound in units of \(\sigma_S\): \((2.828 - 2)/\sigma_S\)</th></tr></thead>
+    <tbody>
+      <tr><td>40</td><td>0.45</td><td>1.9 (about 5% of runs show S ≤ 2)</td></tr>
+      <tr><td>100</td><td>0.28</td><td>2.9 (about 0.4% of runs show S ≤ 2)</td></tr>
+      <tr><td>1,000</td><td>0.089</td><td>9.3</td></tr>
+      <tr><td>10,000</td><td>0.028</td><td>29</td></tr>
+    </tbody>
+  </table></div>
+  <p>So a short run can by bad luck show “No observed violation”, and a classical model could by luck show \(S\) a little above 2. For the same reason about half of all runs show \(S\) a little <em>above</em> 2.828; that is noise, not a break of Tsirelson's bound, and it fades as \(N\) grows. To <em>prove</em> a violation you need enough pairs that the gap is many \(\sigma_S\) wide. Real experiments report results like “\(S = 2.42 \pm 0.20\)”.</p>
+  <p class="smalltext">A detail of the game: until a combination has at least one counted pair, the game shows the exact prediction for that \(E_{ij}\) instead of a measured value. After a few pairs all four are measured.</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Repeat the experiment many times</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Pairs per experiment, \(N\)</p>
+        <div class="seg" id="ch-n" role="group" aria-label="Pairs per experiment">
+          <button type="button" data-n="40" aria-pressed="false">40</button><button type="button" data-n="100" aria-pressed="true">100</button><button type="button" data-n="400" aria-pressed="false">400</button><button type="button" data-n="1000" aria-pressed="false">1000</button><button type="button" data-n="5000" aria-pressed="false">5000</button>
+        </div>
+        <p class="control-label">Model</p>
+        <div class="seg" id="ch-hmodel" role="group" aria-label="Model used for the runs">
+          <button type="button" data-model="q" aria-pressed="true">Quantum</button><button type="button" data-model="c" aria-pressed="false">Classical line</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="ch-run1">Run 1 experiment</button>
+          <button type="button" class="btn" id="ch-run200">Run 200 more</button>
+          <button type="button" class="btn" id="ch-clear">Clear</button>
+        </div>
+        <p class="widget-note">Each experiment measures \(N\) pairs at the optimal angles, exactly like the game, and gives one value of \(S\). The histogram collects them.</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <canvas class="plot" id="ch-hist" style="height:220px" aria-label="Histogram of measured S values"></canvas>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Experiments</span><b id="ch-h-count">0</b></div>
+          <div class="stat"><span class="out-label">Last S</span><b id="ch-h-last">–</b></div>
+          <div class="stat"><span class="out-label">Mean S</span><b id="ch-h-mean">–</b></div>
+          <div class="stat"><span class="out-label">Spread</span><b id="ch-h-sd">–</b></div>
+        </div>
+        <p class="widget-note" id="ch-h-note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="meaning">What a violation means</h2>
+  <h3>No local hidden variables</h3>
+  <p>If real measurements give \(S\) clearly above 2, at least one of the three assumptions (realism, locality, free choice) must fail. The usual conclusion: the results are <strong>not</strong> written down in the particles in advance, in any local way. This is <strong>Bell's theorem</strong> (John Bell, 1964). Real experiments, from Aspect (1982) to the “loophole-free” tests of 2015, have found \(S &gt; 2\), in agreement with quantum mechanics. The 2022 Nobel Prize in Physics went to Aspect, Clauser and Zeilinger for this work.</p>
+
+  <h3>No signalling</h3>
+  <p>Does Alice's choice of angle send a message to Bob instantly? No. Look at Bob's results on their own:</p>
+  <div class="eq">\[ \begin{aligned} P(\text{Bob} = +1) &= \tfrac12\,P(\text{same}) + \tfrac12\,P(\text{different}) \\ &= \tfrac12 , \end{aligned} \]</div>
+  <p>whatever angle Alice chose. (In the game, Alice's result is always a 50/50 coin, and Bob's is too.) Each person only ever sees random coin tosses. The correlation only shows up when they bring their two lists together and compare them, which needs an ordinary, slower-than-light channel. Quantum mechanics is “non-local” in its correlations, but it cannot be used to send signals faster than light.</p>
+
+  <div class="compare">
+    <div><h4>What violation shows</h4><p>No model where each particle carries its own pre-set answers, and the far side's setting cannot matter, can explain the data.</p></div>
+    <div><h4>What it does not show</h4><p>It does not allow faster-than-light messages. It also does not mean “anything goes”: quantum correlations still stop at \(2\sqrt2\).</p></div>
+  </div>
+  <p>Bell violations are also useful. A high \(S\) certifies that a pair is truly entangled and that the results are truly random. Some versions of quantum key distribution use exactly this check; compare the <a href="bb84-game.html">BB84 Secret Key Game</a>, where errors reveal a spy.</p>
+</section>
+
+<section class="section">
+  <h2 id="challenges">Things to try</h2>
+  <ol class="challenges">
+    <li>Press <strong>Optimal Angles</strong> and read the numbers before running. What are the four correlators and \(S\)?
+      <details><summary>Show answer</summary><p>\(E_{00} = E_{01} = E_{10} = -0.707\), \(E_{11} = +0.707\), and \(S = 2.828\), the Tsirelson bound. The status says “Quantum violation”.</p></details></li>
+    <li>Now press <strong>Run Bell Test</strong> at full speed and let it run to about 10,000 pairs. How close does \(S\) get to 2.828?
+      <details><summary>Show answer</summary><p>It settles near 2.83, wobbling by a few hundredths, as expected from \(\sigma_S \approx \sqrt{8/10000} \approx 0.03\).</p></details></li>
+    <li>Set the speed to the far left (1 pair/s), press <strong>Run Bell Test</strong> and watch about 20 pairs. Can you predict Alice's next result?
+      <details><summary>Show answer</summary><p>No. Alice's result is \(+1\) or \(-1\) at random, 50/50, whatever the angles. Only the <em>link</em> between Alice's and Bob's results is predictable on average. With so few pairs, \(S\) jumps around a lot and can even fall below 2.</p></details></li>
+    <li>Set all four sliders to 0°. What are the correlators and \(S\)? Is it a violation?
+      <details><summary>Show answer</summary><p>All differences are 0, so every \(E = -1\) and \(S = |-1 - 1 - 1 + 1| = 2\). That is exactly the classical bound, so the status says “Within classical bound”. Perfect anti-correlation alone is easy to copy with answer sheets.</p></details></li>
+    <li>Start from the optimal angles and set B₁ to 135°. What happens?
+      <details><summary>Show answer</summary><p>\(E_{01} = -\cos(-135^\circ) = +0.707\) and \(E_{11} = -\cos(-45^\circ) = -0.707\). Then \(S = |-0.707 + 0.707 - 0.707 + 0.707| = 0\). Where the minus sign sits matters: this choice of angles fits a different CHSH combination.</p></details></li>
+    <li>Add 30° to all four optimal angles (A₀ = 30°, A₁ = 120°, B₀ = 75°, B₁ = −15°). Does \(S\) change?
+      <details><summary>Show answer</summary><p>No, it stays 2.828. Only the differences \(a - b\) enter \(E\), and the singlet looks the same in every direction.</p></details></li>
+    <li>Find a second set of angles with \(S = 2.828\) where B₀ and B₁ are both changed by 180° from the optimal ones.
+      <details><summary>Show answer</summary><p>Try A₀ = 0°, A₁ = 90°, B₀ = −135°, B₁ = 135°. Turning a direction by 180° just swaps +1 and −1, so every \(E\) flips sign. The absolute value in \(S\) hides the overall sign: \(S = 2.828\) again.</p></details></li>
+    <li>Give Alice the same angle twice: A₀ = A₁ = 0°. Move B₀ and B₁ freely. Can you get above 2?
+      <details><summary>Show answer</summary><p>No. With A₀ = A₁ the terms \(E_{01}\) and \(-E_{11}\) cancel, so \(S = 2|E_{00}| \le 2\). The best is B₀ = 0° (or 180°), giving exactly 2. Alice needs two <em>different</em> directions, so that her two measurements do not commute.</p></details></li>
+  </ol>
+</section>
+
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="CHSH Bell test quiz">
+    <div class="quiz-q" data-answer="B">
+      <p>In the game, what does the correlator \(E_{01}\) measure?</p>
+      <ol>
+        <li>The chance that Alice gets +1 with setting A₀.</li>
+        <li>The average of (Alice's result × Bob's result) over pairs where Alice used A₀ and Bob used B₁.</li>
+        <li>The angle between A₀ and B₁.</li>
+        <li>The number of pairs measured with A₀ and B₁.</li>
+      </ol>
+      <div class="why"><p>\(E_{ij}\) is the average of the product \(A\,B\) for settings \(A_i\), \(B_j\): \(P(\text{same}) - P(\text{different})\). The first index is Alice's setting, the second is Bob's.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.75" data-tol="0.01">
+      <p>Alice measures at 0° and Bob at 120°. Using \(E = -\cos(a-b)\), what is the chance that they get the <em>same</em> result? (Give a number between 0 and 1.)</p>
+      <div class="why"><p>\(E = -\cos 120^\circ = +0.5\). \(P(\text{same}) = \tfrac12(1 + E) = 0.75\). Check: \(\sin^2(60^\circ) = 0.75\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>Why can a local hidden-variable model never give \(S &gt; 2\) on average?</p>
+      <ol>
+        <li>For every pair, \(a_0(b_0 + b_1) + a_1(b_0 - b_1)\) is \(+2\) or \(-2\), so the average is between \(-2\) and \(2\).</li>
+        <li>Because the correlators of a classical model are always 0.</li>
+        <li>Because classical particles cannot be measured at two angles.</li>
+        <li>Because the source cannot make pairs with opposite spins.</li>
+      </ol>
+      <div class="why"><p>With answer sheets, Bob's two answers are either equal (first bracket \(\pm2\), second 0) or opposite (first 0, second \(\pm2\)). So each pair contributes \(\pm2\), and the average is at most 2.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="2.828" data-tol="0.01">
+      <p>What is the largest value of \(S\) quantum mechanics allows (Tsirelson's bound)? Give it to 3 decimals.</p>
+      <div class="why"><p>\(2\sqrt2 \approx 2.828\), reached at A₀ = 0°, A₁ = 90°, B₀ = 45°, B₁ = −45°, where three correlators are \(-1/\sqrt2\) and one is \(+1/\sqrt2\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>You run the game at the optimal angles and stop after 40 pairs. The screen says “No observed violation” with \(S = 1.9\). What is the best conclusion?</p>
+      <ol>
+        <li>Quantum mechanics is wrong.</li>
+        <li>The angles must have changed.</li>
+        <li>The particles were not entangled.</li>
+        <li>Bad luck from too few pairs: \(\sigma_S \approx \sqrt{8/40} \approx 0.45\), so 1.9 is only about 2σ below 2.83.</li>
+      </ol>
+      <div class="why"><p>Each correlator here comes from only about 10 pairs. Run longer and \(S\) settles near 2.83.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Alice switches her setting from A₀ to A₁. What changes in Bob's own list of results (without comparing with Alice)?</p>
+      <ol>
+        <li>Bob gets +1 more often.</li>
+        <li>Bob gets −1 more often.</li>
+        <li>Nothing: Bob still sees +1 and −1 with chance ½ each.</li>
+        <li>Bob's results become all the same.</li>
+      </ol>
+      <div class="why"><p>\(P(\text{Bob} = +1) = \tfrac12\) for any angles. This is <strong>no signalling</strong>: the correlation only appears when the two lists are compared.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>All four sliders are set to the same angle. What is \(S\)?</p>
+      <ol>
+        <li>0</li>
+        <li>2</li>
+        <li>\(2\sqrt2\)</li>
+        <li>4</li>
+      </ol>
+      <div class="why"><p>Every \(E = -\cos 0 = -1\), so \(S = |-1 - 1 - 1 - (-1)| = 2\): on the classical bound, not above it.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>Which statement about a measured \(S = 2.6 \pm 0.05\) is correct?</p>
+      <ol>
+        <li>It rules out all local hidden-variable models (if the experiment closes the loopholes), but it does not let anyone send faster-than-light messages.</li>
+        <li>It proves that messages travel faster than light between Alice and Bob.</li>
+        <li>It is impossible, because quantum mechanics only allows \(S \le 2\).</li>
+        <li>It shows that the hidden variables are just very complicated.</li>
+      </ol>
+      <div class="why"><p>\(2.6\) is far above 2 (by 12σ) and below \(2\sqrt2\). It rules out local answer sheets, yet each side still sees plain 50/50 randomness, so no signal can be sent.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>Entangled spin pairs in the singlet state; Alice and Bob each pick one of two settings and get \(\pm1\).</li>
+    <li>Correlator: \(E(a,b) = \langle AB\rangle = P(\text{same}) - P(\text{different})\). Quantum: \(E = -\cos(a-b)\).</li>
+    <li>\(S = |E_{00} + E_{01} + E_{10} - E_{11}|\).</li>
+    <li>Local hidden variables (answer sheets): each pair gives \(\pm2\), so \(S \le 2\).</li>
+    <li>Quantum mechanics: \(S\) up to \(2\sqrt2 \approx 2.828\) (Tsirelson), at A₀ = 0°, A₁ = 90°, B₀ = 45°, B₁ = −45°.</li>
+    <li>Finite runs wobble: \(\sigma_S \approx \sqrt{8/N}\). Use many pairs before claiming a violation.</li>
+    <li>A violation rules out local hidden variables but allows no signalling: each side alone sees 50/50 coin tosses.</li>
+  </ul>
+</section>
+
+<section class="section">
+  <h2 id="related">Related pages</h2>
+  <ul>
+    <li><a href="spin-half.html#any-direction">Spin ½ along any direction</a>: where \(\tfrac12(1 + \hat m\cdot\hat b)\) comes from.</li>
+    <li><a href="measurement.html">Measurement</a>: outcomes, chances and the state update used in the derivation.</li>
+    <li><a href="density-operator.html">Mixed states and the density operator</a>: why each particle of the pair alone is \(\tfrac12 I\).</li>
+    <li><a href="compatible.html">Compatible and incompatible observables</a>: why Alice's two settings must not commute.</li>
+    <li><a href="circuit-game.html">Quantum Circuit Challenge</a>: build entangled states with gates.</li>
+    <li><a href="bb84-game.html">BB84 Secret Key Game</a>: another way quantum rules protect a secret.</li>
+    <li><a href="minigames.html">All minigames</a>.</li>
+    <li>J. S. Bell, “On the Einstein Podolsky Rosen paradox” (1964); J. F. Clauser, M. A. Horne, A. Shimony and R. A. Holt, “Proposed experiment to test local hidden-variable theories” (1969); B. S. Cirel'son (Tsirelson), “Quantum generalizations of Bell's inequality” (1980).</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Third-party minigames retain their original terms</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

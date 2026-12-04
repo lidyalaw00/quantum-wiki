@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Change of basis · Quantum Wiki</title>
+<meta name="description" content="How the same quantum state and the same observable look in a different basis, why a unitary operator does the job, and how to find the basis in which an observable is diagonal.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/change-of-basis.js"></script>
+<style>
+  .cob-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin: 18px 0 6px; }
+  .cob-two > div { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px 10px 4px; min-width: 0; }
+  .cob-two h4 { margin: 0 0 4px; font-size: 14px; text-align: center; }
+  .cob-two svg { display: block; width: 100%; height: auto; max-width: 340px; margin: 0 auto; }
+  .fig text.lab1 { fill: var(--accent); font-weight: 700; }
+  .fig text.lab2 { fill: var(--accent2); font-weight: 700; }
+  .fig text { font-size: 14px; }
+  .cob-pic { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto 6px; }
+  .cob-pic .ring { fill: none; stroke: var(--line); stroke-width: 1.2; }
+  .cob-pic .old { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 4; }
+  .cob-pic .new { stroke: var(--accent); stroke-width: 2.2; }
+  .cob-pic .ket { stroke: var(--accent2); stroke-width: 3.4; stroke-linecap: round; }
+  .cob-pic .proj { stroke: var(--accent); stroke-width: 1.3; stroke-dasharray: 3 3; }
+  .cob-pic .arc { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+  .cob-pic .h-new { fill: var(--accent); }
+  .cob-pic .h-ket { fill: var(--accent2); }
+  .cob-pic .h-ink { fill: var(--ink); }
+  .cob-pic text { font: 14px var(--sans); fill: var(--muted); }
+  .cob-pic text.t-new { fill: var(--accent); font-weight: 700; }
+  .cob-pic text.t-ket { fill: var(--accent2); font-weight: 700; }
+  .cob-c0 { color: var(--accent); }
+  .cob-c1 { color: var(--accent2); }
+  .cob-tex { overflow-x: auto; overflow-y: hidden; margin: 2px 0 10px; min-height: 1.6em; }
+  .cob-tex .katex-display { margin: 0; padding: 2px 0; }
+  .cob-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
+  .cob-box { background: var(--soft); border-radius: 9px; padding: 10px 12px; min-width: 0; }
+  .cob-verdict { margin: 10px 0 0; padding: 9px 12px; border-radius: 8px; font-size: 14px; font-weight: 650; background: var(--paper); border: 1px solid var(--line); }
+  .cob-verdict.ok { border-color: var(--good); color: var(--good); }
+  .cob-verdict.mid { border-color: var(--accent2); color: var(--accent2); }
+  .cob-verdict.no { border-color: var(--bad); color: var(--bad); }
+  .cob-sub { font-size: 12px; color: var(--muted); font-weight: 700; margin: 10px 0 2px; }
+  .cob-sub:first-child { margin-top: 0; }
+  .slider-row label { white-space: nowrap; }
+  .cob-f-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cob-span { grid-column: 1 / -1; }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="change-of-basis"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part I · Chapter 1.10</div>
+<h1>Change of basis</h1>
+<p class="lead">A quantum state is one fixed arrow, but the list of numbers that describes it depends on which basis you use. This page shows how to switch from one basis to another with a unitary operator, what changes and what does not, and how to find the special basis in which an observable becomes a simple diagonal matrix.</p>
+<div class="meta"><span>Level: beginner → intermediate</span><span>About 40 minutes</span><span>6 interactive tools</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Fundamental Concepts 9–10</em> (change of basis, similarity transformations and the trace, the spin-½ example, the eigenvalue problem, diagonalisation, unitarily equivalent observables). Sakurai, <em>Modern Quantum Mechanics</em>, end of §1.5. You should know <a href="eigenkets.html">eigenkets, bases and matrices</a> and the <a href="spin-half.html">spin-½ operators</a> first.</p>
+
+<!-- ================= 1. Big idea ================= -->
+<section>
+  <h2 id="big-idea">The big idea</h2>
+  <p>Think of a state \(|\psi\rangle\) as an arrow. To write it down as numbers, you need a set of rulers: a <a href="glossary.html#basis">basis</a>. Turn the rulers, and the numbers change. The arrow itself does not move.</p>
+  <div class="cob-two" role="img" aria-label="The same arrow measured with two different pairs of axes gives different numbers">
+    <div>
+      <h4>Old basis \(\{|0\rangle, |1\rangle\}\)</h4>
+      <svg class="fig" viewBox="0 20 300 245" aria-hidden="true">
+        <line class="stroke" x1="62.0" y1="232.0" x2="254.0" y2="232.0" stroke-width="1.6"/><polygon fill="currentColor" points="262.0,232.0 252.0,236.5 252.0,227.5"/>
+        <line class="stroke" x1="62.0" y1="232.0" x2="62.0" y2="40.0" stroke-width="1.6"/><polygon fill="currentColor" points="62.0,32.0 66.5,42.0 57.5,42.0"/>
+        <text x="266.0" y="237.0">|0⟩</text>
+        <text x="72.0" y="40.0">|1⟩</text>
+        <line class="stroke dash" x1="137.0" y1="102.1" x2="137.0" y2="232.0" stroke-width="1.2"/>
+        <line class="stroke dash" x1="137.0" y1="102.1" x2="62.0" y2="102.1" stroke-width="1.2"/>
+        <circle fill="currentColor" cx="137.0" cy="232.0" r="3.2"/>
+        <circle fill="currentColor" cx="62.0" cy="102.1" r="3.2"/>
+        <line class="accent2" x1="62.0" y1="232.0" x2="133.0" y2="109.0" stroke-width="3.2"/><polygon class="fill-accent2" points="137.0,102.1 135.9,113.0 128.1,108.5"/>
+        <text x="145.0" y="100.1" class="lab2">|ψ⟩</text>
+        <text x="137.0" y="256.0" text-anchor="middle">ψ₀ = 0.50</text>
+        <text x="54.0" y="98.1" text-anchor="end">ψ₁</text>
+        <text x="54.0" y="116.1" text-anchor="end">= 0.87</text>
+      </svg>
+    </div>
+    <div>
+      <h4>New basis \(\{|0'\rangle, |1'\rangle\}\), turned by 30°</h4>
+      <svg class="fig" viewBox="0 20 300 245" aria-hidden="true">
+        <line class="stroke dash" x1="128.0" y1="232.0" x2="293.0" y2="232.0" stroke-width="1" opacity=".35"/>
+        <line class="stroke dash" x1="128.0" y1="232.0" x2="128.0" y2="32.0" stroke-width="1" opacity=".35"/>
+        <line class="accent" x1="128.0" y1="232.0" x2="277.0" y2="146.0" stroke-width="2"/><polygon class="fill-accent" points="283.9,142.0 277.5,150.9 273.0,143.1"/>
+        <line class="accent" x1="128.0" y1="232.0" x2="42.0" y2="83.0" stroke-width="2"/><polygon class="fill-accent" points="38.0,76.1 46.9,82.5 39.1,87.0"/>
+        <text x="285.9" y="130.0" class="lab1" text-anchor="end">|0′⟩</text>
+        <text x="48.0" y="78.1" class="lab1">|1′⟩</text>
+        <line class="accent dash" x1="203.0" y1="102.1" x2="240.5" y2="167.0" stroke-width="1.3"/>
+        <line class="accent dash" x1="203.0" y1="102.1" x2="90.5" y2="167.0" stroke-width="1.3"/>
+        <circle class="fill-accent" cx="240.5" cy="167.0" r="3.2"/>
+        <circle class="fill-accent" cx="90.5" cy="167.0" r="3.2"/>
+        <line class="accent2" x1="128.0" y1="232.0" x2="199.0" y2="109.0" stroke-width="3.2"/><polygon class="fill-accent2" points="203.0,102.1 201.9,113.0 194.1,108.5"/>
+        <text x="211.0" y="100.1" class="lab2">|ψ⟩</text>
+        <text x="256.0" y="207.0" text-anchor="middle">ψ′₀ = 0.87</text>
+        <text x="82.5" y="186.0" text-anchor="end">ψ′₁ = 0.50</text>
+      </svg>
+    </div>
+  </div>
+  <p class="smalltext" style="text-align:center">The orange arrow is the same in both pictures. In the old basis its numbers are \((0.50,\ 0.87)\). In the new basis they are \((0.87,\ 0.50)\).</p>
+  <p>Why do we need more than one basis? Every observable comes with its own basis: its <a href="glossary.html#eigenvalue">eigenkets</a>. When two observables do not commute (they are <a href="compatible.html">incompatible</a>), their eigenbases are different. To use both, we must translate between the two lists of numbers. This page answers three questions:</p>
+  <ol>
+    <li>Which operator takes one basis to the other? (A <strong>unitary</strong> one.)</li>
+    <li>How do the numbers of a ket and the matrix of an operator change?</li>
+    <li>How do we find the basis in which an observable is <strong>diagonal</strong> (only numbers on the diagonal)?</li>
+  </ol>
+  <div class="plain"><p><strong>In short.</strong> Changing the basis changes the description, not the physics. That is why the lecture also calls it a <em>change of representation</em>.</p></div>
+  <p class="smalltext">Notation: indices run from \(0\) to \(N-1\) in an \(N\)-dimensional space, as in the lecture. The sign \(\doteq\) means “is represented by” (in the basis we are using). \(I\) is the <a href="glossary.html#identity">identity</a> (the lecture writes \(\mathbb I\)).</p>
+</section>
+
+<!-- ================= 2. Unitary ================= -->
+<section class="section">
+  <h2 id="unitary" data-toc="Unitary change of basis">Changing basis with a unitary operator</h2>
+  <p>Let \(\{|i\rangle\}_{i=0}^{N-1}\) be the eigenkets of an observable \(A\), and \(\{|i'\rangle\}_{i=0}^{N-1}\) the eigenkets of another observable \(B\) that does not commute with \(A\). Both sets are <a href="glossary.html#orthonormal">orthonormal</a> (length 1, at right angles) and complete (they can build every ket). They span the same space. How are they related?</p>
+
+  <h3>Unitary operators</h3>
+  <p>A <a href="glossary.html#unitary">unitary</a> operator \(U\) is one whose conjugate transpose (<a href="glossary.html#dagger">dagger</a>) is its inverse:</p>
+  <div class="result"><span class="eq-label">Definition</span>\[ U^\dagger U = U U^\dagger = I \quad\Longleftrightarrow\quad U^\dagger = U^{-1}. \]</div>
+  <p>In plain words: a unitary operator is a “rigid turn” of the space. It keeps every length and every angle, because the inner product does not change:</p>
+  <div class="eq">\[ \text{if } |\alpha'\rangle = U|\alpha\rangle,\ |\beta'\rangle = U|\beta\rangle, \quad\text{then}\quad \langle\alpha'|\beta'\rangle = \langle\alpha|U^\dagger U|\beta\rangle = \langle\alpha|\beta\rangle. \]</div>
+  <p>So a unitary operator sends an orthonormal basis to another orthonormal basis. The converse is the key theorem.</p>
+
+  <h3>The theorem</h3>
+  <div class="result"><span class="eq-label">Key result</span>
+    <p style="margin:0 0 6px">Given two orthonormal, complete bases \(\{|i\rangle\}\) and \(\{|i'\rangle\}\), there is a unitary \(U\) with</p>
+    \[ |0'\rangle = U|0\rangle,\quad |1'\rangle = U|1\rangle,\quad \dots,\quad |(N-1)'\rangle = U|N-1\rangle . \]
+    <p style="margin:6px 0 6px">In fact, this one does the job:</p>
+    \[ \boxed{\,U = \sum_{i} |i'\rangle\langle i|\,} \]
+  </div>
+  <p>Read \(U = \sum_i |i'\rangle\langle i|\) from right to left: the bra \(\langle i|\) measures “how much of \(|i\rangle\)” the input has, and \(|i'\rangle\) puts that same amount along the new direction.</p>
+
+  <details class="more" open><summary>Show that \(U\) is unitary and does the job</summary><div>
+    <ol class="steps">
+      <li><p>Take the dagger. Each term \(|i'\rangle\langle i|\) becomes \(|i\rangle\langle i'|\):</p>
+        <div class="eq">\[ U^\dagger = \sum_j |j\rangle\langle j'| . \]</div></li>
+      <li><p>Multiply. The new kets are orthonormal, so \(\langle j'|i'\rangle = \delta_{ij}\). Then use the <a href="glossary.html#completeness-relation">completeness relation</a> of the old basis, \(\sum_i |i\rangle\langle i| = I\):</p>
+        <div class="eq">\[ U^\dagger U = \sum_{i,j} |j\rangle\underbrace{\langle j'|i'\rangle}_{\delta_{ij}}\langle i| = \sum_i |i\rangle\langle i| = I . \]</div></li>
+      <li><p>The other order works the same way, now with completeness of the new basis:</p>
+        <div class="eq">\[ U U^\dagger = \sum_{i,j} |i'\rangle\underbrace{\langle i|j\rangle}_{\delta_{ij}}\langle j'| = \sum_i |i'\rangle\langle i'| = I . \]</div></li>
+      <li><p>Finally, \(U\) sends each old ket to its new partner:</p>
+        <div class="eq">\[ U|j\rangle = \sum_i |i'\rangle\underbrace{\langle i|j\rangle}_{\delta_{ij}} = |j'\rangle . \]</div></li>
+    </ol>
+  </div></details>
+  <div class="plain"><p><strong>In short.</strong> Any two orthonormal bases of the same space are related by a unitary operator, \(U = \sum_i |i'\rangle\langle i|\). It turns the old basis into the new one.</p></div>
+</section>
+
+<!-- ================= 3. Ket components ================= -->
+<section class="section">
+  <h2 id="components" data-toc="Ket components">New numbers for the same ket</h2>
+
+  <h3>The transformation matrix</h3>
+  <p>First, write \(U\) itself as a matrix in the <em>old</em> basis. Insert \(U = \sum_k |k'\rangle\langle k|\) and use \(\langle k|j\rangle = \delta_{kj}\):</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ U_{ij} = \langle i|U|j\rangle = \sum_k \langle i|k'\rangle\langle k|j\rangle = \langle i|j'\rangle . \]</div>
+  <p>This square matrix is called the <a href="glossary.html#transformation-matrix">transformation matrix</a> from the \(\{|i\rangle\}\) basis to the \(\{|i'\rangle\}\) basis. Look at one column: column \(j\) holds the numbers \(\langle 0|j'\rangle, \langle 1|j'\rangle, \dots\), which are exactly <strong>the new ket \(|j'\rangle\) written in the old basis</strong>.</p>
+  <div class="eq">\[ U \doteq \begin{pmatrix} \langle 0|0'\rangle & \langle 0|1'\rangle & \cdots \\ \langle 1|0'\rangle & \langle 1|1'\rangle & \cdots \\ \vdots & \vdots & \ddots \end{pmatrix} = \Big(\ |0'\rangle\ \ |1'\rangle\ \ \cdots\ \ |(N-1)'\rangle\ \Big) \quad\text{(columns)} \]</div>
+  <p>Taking the complex conjugate of both sides of \(\langle i|U|j\rangle = \langle i|j'\rangle\) gives a second useful identity:</p>
+  <div class="eq">\[ \langle j'|i\rangle = \langle j|U^\dagger|i\rangle = (U^\dagger)_{ji} . \]</div>
+
+  <h3>How the components of a ket change</h3>
+  <p>Take any ket \(|\psi\rangle\). In the old basis its numbers (components, or expansion coefficients) are \(\psi_i = \langle i|\psi\rangle\). In the new basis they are \(\psi'_i = \langle i'|\psi\rangle\). It is the same ket, written two ways:</p>
+  <div class="eq">\[ |\psi\rangle = \sum_i \psi_i\,|i\rangle = \sum_i \psi'_i\,|i'\rangle, \qquad |\psi\rangle \doteq \begin{pmatrix}\psi_0\\ \psi_1\\ \vdots\\ \psi_{N-1}\end{pmatrix} \text{ (old)}, \qquad |\psi\rangle \doteq \begin{pmatrix}\psi'_0\\ \psi'_1\\ \vdots\\ \psi'_{N-1}\end{pmatrix} \text{ (new)}. \]</div>
+  <p>How do we get the new numbers from the old ones?</p>
+  <ol class="steps">
+    <li><p>Insert the completeness relation \(\sum_\ell |\ell\rangle\langle\ell| = I\) of the old basis:</p>
+      <div class="eq">\[ \psi'_i = \langle i'|\psi\rangle = \sum_\ell \langle i'|\ell\rangle\langle \ell|\psi\rangle . \]</div></li>
+    <li><p>Use the identity above, \(\langle i'|\ell\rangle = \langle i|U^\dagger|\ell\rangle\):</p>
+      <div class="eq">\[ \psi'_i = \sum_\ell \langle i|U^\dagger|\ell\rangle\langle\ell|\psi\rangle = \sum_\ell (U^\dagger)_{i\ell}\,\psi_\ell . \]</div></li>
+    <li><p>That is a matrix times a column:</p>
+      <div class="eq">\[ \begin{pmatrix}\psi'_0\\ \psi'_1\\ \vdots\end{pmatrix} = \begin{pmatrix} (U^\dagger)_{00} & (U^\dagger)_{01} & \cdots \\ (U^\dagger)_{10} & (U^\dagger)_{11} & \cdots \\ \vdots & \vdots & \ddots \end{pmatrix}\begin{pmatrix}\psi_0\\ \psi_1\\ \vdots\end{pmatrix} . \]</div></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result</span>\[ \boxed{\,\psi' = U^\dagger\,\psi\,} \qquad \text{(new column} = U^\dagger \times \text{old column, all written in the old basis)} \]</div>
+  <p>The bra \(\langle\psi|\) is a row of complex conjugates, and it changes in the matching way. Insert completeness again: \(\langle\psi|i'\rangle = \sum_\ell \langle\psi|\ell\rangle\langle\ell|U|i\rangle\), so</p>
+  <div class="eq">\[ \big(\psi'^{*}_0,\ \psi'^{*}_1,\ \dots\big) = \big(\psi^{*}_0,\ \psi^{*}_1,\ \dots\big)\,U . \]</div>
+  <div class="plain warn"><p><strong>Careful: \(U\) or \(U^\dagger\)?</strong> The basis kets move <em>forward</em> with \(U\) (\(|i'\rangle = U|i\rangle\)), but the components of a fixed ket move <em>backward</em> with \(U^\dagger = U^{-1}\). It is like turning your head to the left: the room seems to turn to the right. Turn the rulers one way and the numbers turn the other way.</p></div>
+
+  <h3>Example: turning the axes in a plane</h3>
+  <p>Take real kets in two dimensions and turn the basis by an angle \(\theta\):</p>
+  <div class="eq">\[ |0'\rangle = \cos\theta\,|0\rangle + \sin\theta\,|1\rangle, \qquad |1'\rangle = -\sin\theta\,|0\rangle + \cos\theta\,|1\rangle . \]</div>
+  <p>The columns of \(U\) are these two new kets, and \(U^\dagger\) is its transpose (everything is real):</p>
+  <div class="eq">\[ U \doteq \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}, \qquad \psi' = U^\dagger\psi = \begin{pmatrix} \cos\theta & \sin\theta \\ -\sin\theta & \cos\theta \end{pmatrix}\psi . \]</div>
+  <p>For the picture at the top, \(\theta = 30^\circ\) and \(\psi = (\tfrac12, \tfrac{\sqrt3}{2})\) (an arrow at 60°). Then</p>
+  <div class="eq">\[ \psi' = \begin{pmatrix} \tfrac{\sqrt3}{2} & \tfrac12 \\[2pt] -\tfrac12 & \tfrac{\sqrt3}{2} \end{pmatrix}\begin{pmatrix} \tfrac12 \\[2pt] \tfrac{\sqrt3}{2} \end{pmatrix} = \begin{pmatrix} \tfrac{\sqrt3}{4} + \tfrac{\sqrt3}{4} \\[2pt] -\tfrac14 + \tfrac34 \end{pmatrix} = \begin{pmatrix} \tfrac{\sqrt3}{2} \\[2pt] \tfrac12 \end{pmatrix} \approx \begin{pmatrix} 0.87 \\ 0.50 \end{pmatrix} . \]</div>
+  <p>The arrow is 60° from \(|0\rangle\) but only 30° from \(|0'\rangle\), so its new numbers are \(\cos 30^\circ\) and \(\sin 30^\circ\), just as the picture shows.</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Same ket, two bases</h3><span>Interactive · real kets in a plane</span></div>
+    <div class="widget-grid">
+      <div>
+        <svg class="cob-pic" id="cob-a-svg" viewBox="0 0 300 300" role="img" aria-label="A ket arrow with the old axes and the turned new axes"></svg>
+        <div class="slider-row"><label for="cob-a-alpha">ket α</label><input type="range" id="cob-a-alpha" min="0" max="360" step="1" value="60"><output id="cob-a-alpha-out" for="cob-a-alpha">60°</output></div>
+        <div class="slider-row"><label for="cob-a-theta">basis θ</label><input type="range" id="cob-a-theta" min="-180" max="180" step="1" value="30"><output id="cob-a-theta-out" for="cob-a-theta">30°</output></div>
+        <p class="control-label">Second new axis</p>
+        <div class="seg" id="cob-a-mode" role="group" aria-label="How the second new axis is placed">
+          <button type="button" data-mode="rot" aria-pressed="true">Turned (rotation)</button><button type="button" data-mode="flip" aria-pressed="false">Flipped (mirror)</button>
+        </div>
+        <p class="control-label">Quick picks</p>
+        <div class="btn-row" id="cob-a-presets">
+          <button type="button" class="btn" data-t="0" data-m="rot">Old basis</button>
+          <button type="button" class="btn" data-t="30" data-m="rot">Turn 30°</button>
+          <button type="button" class="btn" data-t="45" data-m="flip">\(\{|+\rangle, |-\rangle\}\)</button>
+        </div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="cob-sub">Old column \(\psi_i = \langle i|\psi\rangle\)</div>
+        <div class="cob-tex" id="cob-a-old"></div>
+        <div class="cob-sub">\(U\): columns are the new kets <span class="cob-c0">\(|0'\rangle\)</span> and <span class="cob-c1">\(|1'\rangle\)</span></div>
+        <div class="cob-tex" id="cob-a-U"></div>
+        <div class="cob-sub">New column (right): \(\psi' = U^\dagger\psi\)</div>
+        <div class="cob-tex" id="cob-a-new"></div>
+        <div class="cob-sub">The classic mistake: \(U\psi\)</div>
+        <div class="cob-tex" id="cob-a-wrong"></div>
+        <p class="widget-note" id="cob-a-note"></p>
+      </div>
+    </div>
+  </div>
+  <p class="smalltext">Try it: set the ket angle α equal to the basis angle θ. Then \(|\psi\rangle = |0'\rangle\), and the new column becomes \((1, 0)\). The “flipped” option makes \(|1'\rangle = \sin\theta\,|0\rangle - \cos\theta\,|1\rangle\); at θ = 45° this is the spin basis \(\{|+\rangle, |-\rangle\}\) used below.</p>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>Write the transformation matrix \(U\) in the old basis. What is its column number \(j\)?</p>
+      <ol>
+        <li>The old ket \(|j\rangle\), which is just \((0, \dots, 1, \dots, 0)\)</li>
+        <li>The new ket \(|j'\rangle\), written in the old basis</li>
+        <li>The components of \(|\psi\rangle\) in the new basis</li>
+        <li>The eigenvalues of \(U\)</li>
+      </ol>
+      <div class="why"><p>\(U_{ij} = \langle i|U|j\rangle = \langle i|j'\rangle\). Running down column \(j\) (changing \(i\)) lists \(\langle 0|j'\rangle, \langle 1|j'\rangle, \dots\): the components of \(|j'\rangle\) in the old basis. So you can build \(U\) by simply standing the new kets side by side.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 4. Operators ================= -->
+<section class="section">
+  <h2 id="operators" data-toc="Operator matrices">New matrices for the same operator</h2>
+  <p>An operator \(X\) also has a different matrix in each basis. In the old basis its entries are \(X_{ij} = \langle i|X|j\rangle\). In the new basis they are \(X'_{k\ell} = \langle k'|X|\ell'\rangle\). Here is how to get one from the other.</p>
+  <ol class="steps">
+    <li><p>Insert two completeness relations of the old basis, \(\sum_i|i\rangle\langle i|\) on the left of \(X\) and \(\sum_j |j\rangle\langle j|\) on the right:</p>
+      <div class="eq">\[ \langle k'|X|\ell'\rangle = \sum_{i,j} \langle k'|i\rangle\langle i|X|j\rangle\langle j|\ell'\rangle . \]</div></li>
+    <li><p>Use the two identities from the previous section, \(\langle j|\ell'\rangle = \langle j|U|\ell\rangle\) and \(\langle k'|i\rangle = \langle k|U^\dagger|i\rangle\):</p>
+      <div class="eq">\[ \langle k'|X|\ell'\rangle = \sum_{i,j} \langle k|U^\dagger|i\rangle\langle i|X|j\rangle\langle j|U|\ell\rangle . \]</div></li>
+    <li><p>This is a product of three matrices:</p>
+      <div class="eq">\[ (X')_{k\ell} = \sum_{i,j} (U^\dagger)_{ki}\,(X)_{ij}\,(U)_{j\ell}, \qquad\text{i.e.}\qquad \Big(X'\Big) = \Big(U^\dagger\Big)\Big(X\Big)\Big(U\Big). \]</div></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result: similarity transformation</span>\[ \boxed{\,X' = U^\dagger X\, U\,} \]</div>
+  <p>In matrix algebra this is called a <a href="glossary.html#similarity-transformation">similarity transformation</a> (in general \(S^{-1}XS\); here \(S = U\) is unitary, so \(S^{-1} = U^\dagger\)).</p>
+  <p>There is an easy way to remember the order. Read \(U^\dagger X U\) from right to left, acting on a column \(\psi'\) of new numbers:</p>
+  <div class="chain"><span>\(\psi'\) (new numbers)</span><span class="arrow">→ \(U\) →</span><span>\(\psi\) (old numbers)</span><span class="arrow">→ \(X\) →</span><span>\(X\psi\) (old numbers)</span><span class="arrow">→ \(U^\dagger\) →</span><span>new numbers</span></div>
+  <p>\(U\) turns new numbers into old ones (since \(\psi = U\psi'\)), \(X\) does its job with the matrix we already know, and \(U^\dagger\) turns the answer back into new numbers.</p>
+  <div class="plain"><p><strong>In short.</strong> Kets need one factor, \(\psi' = U^\dagger\psi\). Operators need two, \(X' = U^\dagger X U\). Both come from inserting the completeness relation.</p></div>
+</section>
+
+<!-- ================= 5. Trace ================= -->
+<section class="section">
+  <h2 id="trace" data-toc="The trace">What does not change: the trace</h2>
+  <p>Most numbers in a matrix change when you change the basis. Some do not. The most important one is the <a href="glossary.html#trace">trace</a>, the sum of the diagonal entries (the lecture writes \(\operatorname{tr}\)):</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \operatorname{Tr}(X) = \sum_i \langle i|X|i\rangle = \operatorname{Tr}\big(U^\dagger X U\big) . \]</div>
+  <p>So the trace is the same in every orthonormal basis. Here is the lecture's proof. Call \(U|i\rangle = |i'\rangle\):</p>
+  <div class="eq">\[ \operatorname{Tr}(U^\dagger X U) = \sum_i \langle i|U^\dagger\, X\, \underbrace{U|i\rangle}_{|i'\rangle} = \sum_i \langle i'|X|i'\rangle . \]</div>
+  <p>The right side is the trace computed with the new basis. So the old-basis trace and the new-basis trace are equal.</p>
+
+  <h3>Useful facts about the trace</h3>
+  <div class="eq">\[ \begin{aligned} \operatorname{Tr}(XY) &= \operatorname{Tr}(YX) && \text{(swap two factors)} \\[4pt] \operatorname{Tr}(XYZ) &= \operatorname{Tr}(ZXY) = \operatorname{Tr}(YZX) && \text{(cyclic moves)} \\[4pt] \operatorname{Tr}\big(|\psi\rangle\langle\varphi|\big) &= \langle\varphi|\psi\rangle \;\Longrightarrow\; \operatorname{Tr}\big(|i\rangle\langle j|\big) = \delta_{ij} && \text{(outer product)} \end{aligned} \]</div>
+  <details class="more"><summary>Show why these are true</summary><div>
+    <p><strong>Swapping two factors.</strong> Write out the matrix product and swap the order of the two sums:</p>
+    \[ \operatorname{Tr}(XY) = \sum_i\sum_j X_{ij}Y_{ji} = \sum_j\sum_i Y_{ji}X_{ij} = \operatorname{Tr}(YX). \]
+    <p><strong>Cyclic moves.</strong> Treat \(YZ\) as one matrix: \(\operatorname{Tr}(X(YZ)) = \operatorname{Tr}((YZ)X) = \operatorname{Tr}(YZX)\). Doing it again gives \(\operatorname{Tr}(ZXY)\).</p>
+    <p><strong>Outer product.</strong> Insert a basis and swap the two numbers in each term:</p>
+    \[ \operatorname{Tr}\big(|\psi\rangle\langle\varphi|\big) = \sum_i \langle i|\psi\rangle\langle\varphi|i\rangle = \sum_i \langle\varphi|i\rangle\langle i|\psi\rangle = \langle\varphi|\psi\rangle . \]
+    <p><strong>Second proof of basis independence.</strong> By the cyclic rule, \(\operatorname{Tr}(U^\dagger X U) = \operatorname{Tr}(X U U^\dagger) = \operatorname{Tr}(X)\).</p>
+  </div></details>
+  <div class="plain warn"><p><strong>Careful.</strong> You may only move factors around in a <em>cycle</em> (take one from the end and put it at the front). Swapping two neighbours inside a longer product is not allowed. With the Pauli matrices, \(\operatorname{Tr}(\sigma_x\sigma_y\sigma_z) = \operatorname{Tr}(i I) = 2i\), but \(\operatorname{Tr}(\sigma_x\sigma_z\sigma_y) = \operatorname{Tr}(-iI) = -2i\).</p></div>
+
+  <h3>Other things that stay the same</h3>
+  <ul>
+    <li>The <strong><a href="glossary.html#determinant">determinant</a></strong>: \(\det(U^\dagger X U) = \det(U^\dagger)\det(X)\det(U) = \det(X)\det(U^\dagger U) = \det(X)\).</li>
+    <li>The <strong>eigenvalues</strong> (proved in the section on <a href="#equivalent">unitarily equivalent observables</a>).</li>
+    <li><strong>Expectation values and overlaps</strong>, since \(\psi'^\dagger X'\psi' = \psi^\dagger U\,U^\dagger X U\,U^\dagger\psi = \psi^\dagger X\psi\). Physical predictions cannot depend on our choice of rulers.</li>
+  </ul>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Changes with the basis</th><th>Stays the same</th></tr></thead>
+    <tbody>
+      <tr><td>Components \(\psi_i\) of a ket</td><td>The ket itself, its length, overlaps \(\langle\varphi|\psi\rangle\)</td></tr>
+      <tr><td>Matrix entries \(X_{ij}\) of an operator</td><td>Trace, determinant, eigenvalues, expectation values \(\langle\psi|X|\psi\rangle\)</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>See it happen. The widget below takes a Hermitian matrix \(X\) and a general \(2\times2\) unitary, a turn by an angle \(\theta\) with a phase \(\varphi\):</p>
+  <div class="eq">\[ U \doteq \begin{pmatrix} \cos\theta & -e^{-i\varphi}\sin\theta \\ e^{i\varphi}\sin\theta & \cos\theta \end{pmatrix}, \qquad X' = U^\dagger X\,U . \]</div>
+  <div class="widget">
+    <div class="widget-head"><h3>Turn the basis, keep the trace</h3><span>Interactive · \(X' = U^\dagger X U\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Matrix \(X\)</p>
+        <div class="seg" id="cob-f-mat" role="group" aria-label="Choose the matrix X">
+          <button type="button" data-x="0" aria-pressed="false">\(\sigma_x\)</button><button type="button" data-x="1" aria-pressed="false">\(\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}\)</button><button type="button" data-x="2" aria-pressed="true">\(\begin{pmatrix} 2 & 1-i \\ 1+i & -1 \end{pmatrix}\)</button>
+        </div>
+        <div class="slider-row"><label for="cob-f-th">turn θ</label><input type="range" id="cob-f-th" min="0" max="180" step="0.5" value="25"><output id="cob-f-th-out" for="cob-f-th">25°</output></div>
+        <div class="slider-row"><label for="cob-f-ph">phase φ</label><input type="range" id="cob-f-ph" min="0" max="360" step="5" value="45"><output id="cob-f-ph-out" for="cob-f-ph">45°</output></div>
+        <div class="btn-row"><button type="button" class="btn primary" id="cob-f-find">Find the basis that makes \(X'\) diagonal</button></div>
+        <p class="widget-note">Move the sliders: every entry of \(X'\) changes, but the trace and the determinant never do. Can you find the turn that makes the off-diagonal entries vanish?</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="cob-sub">The matrix \(X\) (old basis)</div>
+        <div class="cob-tex" id="cob-f-X"></div>
+        <div class="cob-sub">The unitary \(U\)</div>
+        <div class="cob-tex" id="cob-f-U"></div>
+        <div class="cob-sub">The new matrix \(X' = U^\dagger X U\)</div>
+        <div class="cob-tex" id="cob-f-Xp"></div>
+        <div class="stat-grid cob-f-stats">
+          <div class="stat"><span class="out-label">X′₀₀ (changes)</span><b id="cob-f-d0">0</b></div>
+          <div class="stat"><span class="out-label">X′₁₁ (changes)</span><b id="cob-f-d1">0</b></div>
+          <div class="stat"><span class="out-label">Trace (fixed)</span><b id="cob-f-tr">0</b></div>
+          <div class="stat"><span class="out-label">Determinant (fixed)</span><b id="cob-f-det">0</b></div>
+          <div class="stat cob-span"><span class="out-label">Size of the off-diagonal entry |X′₀₁| (make it 0)</span><b id="cob-f-off">0</b></div>
+        </div>
+        <p class="cob-verdict" id="cob-f-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="C">
+      <p>Which statement is <em>not</em> true in general?</p>
+      <ol>
+        <li>\(\operatorname{Tr}(XY) = \operatorname{Tr}(YX)\)</li>
+        <li>\(\operatorname{Tr}(U^\dagger X U) = \operatorname{Tr}(X)\) for unitary \(U\)</li>
+        <li>\(\operatorname{Tr}(XYZ) = \operatorname{Tr}(XZY)\)</li>
+        <li>\(\operatorname{Tr}(|\psi\rangle\langle\varphi|) = \langle\varphi|\psi\rangle\)</li>
+      </ol>
+      <div class="why"><p>The trace only allows <em>cyclic</em> moves: \(XYZ \to ZXY \to YZX\). Swapping \(Y\) and \(Z\) is not cyclic. The Pauli example above gives \(2i\) one way and \(-2i\) the other.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6. Spin example ================= -->
+<section class="section">
+  <h2 id="spin-example" data-toc="Spin ½ example">Example: spin ½ from the z-basis to the x-basis</h2>
+  <p>For a <a href="spin-half.html">spin-½</a> particle, let the old basis be the \(S_z\) eigenkets \(\{|0\rangle, |1\rangle\}\) and the new basis the \(S_x\) eigenkets \(\{|+\rangle, |-\rangle\}\), with</p>
+  <div class="eq">\[ |\pm\rangle = \frac{1}{\sqrt2}\big(|0\rangle \pm |1\rangle\big) . \]</div>
+
+  <h3>The transformation matrix</h3>
+  <p>Use \(U_{ij} = \langle i|j'\rangle\): the columns are \(|+\rangle\) and \(|-\rangle\) written in the old basis.</p>
+  <div class="result"><span class="eq-label">The Hadamard matrix</span>\[ U \doteq \begin{pmatrix} \langle 0|+\rangle & \langle 0|-\rangle \\ \langle 1|+\rangle & \langle 1|-\rangle \end{pmatrix} = \frac{1}{\sqrt2}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix} = U^\dagger . \]</div>
+  <p>This matrix is real and symmetric, so it equals its own dagger: it is both <a href="glossary.html#hermitian">Hermitian</a> and unitary, and \(U^2 = I\). In quantum computing it is the famous <strong>Hadamard</strong> gate \(H\).</p>
+
+  <h3>Kets in the new basis</h3>
+  <p>Every new column is \(U^\dagger\) times the old column. Here \(|\pm i\rangle = \frac{1}{\sqrt2}(|0\rangle \pm i|1\rangle)\) are the \(S_y\) eigenkets.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Ket</th><th>Old basis \(\{|0\rangle,|1\rangle\}\)</th><th>New basis \(\{|+\rangle,|-\rangle\}\)</th></tr></thead>
+    <tbody>
+      <tr><td>\(|0\rangle\)</td><td>\(\begin{pmatrix}1\\0\end{pmatrix}\)</td><td>\(U^\dagger\begin{pmatrix}1\\0\end{pmatrix} = \frac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix}\)</td></tr>
+      <tr><td>\(|1\rangle\)</td><td>\(\begin{pmatrix}0\\1\end{pmatrix}\)</td><td>\(U^\dagger\begin{pmatrix}0\\1\end{pmatrix} = \frac{1}{\sqrt2}\begin{pmatrix}1\\-1\end{pmatrix}\)</td></tr>
+      <tr><td>\(|+\rangle\)</td><td>\(\frac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix}\)</td><td>\(\begin{pmatrix}1\\0\end{pmatrix}\)</td></tr>
+      <tr><td>\(|-\rangle\)</td><td>\(\frac{1}{\sqrt2}\begin{pmatrix}1\\-1\end{pmatrix}\)</td><td>\(\begin{pmatrix}0\\1\end{pmatrix}\)</td></tr>
+      <tr><td>\(|{+i}\rangle\)</td><td>\(\frac{1}{\sqrt2}\begin{pmatrix}1\\ i\end{pmatrix}\)</td><td>\(\frac12\begin{pmatrix}1+i\\ 1-i\end{pmatrix}\)</td></tr>
+      <tr><td>\(|{-i}\rangle\)</td><td>\(\frac{1}{\sqrt2}\begin{pmatrix}1\\ -i\end{pmatrix}\)</td><td>\(\frac12\begin{pmatrix}1-i\\ 1+i\end{pmatrix}\)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Notice that \(|+\rangle\) and \(|-\rangle\) become the plain columns \((1,0)\) and \((0,1)\): every basis looks “standard” in its own coordinates. A quick check that nothing broke: \(|{+i}\rangle\) still has length 1 in the new basis, \(\tfrac14\big(|1+i|^2 + |1-i|^2\big) = \tfrac14(2+2) = 1\).</p>
+
+  <h3>Operators in the new basis</h3>
+  <p>Now use \(X' = U^\dagger X U\) on the three spin matrices:</p>
+  <div class="eq">\[ \begin{aligned} S_z &\doteq \frac{\hbar}{2}\,U^\dagger\begin{pmatrix}1 & 0\\ 0 & -1\end{pmatrix}U = \frac{\hbar}{2}\begin{pmatrix}0 & 1\\ 1 & 0\end{pmatrix}, \\[6pt] S_x &\doteq \frac{\hbar}{2}\,U^\dagger\begin{pmatrix}0 & 1\\ 1 & 0\end{pmatrix}U = \frac{\hbar}{2}\begin{pmatrix}1 & 0\\ 0 & -1\end{pmatrix}, \\[6pt] S_y &\doteq \frac{\hbar}{2}\,U^\dagger\begin{pmatrix}0 & -i\\ i & 0\end{pmatrix}U = \frac{\hbar}{2}\begin{pmatrix}0 & i\\ -i & 0\end{pmatrix}. \end{aligned} \]</div>
+  <details class="more"><summary>Multiply it out for \(S_z\)</summary><div>
+    \[ U^\dagger\sigma_z = \frac{1}{\sqrt2}\begin{pmatrix}1 & 1\\ 1 & -1\end{pmatrix}\begin{pmatrix}1 & 0\\ 0 & -1\end{pmatrix} = \frac{1}{\sqrt2}\begin{pmatrix}1 & -1\\ 1 & 1\end{pmatrix}, \qquad \frac{1}{\sqrt2}\begin{pmatrix}1 & -1\\ 1 & 1\end{pmatrix}\frac{1}{\sqrt2}\begin{pmatrix}1 & 1\\ 1 & -1\end{pmatrix} = \frac12\begin{pmatrix}0 & 2\\ 2 & 0\end{pmatrix} = \sigma_x . \]
+    <p>Times \(\hbar/2\), this gives the new matrix of \(S_z\). The other two work the same way.</p>
+  </div></details>
+  <div class="plain"><p><strong>What it means.</strong> In its own eigenbasis, \(S_x\) is diagonal, with its eigenvalues \(\pm\hbar/2\) on the diagonal. \(S_z\) and \(S_x\) swap their matrix forms, and \(S_y\) just changes sign. All three traces are still 0, as they must be.</p></div>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Spin ½ basis translator</h3><span>Interactive · uses \(U = U^\dagger = H\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Ket</p>
+        <div class="seg" id="cob-b-ket" role="group" aria-label="Choose a ket">
+          <button type="button" data-k="0" aria-pressed="true">|0⟩</button><button type="button" data-k="1" aria-pressed="false">|1⟩</button><button type="button" data-k="p" aria-pressed="false">|+⟩</button><button type="button" data-k="m" aria-pressed="false">|−⟩</button><button type="button" data-k="pi" aria-pressed="false">|+i⟩</button><button type="button" data-k="mi" aria-pressed="false">|−i⟩</button>
+        </div>
+        <p class="control-label">Observable</p>
+        <div class="seg" id="cob-b-op" role="group" aria-label="Choose an observable">
+          <button type="button" data-o="x" aria-pressed="false">S<sub>x</sub></button><button type="button" data-o="y" aria-pressed="false">S<sub>y</sub></button><button type="button" data-o="z" aria-pressed="true">S<sub>z</sub></button>
+        </div>
+        <p class="control-label">Basis used for the numbers</p>
+        <div class="seg" id="cob-b-basis" role="group" aria-label="Choose the basis">
+          <button type="button" data-b="z" aria-pressed="true">z-basis {|0⟩, |1⟩}</button><button type="button" data-b="x" aria-pressed="false">x-basis {|+⟩, |−⟩}</button>
+        </div>
+        <p class="widget-note">Switch the basis and watch the column and the matrix change, while the expectation value stays put.</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="cob-sub" id="cob-b-lab1">The ket as a column</div>
+        <div class="cob-tex" id="cob-b-ket-out"></div>
+        <div class="cob-sub" id="cob-b-lab2">The observable as a matrix</div>
+        <div class="cob-tex" id="cob-b-op-out"></div>
+        <div class="cob-sub">Expectation value (row × matrix × column)</div>
+        <div class="cob-tex" id="cob-b-exp"></div>
+        <p class="widget-note" id="cob-b-note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 7. Eigenproblem ================= -->
+<section class="section">
+  <h2 id="eigenproblem" data-toc="Finding eigenvalues">Finding eigenvalues and eigenvectors</h2>
+  <p>We have been <em>given</em> the new basis so far. Very often the new basis we want is the eigenbasis of some observable, and we first have to find it. This section is the recipe, “for completeness”, as the lecture puts it.</p>
+
+  <h3>The eigenvalue equation as a matrix equation</h3>
+  <p>Let \(\{|k'\rangle\}_{k=0}^{N-1}\) be an orthonormal set of eigenkets of the observable \(B\), with eigenvalues \(\{\lambda_k\}_{k=0}^{N-1}\):</p>
+  <div class="eq">\[ B|k'\rangle = \lambda_k|k'\rangle \qquad\text{for all } k . \]</div>
+  <ol class="steps">
+    <li><p>Act with a bra \(\langle i|\) of some orthonormal basis \(\{|i\rangle\}\) from the left:</p>
+      <div class="eq">\[ \langle i|B|k'\rangle = \lambda_k\langle i|k'\rangle . \]</div></li>
+    <li><p>Insert the completeness relation \(\sum_j |j\rangle\langle j| = I\) between \(B\) and \(|k'\rangle\):</p>
+      <div class="eq">\[ \sum_j \langle i|B|j\rangle\langle j|k'\rangle = \lambda_k\langle i|k'\rangle . \]</div></li>
+    <li><p>Give the pieces short names: the matrix elements and the components of the \(k\)-th eigenvector,</p>
+      <div class="eq">\[ B_{ij} \equiv \langle i|B|j\rangle, \qquad c_i^{(k)} \equiv \langle i|k'\rangle, \qquad\text{so}\qquad \sum_j B_{ij}\,c_j^{(k)} = \lambda_k\,c_i^{(k)} . \]</div></li>
+  </ol>
+  <p>In matrix form this is an ordinary eigenvalue problem from linear algebra:</p>
+  <div class="eq">\[ \begin{pmatrix} B_{00} & B_{01} & B_{02} & \cdots \\ B_{10} & B_{11} & B_{12} & \cdots \\ \vdots & \vdots & \vdots & \ddots \end{pmatrix}\begin{pmatrix} c_0^{(k)} \\ c_1^{(k)} \\ \vdots \end{pmatrix} = \lambda_k\begin{pmatrix} c_0^{(k)} \\ c_1^{(k)} \\ \vdots \end{pmatrix} . \]</div>
+  <p>The column \(c^{(k)}\) <em>is</em> the eigenket \(|k'\rangle\), written in the \(\{|i\rangle\}\) basis.</p>
+
+  <h3>The characteristic equation</h3>
+  <p>Move everything to one side. The \(\lambda_k\) on the right becomes \(\lambda_k I\):</p>
+  <div class="eq">\[ (B - \lambda I)\begin{pmatrix} c_0^{(k)} \\ c_1^{(k)} \\ \vdots \end{pmatrix} = 0 . \]</div>
+  <p>If the matrix \(B - \lambda I\) had an inverse, we could multiply by it and get \(c = 0\): no eigenvector at all. So a <strong>nontrivial</strong> solution (one that is not all zeros) is possible <em>only if</em> \(B - \lambda I\) has no inverse, which means its determinant is zero:</p>
+  <div class="result"><span class="eq-label">Key result: the characteristic equation</span>\[ \boxed{\,\det(B - \lambda I) = 0\,} \]</div>
+  <ul>
+    <li>This is an \(N\)-th order algebraic (polynomial) equation for \(\lambda\). Its \(N\) roots are <em>exactly</em> the \(N\) eigenvalues \(\{\lambda_i\}_{i=0}^{N-1}\) of \(B\). (Roots are counted with repeats; a repeated root is a degenerate eigenvalue, see <a href="glossary.html#degeneracy">degeneracy</a>.)</li>
+    <li>For <em>each</em> eigenvalue \(\lambda_k\), we can solve for \(c_i^{(k)}\) only up to an <strong>overall constant</strong>: if \(c\) is a solution, so is \(2c\) or \(-c\).</li>
+    <li>The <strong>normalisation constraint</strong> \(\sum_i |c_i^{(k)}|^2 = 1\) fixes the length. An overall <a href="glossary.html#phase">phase</a> \(e^{i\gamma}\) is still free, but \(c\) and \(e^{i\gamma}c\) describe the same physical state.</li>
+  </ul>
+  <h3>The recipe</h3>
+  <ol class="steps">
+    <li><p>Write the matrix \(B_{ij}\) in a convenient basis.</p></li>
+    <li><p>Work out \(\det(B - \lambda I)\), a polynomial in \(\lambda\).</p></li>
+    <li><p>Find its roots: these are the eigenvalues.</p></li>
+    <li><p>For each root, solve \((B - \lambda_k I)c = 0\) for the column \(c\).</p></li>
+    <li><p>Normalise: divide \(c\) by its length.</p></li>
+  </ol>
+
+  <h3>Example 1: \(S_x\)</h3>
+  <div class="eq">\[ \det\begin{pmatrix} -\lambda & \hbar/2 \\ \hbar/2 & -\lambda \end{pmatrix} = \lambda^2 - \frac{\hbar^2}{4} = 0 \quad\Longrightarrow\quad \lambda = \pm\frac{\hbar}{2} . \]</div>
+  <ul>
+    <li>\(\lambda = +\hbar/2\): the first row of \((S_x - \lambda I)c = 0\) reads \(\frac{\hbar}{2}(-c_0 + c_1) = 0\), so \(c_1 = c_0\). Normalised: \(c = \frac{1}{\sqrt2}(1, 1)^T\), which is \(|+\rangle\).</li>
+    <li>\(\lambda = -\hbar/2\): \(\frac{\hbar}{2}(c_0 + c_1) = 0\), so \(c_1 = -c_0\). Normalised: \(c = \frac{1}{\sqrt2}(1, -1)^T\), which is \(|-\rangle\).</li>
+  </ul>
+  <p>Standing these two columns side by side gives exactly the Hadamard matrix \(U\) of the spin example. That is no accident, as the next section shows.</p>
+
+  <h3>Example 2: \(S_y\)</h3>
+  <div class="eq">\[ \det\begin{pmatrix} -\lambda & -i\hbar/2 \\ i\hbar/2 & -\lambda \end{pmatrix} = \lambda^2 - \Big(\!-\frac{i\hbar}{2}\Big)\Big(\frac{i\hbar}{2}\Big) = \lambda^2 - \frac{\hbar^2}{4} = 0 \quad\Longrightarrow\quad \lambda = \pm\frac{\hbar}{2} . \]</div>
+  <p>For \(\lambda = +\hbar/2\) the first row gives \(-c_0 - i c_1 = 0\), so \(c_1 = i c_0\). The eigenvectors are \(\frac{1}{\sqrt2}(1, \pm i)^T = |{\pm i}\rangle\).</p>
+
+  <h3>Example 3: a matrix with plain numbers</h3>
+  <div class="eq">\[ B = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}: \qquad \det(B - \lambda I) = (2-\lambda)^2 - 1 = \lambda^2 - 4\lambda + 3 = (\lambda - 1)(\lambda - 3) . \]</div>
+  <p>So \(\lambda = 3\) with eigenvector \(\frac{1}{\sqrt2}(1, 1)^T\), and \(\lambda = 1\) with eigenvector \(\frac{1}{\sqrt2}(1, -1)^T\). Quick check: the eigenvalues add up to the trace (\(1 + 3 = 4\)) and multiply to the determinant (\(1\cdot 3 = 3\)).</p>
+
+  <h3>Any 2×2 Hermitian matrix</h3>
+  <p>A Hermitian \(2\times2\) matrix has real numbers \(a, d\) on the diagonal and a complex number \(b\) with its conjugate \(b^*\) off the diagonal:</p>
+  <div class="eq">\[ B = \begin{pmatrix} a & b \\ b^* & d \end{pmatrix}: \qquad \det(B - \lambda I) = (a - \lambda)(d - \lambda) - |b|^2 = \lambda^2 - (a + d)\lambda + (ad - |b|^2) . \]</div>
+  <div class="result"><span class="eq-label">Key result</span>\[ \lambda_\pm = \frac{a + d}{2} \pm \sqrt{\Big(\frac{a - d}{2}\Big)^2 + |b|^2}, \qquad \lambda_+ + \lambda_- = a + d = \operatorname{Tr}B, \qquad \lambda_+\lambda_- = ad - |b|^2 = \det B . \]</div>
+  <p>The number under the square root is never negative, so both eigenvalues are always real, as eigenvalues of an observable must be. They are equal only when \(a = d\) and \(b = 0\), that is, when \(B\) is already a multiple of \(I\).</p>
+
+  <details class="more"><summary>Bonus: spin along any direction \(\hat n\)</summary><div>
+    <p>For the direction \(\hat n = (\sin\theta\cos\phi,\ \sin\theta\sin\phi,\ \cos\theta)\),</p>
+    \[ \hat n\cdot\mathbf S \doteq \frac{\hbar}{2}\begin{pmatrix} \cos\theta & \sin\theta\, e^{-i\phi} \\ \sin\theta\, e^{i\phi} & -\cos\theta \end{pmatrix} . \]
+    <p>Here \(a = -d = \frac{\hbar}{2}\cos\theta\) and \(|b| = \frac{\hbar}{2}\sin\theta\), so the formula above gives \(\lambda_\pm = \pm\frac{\hbar}{2}\sqrt{\cos^2\theta + \sin^2\theta} = \pm\frac{\hbar}{2}\) for every direction. The eigenkets are</p>
+    \[ |\hat n; +\rangle \doteq \begin{pmatrix} \cos\frac{\theta}{2} \\ e^{i\phi}\sin\frac{\theta}{2} \end{pmatrix}, \qquad |\hat n; -\rangle \doteq \begin{pmatrix} -e^{-i\phi}\sin\frac{\theta}{2} \\ \cos\frac{\theta}{2} \end{pmatrix} . \]
+  </div></details>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-type="number" data-answer="2" data-tol="0.01">
+      <p>Find the <em>larger</em> eigenvalue of \(B = \begin{pmatrix} 1 & 2 \\ 2 & -2 \end{pmatrix}\).</p>
+      <div class="why"><p>\(\det(B - \lambda I) = (1-\lambda)(-2-\lambda) - 4 = \lambda^2 + \lambda - 6 = (\lambda - 2)(\lambda + 3)\). The eigenvalues are \(2\) and \(-3\), so the larger one is \(2\). Check: \(2 + (-3) = -1 = \operatorname{Tr}B\) and \(2\cdot(-3) = -6 = \det B\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 8. Diagonalise ================= -->
+<section class="section">
+  <h2 id="diagonalise" data-toc="Diagonalising">Diagonalising an observable</h2>
+  <p>Now put the two halves of the page together. Once we know the eigenkets \(|k'\rangle\) of \(B\), we can change to the basis made of them. In that basis, \(B\) is as simple as it can be.</p>
+
+  <h3>The diagonalising unitary</h3>
+  <p>Use the change-of-basis operator from the old basis \(\{|k\rangle\}\) to the eigenbasis \(\{|k'\rangle\}\):</p>
+  <div class="eq">\[ U = \sum_k |k'\rangle\langle k| \quad\Longrightarrow\quad \langle i|U|k\rangle = \langle i|k'\rangle = c_i^{(k)} . \]</div>
+  <p>The matrix elements of \(U\) are the <strong>components of the eigenvectors</strong>! Column \(k\) of \(U\) is the eigenvector \(|k'\rangle\):</p>
+  <div class="eq">\[ U \doteq \Big(\ |0'\rangle\ \ |1'\rangle\ \ |2'\rangle\ \cdots\ |(N-1)'\rangle\ \Big) . \]</div>
+
+  <h3>Why it gives a diagonal matrix</h3>
+  <ol class="steps">
+    <li><p>Write the matrix of \(B\) in the new (primed) basis and use \(B|k'\rangle = \lambda_k|k'\rangle\) and orthonormality:</p>
+      <div class="eq">\[ B'_{jk} \equiv \langle j'|B|k'\rangle = \lambda_k\langle j'|k'\rangle = \lambda_k\,\delta_{jk} . \]</div>
+      <p>Only the diagonal (\(j = k\)) survives.</p></li>
+    <li><p>Compute the same number another way: insert \(I = \sum_i |i\rangle\langle i|\) on the left of \(B\) and \(I = \sum_\ell |\ell\rangle\langle\ell|\) on the right:</p>
+      <div class="eq">\[ B'_{jk} = \sum_{i,\ell} \langle j'|i\rangle\langle i|B|\ell\rangle\langle\ell|k'\rangle . \]</div></li>
+    <li><p>Identify the pieces: \(\langle\ell|k'\rangle = \langle\ell|U|k\rangle = U_{\ell k}\) and \(\langle j'|i\rangle = \langle i|j'\rangle^* = \langle i|U|j\rangle^* = \langle j|U^\dagger|i\rangle = (U^\dagger)_{ji}\):</p>
+      <div class="eq">\[ B'_{jk} = \sum_{i,\ell} (U^\dagger)_{ji}\,B_{i\ell}\,U_{\ell k} = \big(U^\dagger B U\big)_{jk} = \lambda_k\,\delta_{jk} . \]</div></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result</span>\[ U^\dagger B\, U \doteq \begin{pmatrix} \lambda_0 & 0 & \cdots & 0 \\ 0 & \lambda_1 & \cdots & 0 \\ \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & \cdots & \lambda_{N-1} \end{pmatrix} \]
+    <p style="margin:6px 0 0">The unitary \(U\) formed by \(B\)'s eigenvectors <strong>diagonalises</strong> \(B\).</p></div>
+  <p>Undoing the change of basis gives the <a href="glossary.html#spectral-decomposition">spectral decomposition</a> (boxed on the slide). Since \(B = U D U^\dagger\) with \(D = \operatorname{diag}(\lambda_0, \dots)\), and \(U|k\rangle = |k'\rangle\),</p>
+  <div class="result"><span class="eq-label">Spectral decomposition</span>\[ B = \sum_k \lambda_k\, U|k\rangle\langle k|U^\dagger = \sum_k \lambda_k\,|k'\rangle\langle k'| . \]</div>
+  <p>Each \(|k'\rangle\langle k'|\) is a <a href="projectors.html">projector</a> onto one eigenket. So an observable is “eigenvalue times projector, added up”.</p>
+
+  <h3>Worked examples</h3>
+  <p><strong>\(S_x\).</strong> The eigenvectors \(\frac{1}{\sqrt2}(1,1)^T\) and \(\frac{1}{\sqrt2}(1,-1)^T\) give \(U = \frac{1}{\sqrt2}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}\) and</p>
+  <div class="eq">\[ U^\dagger S_x U = \frac{\hbar}{2}\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix} . \]</div>
+  <p><strong>\(B = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}\).</strong> Its eigenvectors (for \(\lambda = 3\) and \(\lambda = 1\)) are the same two columns, so the same \(U\) works:</p>
+  <div class="eq">\[ \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}U = \frac{1}{\sqrt2}\begin{pmatrix} 3 & 1 \\ 3 & -1 \end{pmatrix}, \qquad U^\dagger\,\frac{1}{\sqrt2}\begin{pmatrix} 3 & 1 \\ 3 & -1 \end{pmatrix} = \frac12\begin{pmatrix} 6 & 0 \\ 0 & 2 \end{pmatrix} = \begin{pmatrix} 3 & 0 \\ 0 & 1 \end{pmatrix} . \]</div>
+  <ul>
+    <li>The <strong>order</strong> of the columns sets the order of the eigenvalues on the diagonal.</li>
+    <li>Each column may be multiplied by its own phase \(e^{i\gamma}\). The result \(U^\dagger B U\) does not change, so the diagonalising \(U\) is <strong>not unique</strong>.</li>
+    <li>If an eigenvalue is degenerate, any orthonormal set of eigenvectors inside its eigenspace will do (you can build one with the Gram–Schmidt method).</li>
+    <li>The columns must be <strong>normalised</strong>, or \(U\) is not unitary and \(U^\dagger\) is not its inverse.</li>
+  </ul>
+
+  <div class="widget">
+    <div class="widget-head"><h3>2×2 Hermitian diagonaliser</h3><span>Interactive · \(B = \begin{pmatrix} a & b \\ b^* & d\end{pmatrix}\), \(b = b_r + i\,b_i\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="cob-c-a">a</label><input type="range" id="cob-c-a" min="-3" max="3" step="0.1" value="2"><output id="cob-c-a-out" for="cob-c-a">2.0</output></div>
+        <div class="slider-row"><label for="cob-c-d">d</label><input type="range" id="cob-c-d" min="-3" max="3" step="0.1" value="2"><output id="cob-c-d-out" for="cob-c-d">2.0</output></div>
+        <div class="slider-row"><label for="cob-c-br">b<sub>r</sub></label><input type="range" id="cob-c-br" min="-3" max="3" step="0.1" value="1"><output id="cob-c-br-out" for="cob-c-br">1.0</output></div>
+        <div class="slider-row"><label for="cob-c-bi">b<sub>i</sub></label><input type="range" id="cob-c-bi" min="-3" max="3" step="0.1" value="0"><output id="cob-c-bi-out" for="cob-c-bi">0.0</output></div>
+        <p class="control-label">Presets (spin matrices in units of \(\hbar/2\))</p>
+        <div class="btn-row" id="cob-c-presets">
+          <button type="button" class="btn" data-p="0,0,1,0">\(\sigma_x\)</button>
+          <button type="button" class="btn" data-p="0,0,0,-1">\(\sigma_y\)</button>
+          <button type="button" class="btn" data-p="1,-1,0,0">\(\sigma_z\)</button>
+          <button type="button" class="btn" data-p="2,2,1,0">\(\begin{pmatrix} 2 & 1 \\ 1 & 2\end{pmatrix}\)</button>
+          <button type="button" class="btn" data-p="1,1,0,0">\(I\) (degenerate)</button>
+        </div>
+        <div class="slider-row"><label for="cob-c-g">phase γ</label><input type="range" id="cob-c-g" min="0" max="360" step="5" value="0"><output id="cob-c-g-out" for="cob-c-g">0°</output></div>
+        <p class="widget-note" style="margin-top:0">γ multiplies the second column of \(U\) by \(e^{i\gamma}\). Watch \(U\) change while \(U^\dagger B U\) stays the same.</p>
+        <div class="btn-row"><button type="button" class="btn" id="cob-c-swap" aria-pressed="false">Swap the two columns</button></div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="cob-sub">The matrix</div>
+        <div class="cob-tex" id="cob-c-B"></div>
+        <div class="cob-sub">Characteristic polynomial \(p(\lambda) = \det(B - \lambda I)\)</div>
+        <div class="cob-tex" id="cob-c-poly"></div>
+        <canvas class="plot short" id="cob-c-plot" aria-label="Plot of the characteristic polynomial with its two roots marked"></canvas>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">λ₊</span><b id="cob-c-lp">3.000</b></div>
+          <div class="stat"><span class="out-label">λ₋</span><b id="cob-c-lm">1.000</b></div>
+        </div>
+        <p class="widget-note" id="cob-c-note"></p>
+      </div>
+    </div>
+    <div class="cob-row">
+      <div class="cob-box">
+        <div class="cob-sub">\(U\): normalised eigenvectors as columns</div>
+        <div class="cob-tex" id="cob-c-U"></div>
+      </div>
+      <div class="cob-box">
+        <div class="cob-sub">The result \(U^\dagger B\,U\)</div>
+        <div class="cob-tex" id="cob-c-D"></div>
+      </div>
+    </div>
+    <div class="checks" id="cob-c-checks" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ================= 9. Self-adjoint ================= -->
+<section class="section">
+  <h2 id="self-adjoint" data-toc="Why Hermitian matters">Why “Hermitian” is crucial</h2>
+  <p>For the recipe above to work, the self-adjoint (Hermitian, \(B^\dagger = B\)) nature of \(B\) is crucial. For a Hermitian matrix, three good things are guaranteed:</p>
+  <ul>
+    <li>the eigenvalues are real (they are possible measurement results);</li>
+    <li>eigenvectors with different eigenvalues are automatically at right angles;</li>
+    <li>there are always enough eigenvectors to make a full basis.</li>
+  </ul>
+  <p>Together these make the matrix \(U\) of eigenvector columns square and unitary. Without them, the recipe can fail.</p>
+
+  <h3>A matrix that cannot be diagonalised</h3>
+  <p>The spin “raising” operator \(S_+ = \hbar|0\rangle\langle 1|\) is not Hermitian (its dagger is \(S_+^\dagger = \hbar|1\rangle\langle 0| = S_-\)). It cannot be diagonalised by <em>any</em> unitary:</p>
+  <ol class="steps">
+    <li><p>Its matrix and characteristic equation:</p>
+      <div class="eq">\[ \frac{S_+}{\hbar} \doteq \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix} \quad\Longrightarrow\quad \begin{vmatrix} -\lambda & 1 \\ 0 & -\lambda \end{vmatrix} = \lambda^2 = 0 \quad\Longrightarrow\quad \lambda = 0 \ \text{(a double root)} . \]</div></li>
+    <li><p>\((1, 0)^T\), which is \(|0\rangle\), is an eigenvector with eigenvalue 0:</p>
+      <div class="eq">\[ \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}\begin{pmatrix} 1 \\ 0 \end{pmatrix} = 0\begin{pmatrix} 1 \\ 0 \end{pmatrix} . \]</div></li>
+    <li><p>Try a general column \((a, b)^T\):</p>
+      <div class="eq">\[ \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}\begin{pmatrix} a \\ b \end{pmatrix} = \begin{pmatrix} b \\ 0 \end{pmatrix} = 0\begin{pmatrix} a \\ b \end{pmatrix} \quad\Longrightarrow\quad b = 0 . \]</div>
+      <p>Every eigenvector is a multiple of \((1, 0)^T\).</p></li>
+    <li><p>So in a 2-dimensional space there is only <strong>one</strong> independent eigenvector. We cannot fill the two columns of \(U\). Another way to see it: if some \(U\) made \(U^\dagger S_+ U\) diagonal, the diagonal would hold the eigenvalues \(0, 0\), so \(U^\dagger S_+ U = 0\) and then \(S_+ = U\,0\,U^\dagger = 0\). But \(S_+ \neq 0\).</p></li>
+  </ol>
+  <details class="more"><summary>For the curious: the exact condition</summary><div>
+    <p>Hermitian is enough, but not the only case that works. A matrix can be diagonalised by a unitary exactly when it is <em>normal</em>, meaning \(BB^\dagger = B^\dagger B\). Hermitian and unitary matrices are both normal. \(S_+\) is not: \(S_+S_+^\dagger = \hbar^2|0\rangle\langle 0|\), but \(S_+^\dagger S_+ = \hbar^2|1\rangle\langle 1|\).</p>
+  </div></details>
+
+  <div class="widget">
+    <div class="widget-head"><h3>When diagonalising fails</h3><span>Interactive · \(B = \begin{pmatrix} 0 & 1 \\ \varepsilon & 0 \end{pmatrix}\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <svg class="cob-pic" id="cob-d-svg" viewBox="0 0 300 300" role="img" aria-label="The eigenvector directions of the matrix"></svg>
+        <div class="slider-row"><label for="cob-d-eps">ε</label><input type="range" id="cob-d-eps" min="0" max="2" step="0.01" value="1"><output id="cob-d-eps-out" for="cob-d-eps">1.00</output></div>
+        <div class="btn-row" id="cob-d-presets">
+          <button type="button" class="btn" data-e="1">ε = 1 (Hermitian \(\sigma_x\))</button>
+          <button type="button" class="btn" data-e="0.25">ε = 0.25</button>
+          <button type="button" class="btn" data-e="0">ε = 0 (\(S_+/\hbar\))</button>
+        </div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="cob-sub">The matrix and its characteristic equation</div>
+        <div class="cob-tex" id="cob-d-B"></div>
+        <div class="cob-sub">Eigenvalues</div>
+        <div class="cob-tex" id="cob-d-ev"></div>
+        <div class="cob-sub">Normalised eigenvectors</div>
+        <div class="cob-tex" id="cob-d-vec"></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Angle between them</span><b id="cob-d-angle">90°</b></div>
+          <div class="stat"><span class="out-label">Overlap |⟨v₊|v₋⟩|</span><b id="cob-d-ov">0.000</b></div>
+        </div>
+        <p class="cob-verdict" id="cob-d-verdict"></p>
+      </div>
+    </div>
+  </div>
+  <p class="smalltext">Only at ε = 1 is the matrix Hermitian. For other ε &gt; 0 there are two eigenvectors, but they are not at right angles, so they cannot be the columns of a unitary (an ordinary invertible matrix can still make it diagonal). As ε → 0 the two arrows close up like scissors into one: that is \(S_+\).</p>
+</section>
+
+<!-- ================= 10. Unitary equivalence ================= -->
+<section class="section">
+  <h2 id="equivalent" data-toc="Unitary equivalence">Unitarily equivalent observables</h2>
+  <div class="result"><span class="eq-label">Definition</span>
+    <p style="margin:0 0 4px">Two observables \(A\) and \(B\) are <a href="glossary.html#unitarily-equivalent">unitarily equivalent</a> if a unitary transform links them:</p>
+    \[ B = U^\dagger A\, U \quad\text{for some unitary } U . \]
+  </div>
+  <div class="result"><span class="eq-label">Theorem</span>
+    <p style="margin:0">Unitarily equivalent observables have identical spectra. Loosely: they have <em>exactly</em> the same eigenvalues.</p>
+    <p style="margin:6px 0 0" class="smalltext">Why “loosely”? For observables such as position and momentum, which can take any real value, one must speak of the <em>spectrum</em> rather than a list of eigenvalues (see <a href="position-momentum.html">the next chapter</a>). For the finite matrices on this page the two words mean the same thing.</p>
+  </div>
+  <details class="more" open><summary>Show the proof (two ways)</summary><div>
+    <p><strong>With eigenkets.</strong> Suppose \(A|a\rangle = a|a\rangle\). Apply \(B\) to the ket \(U^\dagger|a\rangle\) and use \(UU^\dagger = I\):</p>
+    \[ B\,\big(U^\dagger|a\rangle\big) = U^\dagger A\,U U^\dagger|a\rangle = U^\dagger A|a\rangle = a\,\big(U^\dagger|a\rangle\big) . \]
+    <p>So \(U^\dagger|a\rangle\) is an eigenket of \(B\) with the <em>same</em> eigenvalue \(a\). The same argument backwards (\(A = UBU^\dagger\)) shows \(B\) has no extra eigenvalues. The eigen<strong>kets</strong> are turned; the eigen<strong>values</strong> are not.</p>
+    <p><strong>With the characteristic polynomial.</strong> Since \(U^\dagger I U = I\) and \(\det(U^\dagger)\det(U) = 1\),</p>
+    \[ \det(B - \lambda I) = \det\!\big(U^\dagger(A - \lambda I)U\big) = \det(A - \lambda I) . \]
+    <p>The two characteristic polynomials are identical, so they have the same roots.</p>
+  </div></details>
+
+  <h3>Example: \(S_z\) and \(S_x\)</h3>
+  <p>With the Hadamard matrix \(U = \frac{1}{\sqrt2}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}\),</p>
+  <div class="eq">\[ S_z \doteq \frac{\hbar}{2}\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix} = \frac{1}{\sqrt2}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}\ \underbrace{\frac{\hbar}{2}\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}}_{S_x}\ \frac{1}{\sqrt2}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix} = U^\dagger S_x\, U . \]</div>
+  <details class="more"><summary>Multiply it out</summary><div>
+    \[ \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix} = \begin{pmatrix} 1 & -1 \\ 1 & 1 \end{pmatrix}, \qquad \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}\begin{pmatrix} 1 & -1 \\ 1 & 1 \end{pmatrix} = \begin{pmatrix} 2 & 0 \\ 0 & -2 \end{pmatrix} . \]
+    <p>With the two factors \(\frac{1}{\sqrt2}\) this is \(\frac12\begin{pmatrix} 2 & 0 \\ 0 & -2 \end{pmatrix} = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}\); times \(\frac{\hbar}{2}\) it is \(S_z\).</p>
+  </div></details>
+  <p>So \(S_z\) and \(S_x\) are unitarily equivalent, and both have eigenvalues \(\pm\hbar/2\). Physically, a <strong>rotation about the \(y\)-axis</strong> turns one into the other. The rotation of a spin by an angle \(\theta\) about \(y\) is (you will meet it properly in <a href="spin-rotations.html">Rotating a spin ½</a>)</p>
+  <div class="eq">\[ U_y(\theta) \doteq \begin{pmatrix} \cos\frac{\theta}{2} & -\sin\frac{\theta}{2} \\[2pt] \sin\frac{\theta}{2} & \cos\frac{\theta}{2} \end{pmatrix}, \qquad U_y(\theta)\, S_z\, U_y(\theta)^\dagger = \cos\theta\, S_z + \sin\theta\, S_x \doteq \frac{\hbar}{2}\begin{pmatrix} \cos\theta & \sin\theta \\ \sin\theta & -\cos\theta \end{pmatrix} . \]</div>
+  <p>At \(\theta = \pi/2\) this gives \(S_x\), so \(U_y(\pi/2)^\dagger S_x\, U_y(\pi/2) = S_z\). The slide's \(U\) is \(U_y(\pi/2)\,\sigma_z\); the extra \(\sigma_z\) commutes with \(S_z\) and changes nothing. One more sign that the unitary is not unique.</p>
+  <div class="plain warn"><p><strong>Careful.</strong> “Unitarily equivalent” does <em>not</em> mean “the same observable” or “compatible”. \(S_x\) and \(S_z\) do not commute; they are different measurements. They are the same <em>kind</em> of measurement (a spin component) done along a different axis, so the list of possible results is the same.</p></div>
+  <p>For Hermitian matrices the theorem also works backwards: if two Hermitian matrices have the same eigenvalues (with the same repeats), both can be diagonalised to the same diagonal matrix, so they are unitarily equivalent. For \(2\times2\) Hermitian matrices that simply means the same trace and the same determinant.</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Turn S<sub>z</sub> into S<sub>x</sub></h3><span>Interactive · rotation about the y-axis</span></div>
+    <div class="widget-grid">
+      <div>
+        <svg class="cob-pic" id="cob-e-svg" viewBox="0 0 300 300" role="img" aria-label="The measurement direction in the x–z plane"></svg>
+        <div class="slider-row"><label for="cob-e-th">angle θ</label><input type="range" id="cob-e-th" min="0" max="360" step="1" value="0"><output id="cob-e-th-out" for="cob-e-th">0°</output></div>
+        <div class="btn-row" id="cob-e-presets">
+          <button type="button" class="btn" data-t="0">0°</button><button type="button" class="btn" data-t="45">45°</button><button type="button" class="btn" data-t="90">90°</button><button type="button" class="btn" data-t="180">180°</button><button type="button" class="btn" data-t="270">270°</button>
+        </div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="cob-sub">The rotation \(U_y(\theta)\)</div>
+        <div class="cob-tex" id="cob-e-U"></div>
+        <div class="cob-sub">The turned observable \(U_y S_z U_y^\dagger\)</div>
+        <div class="cob-tex" id="cob-e-S"></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Eigenvalues (units of ħ)</span><b id="cob-e-ev">±0.500</b></div>
+          <div class="stat"><span class="out-label">Trace</span><b id="cob-e-tr">0.000</b></div>
+          <div class="stat"><span class="out-label">Determinant (ħ²)</span><b id="cob-e-det">−0.250</b></div>
+        </div>
+        <div class="cob-sub">Eigenkets (the columns of \(U_y\))</div>
+        <div class="cob-tex" id="cob-e-vec"></div>
+        <p class="widget-note" id="cob-e-note"></p>
+      </div>
+    </div>
+  </div>
+  <p class="smalltext">Compare with \(\hbar|0\rangle\langle 0| \doteq \hbar\begin{pmatrix} 1 & 0 \\ 0 & 0\end{pmatrix}\). Its eigenvalues are \(\hbar\) and \(0\), and its trace is \(\hbar\), not 0. No turn of any angle can ever reach it: it is not unitarily equivalent to \(S_z\).</p>
+</section>
+
+<!-- ================= 11. Mistakes ================= -->
+<section class="section">
+  <h2 id="mistakes" data-toc="Common mistakes">Common mistakes and what comes next</h2>
+  <dl class="definition-list">
+    <dt>\(U\) instead of \(U^\dagger\)</dt><dd>With \(|i'\rangle = U|i\rangle\), the new components are \(\psi' = U^\dagger\psi\), and the new matrix is \(U^\dagger XU\), not \(UXU^\dagger\). If you define \(U\) the other way round, the daggers swap too, so always check which way your \(U\) goes.</dd>
+    <dt>Rows instead of columns</dt><dd>The new kets (or eigenvectors) go into the <em>columns</em> of \(U\), because \(U_{ij} = \langle i|j'\rangle\).</dd>
+    <dt>Forgetting to normalise</dt><dd>Columns of length \(\neq 1\) make \(U\) non-unitary, and then \(U^\dagger\) is not \(U^{-1}\).</dd>
+    <dt>Shuffling inside a trace</dt><dd>Only cyclic moves are allowed: \(\operatorname{Tr}(XYZ) = \operatorname{Tr}(ZXY)\), but in general \(\operatorname{Tr}(XYZ) \neq \operatorname{Tr}(XZY)\).</dd>
+    <dt>“Every matrix can be diagonalised”</dt><dd>No. \(S_+\) cannot. Observables can, because they are Hermitian.</dd>
+    <dt>“Equivalent means equal”</dt><dd>Unitarily equivalent observables share their eigenvalues, not their eigenkets. \(S_x\) and \(S_z\) are equivalent but incompatible.</dd>
+  </dl>
+  <h3>What comes next</h3>
+  <p>Everything here used a finite list of basis kets. Position and momentum can take <em>any</em> real value, so their “eigenkets” form a continuous family. The same ideas carry over, with sums replaced by integrals and \(\delta_{ij}\) by the Dirac delta. That is the topic of <a href="position-momentum.html">Position, momentum and translation</a>. To review the basics of bases and matrices, go back to <a href="eigenkets.html">Eigenkets, bases and matrices</a> and <a href="operators.html">Operators and observables</a>.</p>
+</section>
+
+<!-- ================= Quiz ================= -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <p>Twelve questions on the whole page. For number answers, type a decimal (for example 0.5) or a fraction (1/2).</p>
+  <div class="quiz" data-title="Change of basis quiz">
+
+    <div class="quiz-q" data-answer="C">
+      <p>With \(U = \sum_i |i'\rangle\langle i|\), the matrix element \(\langle i|U|j\rangle\) equals</p>
+      <ol>
+        <li>\(\delta_{ij}\)</li>
+        <li>\(\langle i'|j\rangle\)</li>
+        <li>\(\langle i|j'\rangle\)</li>
+        <li>\(\langle i'|j'\rangle\)</li>
+      </ol>
+      <div class="why"><p>\(\langle i|U|j\rangle = \sum_k\langle i|k'\rangle\langle k|j\rangle = \langle i|j'\rangle\), since \(\langle k|j\rangle = \delta_{kj}\). So column \(j\) of \(U\) is the new ket \(|j'\rangle\) in the old basis.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="A">
+      <p>A ket has components \(\psi_i = \langle i|\psi\rangle\) in the old basis. The new basis is \(|i'\rangle = U|i\rangle\). Its new components are</p>
+      <ol>
+        <li>\(\psi' = U^\dagger\psi\)</li>
+        <li>\(\psi' = U\psi\)</li>
+        <li>\(\psi' = U^\dagger\psi\,U\)</li>
+        <li>\(\psi' = \psi\): components never change</li>
+      </ol>
+      <div class="why"><p>\(\psi'_i = \sum_\ell\langle i'|\ell\rangle\langle\ell|\psi\rangle = \sum_\ell(U^\dagger)_{i\ell}\psi_\ell\). The basis moves with \(U\), so the components move with \(U^\dagger\).</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="D">
+      <p>With the same \(U\), the matrix of an operator \(X\) in the new basis is</p>
+      <ol>
+        <li>\(U^\dagger X\)</li>
+        <li>\(X\): operators look the same in every basis</li>
+        <li>\(U X U^\dagger\)</li>
+        <li>\(U^\dagger X U\)</li>
+      </ol>
+      <div class="why"><p>\(X'_{k\ell} = \langle k'|X|\ell'\rangle = \sum_{i,j}(U^\dagger)_{ki}X_{ij}U_{j\ell}\), a similarity transformation. Option C is what you get if \(U\) is defined the other way round (new to old).</p></div>
+    </div>
+
+    <div class="quiz-q" data-type="number" data-answer="2" data-tol="0.01">
+      <p>Let \(X = \begin{pmatrix} 3 & 1-i \\ 1+i & -1 \end{pmatrix}\) and let \(U\) be <em>any</em> \(2\times2\) unitary. What is \(\operatorname{Tr}(U^\dagger X U)\)?</p>
+      <div class="why"><p>The trace does not depend on the basis: \(\operatorname{Tr}(U^\dagger XU) = \operatorname{Tr}(XUU^\dagger) = \operatorname{Tr}X = 3 + (-1) = 2\).</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="D">
+      <p>Changing from \(\{|0\rangle,|1\rangle\}\) to \(\{|+\rangle,|-\rangle\}\) with \(U = \frac{1}{\sqrt2}\begin{pmatrix}1 & 1\\ 1 & -1\end{pmatrix}\), what is the matrix of \(S_z\) in the new basis?</p>
+      <ol>
+        <li>\(\frac{\hbar}{2}\begin{pmatrix}0 & i\\ -i & 0\end{pmatrix}\)</li>
+        <li>\(\frac{\hbar}{2}\begin{pmatrix}1 & 0\\ 0 & -1\end{pmatrix}\)</li>
+        <li>\(\frac{\hbar}{2}\begin{pmatrix}0 & -i\\ i & 0\end{pmatrix}\)</li>
+        <li>\(\frac{\hbar}{2}\begin{pmatrix}0 & 1\\ 1 & 0\end{pmatrix}\)</li>
+      </ol>
+      <div class="why"><p>\(U^\dagger\sigma_z U = \sigma_x\). Option B is \(S_x\) in the new basis (diagonal in its own eigenbasis), A is \(S_y\) in the new basis, and C is the old \(S_y\).</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="C">
+      <p>In the \(\{|+\rangle,|-\rangle\}\) basis, the ket \(|{-i}\rangle = \frac{1}{\sqrt2}(|0\rangle - i|1\rangle)\) is represented by</p>
+      <ol>
+        <li>\(\begin{pmatrix}0\\ 1\end{pmatrix}\)</li>
+        <li>\(\frac12\begin{pmatrix}1+i\\ 1-i\end{pmatrix}\)</li>
+        <li>\(\frac12\begin{pmatrix}1-i\\ 1+i\end{pmatrix}\)</li>
+        <li>\(\frac{1}{\sqrt2}\begin{pmatrix}1\\ -1\end{pmatrix}\)</li>
+      </ol>
+      <div class="why"><p>\(U^\dagger\frac{1}{\sqrt2}\begin{pmatrix}1\\ -i\end{pmatrix} = \frac12\begin{pmatrix}1 + (-i)\\ 1 - (-i)\end{pmatrix} = \frac12\begin{pmatrix}1-i\\ 1+i\end{pmatrix}\). Option B is \(|{+i}\rangle\).</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="A">
+      <p>You found an eigenvalue \(\lambda_k\) and solved \((B - \lambda_k I)c = 0\). The eigenvector \(c\) is fixed</p>
+      <ol>
+        <li>up to an overall constant: normalising fixes its length, but a phase \(e^{i\gamma}\) stays free</li>
+        <li>completely, including its overall phase</li>
+        <li>only up to adding any other vector</li>
+        <li>only if \(B\) is already diagonal</li>
+      </ol>
+      <div class="why"><p>If \(c\) solves a homogeneous equation, so does any multiple of it. The normalisation constraint \(\sum_i|c_i|^2 = 1\) fixes the size, leaving a phase, and \(c\) and \(e^{i\gamma}c\) are the same physical state.</p></div>
+    </div>
+
+    <div class="quiz-q" data-type="number" data-answer="1" data-tol="0.01">
+      <p>What is the <em>smaller</em> eigenvalue of \(B = \begin{pmatrix} 5 & 2 \\ 2 & 2 \end{pmatrix}\)?</p>
+      <div class="why"><p>\(\det(B - \lambda I) = (5-\lambda)(2-\lambda) - 4 = \lambda^2 - 7\lambda + 6 = (\lambda - 1)(\lambda - 6)\). The eigenvalues are 1 and 6. Check: \(1 + 6 = 7 = \operatorname{Tr}B\), \(1\cdot 6 = 6 = \det B\).</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="C">
+      <p>You put the normalised eigenvectors of a Hermitian matrix \(B\) into the columns of \(U\). What is \(U^\dagger B U\)?</p>
+      <ol>
+        <li>\(B\) again</li>
+        <li>The identity \(I\)</li>
+        <li>A diagonal matrix with the eigenvalues on the diagonal, in the same order as the columns</li>
+        <li>The zero matrix</li>
+      </ol>
+      <div class="why"><p>\((U^\dagger BU)_{jk} = \langle j'|B|k'\rangle = \lambda_k\delta_{jk}\). Swapping two columns swaps the two eigenvalues on the diagonal.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="D">
+      <p>Which statement about \(S_+ = \hbar|0\rangle\langle 1| \doteq \hbar\begin{pmatrix}0 & 1\\ 0 & 0\end{pmatrix}\) is true?</p>
+      <ol>
+        <li>Its eigenvalues are \(\pm\hbar\), and the Hadamard matrix diagonalises it.</li>
+        <li>It is Hermitian, so it can be diagonalised.</li>
+        <li>It has two orthogonal eigenvectors with eigenvalue 0.</li>
+        <li>Its only eigenvalue is 0 and it has only one independent eigenvector, so no unitary diagonalises it.</li>
+      </ol>
+      <div class="why"><p>\(\det\begin{pmatrix}-\lambda & 1\\ 0 & -\lambda\end{pmatrix} = \lambda^2\), so \(\lambda = 0\) only, and \(\begin{pmatrix}0 & 1\\ 0 & 0\end{pmatrix}\begin{pmatrix}a\\ b\end{pmatrix} = 0\) forces \(b = 0\). It is not Hermitian: \(S_+^\dagger = S_-\).</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="B">
+      <p>\(A\) and \(B\) are unitarily equivalent, \(B = U^\dagger A U\), and \(A|a\rangle = a|a\rangle\). Which ket is an eigenket of \(B\)?</p>
+      <ol>
+        <li>\(|a\rangle\), with eigenvalue \(a\)</li>
+        <li>\(U^\dagger|a\rangle\), with eigenvalue \(a\)</li>
+        <li>\(U|a\rangle\), with eigenvalue \(a\)</li>
+        <li>\(U^\dagger|a\rangle\), with eigenvalue \(a^2\)</li>
+      </ol>
+      <div class="why"><p>\(B\,U^\dagger|a\rangle = U^\dagger A\,UU^\dagger|a\rangle = U^\dagger A|a\rangle = a\,U^\dagger|a\rangle\). Same eigenvalue, turned eigenket. That is why equivalent observables have identical spectra.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="A">
+      <p>Which matrix is <em>not</em> unitarily equivalent to \(S_z \doteq \frac{\hbar}{2}\begin{pmatrix}1 & 0\\ 0 & -1\end{pmatrix}\)?</p>
+      <ol>
+        <li>\(\hbar\begin{pmatrix}1 & 0\\ 0 & 0\end{pmatrix}\)</li>
+        <li>\(S_y \doteq \frac{\hbar}{2}\begin{pmatrix}0 & -i\\ i & 0\end{pmatrix}\)</li>
+        <li>\(\frac{\hbar}{2}\begin{pmatrix}\cos\theta & \sin\theta\\ \sin\theta & -\cos\theta\end{pmatrix}\)</li>
+        <li>\(S_x \doteq \frac{\hbar}{2}\begin{pmatrix}0 & 1\\ 1 & 0\end{pmatrix}\)</li>
+      </ol>
+      <div class="why"><p>Unitarily equivalent observables must have the same eigenvalues. B, C and D all have \(\pm\hbar/2\) (trace 0, determinant \(-\hbar^2/4\)). A has eigenvalues \(\hbar\) and \(0\).</p></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= Summary ================= -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>A <strong>unitary</strong> operator satisfies \(U^\dagger U = UU^\dagger = I\). Any two orthonormal bases are linked by one: \(U = \sum_i |i'\rangle\langle i|\), so \(|i'\rangle = U|i\rangle\).</li>
+    <li>The <strong>transformation matrix</strong> is \(U_{ij} = \langle i|j'\rangle\): its columns are the new kets written in the old basis.</li>
+    <li>Ket components change as \(\psi' = U^\dagger\psi\); operator matrices change as \(X' = U^\dagger XU\) (a similarity transformation).</li>
+    <li>The <strong>trace</strong> \(\operatorname{Tr}X = \sum_i\langle i|X|i\rangle\) is the same in every basis, as are the determinant, the eigenvalues and expectation values. \(\operatorname{Tr}(XY) = \operatorname{Tr}(YX)\), only cyclic moves are allowed, and \(\operatorname{Tr}(|\psi\rangle\langle\varphi|) = \langle\varphi|\psi\rangle\).</li>
+    <li>Spin ½, z-basis to x-basis: \(U = U^\dagger = \frac{1}{\sqrt2}\begin{pmatrix}1 & 1\\ 1 & -1\end{pmatrix}\). In the new basis \(S_x\) is diagonal, \(S_z\) and \(S_x\) swap forms, \(S_y\) flips sign.</li>
+    <li>Eigenvalues solve the <strong>characteristic equation</strong> \(\det(B - \lambda I) = 0\) (\(N\) roots); each eigenvector is fixed up to a constant, and normalisation leaves only a phase.</li>
+    <li>Put the normalised eigenvectors in the columns of \(U\): then \(U^\dagger BU = \operatorname{diag}(\lambda_0, \dots, \lambda_{N-1})\) and \(B = \sum_k\lambda_k|k'\rangle\langle k'|\).</li>
+    <li>This works because observables are <strong>Hermitian</strong>. \(S_+ = \hbar|0\rangle\langle 1|\) has only one eigenvector and cannot be diagonalised.</li>
+    <li><strong>Unitarily equivalent</strong> observables, \(B = U^\dagger AU\), have identical spectra. Example: \(S_z = U^\dagger S_xU\), related by a rotation about the \(y\)-axis.</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

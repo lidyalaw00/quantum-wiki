@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stationary states and spin precession · Quantum Wiki</title>
+<meta name="description" content="How a quantum state changes in time when the Hamiltonian is constant: energy eigenstates never change in any measurable way, superpositions oscillate at Bohr frequencies, and a spin precesses around a magnetic field.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/stationary-states.js"></script>
+<style>
+  canvas.plot.ss-dials { height: 150px; }
+  canvas.plot.ss-sphere { height: 310px; cursor: grab; touch-action: pan-y; }
+  .ss-below { margin-top: 18px; }
+  .ss-ket { overflow-x: auto; overflow-y: hidden; margin: 6px 0 4px; font-size: 15px; }
+  .ss-game-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+  .ss-game-row input { width: 110px; }
+  .ss-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 8px 0; }
+  .ss-hint { margin: 10px 0 0; }
+  #ss-pc-bohr { font-size: 15px; line-height: 1.45; }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="stationary-states"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part II · Chapter 2.2</div>
+<h1>Stationary states and spin precession</h1>
+<p class="lead">When the Hamiltonian does not change in time, quantum dynamics is surprisingly simple: every energy component of a state just turns its phase, like the hand of a clock. This page shows which states never change in any way you can measure (<em>stationary states</em>), which states do change and how fast (<em>Bohr frequencies</em>), and works through the most important example: a spin that turns around a magnetic field.</p>
+<div class="meta"><span>Level: beginner → intermediate</span><span>About 35 minutes</span><span>4 interactive widgets</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Quantum Dynamics 2</em> (slides 2–6) and the last slide of <em>Quantum Dynamics 1</em> (Sakurai, <em>Modern Quantum Mechanics</em>, §2.1).</p>
+
+<!-- ============ 1. Big idea ============ -->
+<section>
+  <h2 id="big-idea">The big idea</h2>
+  <p>In <a href="time-evolution.html">Chapter 2.1</a> we met the <a href="glossary.html#time-evolution-operator">time-evolution operator</a> \(\mathcal{U}(t,0)\). It turns the state at time 0 into the state at time \(t\). When the <a href="glossary.html#hamiltonian">Hamiltonian</a> \(H\) (the energy operator) is the same at all times, it is</p>
+  <div class="eq">\[ \mathcal{U}(t,0) = e^{-iHt/\hbar}. \]</div>
+  <p>Now we ask the practical question: <strong>what actually changes in time?</strong> The answer is easiest to see in the basis of energy eigenstates (states with one definite energy):</p>
+  <ul>
+    <li>Each energy eigenstate behaves like a <strong>clock hand</strong>. Its length never changes. It only turns, at an angular speed set by its energy, \(E/\hbar\).</li>
+    <li>If the state contains <strong>one energy only</strong>, there is one clock hand. A turning overall <a href="glossary.html#phase">phase</a> cannot be measured, so <em>nothing</em> measurable changes. This is a <strong>stationary state</strong>.</li>
+    <li>If the state mixes <strong>two or more energies</strong>, the clock hands turn at different speeds and drift apart. The angle between them grows at the rate \((E_a - E_b)/\hbar\), and average values of measurements wobble at exactly this rate, the <strong>Bohr frequency</strong>.</li>
+    <li>A spin in a magnetic field is the cleanest example: two energy levels, one Bohr frequency \(\omega\), and the spin arrow turns around the field at that rate. This is <strong>spin precession</strong>.</li>
+  </ul>
+  <ul class="learn">
+    <li>Phases turn, sizes stay</li><li>Stationary vs nonstationary</li><li>Bohr frequencies</li><li>Spin in a magnetic field</li><li>Precession at \(\omega = eB/m_e\)</li><li>\(2\pi/\omega\) vs \(4\pi/\omega\)</li>
+  </ul>
+  <div class="plain"><p><strong>In short.</strong> Constant energy means constant clocks. One clock: nothing you can see changes. Several clocks at different speeds: things oscillate at the differences of their speeds.</p></div>
+  <p class="smalltext">Notation: energy eigenkets are \(|i\rangle\) with \(H|i\rangle = E_i|i\rangle\). The slides call a general observable \(\mathbf{B}\). On this page we call it \(A\), so that \(B\) can mean the magnetic field.</p>
+</section>
+
+<!-- ============ 2. Coefficients ============ -->
+<section class="section">
+  <h2 id="coefficients" data-toc="Evolving coefficients">Evolving expansion coefficients</h2>
+  <p>To find out what \(\mathcal{U}(t,0)\) does to <em>any</em> state, first see what it does to the energy eigenkets. On an energy eigenket the operator \(H\) is just the number \(E_i\), so the exponential \(e^{-iHt/\hbar}\) is just the number \(e^{-iE_it/\hbar}\).</p>
+
+  <h3>Step 1: the evolution operator in the energy basis</h3>
+  <ol class="steps">
+    <li><p>Insert the identity written as a sum over energy eigenkets (completeness), \(\sum_i |i\rangle\langle i| = 1\):</p>
+      <div class="eq">\[ e^{-iHt/\hbar} = \sum_i e^{-iHt/\hbar}\,|i\rangle\langle i| . \]</div></li>
+    <li><p>Write the exponential as its power series and use \(H^n|i\rangle = E_i^n|i\rangle\) (apply \(H|i\rangle = E_i|i\rangle\) \(n\) times):</p>
+      <div class="eq">\[ \begin{aligned} e^{-iHt/\hbar}|i\rangle &= \sum_{n=0}^{\infty}\frac{1}{n!}\Big(\frac{-iHt}{\hbar}\Big)^{n}|i\rangle \\ &= \sum_{n=0}^{\infty}\frac{1}{n!}\Big(\frac{-iE_it}{\hbar}\Big)^{n}|i\rangle \\ &= e^{-iE_it/\hbar}\,|i\rangle . \end{aligned} \]</div></li>
+    <li><p>Put it back together:</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result · the evolution operator in the energy basis</span>\[ \mathcal{U}(t,0) = \sum_i \exp\!\Big(-\frac{iE_it}{\hbar}\Big)\,|i\rangle\langle i| \]</div>
+  <p>In words: \(\mathcal{U}\) is <strong>diagonal</strong> in the energy basis. Each <a href="glossary.html#projector">projector</a> \(|i\rangle\langle i|\) (the operator that picks out the \(|i\rangle\) part of a state) simply gets its own phase factor.</p>
+
+  <h3>Step 2: evolve any starting state</h3>
+  <p>Expand the starting ket in energy eigenkets, again using completeness. The numbers \(c_i(0)\) are the <em>expansion coefficients</em>:</p>
+  <div class="eq">\[ \begin{aligned} |\psi(0)\rangle &= \sum_i |i\rangle\langle i|\psi(0)\rangle = \sum_i c_i(0)\,|i\rangle, \\ c_i(0) &= \langle i|\psi(0)\rangle . \end{aligned} \]</div>
+  <p>Now apply \(\mathcal{U}\). The double sum collapses because \(\langle k|i\rangle = \delta_{ki}\) (energy eigenkets are <a href="glossary.html#orthonormal">orthonormal</a>):</p>
+  <div class="eq">\[ \begin{aligned} |\psi(t)\rangle &= \mathcal{U}(t,0)|\psi(0)\rangle \\ &= \sum_{k}\sum_{i} e^{-iE_kt/\hbar}\,|k\rangle\langle k|i\rangle\, c_i(0) \\ &= \sum_i c_i(0)\, e^{-iE_it/\hbar}\,|i\rangle . \end{aligned} \]</div>
+  <p>So each expansion coefficient changes with time, but only by a phase factor:</p>
+  <div class="result"><span class="eq-label">Key result · evolving coefficients</span>\[ \begin{aligned} c_i(t) &= c_i(0)\,\exp\!\Big(-\frac{iE_it}{\hbar}\Big), \\ |c_i(t)| &= |c_i(0)| . \end{aligned} \]</div>
+  <p>Because \(|e^{-iE_it/\hbar}| = 1\), the size (modulus) of each coefficient never changes. So the probability \(|c_i|^2\) of finding the energy \(E_i\) is the same at all times.</p>
+  <p>The slide puts it like this: the time-evolution operator in this form lets us solve <em>any</em> initial value problem once we know the expansion of the starting ket. The recipe is always the same:</p>
+  <ol>
+    <li>Find the energy eigenkets \(|i\rangle\) and energies \(E_i\) (diagonalise \(H\)).</li>
+    <li>Expand the starting state: \(c_i(0) = \langle i|\psi(0)\rangle\).</li>
+    <li>Attach a clock to each piece: \(c_i(0) \to c_i(0)e^{-iE_it/\hbar}\).</li>
+  </ol>
+  <p>Picture \(c_i(t)\) as an arrow in the complex plane. Its length is \(|c_i|\). It turns at the angular speed \(|E_i|/\hbar\), clockwise if \(E_i &gt; 0\) and anticlockwise if \(E_i &lt; 0\). The <a href="#phasor-clock">phasor-clock widget</a> below shows exactly this.</p>
+
+  <h3>Special case: start in an energy eigenstate</h3>
+  <p>If the starting state is one of the energy eigenkets, say \(|i\rangle\), then only one coefficient is non-zero, and</p>
+  <div class="eq">\[ |\psi(0)\rangle = |i\rangle \;\longrightarrow\; |\psi(t)\rangle = \exp\!\Big(-\frac{iE_it}{\hbar}\Big)|i\rangle . \]</div>
+  <p>There can <em>at most</em> be a phase change of the starting eigenket. The system stays in that energy level forever.</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 520 190" role="img" aria-label="Three energy levels labelled 0, 1 and 2 with a dot on level 1, and three clock dials showing the phase arrow of level 1 turning clockwise as time passes">
+      <line class="stroke" x1="22" y1="172" x2="22" y2="30" stroke-width="1.4"/>
+      <polygon class="fill-accent" points="22,22 17,33 27,33" opacity=".8"/>
+      <text class="muted" x="30" y="28">energy</text>
+      <line class="stroke" x1="45" y1="48" x2="190" y2="48" stroke-width="2.4"/>
+      <line class="stroke" x1="45" y1="100" x2="190" y2="100" stroke-width="2.4"/>
+      <line class="stroke" x1="45" y1="152" x2="190" y2="152" stroke-width="2.4"/>
+      <text x="200" y="53">|2⟩</text>
+      <text x="200" y="105">|1⟩</text>
+      <text x="200" y="157">|0⟩</text>
+      <circle class="fill-accent2" cx="117" cy="100" r="8"/>
+      <circle class="stroke" cx="300" cy="100" r="30" opacity=".55"/>
+      <circle class="stroke" cx="385" cy="100" r="30" opacity=".55"/>
+      <circle class="stroke" cx="470" cy="100" r="30" opacity=".55"/>
+      <line class="accent" x1="300" y1="100" x2="326" y2="100" stroke-width="3"/>
+      <circle class="fill-accent" cx="326" cy="100" r="4"/>
+      <line class="accent" x1="385" y1="100" x2="393.9" y2="124.4" stroke-width="3"/>
+      <circle class="fill-accent" cx="393.9" cy="124.4" r="4"/>
+      <line class="accent" x1="470" y1="100" x2="450.1" y2="116.7" stroke-width="3"/>
+      <circle class="fill-accent" cx="450.1" cy="116.7" r="4"/>
+      <text class="muted" x="300" y="150" text-anchor="middle">t = 0</text>
+      <text class="muted" x="385" y="150" text-anchor="middle">later</text>
+      <text class="muted" x="470" y="150" text-anchor="middle">later still</text>
+      <text x="385" y="52" text-anchor="middle">phase factor of |1⟩</text>
+      <line class="stroke dash" x1="262" y1="178" x2="500" y2="178" opacity=".6"/>
+      <polygon class="fill-accent" points="508,178 498,173 498,183" opacity=".8"/>
+      <text class="muted" x="254" y="182" text-anchor="end">time</text>
+    </svg>
+    <figcaption>Redrawn from the lecturer's sketch. The system starts in the energy eigenstate \(|1\rangle\) (the dot) and stays on that level for all time. Only its phase factor \(e^{-iE_1t/\hbar}\) turns, like a clock hand of fixed length.</figcaption>
+  </figure>
+
+  <h3>Global phase and relative phase</h3>
+  <p>A phase factor that multiplies the <em>whole</em> ket is a <a href="glossary.html#global-phase">global phase</a>. It changes no probability and no average value, so it cannot be measured. That is why an energy eigenstate does not change in any visible way.</p>
+  <p>In a superposition, each part turns at its own speed. The <a href="glossary.html#relative-phase">relative phase</a> between parts \(i\) and \(j\),</p>
+  <div class="eq">\[ \frac{e^{-iE_it/\hbar}}{e^{-iE_jt/\hbar}} = e^{-i(E_i-E_j)t/\hbar}, \]</div>
+  <p>does change, and relative phases <em>can</em> be measured. This is what makes things happen. The next section shows how.</p>
+  <div class="plain warn"><p><strong>Careful.</strong> Two conditions are hidden in all of this. (1) \(H\) must not depend on time, so that \(\mathcal{U} = e^{-iHt/\hbar}\). (2) The coefficients must be taken in the <em>energy</em> basis. If you expand the state in the eigenbasis of some other observable that does not commute with \(H\), the sizes \(|c_i(t)|\) usually <em>do</em> change in time (as we saw in <a href="time-evolution.html">Chapter 2.1</a>). Only their total \(\sum_i|c_i|^2 = 1\) is fixed.</p></div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-type="number" data-answer="0.64" data-tol="0.005">
+      <p>A system starts in \(|\psi(0)\rangle = 0.6\,|1\rangle + 0.8\,|2\rangle\), where \(|1\rangle,|2\rangle\) are energy eigenkets with different energies. What is the probability of measuring the energy \(E_2\) at the time \(t = 5\) ns?</p>
+      <div class="why"><p>\(c_2(t) = 0.8\,e^{-iE_2t/\hbar}\), so \(|c_2(t)|^2 = 0.8^2 = 0.64\) at <em>every</em> time. The phase factor has size 1 and drops out. The time \(5\) ns is a distraction.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. Stationary vs nonstationary ============ -->
+<section class="section">
+  <h2 id="stationary" data-toc="Stationary vs nonstationary">Stationary and nonstationary states</h2>
+  <p>Now that we know how a ket evolves, we can ask how the <a href="glossary.html#expectation-value">expectation value</a> (the average result of many measurements) of an observable \(A\) changes in time:</p>
+  <div class="eq">\[ \langle A\rangle = \langle\psi(t)|A|\psi(t)\rangle . \]</div>
+
+  <h3>Derivation</h3>
+  <ol class="steps">
+    <li><p>Start from the evolved ket, writing \(c_i \equiv c_i(0)\):</p>
+      <div class="eq">\[ |\psi(t)\rangle = \sum_i c_i \exp\!\Big(-\frac{iE_it}{\hbar}\Big)|i\rangle . \]</div></li>
+    <li><p>Take the bra (the <a href="glossary.html#dagger">dagger</a>): complex-conjugate every number, turn kets into bras, and rename the index to \(j\). The minus sign in the exponent becomes a plus:</p>
+      <div class="eq">\[ \langle\psi(t)| = \sum_j c_j^*\exp\!\Big(\frac{iE_jt}{\hbar}\Big)\langle j| . \]</div></li>
+    <li><p>Put \(A\) between the bra and the ket and pull the numbers out:</p>
+      <div class="eq">\[ \begin{aligned} \langle A\rangle &= \Big[\sum_j c_j^*\,e^{iE_jt/\hbar}\langle j|\Big]\,A \\ &\quad\times\Big[\sum_i c_i\,e^{-iE_it/\hbar}|i\rangle\Big] \\ &= \sum_{i,j} c_i\,c_j^*\,\langle j|A|i\rangle\,e^{-i(E_i-E_j)t/\hbar} . \end{aligned} \]</div></li>
+    <li><p>Split the double sum. The terms with \(i = j\) have no time dependence at all. The terms with \(i \neq j\) oscillate:</p>
+      <div class="eq">\[ \begin{aligned} \langle A\rangle &= \underbrace{\sum_i |c_i|^2\langle i|A|i\rangle}_{\text{constant}} \\ &\quad + \underbrace{\sum_{i\neq j} c_i\,c_j^*\,\langle j|A|i\rangle\, e^{-i(E_i-E_j)t/\hbar}}_{\text{oscillating}} . \end{aligned} \]</div>
+      <p>For a <a href="glossary.html#hermitian">Hermitian</a> \(A\), the \((i,j)\) and \((j,i)\) terms are complex conjugates of each other. Together they give a real wave \(\propto\cos(\omega_{ij}t + \text{phase})\).</p></li>
+  </ol>
+  <p>So the expectation value is a sum of oscillating terms. Their angular frequencies are fixed by the <em>differences</em> of the energies:</p>
+  <div class="result"><span class="eq-label">Key result · Bohr frequencies</span>\[ \omega_{ij} = \frac{|E_i - E_j|}{\hbar} \]</div>
+  <p>These are the <a href="glossary.html#bohr-frequency">Bohr frequencies</a>. The name recalls Bohr's rule \(\hbar\omega = |E_i - E_j|\) for the light an atom gives out or takes in when it jumps between two levels. Notice that only energy <em>differences</em> appear. Adding the same constant to every energy changes nothing you can measure: it only adds a global phase.</p>
+
+  <h3>Two kinds of states</h3>
+  <div class="compare">
+    <div><h4>Stationary state (定態)</h4><p>An <strong>energy eigenket</strong>. Only one \(c_i\) is non-zero, so only the constant diagonal term survives. \(\langle A\rangle = \langle i|A|i\rangle\) does not depend on \(t\), for every observable \(A\) that does not itself depend on time.</p></div>
+    <div><h4>Nonstationary state (非定態)</h4><p>A <strong>nontrivial superposition</strong> of energy eigenkets with <em>different</em> energies. The off-diagonal terms survive, and expectation values oscillate at the Bohr frequencies.</p></div>
+  </div>
+  <p>Probabilities are expectation values too: the probability of an outcome is \(\langle P\rangle\) for its <a href="glossary.html#projector">projector</a> \(P\). So in a <a href="glossary.html#stationary-state">stationary state</a> <em>every</em> probability of every measurement stays fixed forever.</p>
+
+  <h3>The energy itself never oscillates</h3>
+  <p>The lecturer's handwritten note on this slide takes \(A = H\). Then the matrix elements are diagonal:</p>
+  <div class="eq">\[ \langle j|H|i\rangle = \langle j|E_i|i\rangle = E_i\langle j|i\rangle = E_i\,\delta_{ij}. \]</div>
+  <p>Only the \(i = j\) terms survive, and their phases cancel:</p>
+  <div class="result"><span class="eq-label">Key result · energy is conserved</span>\[ \langle H\rangle = \sum_i |c_i|^2E_i = \text{constant} \]</div>
+  <p>This holds in <em>every</em> state, even a nonstationary one: the average energy never changes.</p>
+  <details class="more"><summary>More generally: anything that commutes with \(H\) stays constant</summary><div>
+    <p>Suppose \([A, H] = 0\). Take the matrix element of the commutator between two energy eigenkets:</p>
+    <div class="eq">\[ \begin{aligned} 0 &= \langle j|[A,H]|i\rangle = \langle j|AH|i\rangle - \langle j|HA|i\rangle \\ &= (E_i - E_j)\,\langle j|A|i\rangle . \end{aligned} \]</div>
+    <p>So \(\langle j|A|i\rangle = 0\) whenever \(E_i \neq E_j\). Every term that could oscillate has a zero in front of it, and \(\langle A\rangle\) is constant in <em>any</em> state. We will see this for \(S_z\) in a magnetic field along \(z\) below.</p>
+  </div></details>
+
+  <h3>Worked example: two levels</h3>
+  <p>Take \(|\psi(0)\rangle = c_1|1\rangle + c_2|2\rangle\) and write \(A_{ji} = \langle j|A|i\rangle\). The general formula gives</p>
+  <div class="eq">\[ \begin{aligned} \langle A\rangle(t) &= |c_1|^2A_{11} + |c_2|^2A_{22} \\ &\quad + 2\,\mathrm{Re}\!\left[c_1c_2^*A_{21}\,e^{-i(E_1-E_2)t/\hbar}\right]. \end{aligned} \]</div>
+  <p>It oscillates at the single Bohr frequency \(\omega_{12} = |E_1 - E_2|/\hbar\) and repeats with period \(2\pi/\omega_{12}\).</p>
+  <p><strong>Numbers.</strong> If \(E_2 - E_1 = 2\ \text{eV}\) and \(\hbar \approx 6.582\times10^{-16}\ \text{eV s}\), then</p>
+  <div class="eq">\[ \begin{aligned} \omega_{12} &= \frac{2\ \text{eV}}{6.582\times10^{-16}\ \text{eV s}} \approx 3.04\times10^{15}\ \text{rad/s}, \\ f &= \frac{\omega_{12}}{2\pi} \approx 4.8\times10^{14}\ \text{Hz}. \end{aligned} \]</div>
+  <p>That is the frequency of red light (wavelength about 620 nm), exactly what Bohr's rule says a 2 eV jump emits.</p>
+
+  <div class="plain warn"><p><strong>Two common mistakes.</strong> (1) "Stationary" does <em>not</em> mean the ket is frozen. It still picks up the phase \(e^{-iE_it/\hbar}\). It means every <em>measurable</em> quantity is frozen. (2) "Superposition" does not automatically mean "nonstationary". If two different eigenkets have the same energy (they are <a href="glossary.html#degeneracy">degenerate</a>), any mix of them is still an energy eigenket and is stationary. "Nontrivial superposition" means one with at least two <em>different</em> energies.</p></div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>Two different eigenkets \(|a\rangle\) and \(|b\rangle\) have the same energy: \(H|a\rangle = E|a\rangle\), \(H|b\rangle = E|b\rangle\). Is \(\tfrac{1}{\sqrt2}(|a\rangle + |b\rangle)\) a stationary state?</p>
+      <ol>
+        <li>No: every superposition of energy eigenkets is nonstationary.</li>
+        <li>Yes: it is itself an energy eigenket with energy \(E\). The only Bohr frequency is \(|E - E|/\hbar = 0\).</li>
+        <li>Only if \(\langle a|A|b\rangle = 0\) for every observable \(A\).</li>
+        <li>Only at \(t = 0\).</li>
+      </ol>
+      <div class="why"><p>\(H\tfrac{1}{\sqrt2}(|a\rangle + |b\rangle) = E\,\tfrac{1}{\sqrt2}(|a\rangle + |b\rangle)\). The off-diagonal terms in \(\langle A\rangle\) carry \(e^{-i(E-E)t/\hbar} = 1\), so nothing oscillates. The whole ket only picks up the global phase \(e^{-iEt/\hbar}\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. Phasor clock widget ============ -->
+<section class="section">
+  <h2 id="phasor-clock" data-toc="Try it: phasor clock">Try it: the phasor clock</h2>
+  <p>A <em>phasor</em> is a complex number drawn as an arrow: its length is the size of the number and its angle is the phase. This widget has up to three energy levels, and each coefficient \(c_i(t)\) is drawn as such an arrow. Watch the arrows turn while their lengths, and the bars of \(|c_i|^2\), stay fixed. The plot shows the average value of an observable. Here \(\hbar = 1\): energies are in some unit \(\varepsilon\) and time in units of \(\hbar/\varepsilon\).</p>
+  <p>The observable \(A\) "hops" between levels: \(A = \sum_{i\neq j}|i\rangle\langle j|\) (all off-diagonal entries 1). For two levels it is like \(\sigma_x\). You can also pick \(A = H\).</p>
+  <div class="widget" id="ss-pc">
+    <div class="widget-head"><h3>Phasor clock</h3><span>Interactive · \(\hbar = 1\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Starting state</p>
+        <div class="seg" id="ss-pc-preset" role="group" aria-label="Starting state">
+          <button type="button" data-p="1" aria-pressed="false">Eigenstate</button><button type="button" data-p="2" aria-pressed="true">2 levels</button><button type="button" data-p="3" aria-pressed="false">3 levels</button>
+        </div>
+        <p class="control-label">Energies \(E_i\) (units of \(\varepsilon\))</p>
+        <div class="slider-row"><label for="ss-pc-e1">\(E_1\)</label><input type="range" id="ss-pc-e1" min="-3" max="3" step="0.1" value="-1"><output id="ss-pc-e1-o">−1.0</output></div>
+        <div class="slider-row"><label for="ss-pc-e2">\(E_2\)</label><input type="range" id="ss-pc-e2" min="-3" max="3" step="0.1" value="0.5"><output id="ss-pc-e2-o">0.5</output></div>
+        <div class="slider-row"><label for="ss-pc-e3">\(E_3\)</label><input type="range" id="ss-pc-e3" min="-3" max="3" step="0.1" value="2"><output id="ss-pc-e3-o">2.0</output></div>
+        <p class="control-label">Weights (rescaled so the probabilities add up to 1)</p>
+        <div class="slider-row"><label for="ss-pc-w1">\(w_1\)</label><input type="range" id="ss-pc-w1" min="0" max="1" step="0.01" value="0.5"><output id="ss-pc-w1-o">0.50</output></div>
+        <div class="slider-row"><label for="ss-pc-w2">\(w_2\)</label><input type="range" id="ss-pc-w2" min="0" max="1" step="0.01" value="0.5"><output id="ss-pc-w2-o">0.50</output></div>
+        <div class="slider-row"><label for="ss-pc-w3">\(w_3\)</label><input type="range" id="ss-pc-w3" min="0" max="1" step="0.01" value="0"><output id="ss-pc-w3-o">0.00</output></div>
+        <p class="control-label">Observable to average</p>
+        <div class="seg" id="ss-pc-obs" role="group" aria-label="Observable">
+          <button type="button" data-o="A" aria-pressed="true">A (hops)</button><button type="button" data-o="H" aria-pressed="false">H (energy)</button>
+        </div>
+        <div class="btn-row"><button type="button" class="btn primary" id="ss-pc-play">Play</button><button type="button" class="btn" id="ss-pc-reset">Back to t = 0</button></div>
+        <div class="slider-row"><label for="ss-pc-t">\(t\)</label><input type="range" id="ss-pc-t" min="0" max="25" step="0.01" value="0"><output id="ss-pc-t-o">0.00</output></div>
+      </div>
+      <div class="widget-out">
+        <div class="out-label">Coefficients \(c_i(t)\) in the complex plane</div>
+        <canvas class="plot ss-dials" id="ss-pc-dials" aria-label="Three dials showing the coefficient arrows"></canvas>
+        <div class="out-label" style="margin-top:10px">Energy probabilities \(|c_i(t)|^2\) (these never move)</div>
+        <div id="ss-pc-bars"></div>
+        <div class="out-label" id="ss-pc-plot-label">Average value \(\langle A\rangle(t)\)</div>
+        <canvas class="plot short" id="ss-pc-plot" aria-label="Plot of the average value against time"></canvas>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Value now</span><b id="ss-pc-now">0</b></div>
+          <div class="stat"><span class="out-label">Bohr frequencies</span><b id="ss-pc-bohr">1.5</b></div>
+        </div>
+        <p class="widget-note" id="ss-pc-note" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+  <h3>Things to try</h3>
+  <ul>
+    <li>Press <strong>Eigenstate</strong>. One arrow turns, the plot is flat: a stationary state.</li>
+    <li>With <strong>2 levels</strong>, the plot is a pure wave. Its period is \(2\pi/\omega_{12}\). Change \(E_2\) and watch the period change. Then set \(E_1 = E_2\): the wave flattens (degenerate levels).</li>
+    <li>Choose <strong>H (energy)</strong>. Whatever the mix, the line is flat at \(\sum_i|c_i|^2E_i\): energy is conserved.</li>
+    <li>With <strong>3 levels</strong>, three Bohr frequencies \(\omega_{12},\omega_{13},\omega_{23}\) mix and you see beats.</li>
+  </ul>
+</section>
+
+<!-- ============ 5. Spin in a field ============ -->
+<section class="section">
+  <h2 id="spin-field" data-toc="Spin in a magnetic field">A spin ½ in a constant magnetic field</h2>
+  <p>Now the most important worked example. An electron's spin makes it a tiny bar magnet with a magnetic moment \(\boldsymbol{\mu}\). In a magnetic field \(\mathbf{B}\), a magnet has the energy \(-\boldsymbol{\mu}\cdot\mathbf{B}\). This energy is the Hamiltonian. We take a <strong>static, uniform</strong> field: it does not change in time or in space, and it points along \(z\): \(\mathbf{B} = B\,\hat{\mathbf z}\).</p>
+
+  <h3>Building the Hamiltonian</h3>
+  <ol class="steps">
+    <li><p>The electron's magnetic moment is proportional to its spin. Because the electron is negatively charged, it points the <em>opposite</em> way (with \(e \approx 1.602\times10^{-19}\ \text{C}\) the positive elementary charge and \(g \approx 2\)):</p>
+      <div class="eq">\[ \boldsymbol{\mu} = -\frac{g\,e}{2m_e}\,\mathbf{S} \approx -\frac{e}{m_e}\,\mathbf{S}. \]</div></li>
+    <li><p>With \(\mathbf{B} = B\hat{\mathbf z}\), only \(S_z\) survives in the dot product:</p>
+      <div class="eq">\[ H = -\boldsymbol{\mu}\cdot\mathbf{B} = \frac{e}{m_e}\,\mathbf{S}\cdot\mathbf{B} = \frac{eB}{m_e}\,S_z . \]</div></li>
+    <li><p>\(H\) is proportional to \(S_z\), so they commute, \([H, S_z] = 0\). They share eigenkets: the spin states \(|0\rangle = |{\uparrow_z}\rangle\) and \(|1\rangle = |{\downarrow_z}\rangle\) are the energy eigenkets. Since \(S_z\) has eigenvalues \(\pm\hbar/2\),</p>
+      <div class="eq">\[ E_\pm = \pm\frac{eB}{m_e}\,\frac{\hbar}{2} \qquad (\text{for } S_z = \pm\hbar/2). \]</div></li>
+    <li><p>The gap between the two levels defines an angular frequency \(\omega\):</p>
+      <div class="eq">\[ \omega \equiv \frac{E_+ - E_-}{\hbar} = \frac{eB}{m_e}. \]</div></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result · spin in a field along z</span>\[ \begin{gathered} H = \omega\,S_z, \qquad \omega = \frac{eB}{m_e}, \qquad E_\pm = \pm\frac{\hbar\omega}{2}, \\ \mathcal{U}(t,0) = \exp\!\Big(-\frac{i\omega S_z t}{\hbar}\Big). \end{gathered} \]</div>
+  <p>Applying this \(\mathcal{U}(t,0)\) to the starting ket \(|\psi(0)\rangle\) gives the evolved ket \(|\psi(t)\rangle = \mathcal{U}(t,0)|\psi(0)\rangle\). That is the next section.</p>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 520 200" role="img" aria-label="Energy level diagram: one level at zero field splits into two levels separated by h-bar omega; spin up is the upper level and spin down the lower level">
+      <line class="accent2" x1="40" y1="175" x2="40" y2="44" stroke-width="3"/>
+      <polygon class="fill-accent2" points="40,30 33,46 47,46"/>
+      <text x="50" y="40">B</text>
+      <line class="stroke" x1="85" y1="105" x2="170" y2="105" stroke-width="2.4"/>
+      <text class="muted" x="127" y="127" text-anchor="middle">B = 0</text>
+      <line class="stroke dash" x1="170" y1="105" x2="230" y2="55" opacity=".6"/>
+      <line class="stroke dash" x1="170" y1="105" x2="230" y2="155" opacity=".6"/>
+      <line class="accent" x1="230" y1="55" x2="330" y2="55" stroke-width="3"/>
+      <line class="accent" x1="230" y1="155" x2="330" y2="155" stroke-width="3"/>
+      <text x="342" y="52">E₊ = +ħω/2</text>
+      <text class="muted" x="342" y="71">|0⟩ = |↑z⟩</text>
+      <text x="342" y="152">E₋ = −ħω/2</text>
+      <text class="muted" x="342" y="171">|1⟩ = |↓z⟩</text>
+      <line class="stroke" x1="280" y1="64" x2="280" y2="146" stroke-width="1.4"/>
+      <polygon class="fill-accent2" points="280,58 275,68 285,68"/>
+      <polygon class="fill-accent2" points="280,152 275,142 285,142"/>
+      <text x="290" y="110">ħω</text>
+    </svg>
+    <figcaption>Switching on the field splits the spin level in two. For the electron, spin <em>up</em> along the field has the <em>higher</em> energy, because its magnetic moment points the other way. The gap is \(\hbar\omega = \hbar eB/m_e\).</figcaption>
+  </figure>
+
+  <h3>How big are these numbers?</h3>
+  <p>With \(e/m_e \approx 1.7588\times10^{11}\ \text{C/kg}\) and a field of \(B = 1\ \text{T}\) (a strong lab magnet):</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Quantity</th><th>Formula</th><th>Value at 1 T</th></tr></thead>
+    <tbody>
+      <tr><td>Angular frequency</td><td>\(\omega = eB/m_e\)</td><td>\(\approx 1.76\times10^{11}\ \text{rad/s}\)</td></tr>
+      <tr><td>Ordinary frequency</td><td>\(f = \omega/2\pi\)</td><td>\(\approx 28.0\ \text{GHz}\)</td></tr>
+      <tr><td>Precession period</td><td>\(T = 2\pi/\omega = 2\pi m_e/(eB)\)</td><td>\(\approx 35.7\ \text{ps}\)</td></tr>
+      <tr><td>Level splitting</td><td>\(\hbar\omega\)</td><td>\(\approx 1.16\times10^{-4}\ \text{eV}\)</td></tr>
+    </tbody>
+  </table></div>
+
+  <details class="more"><summary>Sakurai's version of the same Hamiltonian (Gaussian units)</summary><div>
+    <p>Sakurai writes the moment as \(\boldsymbol\mu = \frac{e}{m_ec}\mathbf{S}\) with \(e &lt; 0\) for the electron (Gaussian units, where a factor \(c\) appears). Then</p>
+    <div class="eq">\[ \begin{gathered} H = -\Big(\frac{e}{m_ec}\Big)\mathbf{S}\cdot\mathbf{B} = \omega S_z, \\ \omega \equiv \frac{|e|B}{m_ec}. \end{gathered} \]</div>
+    <p>This is the same physics as the slide's SI formula \(\omega = eB/m_e\) with \(e &gt; 0\). Only the units and the sign convention for \(e\) differ.</p>
+  </div></details>
+
+  <div class="plain"><p><strong>A name you will meet.</strong> The spin-precession rate \(\omega = eB/m_e\) is often called the <a href="glossary.html#larmor-frequency">Larmor frequency</a> of the electron spin, written \(\omega = \gamma B\) with the gyromagnetic ratio (magnetic moment per unit of spin) \(\gamma \approx e/m_e\). The slide does not use this name. Do not mix it up with the classical <em>orbital</em> Larmor frequency \(eB/(2m_e)\), which is half as big: the factor 2 is the electron's \(g \approx 2\). (With the measured \(g \approx 2.0023\), the true rate is about 0.1% higher than \(eB/m_e\).)</p></div>
+</section>
+
+<!-- ============ 6. Spin evolution ============ -->
+<section class="section">
+  <h2 id="spin-evolution" data-toc="Spin evolution">How the spin state evolves</h2>
+  <p>Expand the starting state in the \(S_z\) eigenkets, which are also the energy eigenkets:</p>
+  <div class="eq">\[ |\psi(0)\rangle = \sum_i c_i|i\rangle = c_0|0\rangle + c_1|1\rangle . \]</div>
+  <p>The lecturer worked out \(\mathcal{U}\) by hand on the slide, like this:</p>
+  <ol class="steps">
+    <li><p>Write \(S_z\) by its eigenvalues and projectors (spectral decomposition):</p>
+      <div class="eq">\[ S_z = \frac{\hbar}{2}|0\rangle\langle 0| - \frac{\hbar}{2}|1\rangle\langle 1| . \]</div></li>
+    <li><p>A function of \(S_z\) acts on each projector with the matching eigenvalue:</p>
+      <div class="eq">\[ \begin{aligned} \mathcal{U}(t,0) &= \exp\!\Big(-\frac{i\omega t}{\hbar}\cdot\frac{\hbar}{2}\Big)|0\rangle\langle 0| \\ &\quad + \exp\!\Big(-\frac{i\omega t}{\hbar}\cdot\Big(-\frac{\hbar}{2}\Big)\Big)|1\rangle\langle 1| . \end{aligned} \]</div>
+      <p>In the second term the two minus signs make a plus. The \(\hbar\)'s cancel in both terms.</p></li>
+    <li><p>So the evolution operator is diagonal, with opposite phases on the two levels:</p>
+      <div class="eq">\[ \begin{aligned} \mathcal{U}(t,0) &= e^{-i\omega t/2}|0\rangle\langle 0| + e^{+i\omega t/2}|1\rangle\langle 1| \\ &= \begin{pmatrix} e^{-i\omega t/2} & 0 \\ 0 & e^{i\omega t/2}\end{pmatrix}. \end{aligned} \]</div>
+      <p>For comparison, in the same basis \(S_z = \frac{\hbar}{2}\begin{pmatrix}1 & 0\\ 0 & -1\end{pmatrix}\).</p></li>
+    <li><p>Act on \(c_0|0\rangle + c_1|1\rangle\):</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result · spin evolution in a field along z</span>\[ |\psi(t)\rangle = c_0\exp\!\Big(-\frac{i\omega t}{2}\Big)|0\rangle + c_1\exp\!\Big(\frac{i\omega t}{2}\Big)|1\rangle \]</div>
+  <p>This is just the general recipe \(c_i(t) = c_i(0)e^{-iE_it/\hbar}\) with \(E_\pm = \pm\hbar\omega/2\). The up part turns one way, the down part turns the other way.</p>
+
+  <h3>Case 1: start spin up along z</h3>
+  <p>If \(|\psi(0)\rangle = |0\rangle = |{\uparrow_z}\rangle\), then \(c_1 = 0\) and</p>
+  <div class="eq">\[ |\psi(t)\rangle = e^{-i\omega t/2}|0\rangle . \]</div>
+  <p>The system <em>always</em> stays spin up. This is expected, since \(|0\rangle\) is a stationary state of this \(H\). The same holds for \(|1\rangle\).</p>
+
+  <h3>Case 2: start spin up along x</h3>
+  <p>Now start with \(|+\rangle = |{\uparrow_x}\rangle = |S_x;+\rangle = \tfrac{1}{\sqrt2}(|0\rangle + |1\rangle)\), so \(c_0 = c_1 = \tfrac{1}{\sqrt2}\). Then</p>
+  <div class="eq">\[ \begin{aligned} |\psi(t)\rangle &= \frac{1}{\sqrt2}\Big[e^{-i\omega t/2}|0\rangle + e^{i\omega t/2}|1\rangle\Big] \\ &= \frac{e^{-i\omega t/2}}{\sqrt2}\Big[|0\rangle + e^{i\omega t}|1\rangle\Big]. \end{aligned} \]</div>
+  <p>In the second form we pulled out a global phase. What is left shows the physics: the <strong>relative phase</strong> between \(|1\rangle\) and \(|0\rangle\) is \(\omega t\), and it grows steadily. This is a two-level nonstationary state with Bohr frequency \((E_+ - E_-)/\hbar = \omega\).</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Time</th><th>\(\omega t\)</th><th>State \(|\psi(t)\rangle\)</th><th>Spin points along</th></tr></thead>
+    <tbody>
+      <tr><td>\(0\)</td><td>\(0\)</td><td>\(|+\rangle\)</td><td>\(+x\)</td></tr>
+      <tr><td>\(\pi/(2\omega)\)</td><td>\(\pi/2\)</td><td>\(\frac{e^{-i\pi/4}}{\sqrt2}(|0\rangle + i|1\rangle) = e^{-i\pi/4}|S_y;+\rangle\)</td><td>\(+y\)</td></tr>
+      <tr><td>\(\pi/\omega\)</td><td>\(\pi\)</td><td>\(\frac{-i}{\sqrt2}(|0\rangle - |1\rangle) = -i\,|-\rangle\)</td><td>\(-x\)</td></tr>
+      <tr><td>\(3\pi/(2\omega)\)</td><td>\(3\pi/2\)</td><td>\(\frac{e^{-3i\pi/4}}{\sqrt2}(|0\rangle - i|1\rangle) = e^{-3i\pi/4}|S_y;-\rangle\)</td><td>\(-y\)</td></tr>
+      <tr><td>\(2\pi/\omega\)</td><td>\(2\pi\)</td><td>\(-|+\rangle\)</td><td>\(+x\) again</td></tr>
+      <tr><td>\(4\pi/\omega\)</td><td>\(4\pi\)</td><td>\(+|+\rangle\)</td><td>\(+x\)</td></tr>
+    </tbody>
+  </table></div>
+  <p>The spin is turning in the \(xy\)-plane: \(+x \to +y \to -x \to -y \to +x\). The next section proves this with probabilities and average values.</p>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>With \(H = \omega S_z\), a spin starts in \(|1\rangle = |{\downarrow_z}\rangle\). Which statement is true at later times?</p>
+      <ol>
+        <li>It precesses around the \(z\)-axis in the \(xy\)-plane.</li>
+        <li>\(|\psi(t)\rangle = e^{+i\omega t/2}|1\rangle\). Nothing measurable changes.</li>
+        <li>It flips to \(|0\rangle\) at \(t = \pi/\omega\).</li>
+        <li>\(\langle S_z\rangle = -\tfrac{\hbar}{2}\cos\omega t\).</li>
+      </ol>
+      <div class="why"><p>\(|1\rangle\) is an \(S_z\) eigenket and so an energy eigenket (\(E_- = -\hbar\omega/2\)). Here \(c_0 = 0\), so \(|\psi(t)\rangle = e^{-iE_-t/\hbar}|1\rangle = e^{+i\omega t/2}|1\rangle\): only a global phase. It is a stationary state, and \(\langle S_z\rangle = -\hbar/2\) at all times.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. Precession ============ -->
+<section class="section">
+  <h2 id="precession" data-toc="Precession">Precession about the field</h2>
+  <p>Keep the start \(|+\rangle\) and the field along \(z\). The field makes the spin turn, even though the spin starts out pointing along \(+x\). Let us see this in two ways: first with probabilities, then with average values.</p>
+
+  <h3>Probabilities for an \(S_x\) measurement</h3>
+  <p>Write \(|\pm\rangle \equiv |S_x;\pm\rangle = \tfrac{1}{\sqrt2}(|0\rangle \pm |1\rangle)\). What is the chance of finding the spin along \(+x\) or \(-x\) at time \(t\)?</p>
+  <ol class="steps">
+    <li><p>The bras are \(\langle\pm| = \tfrac{1}{\sqrt2}(\langle 0| \pm \langle 1|)\).</p></li>
+    <li><p>Use \(\langle 0|0\rangle = \langle 1|1\rangle = 1\) and \(\langle 0|1\rangle = 0\):</p>
+      <div class="eq">\[ \begin{aligned} \langle\pm|\psi(t)\rangle &= \frac{1}{\sqrt2}\big(\langle 0| \pm \langle 1|\big) \\ &\quad\times \frac{1}{\sqrt2}\Big[e^{-i\omega t/2}|0\rangle + e^{i\omega t/2}|1\rangle\Big] \\ &= \frac12\Big[e^{-i\omega t/2} \pm e^{i\omega t/2}\Big]. \end{aligned} \]</div></li>
+    <li><p>Use Euler's formula \(e^{\pm i\theta} = \cos\theta \pm i\sin\theta\) (handwritten on the slide) with \(\theta = \omega t/2\):</p>
+      <div class="eq">\[ \begin{gathered} e^{-i\theta} + e^{i\theta} = 2\cos\theta, \\ e^{-i\theta} - e^{i\theta} = -2i\sin\theta . \end{gathered} \]</div></li>
+    <li><p>Take the squared size:</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result · probabilities at a later time</span>\[ \begin{aligned} |\langle\pm|\psi(t)\rangle|^2 &= \Big|\frac12\Big[e^{-i\omega t/2} \pm e^{i\omega t/2}\Big]\Big|^2 \\ &= \begin{cases} \cos^2\dfrac{\omega t}{2} & \text{for } |+\rangle = |S_x;+\rangle, \\[2mm] \sin^2\dfrac{\omega t}{2} & \text{for } |-\rangle = |S_x;-\rangle. \end{cases} \end{aligned} \]</div>
+  <p>Check: they add up to 1. At \(t = 0\) the spin is surely along \(+x\). At \(t = \pi/\omega\) it is surely along \(-x\): it has flipped.</p>
+
+  <h3>Average values: the spin goes round</h3>
+  <p>An expectation value is the eigenvalues weighted by their probabilities (this is boxed on the slide):</p>
+  <div class="eq">\[ \langle A\rangle_{|\psi\rangle} = \sum_i \lambda_i\,\mathrm{Prob}(i\,|\,\psi) . \]</div>
+  <p>\(S_x\) has eigenvalues \(\pm\hbar/2\) on \(|\pm\rangle\), so with \(\cos^2\alpha - \sin^2\alpha = \cos2\alpha\):</p>
+  <div class="eq">\[ \langle S_x\rangle = \frac{\hbar}{2}\cos^2\frac{\omega t}{2} - \frac{\hbar}{2}\sin^2\frac{\omega t}{2} = \frac{\hbar}{2}\cos\omega t . \]</div>
+  <details class="more"><summary>Show the derivation of \(\langle S_y\rangle\) (the slide only states the result)</summary><div>
+    <p>The \(S_y\) eigenkets are \(|S_y;\pm\rangle = \tfrac{1}{\sqrt2}(|0\rangle \pm i|1\rangle)\), so their bras are \(\tfrac{1}{\sqrt2}(\langle 0| \mp i\langle 1|)\). Then</p>
+    <div class="eq">\[ \langle S_y;\pm|\psi(t)\rangle = \frac12\Big[e^{-i\omega t/2} \mp i\,e^{i\omega t/2}\Big]. \]</div>
+    <p>Use \(|a + b|^2 = |a|^2 + |b|^2 + 2\,\mathrm{Re}(a^*b)\) with \(a = e^{-i\omega t/2}\), \(b = \mp i e^{i\omega t/2}\). Here \(a^*b = \mp i e^{i\omega t}\), whose real part is \(\pm\sin\omega t\). So</p>
+    <div class="eq">\[ \begin{aligned} |\langle S_y;\pm|\psi(t)\rangle|^2 &= \frac14\big(2 \pm 2\sin\omega t\big) \\ &= \frac12\big(1 \pm \sin\omega t\big), \end{aligned} \]</div>
+    <div class="eq">\[ \begin{aligned} \langle S_y\rangle &= \frac{\hbar}{4}(1 + \sin\omega t) - \frac{\hbar}{4}(1 - \sin\omega t) \\ &= \frac{\hbar}{2}\sin\omega t . \end{aligned} \]</div>
+    <p>And for \(S_z\): \(\langle S_z\rangle = \tfrac{\hbar}{2}(|c_0|^2 - |c_1|^2) = 0\) at all times, because \(|c_0(t)|\) and \(|c_1(t)|\) never change. (Also: \(S_z\) commutes with \(H\).)</p>
+  </div></details>
+  <div class="result"><span class="eq-label">Key result · spin precession</span>\[ \begin{gathered} \langle S_x\rangle = \frac{\hbar}{2}\cos\omega t, \qquad \langle S_y\rangle = \frac{\hbar}{2}\sin\omega t, \\ \langle S_z\rangle = 0 . \end{gathered} \]</div>
+  <p>The average spin is an arrow of length \(\hbar/2\) that goes round and round in the \(xy\)-plane with angular speed \(\omega\). The spin <strong>precesses</strong> (進動) about the field, like a spinning top whose axis slowly circles around the vertical. This is <a href="glossary.html#spin-precession">spin precession</a>, and \(\omega\) is the precession frequency.</p>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 560 258" role="img" aria-label="Two 3D sketches. Left: the field B points along z; the spin arrow starts along x and turns in the xy-plane towards y. Right: a spin tilted by angle theta from B sweeps a cone around B.">
+      <line class="stroke dash" x1="160.6" y1="130.3" x2="95.0" y2="190.2" opacity=".5"/>
+      <text class="muted" x="87.0" y="202.2" text-anchor="middle">x</text>
+      <line class="stroke dash" x1="127.0" y1="140.0" x2="269.6" y2="140.0" opacity=".5"/>
+      <text class="muted" x="279.6" y="144.0" text-anchor="middle">y</text>
+      <line class="stroke dash" x1="150.0" y1="209.0" x2="150.0" y2="140.0" opacity=".5"/>
+      <line class="accent2" stroke-width="3" x1="150.0" y1="140.0" x2="150.0" y2="28.2"/><polygon class="fill-accent2" points="150.0,18.6 155.8,30.6 144.2,30.6"/>
+      <text x="160.0" y="28.6">B (along z)</text>
+      <path class="accent dash" stroke-width="1.6" d="M107.7,178.6 L112.6,178.6 L117.5,178.4 L122.6,178.2 L127.7,177.8 L132.9,177.3 L138.2,176.7 L143.5,176.1 L148.8,175.3 L154.1,174.4 L159.3,173.5 L164.6,172.4 L169.8,171.3 L175.0,170.0 L180.1,168.7 L185.1,167.3 L190.1,165.9 L194.9,164.3 L199.6,162.7 L204.1,161.0 L208.5,159.3 L212.8,157.5 L216.8,155.7 L220.7,153.8 L224.4,151.9 L227.9,150.0 L231.2,148.0 L234.2,146.0 L237.1,144.0 L239.7,142.0 L242.0,140.0 L244.1,138.0 L245.9,136.0 L247.5,134.0 L248.8,132.0 L249.8,130.0 L250.6,128.1 L251.1,126.2 L251.3,124.3 L251.2,122.5 L250.8,120.7 L250.2,119.0 L249.3,117.3 L248.1,115.7 L246.7,114.1 L245.0,112.7 L243.0,111.3 L240.8,110.0 L238.3,108.7 L235.6,107.6 L232.7,106.5 L229.5,105.6 L226.1,104.7 L222.5,103.9 L218.7,103.3 L214.7,102.7 L210.5,102.2 L206.2,101.8 L201.7,101.6 L197.1,101.4 L192.3,101.4 L187.4,101.4 L182.5,101.6 L177.4,101.8 L172.3,102.2 L167.1,102.7 L161.8,103.3 L156.5,103.9 L151.2,104.7 L145.9,105.6 L140.7,106.5 L135.4,107.6 L130.2,108.7 L125.0,110.0 L119.9,111.3 L114.9,112.7 L109.9,114.1 L105.1,115.7 L100.4,117.3 L95.9,119.0 L91.5,120.7 L87.2,122.5 L83.2,124.3 L79.3,126.2 L75.6,128.1 L72.1,130.0 L68.8,132.0 L65.8,134.0 L62.9,136.0 L60.3,138.0 L58.0,140.0 L55.9,142.0 L54.1,144.0 L52.5,146.0 L51.2,148.0 L50.2,150.0 L49.4,151.9 L48.9,153.8 L48.7,155.7 L48.8,157.5 L49.2,159.3 L49.8,161.0 L50.7,162.7 L51.9,164.3 L53.3,165.9 L55.0,167.3 L57.0,168.7 L59.2,170.0 L61.7,171.3 L64.4,172.4 L67.3,173.5 L70.5,174.4 L73.9,175.3 L77.5,176.1 L81.3,176.7 L85.3,177.3 L89.5,177.8 L93.8,178.2 L98.3,178.4 L102.9,178.6 Z"/>
+      <path class="accent2" stroke-width="1.8" d="M128.6,182.7 L132.5,182.3 L136.5,181.9 L140.5,181.4 L144.6,180.8 L148.6,180.2 L152.6,179.6 L156.6,178.9 L160.7,178.1 L164.7,177.4 L168.7,176.5 L172.6,175.6 L176.6,174.7 L180.5,173.7 L184.3,172.7 L188.2,171.7 L191.9,170.6 L195.7,169.5 L199.3,168.3 L202.9,167.1 L206.5,165.9 L210.0,164.6 L213.4,163.3 L216.7,162.0 L220.0,160.7 L223.1,159.3"/>
+      <polygon class="fill-accent2" points="226.2,157.9 219.0,166.4 215.1,157.6"/>
+      <text class="muted" x="155.2" y="200.2">turns at ω</text>
+      <line class="accent" stroke-width="3.2" x1="150.0" y1="140.0" x2="114.8" y2="172.2"/><polygon class="fill-accent" points="107.7,178.6 112.7,166.3 120.4,174.8"/>
+      <text x="99.7" y="172.6" text-anchor="end">t = 0</text>
+      <line class="accent" stroke-width="2.4" x1="150.0" y1="140.0" x2="224.5" y2="146.0" opacity=".55"/><polygon class="fill-accent" points="233.3,146.7 221.9,151.1 222.7,140.6" opacity=".55"/>
+      <text class="muted" x="237.3" y="136.7">later</text>
+      <circle class="fill-accent" cx="150.0" cy="140.0" r="3"/>
+      <text class="muted" x="150.0" y="248" text-anchor="middle">start along +x</text>
+      <line class="stroke dash" x1="430.6" y1="140.3" x2="365.0" y2="200.2" opacity=".5"/>
+      <text class="muted" x="357.0" y="212.2" text-anchor="middle">x</text>
+      <line class="stroke dash" x1="397.0" y1="150.0" x2="539.6" y2="150.0" opacity=".5"/>
+      <text class="muted" x="549.6" y="154.0" text-anchor="middle">y</text>
+      <line class="stroke dash" x1="420.0" y1="219.0" x2="420.0" y2="150.0" opacity=".5"/>
+      <line class="accent2" stroke-width="3" x1="420.0" y1="150.0" x2="420.0" y2="38.2"/><polygon class="fill-accent2" points="420.0,28.6 425.8,40.6 414.2,40.6"/>
+      <text x="430.0" y="38.6">B</text>
+      <path class="accent dash" stroke-width="1.6" d="M388.6,117.2 L392.2,117.1 L395.9,117.0 L399.6,116.8 L403.5,116.5 L407.3,116.2 L411.2,115.7 L415.1,115.2 L419.1,114.7 L423.0,114.0 L426.9,113.3 L430.9,112.5 L434.7,111.7 L438.6,110.8 L442.4,109.8 L446.1,108.7 L449.8,107.7 L453.3,106.5 L456.8,105.3 L460.2,104.1 L463.5,102.8 L466.6,101.5 L469.7,100.1 L472.6,98.7 L475.3,97.3 L477.9,95.9 L480.3,94.4 L482.6,92.9 L484.7,91.4 L486.6,89.9 L488.4,88.4 L489.9,86.9 L491.3,85.4 L492.4,83.9 L493.4,82.5 L494.2,81.0 L494.7,79.6 L495.1,78.1 L495.3,76.8 L495.2,75.4 L494.9,74.1 L494.5,72.8 L493.8,71.6 L492.9,70.4 L491.9,69.2 L490.6,68.1 L489.1,67.1 L487.5,66.1 L485.6,65.2 L483.6,64.4 L481.4,63.6 L479.1,62.9 L476.5,62.2 L473.9,61.6 L471.0,61.1 L468.1,60.7 L465.0,60.4 L461.8,60.1 L458.4,59.9 L455.0,59.8 L451.4,59.7 L447.8,59.8 L444.1,59.9 L440.4,60.1 L436.5,60.4 L432.7,60.7 L428.8,61.1 L424.9,61.6 L420.9,62.2 L417.0,62.9 L413.1,63.6 L409.1,64.4 L405.3,65.2 L401.4,66.1 L397.6,67.1 L393.9,68.1 L390.2,69.2 L386.7,70.4 L383.2,71.6 L379.8,72.8 L376.5,74.1 L373.4,75.4 L370.3,76.8 L367.4,78.1 L364.7,79.6 L362.1,81.0 L359.7,82.5 L357.4,83.9 L355.3,85.4 L353.4,86.9 L351.6,88.4 L350.1,89.9 L348.7,91.4 L347.6,92.9 L346.6,94.4 L345.8,95.9 L345.3,97.3 L344.9,98.7 L344.7,100.1 L344.8,101.5 L345.1,102.8 L345.5,104.1 L346.2,105.3 L347.1,106.5 L348.1,107.7 L349.4,108.7 L350.9,109.8 L352.5,110.8 L354.4,111.7 L356.4,112.5 L358.6,113.3 L360.9,114.0 L363.5,114.7 L366.1,115.2 L369.0,115.7 L371.9,116.2 L375.0,116.5 L378.2,116.8 L381.6,117.0 L385.0,117.1 Z"/>
+      <line class="accent" stroke-width="1" opacity=".35" x1="420.0" y1="150.0" x2="488.4" y2="88.4"/>
+      <line class="accent" stroke-width="1" opacity=".35" x1="420.0" y1="150.0" x2="351.6" y2="88.4"/>
+      <line class="accent" stroke-width="3.2" x1="420.0" y1="150.0" x2="395.2" y2="124.1"/><polygon class="fill-accent" points="388.6,117.2 401.0,121.8 392.7,129.8"/>
+      <line class="accent" stroke-width="2.4" x1="420.0" y1="150.0" x2="489.0" y2="82.5" opacity=".55"/><polygon class="fill-accent" points="495.3,76.3 491.1,87.8 483.7,80.2" opacity=".55"/>
+      <path class="stroke" stroke-width="1.2" d="M420.0,111.4 L419.3,112.1 L418.5,112.9 L417.8,113.7 L417.0,114.6 L416.3,115.6 L415.6,116.6 L414.9,117.7 L414.2,118.8 L413.5,120.0 L412.8,121.3 L412.1,122.6 L411.4,124.0 L410.8,125.4 L410.2,126.8 L409.6,128.3 L409.0,129.8 L408.4,131.4 L407.8,132.9 L407.3,134.6 L406.8,136.2"/>
+      <text x="407.0" y="116.5" text-anchor="middle">θ</text>
+      <circle class="fill-accent" cx="420.0" cy="150.0" r="3"/>
+      <text class="muted" x="420.0" y="248" text-anchor="middle">any start: a cone</text>
+    </svg>
+    <figcaption>Left: the field points along \(z\); the spin arrow \(\langle\mathbf{S}\rangle\) starts along \(+x\) and turns in the \(xy\)-plane towards \(+y\) (the lecturer's sketch). Right: a spin that starts at an angle \(\theta\) to the field sweeps out a cone. The angle to the field never changes.</figcaption>
+  </figure>
+
+  <h3>Any starting direction: a cone</h3>
+  <p>A general spin state can be written with two angles, a tilt \(\theta\) from the \(z\)-axis and an angle \(\phi\) around it (this is the <a href="glossary.html#bloch-sphere">Bloch sphere</a> picture):</p>
+  <div class="eq">\[ |\psi(0)\rangle = \cos\frac{\theta}{2}|0\rangle + e^{i\phi}\sin\frac{\theta}{2}|1\rangle . \]</div>
+  <p>The evolution multiplies the two parts by \(e^{\mp i\omega t/2}\):</p>
+  <div class="eq">\[ |\psi(t)\rangle = e^{-i\omega t/2}\Big[\cos\frac{\theta}{2}|0\rangle + e^{i(\phi + \omega t)}\sin\frac{\theta}{2}|1\rangle\Big]. \]</div>
+  <p>Apart from a global phase, this is the same kind of state with \(\phi\) replaced by \(\phi + \omega t\). So the average spin (the <a href="glossary.html#bloch-vector">Bloch vector</a> times \(\hbar/2\)) is</p>
+  <div class="result"><span class="eq-label">Key result · precession on a cone</span>\[ \langle\mathbf{S}\rangle(t) = \frac{\hbar}{2}\begin{pmatrix} \sin\theta\cos(\phi + \omega t) \\ \sin\theta\sin(\phi + \omega t) \\ \cos\theta \end{pmatrix}. \]</div>
+  <ul>
+    <li>The angle around the field grows steadily: \(\phi \to \phi + \omega t\). Seen from \(+z\), the turning is anticlockwise for \(\omega &gt; 0\).</li>
+    <li>The tilt \(\theta\) to the field never changes, so \(\langle S_z\rangle\) and the energy \(\langle H\rangle = \omega\langle S_z\rangle\) stay constant. Both commute with \(H\).</li>
+    <li>The states \(|0\rangle\) (\(\theta = 0\)) and \(|1\rangle\) (\(\theta = \pi\)) sit on the axis and do not move: they are the stationary states.</li>
+    <li>One full turn takes the precession period \(T = 2\pi/\omega = 2\pi m_e/(eB)\), about 35.7 ps at 1 T.</li>
+  </ul>
+  <div class="plain"><p><strong>Two views of one thing.</strong> In the language of the first half of this page, \(\langle S_x\rangle\) and \(\langle S_y\rangle\) oscillate at the single Bohr frequency \((E_+ - E_-)/\hbar = \omega\) of this two-level system. In the language of rotations, \(\mathcal{U}(t,0) = e^{-iS_z\varphi/\hbar}\) with \(\varphi = \omega t\) is exactly the operator that <em>rotates</em> a spin by the angle \(\varphi\) about the \(z\)-axis (<a href="spin-rotations.html">Chapter 3.2</a>). A constant field simply rotates the spin at a steady rate.</p></div>
+</section>
+
+<!-- ============ 8. Precession lab ============ -->
+<section class="section">
+  <h2 id="precession-lab" data-toc="Try it: precession lab">Try it: spin precession lab</h2>
+  <p>An electron spin in a field of strength \(B\). Choose where the spin starts and press Play. The arrow on the sphere is \(\langle\mathbf{S}\rangle\) divided by \(\hbar/2\). You can also <strong>tilt the field</strong> away from \(z\) (in the \(xz\)-plane). Then \(H = \omega\,\hat{\mathbf n}\cdot\mathbf{S}\) and the spin precesses about the new field direction \(\hat{\mathbf n}\) instead, still at \(\omega = eB/m_e\). Drag the sphere sideways to turn the view.</p>
+  <div class="widget" id="ss-sp">
+    <div class="widget-head"><h3>Precession lab</h3><span>Interactive · electron, \(\omega = eB/m_e\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Field</p>
+        <div class="slider-row"><label for="ss-sp-b">\(B\) (T)</label><input type="range" id="ss-sp-b" min="0" max="2" step="0.05" value="1"><output id="ss-sp-b-o">1.00</output></div>
+        <div class="slider-row"><label for="ss-sp-tilt">tilt</label><input type="range" id="ss-sp-tilt" min="0" max="90" step="5" value="0"><output id="ss-sp-tilt-o">0°</output></div>
+        <p class="control-label">Spin starts along</p>
+        <div class="seg" id="ss-sp-start" role="group" aria-label="Starting spin direction">
+          <button type="button" data-th="0" data-ph="0" aria-pressed="false">+z</button><button type="button" data-th="180" data-ph="0" aria-pressed="false">−z</button><button type="button" data-th="90" data-ph="0" aria-pressed="true">+x</button><button type="button" data-th="90" data-ph="90" aria-pressed="false">+y</button><button type="button" data-th="45" data-ph="0" aria-pressed="false">tilted</button>
+        </div>
+        <div class="slider-row"><label for="ss-sp-th">\(\theta\)</label><input type="range" id="ss-sp-th" min="0" max="180" step="5" value="90"><output id="ss-sp-th-o">90°</output></div>
+        <div class="slider-row"><label for="ss-sp-ph">\(\phi\)</label><input type="range" id="ss-sp-ph" min="0" max="355" step="5" value="0"><output id="ss-sp-ph-o">0°</output></div>
+        <div class="btn-row"><button type="button" class="btn primary" id="ss-sp-play">Play</button><button type="button" class="btn" id="ss-sp-reset">Back to t = 0</button></div>
+        <div class="slider-row"><label for="ss-sp-t">\(t\) (ps)</label><input type="range" id="ss-sp-t" min="0" max="100" step="0.1" value="0"><output id="ss-sp-t-o">0.0</output></div>
+      </div>
+      <div class="widget-out">
+        <canvas class="plot ss-sphere" id="ss-sp-sphere" aria-label="Bloch sphere with the field arrow and the precessing spin arrow"></canvas>
+        <div class="out-label" style="margin-top:8px">State now</div>
+        <div class="ss-ket" id="ss-sp-ket"></div>
+        <p class="widget-note" id="ss-sp-note" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="ss-below">
+      <div class="stat-grid">
+        <div class="stat"><span class="out-label">\(\omega\) (rad/s)</span><b id="ss-sp-w">1.76×10¹¹</b></div>
+        <div class="stat"><span class="out-label">\(f = \omega/2\pi\)</span><b id="ss-sp-f">28.0 GHz</b></div>
+        <div class="stat"><span class="out-label">Period \(2\pi/\omega\)</span><b id="ss-sp-T">35.7 ps</b></div>
+        <div class="stat"><span class="out-label">Splitting \(\hbar\omega\)</span><b id="ss-sp-E">116 μeV</b></div>
+      </div>
+      <div class="out-label">Average spin components, in units of \(\hbar/2\)</div>
+      <canvas class="plot" id="ss-sp-plot" aria-label="Plot of the three average spin components against time"></canvas>
+      <div class="out-label" style="margin-top:10px">Chance of the result \(+\hbar/2\) if you measured now (a Stern–Gerlach test along each axis)</div>
+      <div id="ss-sp-probs"></div>
+    </div>
+  </div>
+  <h3>Things to try</h3>
+  <ul>
+    <li>Start along <strong>+x</strong> with the field along \(z\): \(\langle S_x\rangle\) and \(\langle S_y\rangle\) are cosine and sine waves, \(\langle S_z\rangle = 0\). Compare the period readout with the time between peaks in the plot.</li>
+    <li>Start along <strong>+z</strong> or <strong>−z</strong>: nothing moves. These are the two stationary states.</li>
+    <li>Double \(B\): the period halves. Set \(B = 0\): no field, no precession.</li>
+    <li>Pick <strong>tilted</strong>: the arrow sweeps a cone and \(\langle S_z\rangle\) stays fixed at \(\cos 45^\circ \approx 0.71\).</li>
+    <li>Tilt the field by \(90^\circ\) (along \(x\)) and start along \(+z\): now the spin flips all the way to \(-z\) and back, because \(|0\rangle\) is no longer an energy eigenstate.</li>
+  </ul>
+</section>
+
+<!-- ============ 9. Two periods ============ -->
+<section class="section">
+  <h2 id="two-periods" data-toc="2π/ω or 4π/ω?">One turn of the arrow, two turns of the ket</h2>
+  <p>Look again at the start \(|+\rangle\). Every probability and every average value repeats after one precession period \(T = 2\pi/\omega\). But the ket itself does not:</p>
+  <div class="eq">\[ \begin{aligned} |\psi(2\pi/\omega)\rangle &= \frac{e^{-i\pi}}{\sqrt2}\Big[|0\rangle + e^{2\pi i}|1\rangle\Big] = -|+\rangle, \\ |\psi(4\pi/\omega)\rangle &= \frac{e^{-2\pi i}}{\sqrt2}\Big[|0\rangle + e^{4\pi i}|1\rangle\Big] = +|+\rangle . \end{aligned} \]</div>
+  <p>Why? The energies are \(\pm\hbar\omega/2\), so each coefficient turns at only <em>half</em> the precession rate, \(\omega/2\). The <em>relative</em> phase turns at the full rate \(\omega\). After one turn of the arrow, each coefficient has turned by only half a circle and picked up a factor \(-1\).</p>
+  <div class="compare">
+    <div><h4>Period of everything measurable</h4><p>\(T = 2\pi/\omega\). Probabilities \(\cos^2(\omega t/2)\), \(\sin^2(\omega t/2)\) and the averages \(\langle S_x\rangle,\langle S_y\rangle\) all repeat.</p></div>
+    <div><h4>Period of the ket</h4><p>\(4\pi/\omega\). Only then is \(|\psi\rangle\) exactly back to \(|+\rangle\), including its sign.</p></div>
+  </div>
+  <p>The widget below draws the two coefficients as arrows, plus the spin arrow seen from above (from \(+z\), the "top view"). It also follows the overlap with the starting state, \(\langle +|\psi(t)\rangle = \tfrac12\big(e^{-i\omega t/2} + e^{i\omega t/2}\big) = \cos(\omega t/2)\). This <em>amplitude</em> goes negative and comes back, while its square (the probability of still finding \(+x\)) only ever lives between 0 and 1. Overlaps like \(\langle\psi(0)|\psi(t)\rangle\) are called correlation amplitudes; <a href="time-energy.html">Chapter 2.3</a> uses them to ask how fast a state can change.</p>
+  <p>For one spin on its own, the sign \(-1\) is a global phase and cannot be seen. But if one half of a beam precesses and the other half does not, the two halves can interfere, and then the sign shows up. This was seen in neutron interferometry experiments (Sakurai §3.2; see <a href="spin-rotations.html">Rotating a spin ½</a>).</p>
+
+  <div class="widget" id="ss-tp">
+    <div class="widget-head"><h3>Ket clock: 0 to 4π</h3><span>Interactive · start in \(|+\rangle\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="ss-tp-wt">\(\omega t\)</label><input type="range" id="ss-tp-wt" min="0" max="720" step="1" value="0"><output id="ss-tp-wt-o">0°</output></div>
+        <p class="control-label">Jump to</p>
+        <div class="seg" id="ss-tp-jump" role="group" aria-label="Jump to a time">
+          <button type="button" data-a="0" aria-pressed="true">0</button><button type="button" data-a="90" aria-pressed="false">π/2</button><button type="button" data-a="180" aria-pressed="false">π</button><button type="button" data-a="360" aria-pressed="false">2π</button><button type="button" data-a="540" aria-pressed="false">3π</button><button type="button" data-a="720" aria-pressed="false">4π</button>
+        </div>
+        <div class="btn-row"><button type="button" class="btn primary" id="ss-tp-play">Play</button></div>
+        <canvas class="plot ss-dials" id="ss-tp-dials" aria-label="Dials for the two coefficients and the spin direction"></canvas>
+      </div>
+      <div class="widget-out">
+        <div class="out-label">The ket now</div>
+        <div class="ss-ket" id="ss-tp-ket"></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Amplitude \(\langle +|\psi\rangle\)</span><b id="ss-tp-amp">1.000</b></div>
+          <div class="stat"><span class="out-label">Probability \(|\langle +|\psi\rangle|^2\)</span><b id="ss-tp-prob">1.000</b></div>
+        </div>
+        <canvas class="plot short" id="ss-tp-plot" aria-label="Plot of the amplitude and the probability against omega t"></canvas>
+        <p class="widget-note" id="ss-tp-note" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10. Catch the flip ============ -->
+<section class="section">
+  <h2 id="catch-flip" data-toc="Challenge: catch the flip">Challenge: catch the flip</h2>
+  <p>Use what you have learned. A spin starts along \(+x\) in a field along \(z\). You choose <em>when</em> to measure \(S_x\). Your goal: find the spin along \(-x\). The chance of \(-x\) is \(\sin^2(\omega t/2)\), so you need \(\omega t = \pi\) (or \(3\pi\), \(5\pi\), …). Each round you get a new field. You measure 100 identical spins, and every \(-x\) result scores one point.</p>
+  <div class="widget" id="ss-cf">
+    <div class="widget-head"><h3>Catch the flip</h3><span>Mini challenge · 5 rounds</span></div>
+    <p id="ss-cf-task" style="margin:12px 0 0"></p>
+    <div class="ss-game-row">
+      <label for="ss-cf-t">Measure at \(t =\)</label>
+      <input type="text" inputmode="decimal" id="ss-cf-t" placeholder="time" autocomplete="off"><span>ps</span>
+      <button type="button" class="btn primary" id="ss-cf-go">Measure 100 spins</button>
+      <button type="button" class="btn" id="ss-cf-next">Next round</button>
+    </div>
+    <div class="widget-out" id="ss-cf-out" aria-live="polite">
+      <p class="widget-note" style="margin:0">Type a time and press “Measure 100 spins”.</p>
+    </div>
+    <details class="more ss-hint"><summary>Need a hint?</summary><div>
+      <p>Half a turn means \(\omega t = \pi\), so \(t = \pi/\omega = \pi m_e/(eB)\). With \(e/m_e \approx 1.759\times10^{11}\ \text{C/kg}\), in picoseconds \(\omega \approx 0.1759\,B\) rad/ps (with \(B\) in tesla). For example, at \(B = 1\ \text{T}\) you need \(t \approx 17.9\ \text{ps}\).</p>
+    </div></details>
+  </div>
+</section>
+
+<!-- ============ 11. Play and next ============ -->
+<section class="section">
+  <h2 id="play" data-toc="Games and what's next">Games and what comes next</h2>
+  <div class="cards">
+    <a class="card" href="precession-game.html">
+      <div class="card-icon" aria-hidden="true">🧭</div>
+      <span class="tag">Minigame</span>
+      <h3>Spin Pilot</h3>
+      <p>Steer a spin around the Bloch sphere with magnetic-field pulses. Learn which targets a \(z\)-field can reach and which it never can.</p>
+      <span class="go">Play →</span>
+    </a>
+    <a class="card" href="bloch-sphere-game.html">
+      <div class="card-icon" aria-hidden="true">🌐</div>
+      <span class="tag">Minigame</span>
+      <h3>Bloch Sphere Explorer</h3>
+      <p>Turn the two angles \(\theta\) and \(\phi\) and see the state, its arrow and its measurement chances. Precession just turns \(\phi\).</p>
+      <span class="go">Play →</span>
+    </a>
+    <a class="card" href="time-energy.html">
+      <div class="card-icon" aria-hidden="true">⏳</div>
+      <span class="tag">Next chapter · 2.3</span>
+      <h3>Time–energy uncertainty</h3>
+      <p>How fast can a state change? The overlap \(\langle\psi(0)|\psi(t)\rangle\) (for our spin it is \(\cos(\omega t/2)\)) leads to the time–energy relation.</p>
+      <span class="go">Read →</span>
+    </a>
+    <a class="card" href="spin-rotations.html">
+      <div class="card-icon" aria-hidden="true">🔄</div>
+      <span class="tag">Later · 3.2</span>
+      <h3>Rotating a spin ½</h3>
+      <p>Precession is a rotation. See why a \(2\pi\) rotation gives the sign \(-1\), and how fields along any axis rotate a spin.</p>
+      <span class="go">Read →</span>
+    </a>
+  </div>
+  <p>The same ideas return in the <a href="heisenberg-picture.html">Heisenberg picture</a> (Chapter 2.4), where the operators \(S_x(t)\), \(S_y(t)\) themselves precess, and in the <a href="harmonic-oscillator.html">harmonic oscillator</a>, whose equally spaced levels give one Bohr frequency and all its multiples.</p>
+</section>
+
+<!-- ============ 12. Quiz ============ -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="Stationary states and spin precession">
+    <div class="quiz-q" data-answer="B">
+      <p>For a time-independent Hamiltonian with energy eigenkets \(|i\rangle\) (\(H|i\rangle = E_i|i\rangle\)), how does the expansion coefficient \(c_i(t) = \langle i|\psi(t)\rangle\) evolve?</p>
+      <ol>
+        <li>\(c_i(t) = c_i(0)\,e^{-E_it/\hbar}\)</li>
+        <li>\(c_i(t) = c_i(0)\,e^{-iE_it/\hbar}\)</li>
+        <li>\(c_i(t) = c_i(0)\cos(E_it/\hbar)\)</li>
+        <li>\(c_i(t) = c_i(0)\,e^{+iE_it^2/\hbar}\)</li>
+      </ol>
+      <div class="why"><p>\(\mathcal{U}(t,0) = \sum_i e^{-iE_it/\hbar}|i\rangle\langle i|\) multiplies each coefficient by a pure phase. Option A would make the probability shrink away, and C would change \(|c_i|\): neither keeps the total probability equal to 1. D keeps the size fixed, but its phase grows like \(t^2\) and has the wrong sign; the Schrödinger equation gives a phase that grows steadily, like \(t\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Under this evolution, which quantity stays constant in time for <em>every</em> starting state?</p>
+      <ol>
+        <li>The phase of each \(c_i(t)\)</li>
+        <li>The size \(|c_i(t)|\) of each energy-basis coefficient</li>
+        <li>The expectation value of every observable</li>
+        <li>The ket \(|\psi(t)\rangle\) itself</li>
+      </ol>
+      <div class="why"><p>Only a phase factor of size 1 multiplies \(c_i\), so \(|c_i(t)| = |c_i(0)|\). The phases turn (A is wrong). Expectation values of observables that do not commute with \(H\) oscillate in nonstationary states (C is wrong). The ket changes at least by a phase (D is wrong).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Which statement correctly describes a stationary state?</p>
+      <ol>
+        <li>A state whose ket does not change at all in time</li>
+        <li>Any superposition of energy eigenkets</li>
+        <li>An energy eigenket: all expectation values (of time-independent observables) are constant, although the ket picks up a phase</li>
+        <li>A state with \(\langle H\rangle = 0\)</li>
+      </ol>
+      <div class="why"><p>A stationary state (定態) is an energy eigenket. Its ket gets the phase \(e^{-iE_it/\hbar}\), which cancels in every expectation value. A superposition of different energies is nonstationary.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>In a nonstationary state \(|\psi(t)\rangle = \sum_i c_i e^{-iE_it/\hbar}|i\rangle\), what is \(\langle H\rangle\)?</p>
+      <ol>
+        <li>\(\sum_{i,j} c_ic_j^*E_i\cos(\omega_{ij}t)\)</li>
+        <li>\(\sum_i |c_i|^2E_i\), constant in time</li>
+        <li>\(\sum_i c_iE_i\)</li>
+        <li>\(\sum_i |c_i|^2E_i\,e^{-iE_it/\hbar}\)</li>
+      </ol>
+      <div class="why"><p>Because \(\langle j|H|i\rangle = E_i\delta_{ij}\) (the lecturer's handwritten note), only the diagonal terms survive, and their phases cancel. The average energy is conserved.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>A state mixes two energy eigenkets with \(E_2 - E_1 = 2\ \text{eV}\). At what angular frequency can its expectation values oscillate? (\(\hbar \approx 6.58\times10^{-16}\ \text{eV s}\))</p>
+      <ol>
+        <li>\(\approx 3.0\times10^{15}\ \text{rad/s}\)</li>
+        <li>\(\approx 1.5\times10^{15}\ \text{rad/s}\)</li>
+        <li>\(\approx 4.8\times10^{14}\ \text{rad/s}\)</li>
+        <li>They cannot oscillate</li>
+      </ol>
+      <div class="why"><p>The Bohr frequency is \(\omega_{12} = |E_2 - E_1|/\hbar = 2/(6.58\times10^{-16}) \approx 3.04\times10^{15}\) rad/s. Option C is the ordinary frequency \(f = \omega/2\pi\) in Hz, not the angular frequency.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>An electron spin sits in a uniform field \(\mathbf{B} = B\hat{\mathbf z}\), with \(H = \frac{eB}{m_e}S_z\). What are the energy eigenvalues and the gap between them?</p>
+      <ol>
+        <li>\(E_\pm = \pm\frac{eB\hbar}{m_e}\); gap \(2eB\hbar/m_e\)</li>
+        <li>\(E_\pm = \pm\frac{eB\hbar}{2m_e}\); gap \(\hbar\omega\) with \(\omega = eB/m_e\)</li>
+        <li>\(E_\pm = \pm\frac{eB\hbar}{4m_e}\); gap \(\hbar\omega/2\)</li>
+        <li>Both levels have energy 0, because \(\langle S_z\rangle = 0\)</li>
+      </ol>
+      <div class="why"><p>\(S_z\) has eigenvalues \(\pm\hbar/2\), so \(E_\pm = \pm\frac{eB}{m_e}\frac{\hbar}{2}\). The gap is \(E_+ - E_- = \hbar eB/m_e = \hbar\omega\), which is how \(\omega\) is defined, giving \(H = \omega S_z\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>In the basis \((|0\rangle, |1\rangle) = (|{\uparrow_z}\rangle, |{\downarrow_z}\rangle)\), the time-evolution operator for \(H = \omega S_z\) is:</p>
+      <ol>
+        <li>\(\begin{pmatrix} e^{-i\omega t/2} & 0\\ 0 & e^{i\omega t/2}\end{pmatrix}\)</li>
+        <li>\(\begin{pmatrix} e^{-i\omega t} & 0\\ 0 & e^{i\omega t}\end{pmatrix}\)</li>
+        <li>\(\begin{pmatrix} \cos(\omega t/2) & -i\sin(\omega t/2)\\ -i\sin(\omega t/2) & \cos(\omega t/2)\end{pmatrix}\)</li>
+        <li>\(\begin{pmatrix} e^{i\omega t/2} & 0\\ 0 & e^{-i\omega t/2}\end{pmatrix}\)</li>
+      </ol>
+      <div class="why"><p>\(S_z = \frac{\hbar}{2}|0\rangle\langle 0| - \frac{\hbar}{2}|1\rangle\langle 1|\), so \(e^{-i\omega S_zt/\hbar} = e^{-i\omega t/2}|0\rangle\langle 0| + e^{+i\omega t/2}|1\rangle\langle 1|\). B forgets the \(\tfrac12\) from \(\hbar/2\). C would belong to a field along \(x\) (\(H = \omega S_x\)). D has the signs swapped.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>The spin starts in \(|+\rangle = |S_x;+\rangle\) and evolves under \(H = \omega S_z\). What is the probability of finding \(S_x = -\hbar/2\) at time \(t\)?</p>
+      <ol>
+        <li>\(\cos^2(\omega t/2)\)</li>
+        <li>\(\sin^2(\omega t)\)</li>
+        <li>\(\sin^2(\omega t/2)\)</li>
+        <li>\(\tfrac12\) at all times</li>
+      </ol>
+      <div class="why"><p>\(\langle -|\psi(t)\rangle = \tfrac12[e^{-i\omega t/2} - e^{i\omega t/2}] = -i\sin(\omega t/2)\), so the probability is \(\sin^2(\omega t/2)\). The other outcome, \(+\hbar/2\), has probability \(\cos^2(\omega t/2)\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>Same set-up. Which set of expectation values is correct?</p>
+      <ol>
+        <li>\(\langle S_x\rangle = \tfrac{\hbar}{2}\cos\omega t\), \(\langle S_y\rangle = \tfrac{\hbar}{2}\sin\omega t\), \(\langle S_z\rangle = 0\)</li>
+        <li>\(\langle S_x\rangle = \tfrac{\hbar}{2}\), \(\langle S_y\rangle = 0\), \(\langle S_z\rangle = \tfrac{\hbar}{2}\cos\omega t\)</li>
+        <li>\(\langle S_x\rangle = \tfrac{\hbar}{2}\cos(\omega t/2)\), \(\langle S_y\rangle = \tfrac{\hbar}{2}\sin(\omega t/2)\), \(\langle S_z\rangle = 0\)</li>
+        <li>\(\langle S_x\rangle = \tfrac{\hbar}{2}\cos\omega t\), \(\langle S_y\rangle = 0\), \(\langle S_z\rangle = \tfrac{\hbar}{2}\sin\omega t\)</li>
+      </ol>
+      <div class="why"><p>\(\langle S_x\rangle = \tfrac{\hbar}{2}(\cos^2\tfrac{\omega t}{2} - \sin^2\tfrac{\omega t}{2}) = \tfrac{\hbar}{2}\cos\omega t\) and \(\langle S_y\rangle = \tfrac{\hbar}{2}\sin\omega t\). The spin precesses in the \(xy\)-plane at \(\omega\), not \(\omega/2\) (C is a common slip). \(\langle S_z\rangle\) stays 0 because \(S_z\) commutes with \(H\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="71.4" data-tol="1.5">
+      <p>An electron spin precesses in a field \(B = 0.5\ \text{T}\). Take \(e/m_e \approx 1.76\times10^{11}\ \text{C/kg}\). How many <strong>picoseconds</strong> does one full turn of \(\langle\mathbf{S}\rangle\) take?</p>
+      <div class="why"><p>\(\omega = eB/m_e \approx 1.76\times10^{11}\times0.5 = 8.8\times10^{10}\) rad/s. The period is \(T = 2\pi/\omega \approx 7.14\times10^{-11}\ \text{s} \approx 71.4\ \text{ps}\): twice the 35.7 ps at 1 T, since \(T \propto 1/B\). (Using \(4\pi/\omega\) would give the period of the ket, not of the arrow.)</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.75" data-tol="0.01">
+      <p>The spin starts in \(|+\rangle\) and evolves under \(H = \omega S_z\). At the moment when \(\omega t = \pi/3\), what is the probability that a measurement of \(S_x\) gives \(+\hbar/2\)?</p>
+      <div class="why"><p>\(\mathrm{Prob}(+) = \cos^2(\omega t/2) = \cos^2(\pi/6) = (\sqrt3/2)^2 = 0.75\). Check with the average: \(\langle S_x\rangle = \tfrac{\hbar}{2}(0.75 - 0.25) = \tfrac{\hbar}{2}\cdot0.5 = \tfrac{\hbar}{2}\cos(\pi/3)\). ✓</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Same set-up. At \(t = 2\pi/\omega\) (one full precession period), what is the ket?</p>
+      <ol>
+        <li>Exactly \(|+\rangle\)</li>
+        <li>\(-|+\rangle\): the same physical state, but with a sign</li>
+        <li>\(|-\rangle\)</li>
+        <li>\(|S_y;+\rangle\)</li>
+      </ol>
+      <div class="why"><p>\(|\psi(t)\rangle = \tfrac{e^{-i\omega t/2}}{\sqrt2}[|0\rangle + e^{i\omega t}|1\rangle]\). At \(\omega t = 2\pi\): \(e^{-i\pi} = -1\) and \(e^{2\pi i} = 1\), so \(|\psi\rangle = -|+\rangle\). All probabilities are back to their starting values, but the ket only returns to \(+|+\rangle\) at \(t = 4\pi/\omega\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 13. Summary ============ -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>For a time-independent \(H\): \(\mathcal{U}(t,0) = \sum_i e^{-iE_it/\hbar}|i\rangle\langle i|\). Expand \(|\psi(0)\rangle = \sum_i c_i(0)|i\rangle\); then \(c_i(t) = c_i(0)e^{-iE_it/\hbar}\) and \(|c_i(t)| = |c_i(0)|\).</li>
+    <li>Starting in an energy eigenket \(|i\rangle\) gives only a phase: \(|\psi(t)\rangle = e^{-iE_it/\hbar}|i\rangle\).</li>
+    <li>\(\langle A\rangle = \sum_{i,j}c_ic_j^*\langle j|A|i\rangle e^{-i(E_i-E_j)t/\hbar}\): constant diagonal terms plus terms oscillating at the Bohr frequencies \(\omega_{ij} = |E_i - E_j|/\hbar\).</li>
+    <li><strong>Stationary state</strong> = energy eigenket: all expectation values and probabilities are constant. <strong>Nonstationary state</strong> = superposition of different energies: expectation values oscillate.</li>
+    <li>\(\langle H\rangle = \sum_i|c_i|^2E_i\) is always constant, and so is \(\langle A\rangle\) for any \(A\) that commutes with \(H\).</li>
+    <li>Electron spin in \(\mathbf{B} = B\hat{\mathbf z}\): \(H = -\boldsymbol\mu\cdot\mathbf{B} = \omega S_z\), \(\omega = eB/m_e\) (Sakurai: \(|e|B/m_ec\)), \(E_\pm = \pm\hbar\omega/2\). At 1 T: \(f \approx 28\) GHz, \(T \approx 35.7\) ps.</li>
+    <li>\(|\psi(t)\rangle = c_0e^{-i\omega t/2}|0\rangle + c_1e^{i\omega t/2}|1\rangle\). From \(|+\rangle\): \(\mathrm{Prob}(\pm x) = \cos^2(\omega t/2),\ \sin^2(\omega t/2)\); \(\langle S_x\rangle = \tfrac{\hbar}{2}\cos\omega t\), \(\langle S_y\rangle = \tfrac{\hbar}{2}\sin\omega t\), \(\langle S_z\rangle = 0\).</li>
+    <li>The spin precesses about the field at \(\omega\) (the Larmor frequency), keeping a fixed angle to it. Everything measurable repeats after \(2\pi/\omega\); the ket gets a factor \(-1\) then and only returns exactly after \(4\pi/\omega\).</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

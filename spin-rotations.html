@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rotating a spin ½ · Quantum Wiki</title>
+<meta name="description" content="How a rotation acts on a spin ½: the rotation operator, why the average spin turns like an ordinary arrow, Pauli matrices, the 2×2 rotation matrix with half angles, the sign −1 after a full turn, and the spinor that points along any direction.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/spin-rotations.js"></script>
+<style>
+  canvas.plot.sr-sphere, #sr-rot-sphere, #sr-es-sphere { height: 300px; cursor: grab; touch-action: pan-y; }
+  #sr-rot-dials { height: 150px; }
+  .sr-below { margin-top: 18px; }
+  .sr-tex { overflow-x: auto; overflow-y: hidden; margin: 6px 0 4px; font-size: 15px; max-width: 100%; }
+  .sr-tex .katex-display { margin: 4px 0; }
+  .sr-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  @media (max-width: 640px) { .sr-cols { grid-template-columns: 1fr; } }
+  .sr-ok { color: var(--good); font-weight: 700; }
+  .sr-bad { color: var(--bad); font-weight: 700; }
+  figure.figure svg.sr-fig-wide { max-width: 560px; }
+  figure.figure svg.sr-fig-small { max-width: 360px; }
+  .sr-check { margin: 8px 0 0; }
+  #sr-bh .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sr-check input { accent-color: var(--accent); }
+  @media (max-width: 640px) { main .katex-display > .katex { font-size: 1.05em; } }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="spin-rotations"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part III · Chapter 3.2</div>
+<h1>Rotating a spin ½</h1>
+<p class="lead">If you turn a spin ½ in space, how does its state change? This page builds the answer step by step: the rotation operator, why the average spin turns exactly like an ordinary arrow, the Pauli matrices, and a neat 2×2 matrix for any rotation. On the way we meet one of the strangest facts in physics: turn a spin by one full turn and its state gets a minus sign. You need <em>two</em> full turns to get back where you started.</p>
+<div class="meta"><span>Level: intermediate</span><span>About 40 minutes</span><span>5 interactive widgets</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Theory of Angular Momentum 2</em> (slides 7–15); see also Sakurai, <em>Modern Quantum Mechanics</em>, §3.2.</p>
+
+<!-- ============ 1. Big idea ============ -->
+<section>
+  <h2 id="big-idea">The big idea</h2>
+  <p>In <a href="rotations.html">Chapter 3.1</a> we learned that angular momentum is the <em>generator</em> of rotations. That means a rotation by angle \(\phi\) about an axis \(\hat{\mathbf n}\) (a <a href="glossary.html#unit-vector">unit vector</a>) acts on kets as</p>
+  <div class="eq">\[ \mathcal{D}(\hat{\mathbf n},\phi) = \exp\!\left(-\,\frac{i\,\mathbf{J}\cdot\hat{\mathbf n}\,\phi}{\hbar}\right), \qquad |\psi\rangle \;\longrightarrow\; |\psi\rangle_R = \mathcal{D}(\hat{\mathbf n},\phi)\,|\psi\rangle . \]</div>
+  <p>Here \(|\psi\rangle\) is the state <em>before</em> the rotation and \(|\psi\rangle_R\) the state <em>after</em> it. Now we apply this to the simplest system where a rotation can do anything at all: a <a href="glossary.html#qubit">spin ½</a>, whose state space has only two dimensions.</p>
+  <ul>
+    <li>Rotating the <strong>state</strong> makes the <strong>average spin arrow</strong> \(\langle\mathbf S\rangle\) turn exactly like an ordinary arrow in space, by the full angle \(\phi\).</li>
+    <li><strong>Spin precession</strong> in a magnetic field is nothing but this rotation, with the angle growing in time: \(\phi = \omega t\).</li>
+    <li>With the <a href="glossary.html#pauli">Pauli matrices</a>, every rotation becomes one small 2×2 matrix, built from \(\cos(\phi/2)\) and \(\sin(\phi/2)\): <strong>half</strong> the angle.</li>
+    <li>Because of that half angle, a full turn \(\phi = 2\pi\) multiplies the state by \(-1\). Objects that do this are called <a href="glossary.html#spinor"><strong>spinors</strong></a>. Experiments with neutrons have seen this sign.</li>
+  </ul>
+  <ul class="learn">
+    <li>\(\mathcal D_z(\phi) = e^{-iS_z\phi/\hbar}\)</li><li>Baker–Hausdorff lemma</li><li>Precession = rotation</li><li>Pauli matrices</li><li>\(\cos\frac{\phi}{2} - i\,\boldsymbol\sigma\cdot\hat{\mathbf n}\sin\frac{\phi}{2}\)</li><li>\(2\pi\) gives \(-1\)</li><li>Spin along any direction</li>
+  </ul>
+  <div class="plain"><p><strong>In short.</strong> The arrow you can measure turns by \(\phi\). The ket underneath turns by only \(\phi/2\). Most of the time you cannot tell the difference. When the two halves of a beam interfere, you can.</p></div>
+</section>
+
+<!-- ============ 2. Spin is angular momentum ============ -->
+<section class="section">
+  <h2 id="spin-generator" data-toc="Spin generates rotations">Spin is an angular momentum</h2>
+  <p>The smallest state space in which a rotation can do something non-trivial has dimension \(d = 2\). This is the qubit space where the spin-½ ket lives. Although a rotation \(R\) in space is always a 3×3 matrix, the operator \(\mathcal D(R)\) that acts on kets has the size of the state space, so for a bare spin ½ it is a <strong>2×2 matrix</strong>.</p>
+  <p>From the <a href="stern-gerlach.html">Stern–Gerlach</a> chapters we already know the spin operators. Written with <a href="glossary.html#projector">projectors</a> onto their eigenkets (see <a href="spin-half.html">Chapter 1.7</a>):</p>
+  <div class="eq">\[ \begin{aligned} S_x &= \frac{\hbar}{2}\Big(|+\rangle\langle+| - |-\rangle\langle-|\Big), \\ S_y &= \frac{\hbar}{2}\Big(|{+i}\rangle\langle{+i}| - |{-i}\rangle\langle{-i}|\Big), \\ S_z &= \frac{\hbar}{2}\Big(|0\rangle\langle 0| - |1\rangle\langle 1|\Big), \end{aligned} \qquad \begin{aligned} |\pm\rangle &= \tfrac{1}{\sqrt2}\big(|0\rangle \pm |1\rangle\big), \\ |{\pm i}\rangle &= \tfrac{1}{\sqrt2}\big(|0\rangle \pm i|1\rangle\big). \end{aligned} \]</div>
+  <p>Here \(|0\rangle \equiv |{\uparrow_z}\rangle\) and \(|1\rangle \equiv |{\downarrow_z}\rangle\). Each component has the two <a href="glossary.html#eigenvalue">eigenvalues</a> \(\pm\hbar/2\). The key fact is that these operators obey</p>
+  <div class="eq">\[ [S_i, S_j] = i\hbar\,\epsilon_{ijk}\,S_k , \]</div>
+  <p>which is <em>exactly</em> the fundamental commutation relation \([J_i,J_j] = i\hbar\,\epsilon_{ijk}J_k\) of angular momentum from <a href="rotations.html">Chapter 3.1</a>. (\(\epsilon_{ijk}\) is the Levi-Civita symbol: \(+1\) for \(xyz, yzx, zxy\), \(-1\) for the reversed orders, 0 if two indices are equal; \(k\) is summed over.) So spin <em>is</em> a kind of angular momentum, and</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \mathcal D(\hat{\mathbf n},\phi) = \exp\!\left(-\,\frac{i\,\mathbf S\cdot\hat{\mathbf n}\,\phi}{\hbar}\right) \quad\text{is a genuine rotation operator for spin states.} \]</div>
+  <div class="plain"><p><strong>Why this matters.</strong> For <em>orbital</em> angular momentum \(\mathbf L = \mathbf r\times\mathbf p\) you can derive \([L_i,L_j] = i\hbar\epsilon_{ijk}L_k\) from the classical formula, using the position representation of \(\mathbf p\). That route does not work for spin: spin is not \(\mathbf r\times\mathbf p\), and there is no little ball spinning. We never need such a picture. The commutation relations alone make \(\mathbf S\) the generator of rotations.</p></div>
+  <p>A reminder from <a href="rotations.html">Chapter 3.1</a>: because the generators do not commute, the order of two rotations matters. Groups like this are called <strong>non-Abelian</strong>. The rotations of space form the non-Abelian group SO(3) (3×3 real rotation matrices with determinant 1). Translations, whose generators \(p_x, p_y, p_z\) all commute, form an Abelian group.</p>
+</section>
+
+<!-- ============ 3. Rotating about z ============ -->
+<section class="section">
+  <h2 id="rotate-z" data-toc="Rotating about z">Rotating about \(z\): what happens to \(\langle S_x\rangle\)?</h2>
+  <p>Take the rotation about the \(z\)-axis by angle \(\phi\):</p>
+  <div class="eq">\[ \mathcal D_z(\phi) = e^{-iS_z\phi/\hbar}, \qquad |\psi\rangle \;\to\; |\psi\rangle_R = \mathcal D_z(\phi)\,|\psi\rangle . \]</div>
+  <p>We want to know how the average values change. Start with \(\langle S_x\rangle\). In the rotated state it is</p>
+  <div class="eq">\[ \begin{aligned} \langle S_x\rangle \;\to\; {}_R\langle\psi|S_x|\psi\rangle_R &= \langle\psi|\,\mathcal D_z^\dagger(\phi)\,S_x\,\mathcal D_z(\phi)\,|\psi\rangle \\ &= \langle\psi|\,e^{iS_z\phi/\hbar}\,S_x\,e^{-iS_z\phi/\hbar}\,|\psi\rangle . \end{aligned} \]</div>
+  <p>So instead of rotating the state, we can keep the old state and use the <strong>transformed operator</strong> \(e^{iS_z\phi/\hbar}S_x e^{-iS_z\phi/\hbar}\). To work it out we need one tool.</p>
+
+  <h3>The Baker–Hausdorff lemma</h3>
+  <p>For any operators \(G\) and \(A\) and any number \(\lambda\),</p>
+  <div class="result"><span class="eq-label">Baker–Hausdorff lemma</span>\[ \begin{aligned} e^{iG\lambda}\,A\,e^{-iG\lambda} &= A + i\lambda\,[G,A] + \frac{i^2\lambda^2}{2!}\,[G,[G,A]] \\ &\quad + \cdots + \frac{i^n\lambda^n}{n!}\,\underbrace{[G,[G,\ldots[G,A]]\ldots]}_{n\ \text{commutators}} + \cdots \end{aligned} \]</div>
+  <p>In words: the “sandwiched” operator is a series of <em>nested commutators</em>. Here \(G\) is <a href="glossary.html#hermitian">Hermitian</a> and \(\lambda\) is real, so \(e^{-iG\lambda}\) is unitary (it keeps lengths). We use it with</p>
+  <div class="eq">\[ A = S_x, \qquad G = S_z, \qquad \lambda = \frac{\phi}{\hbar}. \]</div>
+
+  <h3>Working out the series</h3>
+  <p>Only the commutation relations are needed. Each new commutator turns \(S_x\) into \(S_y\) or back:</p>
+  <ol class="steps">
+    <li><p>First commutator. Since \([S_z,S_x] = i\hbar S_y\),</p>
+      <div class="eq">\[ \frac{i\phi}{\hbar}\,[S_z,S_x] = \frac{i\phi}{\hbar}\,(i\hbar S_y) = -\frac{\phi}{1!}\,S_y . \]</div></li>
+    <li><p>Second commutator. Using \([S_z,S_y] = -i\hbar S_x\),</p>
+      <div class="eq">\[ [S_z,[S_z,S_x]] = [S_z, i\hbar S_y] = i\hbar(-i\hbar S_x) = \hbar^2 S_x \;\;\Rightarrow\;\; \Big(\frac{i\phi}{\hbar}\Big)^2\frac{1}{2!}\,\hbar^2 S_x = -\frac{\phi^2}{2!}\,S_x . \]</div></li>
+    <li><p>Third commutator. One more step brings \(S_y\) back:</p>
+      <div class="eq">\[ [S_z,[S_z,[S_z,S_x]]] = \hbar^2[S_z,S_x] = i\hbar^3 S_y \;\;\Rightarrow\;\; \Big(\frac{i\phi}{\hbar}\Big)^3\frac{1}{3!}\,i\hbar^3 S_y = +\frac{\phi^3}{3!}\,S_y . \]</div></li>
+    <li><p>The pattern repeats every two steps. Even powers of \(\phi\) multiply \(S_x\) and build the cosine series. Odd powers multiply \(-S_y\) and build the sine series:</p>
+      <div class="eq">\[ e^{iS_z\phi/\hbar}\,S_x\,e^{-iS_z\phi/\hbar} = S_x\Big(1 - \frac{\phi^2}{2!} + \cdots\Big) - S_y\Big(\phi - \frac{\phi^3}{3!} + \cdots\Big) = S_x\cos\phi - S_y\sin\phi . \]</div></li>
+  </ol>
+  <p>In the same way \(e^{iS_z\phi/\hbar}S_y e^{-iS_z\phi/\hbar} = S_y\cos\phi + S_x\sin\phi\), and \(S_z\) commutes with \(\mathcal D_z(\phi)\), so it does not change. Taking averages:</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \begin{aligned} \langle S_x\rangle &\to \langle S_x\rangle\cos\phi - \langle S_y\rangle\sin\phi, \\ \langle S_y\rangle &\to \langle S_y\rangle\cos\phi + \langle S_x\rangle\sin\phi, \\ \langle S_z\rangle &\to \langle S_z\rangle . \end{aligned} \]</div>
+  <p>Notice that the angle here is the <strong>full</strong> \(\phi\), not \(\phi/2\). And since we only used the commutation relations, the result holds for any angular momentum \(\mathbf J\), not just spin ½.</p>
+
+  <div class="widget" id="sr-bh">
+    <div class="widget-head"><h3>Summing the series</h3><span>Interactive · truncated Baker–Hausdorff series</span></div>
+    <p class="smalltext" style="margin:10px 0 0">Keep only the nested commutators up to order \(N\). The coefficients in front of \(S_x\) and \(S_y\) are partial sums of the cosine and sine series. Add more terms and watch them lock onto the exact \(\cos\phi\) and \(-\sin\phi\) (the grey dashed curves).</p>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="sr-bh-n">\(N\)</label><input type="range" id="sr-bh-n" min="0" max="24" step="1" value="3"><output id="sr-bh-n-o">3</output></div>
+        <div class="slider-row"><label for="sr-bh-phi">\(\phi\)</label><input type="range" id="sr-bh-phi" min="0" max="360" step="1" value="120"><output id="sr-bh-phi-o">120°</output></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Coefficient of \(S_x\)</span><b id="sr-bh-cx">0</b></div>
+          <div class="stat"><span class="out-label">Exact \(\cos\phi\)</span><b id="sr-bh-ex">0</b></div>
+          <div class="stat"><span class="out-label">Coefficient of \(S_y\)</span><b id="sr-bh-cy">0</b></div>
+          <div class="stat"><span class="out-label">Exact \(-\sin\phi\)</span><b id="sr-bh-ey">0</b></div>
+        </div>
+        <p class="widget-note" id="sr-bh-note" aria-live="polite"></p>
+      </div>
+      <div class="widget-out">
+        <canvas class="plot" id="sr-bh-plot" aria-label="Plot of the truncated and exact coefficients against the angle phi"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-type="number" data-answer="0.5" data-tol="0.01">
+      <p>A spin points along \(+x\), so \(\langle S_x\rangle = \hbar/2\) and \(\langle S_y\rangle = 0\). You rotate it by \(\phi = 60^\circ\) about \(z\). What is the new \(\langle S_x\rangle\), in units of \(\hbar/2\)?</p>
+      <div class="why"><p>\(\langle S_x\rangle \to \langle S_x\rangle\cos\phi - \langle S_y\rangle\sin\phi = \frac{\hbar}{2}\cos 60^\circ = 0.5\times\frac{\hbar}{2}\). (And \(\langle S_y\rangle\) becomes \(\frac{\hbar}{2}\sin 60^\circ \approx 0.866\times\frac{\hbar}{2}\).)</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. Classical comparison ============ -->
+<section class="section">
+  <h2 id="like-a-vector" data-toc="Just like an arrow">Just like an ordinary arrow</h2>
+  <p>Compare this with the ordinary 3×3 rotation matrix about \(z\) from <a href="rotations.html">Chapter 3.1</a>. It turns a position vector \((x,y,z)\) <strong>counterclockwise</strong> when you look down from the \(+z\)-axis (an <em>active</em> rotation):</p>
+  <div class="eq">\[ \begin{gathered} R_z(\phi) = \begin{pmatrix} \cos\phi & -\sin\phi & 0 \\ \sin\phi & \cos\phi & 0 \\ 0 & 0 & 1 \end{pmatrix}, \qquad R_z(\phi)\begin{pmatrix} x \\ y \\ z\end{pmatrix} = \begin{pmatrix} x' \\ y' \\ z'\end{pmatrix}, \\[6pt] x' = x\cos\phi - y\sin\phi, \quad y' = x\sin\phi + y\cos\phi, \quad z' = z. \end{gathered} \]</div>
+  <p>These are the same formulas we just found. So the three averages form a vector that is rotated by the very same matrix:</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ R_z(\phi)\begin{pmatrix} \langle S_x\rangle \\ \langle S_y\rangle \\ \langle S_z\rangle \end{pmatrix} = \begin{pmatrix} \langle S_x\rangle' \\ \langle S_y\rangle' \\ \langle S_z\rangle' \end{pmatrix} \]</div>
+  <figure class="figure">
+    <svg class="fig sr-fig-small" viewBox="0 0 260 200" role="img" aria-label="A vector v in the xy-plane and the rotated vector R_z(phi) v, turned counterclockwise by the angle phi">
+      <defs>
+        <marker id="sr-ah1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker>
+        <marker id="sr-ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent2)"/></marker>
+        <marker id="sr-ah3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker>
+      </defs>
+      <path class="stroke" d="M30 170 H240 M30 170 V15" marker-end="url(#sr-ah3)" fill="none"/>
+      <text x="236" y="188">x</text><text x="16" y="20">y</text>
+      <line x1="30" y1="170" x2="179" y2="104" stroke="var(--accent)" stroke-width="3" marker-end="url(#sr-ah1)"/>
+      <line x1="30" y1="170" x2="93" y2="27" stroke="var(--accent2)" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#sr-ah2)"/>
+      <path d="M95 141 A 72 72 0 0 0 59 104" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#sr-ah3)"/>
+      <text x="92" y="118">φ</text>
+      <text x="184" y="104" fill="var(--accent)">v</text>
+      <text x="98" y="30" fill="var(--accent2)">R<tspan font-size="10" dy="3">z</tspan><tspan dy="-3">(φ) v</tspan></text>
+    </svg>
+    <figcaption>An active rotation about \(z\): the vector \(\mathbf v\) (solid) is turned counterclockwise by \(\phi\) to \(R_z(\phi)\mathbf v\) (dashed). The average spin vector \(\langle\mathbf S\rangle\) follows exactly this rule when the state is rotated by \(\mathcal D_z(\phi)\).</figcaption>
+  </figure>
+  <div class="plain"><p><strong>In short.</strong> Rotating the ket with \(\mathcal D_z(\phi)\) rotates the average spin arrow with \(R_z(\phi)\). The quantum rotation and the everyday rotation agree on everything you can measure. This is why the <a href="glossary.html#bloch-vector">Bloch vector</a> picture works.</p></div>
+</section>
+
+<!-- ============ 5. Precession ============ -->
+<section class="section">
+  <h2 id="precession" data-toc="Precession is a rotation">Spin precession is a rotation in time</h2>
+  <p>Put an electron in a constant field \(\mathbf B = B\hat{\mathbf z}\). Its magnetic moment is \(\boldsymbol\mu = \frac{e}{m_e}\mathbf S\) (with \(e &lt; 0\) for the electron), so the Hamiltonian is</p>
+  <div class="eq">\[ H = -\boldsymbol\mu\cdot\mathbf B = -\frac{eB}{m_e}\,S_z = \omega\,S_z, \qquad \omega = \frac{|e|B}{m_e}. \]</div>
+  <p>Since \(H\) does not depend on time, the <a href="time-evolution.html">time-evolution operator</a> is</p>
+  <div class="eq">\[ \mathcal U(t,0) = \exp\!\left(-\frac{iHt}{\hbar}\right) = \exp\!\left(-\frac{i\,\omega S_z t}{\hbar}\right). \]</div>
+  <p>Compare with \(\mathcal D_z(\phi) = e^{-iS_z\phi/\hbar}\). They are the same operator if \(\phi = \omega t\):</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \mathcal U(t,0) = \mathcal D_z(\phi = \omega t) \]</div>
+  <p>So letting time run is the same as rotating the spin about the field. Putting \(\phi = \omega t\) into the rotation rules gives at once</p>
+  <div class="eq">\[ \begin{aligned} \langle S_x\rangle_t &= \langle S_x\rangle_{t=0}\cos\omega t - \langle S_y\rangle_{t=0}\sin\omega t, \\ \langle S_y\rangle_t &= \langle S_y\rangle_{t=0}\cos\omega t + \langle S_x\rangle_{t=0}\sin\omega t, \\ \langle S_z\rangle_t &= \langle S_z\rangle_{t=0}. \end{aligned} \]</div>
+  <p>The average spin turns counterclockwise about \(+z\) at angular speed \(\omega\), and its \(z\)-part stays fixed. This is <strong>spin precession</strong>, which we first met in <a href="stationary-states.html#precession">Chapter 2.2</a>. Now we see <em>why</em> it happens: \(H \propto S_z\) is a rotation generator.</p>
+  <h3>Example: start along \(+x\)</h3>
+  <p>For \(|\psi(0)\rangle = |+\rangle\) we have \(\langle S_x\rangle_0 = \hbar/2\) and \(\langle S_y\rangle_0 = \langle S_z\rangle_0 = 0\), so</p>
+  <div class="eq">\[ \langle S_x\rangle_t = \frac{\hbar}{2}\cos\omega t, \qquad \langle S_y\rangle_t = \frac{\hbar}{2}\sin\omega t, \qquad \langle S_z\rangle_t = 0 . \]</div>
+  <p>For an electron in \(B = 1\ \text{T}\): \(\omega = |e|B/m_e \approx 1.76\times10^{11}\ \text{rad/s}\), so \(f = \omega/2\pi \approx 28\ \text{GHz}\) and one turn takes \(T = 2\pi/\omega \approx 36\ \text{ps}\).</p>
+  <div class="plain warn"><p><strong>Look ahead.</strong> After one period \(T\) the arrow is back. But the angle turned is \(\phi = 2\pi\), and we will see below that the ket has then picked up a factor \(-1\). It is back to itself only after \(2T\), when \(\phi = 4\pi\).</p></div>
+  <p>To steer a spin with field pulses yourself, play <a href="precession-game.html">Spin Pilot</a>.</p>
+</section>
+
+<!-- ============ 6. Pauli matrices ============ -->
+<section class="section">
+  <h2 id="pauli" data-toc="Pauli matrices and spinors">Pauli matrices and two-component spinors</h2>
+  <p>To compute rotations, write everything as small matrices. Choose \(|0\rangle, |1\rangle\) as the <a href="glossary.html#basis">basis</a>:</p>
+  <div class="eq">\[ |0\rangle \doteq \begin{pmatrix} 1 \\ 0 \end{pmatrix}, \qquad |1\rangle \doteq \begin{pmatrix} 0 \\ 1 \end{pmatrix}. \]</div>
+  <p>(The sign \(\doteq\) means “is represented by, in this basis”.) These columns are simply the eigenvectors of \(\sigma_z\) with eigenvalues \(+1\) and \(-1\), or equivalently of \(S_z\) with eigenvalues \(\pm\hbar/2\). A general ket \(|\psi\rangle = |0\rangle\langle 0|\psi\rangle + |1\rangle\langle 1|\psi\rangle\) becomes a column of two complex numbers, called a <strong>two-component spinor</strong>:</p>
+  <div class="eq">\[ |\psi\rangle \doteq \begin{pmatrix} \langle 0|\psi\rangle \\ \langle 1|\psi\rangle \end{pmatrix} = \begin{pmatrix} c_0 \\ c_1 \end{pmatrix}, \qquad c_i \equiv \langle i|\psi\rangle . \]</div>
+  <p>The spin operators become \(\hbar/2\) times three simple Hermitian matrices, the <strong>Pauli matrices</strong>:</p>
+  <div class="result"><span class="eq-label">Pauli matrices</span>\[ \begin{gathered} \sigma_x = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \qquad \sigma_y = \begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}, \qquad \sigma_z = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}, \\[4pt] S_k \doteq \frac{\hbar}{2}\,\sigma_k . \end{gathered} \]</div>
+  <h3>Examples</h3>
+  <ul>
+    <li>\(|\pm\rangle \doteq \frac{1}{\sqrt2}\begin{pmatrix} 1 \\ \pm 1\end{pmatrix}\) are the eigenvectors of \(\sigma_x\) (eigenvalues \(\pm1\)); \(|{\pm i}\rangle \doteq \frac{1}{\sqrt2}\begin{pmatrix} 1 \\ \pm i\end{pmatrix}\) are those of \(\sigma_y\).</li>
+    <li>Check: \(S_x = \frac{\hbar}{2}\big(|+\rangle\langle+| - |-\rangle\langle-|\big) \doteq \frac{\hbar}{2}\cdot\frac12\Big[\begin{pmatrix} 1 & 1 \\ 1 & 1\end{pmatrix} - \begin{pmatrix} 1 & -1 \\ -1 & 1\end{pmatrix}\Big] = \frac{\hbar}{2}\begin{pmatrix} 0 & 1 \\ 1 & 0\end{pmatrix}\).</li>
+  </ul>
+  <p>More on these matrices and the qubit picture: <a href="spin-half.html">Chapter 1.7</a> and <a href="qubit-projectors.html">Qubit projectors and the Bloch sphere</a>.</p>
+</section>
+
+<!-- ============ 7. Pauli properties ============ -->
+<section class="section">
+  <h2 id="pauli-props" data-toc="Pauli properties">Properties of the Pauli matrices</h2>
+  <p>Since \(\sigma_k = 2S_k/\hbar\), the Pauli matrices inherit the spin commutators. They also <em>anticommute</em> with each other. With the anticommutator \(\{A,B\} = AB + BA\):</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \{\sigma_i,\sigma_j\} = 2\,\delta_{ij}\,\mathbb I_2, \qquad [\sigma_i,\sigma_j] = 2i\,\epsilon_{ijk}\,\sigma_k . \]</div>
+  <p>(\(\delta_{ij}\) is 1 if \(i=j\) and 0 otherwise.) The first rule says two things: each matrix squares to the identity, \(\sigma_i^2 = \mathbb I_2\), and two different ones anticommute, \(\sigma_i\sigma_j = -\sigma_j\sigma_i\) for \(i \ne j\). (They come from \(\{S_i,S_j\} = \tfrac12\hbar^2\delta_{ij}\mathbb I\) and \([S_i,S_j] = i\hbar\epsilon_{ijk}S_k\).)</p>
+  <h3>The multiplication table</h3>
+  <p>Add the two rules. For \(x\) and \(y\):</p>
+  <div class="eq">\[ \left.\begin{aligned} \sigma_x\sigma_y - \sigma_y\sigma_x &= 2i\sigma_z \\ \sigma_x\sigma_y + \sigma_y\sigma_x &= 0 \end{aligned}\right\} \;\Rightarrow\; 2\sigma_x\sigma_y = 2i\sigma_z \;\Rightarrow\; \sigma_x\sigma_y = -\sigma_y\sigma_x = i\sigma_z . \]</div>
+  <p>In the same way \(\sigma_y\sigma_z = i\sigma_x\) and \(\sigma_z\sigma_x = i\sigma_y\). All of these fit in one line:</p>
+  <div class="eq">\[ \sigma_i\sigma_j = \delta_{ij}\,\mathbb I_2 + i\,\epsilon_{ijk}\,\sigma_k . \]</div>
+  <h3>Other facts</h3>
+  <div class="eq">\[ \sigma_i^\dagger = \sigma_i \;(\text{Hermitian}), \qquad \det\sigma_i = -1, \qquad \operatorname{Tr}\sigma_i = 0 \;(\text{traceless}). \]</div>
+  <h3>The matrix \(\mathbf a\cdot\boldsymbol\sigma\)</h3>
+  <p>Any real 3-vector \(\mathbf a\) gives a 2×2 matrix, with \(\boldsymbol\sigma = (\sigma_x,\sigma_y,\sigma_z)\):</p>
+  <div class="eq">\[ \mathbf a\cdot\boldsymbol\sigma \equiv \sum_k a_k\sigma_k = a_x\sigma_x + a_y\sigma_y + a_z\sigma_z = \begin{pmatrix} a_z & a_x - i a_y \\ a_x + i a_y & -a_z \end{pmatrix}. \]</div>
+  <p>Products of two such matrices obey a beautiful identity that mixes the dot and cross products:</p>
+  <div class="result"><span class="eq-label">Key identity</span>\[ \boxed{(\mathbf a\cdot\boldsymbol\sigma)(\mathbf b\cdot\boldsymbol\sigma) = (\mathbf a\cdot\mathbf b)\,\mathbb I_2 + i\,(\mathbf a\times\mathbf b)\cdot\boldsymbol\sigma} \]</div>
+  <details class="more"><summary>Show the derivation</summary><div>
+    <p>Use the one-line table \(\sigma_i\sigma_j = \delta_{ij}\mathbb I_2 + i\epsilon_{ijk}\sigma_k\) (the components \(a_i, b_j\) are ordinary numbers, so they commute with the matrices):</p>
+    <div class="eq">\[ \begin{aligned} (\mathbf a\cdot\boldsymbol\sigma)(\mathbf b\cdot\boldsymbol\sigma) &= \sum_{i,j} a_i b_j\,\sigma_i\sigma_j \\ &= \sum_i a_i b_i\,\mathbb I_2 + i\sum_{i,j,k}\epsilon_{ijk}\,a_i b_j\,\sigma_k \\ &= (\mathbf a\cdot\mathbf b)\,\mathbb I_2 + i\,(\mathbf a\times\mathbf b)\cdot\boldsymbol\sigma , \end{aligned} \]</div>
+    <p>because \(\sum_{i,j}\epsilon_{ijk}a_ib_j = (\mathbf a\times\mathbf b)_k\).</p>
+  </div></details>
+  <h3>Examples</h3>
+  <ul>
+    <li>Take \(\mathbf b = \mathbf a\). Since \(\mathbf a\times\mathbf a = 0\), we get \((\mathbf a\cdot\boldsymbol\sigma)^2 = |\mathbf a|^2\,\mathbb I_2\). For \(\mathbf a = (1,2,2)\): \((\mathbf a\cdot\boldsymbol\sigma)^2 = (1+4+4)\,\mathbb I_2 = 9\,\mathbb I_2\).</li>
+    <li>\(\det(\mathbf a\cdot\boldsymbol\sigma) = -a_z^2 - (a_x^2 + a_y^2) = -|\mathbf a|^2\), and the eigenvalues of \(\mathbf a\cdot\boldsymbol\sigma\) are \(\pm|\mathbf a|\).</li>
+  </ul>
+
+  <div class="widget" id="sr-pw">
+    <div class="widget-head"><h3>Pauli workbench</h3><span>Interactive · check the identity with any two vectors</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Presets</p>
+        <div class="seg" id="sr-pw-pre" role="group" aria-label="Preset vector pairs">
+          <button type="button" data-a="1,0,0" data-b="0,1,0" aria-pressed="true">σ<sub>x</sub>σ<sub>y</sub></button><button type="button" data-a="0,1,0" data-b="0,0,1" aria-pressed="false">σ<sub>y</sub>σ<sub>z</sub></button><button type="button" data-a="0,0,1" data-b="1,0,0" aria-pressed="false">σ<sub>z</sub>σ<sub>x</sub></button><button type="button" data-a="0,1,0" data-b="0,1,0" aria-pressed="false">σ<sub>y</sub>²</button><button type="button" data-a="1,2,2" data-b="1,2,2" aria-pressed="false">(1,2,2)²</button>
+        </div>
+        <p class="control-label">Vector \(\mathbf a\)</p>
+        <div class="slider-row"><label for="sr-pw-ax">\(a_x\)</label><input type="range" id="sr-pw-ax" min="-2" max="2" step="0.5" value="1"><output id="sr-pw-ax-o">1</output></div>
+        <div class="slider-row"><label for="sr-pw-ay">\(a_y\)</label><input type="range" id="sr-pw-ay" min="-2" max="2" step="0.5" value="0"><output id="sr-pw-ay-o">0</output></div>
+        <div class="slider-row"><label for="sr-pw-az">\(a_z\)</label><input type="range" id="sr-pw-az" min="-2" max="2" step="0.5" value="0"><output id="sr-pw-az-o">0</output></div>
+        <p class="control-label">Vector \(\mathbf b\)</p>
+        <div class="slider-row"><label for="sr-pw-bx">\(b_x\)</label><input type="range" id="sr-pw-bx" min="-2" max="2" step="0.5" value="0"><output id="sr-pw-bx-o">0</output></div>
+        <div class="slider-row"><label for="sr-pw-by">\(b_y\)</label><input type="range" id="sr-pw-by" min="-2" max="2" step="0.5" value="1"><output id="sr-pw-by-o">1</output></div>
+        <div class="slider-row"><label for="sr-pw-bz">\(b_z\)</label><input type="range" id="sr-pw-bz" min="-2" max="2" step="0.5" value="0"><output id="sr-pw-bz-o">0</output></div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">The two matrices</div>
+        <div class="sr-tex" id="sr-pw-ab"></div>
+        <div class="out-label">Left side: multiply the matrices</div>
+        <div class="sr-tex" id="sr-pw-lhs"></div>
+        <div class="out-label">Right side: \((\mathbf a\cdot\mathbf b)\,\mathbb I_2 + i(\mathbf a\times\mathbf b)\cdot\boldsymbol\sigma\)</div>
+        <div class="sr-tex" id="sr-pw-rhs"></div>
+        <p class="widget-note" id="sr-pw-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="A">
+      <p>What is \(\sigma_y\sigma_z\)?</p>
+      <ol><li>\(i\sigma_x\)</li><li>\(-i\sigma_x\)</li><li>\(\mathbb I_2\)</li><li>\(0\)</li></ol>
+      <div class="why"><p>\(\sigma_i\sigma_j = \delta_{ij}\mathbb I_2 + i\epsilon_{ijk}\sigma_k\). The order \((y,z,x)\) is cyclic, so \(\epsilon_{yzx} = +1\) and \(\sigma_y\sigma_z = i\sigma_x\). The reverse order gives \(\sigma_z\sigma_y = -i\sigma_x\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. Rotation matrix ============ -->
+<section class="section">
+  <h2 id="rotation-matrix" data-toc="The 2×2 rotation matrix">The 2×2 rotation matrix</h2>
+  <p>Now we can write the rotation operator as an explicit matrix. Put \(\mathbf b = \mathbf a = \hat{\mathbf n}\) in the identity. For a unit vector \(|\hat{\mathbf n}| = 1\), so</p>
+  <div class="eq">\[ (\hat{\mathbf n}\cdot\boldsymbol\sigma)^2 = |\hat{\mathbf n}|^2\,\mathbb I_2 = \mathbb I_2 . \]</div>
+  <p>This one fact does all the work. With \(S_k \doteq \frac{\hbar}{2}\sigma_k\) the exponent becomes \(-i\boldsymbol\sigma\cdot\hat{\mathbf n}\,\phi/2\), and we expand the exponential as a power series:</p>
+  <div class="eq">\[ \mathcal D(\hat{\mathbf n},\phi) = \exp\!\left(-\frac{i\,\mathbf S\cdot\hat{\mathbf n}\,\phi}{\hbar}\right) \doteq \exp\!\left(-\frac{i\,\boldsymbol\sigma\cdot\hat{\mathbf n}\,\phi}{2}\right) = \sum_{k=0}^{\infty} (-i)^k\,\frac{(\boldsymbol\sigma\cdot\hat{\mathbf n})^k}{k!}\left(\frac{\phi}{2}\right)^k . \]</div>
+  <ol class="steps">
+    <li><p><strong>Split into even and odd powers.</strong> The signs come from \((-i)^2 = -1\), \((-i)^4 = +1\), and so on:</p>
+      <div class="eq">\[ \begin{aligned} &= \underbrace{\left[\mathbb I_2 - \frac{(\boldsymbol\sigma\cdot\hat{\mathbf n})^2}{2!}\Big(\frac{\phi}{2}\Big)^2 + \frac{(\boldsymbol\sigma\cdot\hat{\mathbf n})^4}{4!}\Big(\frac{\phi}{2}\Big)^4 - \cdots\right]}_{\text{even } k} \\ &\quad - \; i\underbrace{\left[(\boldsymbol\sigma\cdot\hat{\mathbf n})\frac{\phi}{2} - \frac{(\boldsymbol\sigma\cdot\hat{\mathbf n})^3}{3!}\Big(\frac{\phi}{2}\Big)^3 + \cdots\right]}_{\text{odd } k} \end{aligned} \]</div></li>
+    <li><p><strong>Even powers are the identity.</strong> \((\boldsymbol\sigma\cdot\hat{\mathbf n})^{2m} = \mathbb I_2\), so the even part is the cosine series of the half angle:</p>
+      <div class="eq">\[ \mathbb I_2\left(1 - \frac{1}{2!}\Big(\frac{\phi}{2}\Big)^2 + \frac{1}{4!}\Big(\frac{\phi}{2}\Big)^4 - \cdots\right) = \cos\frac{\phi}{2}\;\mathbb I_2 . \]</div></li>
+    <li><p><strong>Odd powers are \(\boldsymbol\sigma\cdot\hat{\mathbf n}\).</strong> For example \((\boldsymbol\sigma\cdot\hat{\mathbf n})^3 = (\boldsymbol\sigma\cdot\hat{\mathbf n})(\boldsymbol\sigma\cdot\hat{\mathbf n})^2 = \boldsymbol\sigma\cdot\hat{\mathbf n}\). After pulling out one \(-i\), the odd part is the sine series:</p>
+      <div class="eq">\[ -i\,(\boldsymbol\sigma\cdot\hat{\mathbf n})\left(\frac{\phi}{2} - \frac{1}{3!}\Big(\frac{\phi}{2}\Big)^3 + \cdots\right) = -i\sin\frac{\phi}{2}\;\boldsymbol\sigma\cdot\hat{\mathbf n} . \]</div></li>
+    <li><p><strong>Write out the matrix</strong> using \(\hat{\mathbf n}\cdot\boldsymbol\sigma = \begin{pmatrix} n_z & n_x - i n_y \\ n_x + i n_y & -n_z\end{pmatrix}\).</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result: spin-½ rotation matrix</span>\[ \boxed{\begin{aligned} \mathcal D(\hat{\mathbf n},\phi) &\doteq \cos\frac{\phi}{2}\,\mathbb I_2 - i\sin\frac{\phi}{2}\;\hat{\mathbf n}\cdot\boldsymbol\sigma \\ &= \begin{pmatrix} \cos\frac{\phi}{2} - i n_z\sin\frac{\phi}{2} & (-i n_x - n_y)\sin\frac{\phi}{2} \\ (-i n_x + n_y)\sin\frac{\phi}{2} & \cos\frac{\phi}{2} + i n_z\sin\frac{\phi}{2} \end{pmatrix} \end{aligned}} \]</div>
+  <p>This is the same trick as Euler’s formula \(e^{-ix} = \cos x - i\sin x\). It works because \(\hat{\mathbf n}\cdot\boldsymbol\sigma\) squares to 1, just like the number 1 does.</p>
+  <h3>Rotations about the three axes</h3>
+  <div class="eq">\[ \begin{gathered} \mathcal D_z(\phi) \doteq \begin{pmatrix} e^{-i\phi/2} & 0 \\ 0 & e^{i\phi/2} \end{pmatrix}, \\[4pt] \mathcal D_y(\phi) \doteq \begin{pmatrix} \cos\frac{\phi}{2} & -\sin\frac{\phi}{2} \\ \sin\frac{\phi}{2} & \cos\frac{\phi}{2} \end{pmatrix}, \\[4pt] \mathcal D_x(\phi) \doteq \begin{pmatrix} \cos\frac{\phi}{2} & -i\sin\frac{\phi}{2} \\ -i\sin\frac{\phi}{2} & \cos\frac{\phi}{2} \end{pmatrix}. \end{gathered} \]</div>
+  <p>Note that \(\mathcal D_y\) is real.</p>
+  <h3>Worked examples</h3>
+  <ul>
+    <li><strong>Tilt up-\(z\) to up-\(x\).</strong> \(\mathcal D_y(\pi/2)|0\rangle \doteq \begin{pmatrix} \cos\frac{\pi}{4} \\ \sin\frac{\pi}{4}\end{pmatrix} = \frac{1}{\sqrt2}\begin{pmatrix} 1 \\ 1\end{pmatrix} = |+\rangle\). A 90° turn about \(y\) takes \(+z\) to \(+x\).</li>
+    <li><strong>Turn up-\(x\) to up-\(y\).</strong> \(\mathcal D_z(\pi/2)|+\rangle \doteq \frac{1}{\sqrt2}\begin{pmatrix} e^{-i\pi/4} \\ e^{i\pi/4}\end{pmatrix} = e^{-i\pi/4}\,\frac{1}{\sqrt2}\begin{pmatrix} 1 \\ i\end{pmatrix} = e^{-i\pi/4}\,|{+i}\rangle\). A 90° turn about \(z\) takes \(+x\) to \(+y\), up to a <a href="glossary.html#phase">global phase</a>.</li>
+    <li><strong>Half a turn about \(x\).</strong> \(\mathcal D_x(\pi) \doteq -i\sigma_x\), so \(|0\rangle \to -i|1\rangle\): up becomes down.</li>
+    <li><strong>Always in SU(2).</strong> Every such matrix is unitary with determinant \(\cos^2\frac{\phi}{2} + (n_x^2+n_y^2+n_z^2)\sin^2\frac{\phi}{2} = 1\). The 2×2 unitary matrices with determinant 1 form the group called SU(2).</li>
+  </ul>
+  <div class="plain warn"><p><strong>Common mistake.</strong> The matrix uses \(\phi/2\), but the arrow \(\langle\mathbf S\rangle\) turns by the full \(\phi\). Do not halve the angle in the expectation values, and do not forget to halve it in the matrix.</p></div>
+</section>
+
+<!-- ============ 9. Rotator widget ============ -->
+<section class="section">
+  <h2 id="rotator" data-toc="Try it: spinor rotator">Try it: the spinor rotator</h2>
+  <p>Pick a rotation axis, a starting state and an angle. On the sphere you see the <a href="glossary.html#bloch-vector">Bloch arrow</a> \(\langle\boldsymbol\sigma\rangle\) (the average spin divided by \(\hbar/2\)). The two dials show the spinor components \(c_0\) and \(c_1\) as arrows in the complex plane; the faint arrows are where they started. Slide the angle all the way to 720°.</p>
+  <div class="widget" id="sr-rot">
+    <div class="widget-head"><h3>Spinor rotator</h3><span>Interactive · \(\mathcal D(\hat{\mathbf n},\phi) = \cos\frac{\phi}{2}\mathbb I_2 - i\sin\frac{\phi}{2}\,\hat{\mathbf n}\cdot\boldsymbol\sigma\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Rotation axis \(\hat{\mathbf n}\)</p>
+        <div class="seg" id="sr-rot-axis" role="group" aria-label="Rotation axis">
+          <button type="button" data-th="90" data-ph="0" aria-pressed="false">x</button><button type="button" data-th="90" data-ph="90" aria-pressed="true">y</button><button type="button" data-th="0" data-ph="0" aria-pressed="false">z</button><button type="button" data-th="45" data-ph="0" aria-pressed="false">(x+z)/√2</button>
+        </div>
+        <div class="slider-row"><label for="sr-rot-nth">axis \(\theta\)</label><input type="range" id="sr-rot-nth" min="0" max="180" step="5" value="90"><output id="sr-rot-nth-o">90°</output></div>
+        <div class="slider-row"><label for="sr-rot-nph">axis \(\varphi\)</label><input type="range" id="sr-rot-nph" min="0" max="355" step="5" value="90"><output id="sr-rot-nph-o">90°</output></div>
+        <p class="control-label">Starting state</p>
+        <div class="seg" id="sr-rot-start" role="group" aria-label="Starting state">
+          <button type="button" data-s="0" aria-pressed="true">|0⟩</button><button type="button" data-s="1" aria-pressed="false">|1⟩</button><button type="button" data-s="p" aria-pressed="false">|+⟩</button><button type="button" data-s="m" aria-pressed="false">|−⟩</button><button type="button" data-s="i" aria-pressed="false">|+i⟩</button>
+        </div>
+        <p class="control-label">Rotation angle</p>
+        <div class="slider-row"><label for="sr-rot-phi">\(\phi\)</label><input type="range" id="sr-rot-phi" min="0" max="720" step="1" value="0"><output id="sr-rot-phi-o">0°</output></div>
+        <div class="seg" id="sr-rot-jump" role="group" aria-label="Jump to an angle">
+          <button type="button" data-a="0" aria-pressed="true">0</button><button type="button" data-a="90" aria-pressed="false">90°</button><button type="button" data-a="180" aria-pressed="false">180°</button><button type="button" data-a="360" aria-pressed="false">360°</button><button type="button" data-a="540" aria-pressed="false">540°</button><button type="button" data-a="720" aria-pressed="false">720°</button>
+        </div>
+        <div class="btn-row"><button type="button" class="btn primary" id="sr-rot-play">Play 0 → 720°</button></div>
+        <canvas class="plot" id="sr-rot-dials" aria-label="Two dials showing the spinor components c0 and c1 in the complex plane"></canvas>
+      </div>
+      <div class="widget-out">
+        <canvas class="plot" id="sr-rot-sphere" aria-label="Bloch sphere with the rotation axis and the Bloch arrow"></canvas>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Overlap \(\langle\chi_0|\chi\rangle\)</span><b id="sr-rot-ov">1</b></div>
+          <div class="stat"><span class="out-label">Arrow turned by</span><b id="sr-rot-turn">0°</b></div>
+        </div>
+        <p class="widget-note" id="sr-rot-note" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="sr-below">
+      <div class="sr-cols">
+        <div><div class="out-label">The rotation matrix now</div><div class="sr-tex" id="sr-rot-mat"></div></div>
+        <div><div class="out-label">The spinor now</div><div class="sr-tex" id="sr-rot-ket"></div></div>
+      </div>
+      <p class="widget-note" id="sr-rot-check"></p>
+    </div>
+  </div>
+  <h3>Things to try</h3>
+  <ul>
+    <li>Axis \(y\), start \(|0\rangle\), jump to 90°: the arrow lies along \(+x\) and the spinor is \(\tfrac{1}{\sqrt2}(1,1)\), the state \(|+\rangle\).</li>
+    <li>Jump to <strong>360°</strong>: the arrow is back at the start, but the dial arrows now point the opposite way. The matrix is \(-\mathbb I_2\) and the overlap is \(-1\).</li>
+    <li>Jump to <strong>720°</strong>: now everything, including the sign, is back.</li>
+    <li>Axis \(z\), start \(|0\rangle\): the arrow never moves (it lies on the axis), yet the dials still turn. That is just a global phase \(e^{-i\phi/2}\).</li>
+    <li>Try any axis and state: the note under the widget compares the arrow from the spinor with an ordinary 3D rotation of the starting arrow. They always agree.</li>
+  </ul>
+</section>
+
+<!-- ============ 10. Spinor sign ============ -->
+<section class="section">
+  <h2 id="spinor-sign" data-toc="Vector vs spinor: 2π gives −1">Vector or spinor? A full turn gives \(-1\)</h2>
+  <p>Turn an ordinary arrow by \(2\pi\) about any axis and it is exactly back. Now do it with the spin-½ matrix. The action of \(\mathcal D(\hat{\mathbf n},\phi)\) on \(|\psi\rangle\) is matrix multiplication of \(e^{-i\boldsymbol\sigma\cdot\hat{\mathbf n}\phi/2} = \cos\frac{\phi}{2}\mathbb I_2 - i\sin\frac{\phi}{2}\hat{\mathbf n}\cdot\boldsymbol\sigma\) on the spinor. At \(\phi = 2\pi\) we have \(\cos\pi = -1\) and \(\sin\pi = 0\), so</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \begin{gathered} \mathcal D(\hat{\mathbf n},2\pi) \doteq -\mathbb I_2 \neq \mathbb I_2 \quad\text{for any } \hat{\mathbf n}, \\ |\psi\rangle \;\to\; |\psi\rangle_R = -|\psi\rangle . \end{gathered} \]</div>
+  <p>The ket changes sign. Things that behave like this are called <strong>spinors</strong>. Only after <em>two</em> full turns, \(\mathcal D(\hat{\mathbf n},4\pi) \doteq +\mathbb I_2\), is the ket back to itself.</p>
+  <div class="compare">
+    <div><h4>Vector</h4><p>Back to itself after \(2\pi\). The three averages \(\big(\langle S_x\rangle, \langle S_y\rangle, \langle S_z\rangle\big)\) behave like this: the sign cancels in \(\langle\psi|\cdots|\psi\rangle\) because \((-1)^2 = 1\).</p></div>
+    <div><h4>Spinor</h4><p>Gets \(-1\) after \(2\pi\), and needs \(4\pi\) to return. The ket \(|\psi\rangle\) itself, i.e. the column \((c_0, c_1)\), behaves like this.</p></div>
+  </div>
+  <p>Is this sign real? For one isolated spin, an overall sign is a <a href="glossary.html#phase">global phase</a> and cannot be seen. But if one part of a beam is rotated and another part is not, the two parts can <em>interfere</em>. Then the sign is a <strong>relative</strong> phase, and relative phases are measurable.</p>
+
+  <h3>Neutron interferometry</h3>
+  <p>In 1975 two groups (H. Rauch and co-workers, and S. A. Werner and co-workers) checked this with neutrons, which are spin-½ particles. A neutron beam is split in two by a crystal. One path crosses a region with a magnetic field, where the spin precesses by an angle \(\phi\) that grows with the field. The two paths then meet again and the count rate is recorded.</p>
+  <figure class="figure">
+    <svg class="fig sr-fig-wide" viewBox="0 0 520 210" role="img" aria-label="Neutron interferometer: the beam splits into two paths, one passes a magnetic field region that rotates the spin by phi, then the paths recombine at a detector">
+      <defs>
+        <marker id="sr-ah4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker>
+      </defs>
+      <text x="8" y="100">neutrons</text>
+      <line x1="10" y1="110" x2="92" y2="110" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#sr-ah4)"/>
+      <rect class="fill-soft stroke" x="96" y="80" width="12" height="60" rx="2"/>
+      <text class="muted" x="78" y="160" font-size="12">splitter</text>
+      <path d="M108 110 L250 40 L392 110" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+      <path d="M108 110 L250 180 L392 110" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+      <rect class="fill-soft stroke" x="244" y="15" width="12" height="50" rx="2"/>
+      <rect class="fill-soft stroke" x="244" y="155" width="12" height="50" rx="2"/>
+      <text class="muted" x="264" y="30" font-size="12">mirror</text>
+      <rect x="150" y="108" width="64" height="44" rx="6" fill="none" stroke="var(--accent2)" stroke-width="2" stroke-dasharray="5 4"/>
+      <text x="158" y="127" fill="var(--accent2)" font-size="13">field B</text>
+      <text x="152" y="145" fill="var(--accent2)" font-size="12">spin turns φ</text>
+      <rect class="fill-soft stroke" x="392" y="80" width="12" height="60" rx="2"/>
+      <line x1="404" y1="110" x2="470" y2="110" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#sr-ah4)"/>
+      <rect class="fill-accent" x="474" y="94" width="30" height="32" rx="4"/>
+      <text x="440" y="150" font-size="12">detector</text>
+      <text class="muted" x="300" y="62" font-size="12">path A (no field)</text>
+      <text class="muted" x="300" y="172" font-size="12">path B</text>
+    </svg>
+    <figcaption>Sketch of the neutron interferometer. Only path B passes the field, so only that half of each neutron’s state is rotated, by \(\mathcal D(\hat{\mathbf n},\phi)\).</figcaption>
+  </figure>
+  <p>A simple model: each path carries half the amplitude, so the state at the detector is \(\frac12\big(\chi + \mathcal D(\hat{\mathbf n},\phi)\chi\big)\). Its squared length is</p>
+  <div class="eq">\[ I(\phi) = \frac{1}{4}\Big\|\chi + \mathcal D\chi\Big\|^2 = \frac12\Big(1 + \operatorname{Re}\,\chi^\dagger\mathcal D(\hat{\mathbf n},\phi)\chi\Big) = \frac12\Big(1 + \cos\frac{\phi}{2}\Big), \]</div>
+  <p>because \(\chi^\dagger\mathcal D\chi = \cos\frac{\phi}{2} - i\sin\frac{\phi}{2}\,\langle\hat{\mathbf n}\cdot\boldsymbol\sigma\rangle\) and the second term is purely imaginary. The answer does not depend on how the neutrons are polarised. The count rate repeats only when \(\phi\) grows by \(4\pi\) (720°), <strong>not</strong> \(2\pi\). The experiments saw a period close to 720°.</p>
+
+  <div class="widget" id="sr-ni">
+    <div class="widget-head"><h3>Neutron interferometer</h3><span>Interactive · \(I(\phi) = \tfrac12\big(1+\cos\tfrac{\phi}{2}\big)\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="sr-ni-phi">\(\phi\)</label><input type="range" id="sr-ni-phi" min="0" max="1440" step="5" value="360"><output id="sr-ni-phi-o">360°</output></div>
+        <div class="seg" id="sr-ni-jump" role="group" aria-label="Jump to a precession angle">
+          <button type="button" data-a="0" aria-pressed="false">0</button><button type="button" data-a="360" aria-pressed="true">360°</button><button type="button" data-a="720" aria-pressed="false">720°</button><button type="button" data-a="1080" aria-pressed="false">1080°</button>
+        </div>
+        <label class="check sr-check"><input type="checkbox" id="sr-ni-vec" checked> Also show an ordinary vector</label>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">Spinor: \(I/I_{\max}\)</span><b id="sr-ni-I">0</b></div>
+          <div class="stat"><span class="out-label">“Vector” guess</span><b id="sr-ni-V">1</b></div>
+          <div class="stat"><span class="out-label">Field needed*</span><b id="sr-ni-B">0</b></div>
+        </div>
+        <p class="widget-note">*Illustration only: a 1 cm field region crossed by neutrons at 2200 m/s, with the neutron precession rate \(1.83\times10^{8}\ \text{rad s}^{-1}\text{T}^{-1}\).</p>
+      </div>
+      <div class="widget-out">
+        <canvas class="plot" id="sr-ni-plot" aria-label="Plot of detector intensity against precession angle, for a spinor and for an ordinary vector"></canvas>
+        <p class="widget-note" id="sr-ni-note" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+  <div class="plain"><p><strong>Deeper reason.</strong> In <a href="rotations.html">Chapter 3.1</a> we assumed that \(\mathcal D(R)\) multiplies just like \(R\). For spin ½ this holds only <em>up to a sign</em>: the space rotation by \(2\pi\) is the identity, but it is represented by \(-\mathbb I_2\). Each rotation \(R\) corresponds to two matrices \(\pm\mathcal D\). One says SU(2) is a “double cover” of the rotation group SO(3).</p></div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>A spin-½ state is rotated by \(2\pi\) about some axis \(\hat{\mathbf n}\). What happens to the ket?</p>
+      <ol><li>It is unchanged</li><li>It becomes \(-|\psi\rangle\)</li><li>It becomes \(i|\psi\rangle\)</li><li>It becomes orthogonal to the original</li></ol>
+      <div class="why"><p>\(\mathcal D(\hat{\mathbf n},2\pi) \doteq \cos\pi\,\mathbb I_2 - i\sin\pi\,\hat{\mathbf n}\cdot\boldsymbol\sigma = -\mathbb I_2\) for every axis. You need \(4\pi\) to get \(+|\psi\rangle\) back. The average spin arrow, however, is back after \(2\pi\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11. Eigenspinor ============ -->
+<section class="section">
+  <h2 id="eigenspinor" data-toc="Spin along any direction">A spinor pointing along any direction</h2>
+  <p>Which spin state points “up” along a general direction \(\hat{\mathbf n}\)? We want the <strong>eigenspinor</strong> \(\chi\) of \(\boldsymbol\sigma\cdot\hat{\mathbf n}\) with eigenvalue \(+1\):</p>
+  <div class="eq">\[ (\boldsymbol\sigma\cdot\hat{\mathbf n})\,\chi = \chi . \]</div>
+  <p>Describe \(\hat{\mathbf n}\) by its polar angle \(\beta\) (measured down from \(+z\)) and its azimuthal angle \(\alpha\) (measured in the \(xy\)-plane from \(+x\)), as in Sakurai:</p>
+  <div class="eq">\[ \hat{\mathbf n} = (\sin\beta\cos\alpha,\; \sin\beta\sin\alpha,\; \cos\beta) . \]</div>
+  <p>(The slides call these angles \(\theta\) and \(\phi\). We use \(\beta,\alpha\) here so that \(\phi\) can keep meaning a rotation angle.) No need to solve an eigenvalue problem: just <strong>rotate</strong> spin-up along \(z\) into place.</p>
+  <ol class="steps">
+    <li><p><strong>Start</strong> with \(|0\rangle \doteq (1,0)^{\mathsf T}\), the \(+1\) eigenspinor of \(\sigma_z\) (eigenvalue \(+\hbar/2\) of \(S_z\)).</p></li>
+    <li><p><strong>First rotation:</strong> about \(y\) by \(\beta\). This tips the arrow from \(+z\) towards \(+x\), into the \(xz\)-plane at polar angle \(\beta\).</p></li>
+    <li><p><strong>Second rotation:</strong> about \(z\) by \(\alpha\). This swings the arrow around the \(z\)-axis, on a cone, to azimuth \(\alpha\).</p></li>
+  </ol>
+  <figure class="figure">
+    <svg class="fig sr-fig-small" viewBox="0 0 310 240" role="img" aria-label="Building the direction n: an arrow along z is first rotated about y by beta into the xz-plane, then about z by alpha around a cone">
+      <defs>
+        <marker id="sr-ah5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker>
+        <marker id="sr-ah6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker>
+        <marker id="sr-ah7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent2)"/></marker>
+      </defs>
+      <!-- axes -->
+      <line x1="150" y1="175" x2="150" y2="22" stroke="var(--muted)" stroke-width="1.2"/>
+      <line x1="150" y1="175" x2="293.8" y2="175" stroke="var(--muted)" stroke-width="1.2"/>
+      <line x1="150" y1="175" x2="78.1" y2="226.8" stroke="var(--muted)" stroke-width="1.2"/>
+      <text x="156" y="22">z</text><text x="296" y="180">y</text><text x="66" y="232">x</text>
+      <!-- cone circle -->
+      <path class="dash" d="M106.0 132.8 L115.4 132.6 L125.2 132.1 L135.3 131.2 L145.6 130.1 L155.9 128.5 L166.1 126.7 L176.2 124.6 L186.0 122.3 L195.4 119.7 L204.3 116.9 L212.6 114.0 L220.2 110.9 L227.0 107.7 L233.0 104.4 L238.1 101.1 L242.2 97.8 L245.3 94.5 L247.4 91.3 L248.4 88.2 L248.3 85.2 L247.2 82.4 L244.9 79.9 L241.7 77.5 L237.4 75.4 L232.2 73.6 L226.1 72.1 L219.1 70.9 L211.4 70.1 L203.0 69.5 L194.0 69.4 L184.6 69.5 L174.8 70.1 L164.7 70.9 L154.4 72.1 L144.1 73.6 L133.9 75.4 L123.8 77.5 L114.0 79.9 L104.6 82.4 L95.7 85.2 L87.4 88.2 L79.8 91.3 L73.0 94.5 L67.0 97.8 L61.9 101.1 L57.8 104.4 L54.7 107.7 L52.6 110.9 L51.6 114.0 L51.7 116.9 L52.8 119.7 L55.1 122.3 L58.3 124.6 L62.6 126.7 L67.8 128.5 L73.9 130.1 L80.9 131.2 L88.6 132.1 L97.0 132.6 L106.0 132.8" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 4"/>
+      <!-- drop lines -->
+      <path d="M106.0 132.8 L106.0 206.7 M211.2 114.5 L211.2 188.4 L150 175" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>
+      <!-- arrows -->
+      <line x1="150" y1="175" x2="150" y2="62" stroke="var(--muted)" stroke-width="3" marker-end="url(#sr-ah6)"/>
+      <line x1="150" y1="175" x2="107.5" y2="134.3" stroke="var(--accent2)" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#sr-ah7)"/>
+      <line x1="150" y1="175" x2="209.4" y2="116.2" stroke="var(--accent)" stroke-width="3.2" marker-end="url(#sr-ah5)"/>
+      <!-- angle arcs -->
+      <path d="M150.0 138.2 L148.7 139.3 L147.3 140.5 L146.0 141.9 L144.7 143.5 L143.5 145.3 L142.2 147.2 L141.0 149.3 L139.9 151.5 L138.8 153.9 L137.8 156.3 L136.8 158.9 L135.9 161.5" fill="none" stroke="var(--ink)" stroke-width="1.3"/>
+      <text x="130" y="134" font-size="14">β</text>
+      <path d="M131.6 188.2 L135.2 188.2 L138.8 188.0 L142.6 187.7 L146.5 187.3 L150.4 186.8 L154.3 186.2 L158.1 185.5 L161.9 184.6 L165.5 183.7 L169.1 182.8 L172.4 181.7 L175.6 180.6" fill="none" stroke="var(--ink)" stroke-width="1.3"/>
+      <text x="150" y="203" font-size="14">α</text>
+      <!-- rotation hints -->
+      <path d="M126.9 49.9 L128.8 51.9 L133.2 53.2 L139.7 53.7 L147.4 53.2 L155.4 51.9 L162.8 49.9 L168.6 47.5 L172.2 44.9 L173.1 42.5 L171.2 40.5" fill="none" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#sr-ah5)"/>
+      <text x="178" y="44" font-size="12" fill="var(--accent)">2nd: about z by α</text>
+      <path d="M272 160 A 10 16 0 1 1 272 190" fill="none" stroke="var(--accent2)" stroke-width="1.4" marker-end="url(#sr-ah7)"/>
+      <text x="196" y="216" font-size="12" fill="var(--accent2)">1st: about y by β</text>
+      <text x="214" y="112" font-size="14" fill="var(--accent)">n̂</text>
+    </svg>
+    <figcaption>The two rotations (after Sakurai Fig. 3.3). The grey arrow along \(z\) is first turned about \(y\) by \(\beta\) (dashed arrow, in the \(xz\)-plane), then about \(z\) by \(\alpha\) around the dashed cone, ending at \(\hat{\mathbf n}\).</figcaption>
+  </figure>
+  <p>Operators act from right to left, so the first rotation stands next to the starting spinor:</p>
+  <div class="eq">\[ \begin{aligned} \chi &= e^{-i\sigma_z\alpha/2}\,e^{-i\sigma_y\beta/2}\begin{pmatrix} 1 \\ 0 \end{pmatrix} \\ &= \begin{pmatrix} e^{-i\alpha/2} & 0 \\ 0 & e^{i\alpha/2} \end{pmatrix}\begin{pmatrix} \cos\frac{\beta}{2} & -\sin\frac{\beta}{2} \\ \sin\frac{\beta}{2} & \cos\frac{\beta}{2} \end{pmatrix}\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \begin{pmatrix} \cos\frac{\beta}{2}\,e^{-i\alpha/2} \\ \sin\frac{\beta}{2}\,e^{i\alpha/2} \end{pmatrix} \\ &= \cos\frac{\beta}{2}\,e^{-i\alpha/2}\,|0\rangle + \sin\frac{\beta}{2}\,e^{i\alpha/2}\,|1\rangle . \end{aligned} \]</div>
+  <div class="result"><span class="eq-label">Key result: spin up along \(\hat{\mathbf n}\)</span>\[ \chi(\hat{\mathbf n}) = \begin{pmatrix} \cos\frac{\beta}{2}\,e^{-i\alpha/2} \\ \sin\frac{\beta}{2}\,e^{i\alpha/2} \end{pmatrix} = e^{-i\alpha/2}\Big(\cos\frac{\beta}{2}\,|0\rangle + e^{i\alpha}\sin\frac{\beta}{2}\,|1\rangle\Big) \]</div>
+  <p>The factor \(e^{-i\alpha/2}\) in front is a global phase, so this is the familiar <a href="glossary.html#bloch-sphere">Bloch-sphere</a> state with angles \((\beta,\alpha)\).</p>
+  <h3>Checks</h3>
+  <ul>
+    <li>The average spin points the right way: \(\langle\boldsymbol\sigma\rangle_\chi = (\sin\beta\cos\alpha, \sin\beta\sin\alpha, \cos\beta) = \hat{\mathbf n}\).</li>
+    <li>\(\beta = 0\): \(\chi = e^{-i\alpha/2}|0\rangle\), spin up along \(z\). \(\beta = \pi, \alpha = 0\): \(\chi = |1\rangle\), spin down along \(z\).</li>
+    <li>\(\beta = \pi/2, \alpha = 0\): \(\chi = \frac{1}{\sqrt2}(1,1)^{\mathsf T} = |+\rangle\). \(\beta = \pi/2, \alpha = \pi/2\): \(\chi = e^{-i\pi/4}\frac{1}{\sqrt2}(1,i)^{\mathsf T} \propto |{+i}\rangle\).</li>
+    <li>Spin <em>down</em> along \(\hat{\mathbf n}\) (eigenvalue \(-1\)) comes from \(\beta\to\pi-\beta\), \(\alpha\to\alpha+\pi\); up to a phase it is \(\big(-\sin\frac{\beta}{2}e^{-i\alpha/2},\ \cos\frac{\beta}{2}e^{i\alpha/2}\big)^{\mathsf T}\).</li>
+    <li>The chances for a measurement of \(S_z\) are \(\cos^2\frac{\beta}{2}\) for up and \(\sin^2\frac{\beta}{2}\) for down.</li>
+  </ul>
+
+  <div class="widget" id="sr-es">
+    <div class="widget-head"><h3>Eigenspinor builder</h3><span>Interactive · two rotations from \(|0\rangle\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Direction presets</p>
+        <div class="seg" id="sr-es-pre" role="group" aria-label="Direction presets">
+          <button type="button" data-b="0" data-a="0" aria-pressed="false">+z</button><button type="button" data-b="180" data-a="0" aria-pressed="false">−z</button><button type="button" data-b="90" data-a="0" aria-pressed="false">+x</button><button type="button" data-b="90" data-a="90" aria-pressed="false">+y</button><button type="button" data-b="60" data-a="45" aria-pressed="true">tilted</button>
+        </div>
+        <div class="slider-row"><label for="sr-es-b">\(\beta\)</label><input type="range" id="sr-es-b" min="0" max="180" step="1" value="60"><output id="sr-es-b-o">60°</output></div>
+        <div class="slider-row"><label for="sr-es-a">\(\alpha\)</label><input type="range" id="sr-es-a" min="0" max="360" step="1" value="45"><output id="sr-es-a-o">45°</output></div>
+        <div class="btn-row"><button type="button" class="btn primary" id="sr-es-play">Animate the two rotations</button></div>
+        <div class="out-label" style="margin-top:12px">Chances when measuring \(S_z\)</div>
+        <div id="sr-es-probs"></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">\(\langle\sigma_x\rangle\)</span><b id="sr-es-sx">0</b></div>
+          <div class="stat"><span class="out-label">\(\langle\sigma_y\rangle\)</span><b id="sr-es-sy">0</b></div>
+          <div class="stat"><span class="out-label">\(\langle\sigma_z\rangle\)</span><b id="sr-es-sz">0</b></div>
+        </div>
+      </div>
+      <div class="widget-out">
+        <canvas class="plot" id="sr-es-sphere" aria-label="Bloch sphere showing the starting arrow, the arrow after the first rotation and the final direction"></canvas>
+        <div class="out-label" style="margin-top:8px">The spinor</div>
+        <div class="sr-tex" id="sr-es-ket"></div>
+        <p class="widget-note" id="sr-es-note" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+  <p>Can every spin-½ ket be written this way? Yes: for any normalised \(c_0|0\rangle + c_1|1\rangle\) the ratio \(c_0/c_1 = \cot\frac{\beta}{2}\,e^{-i\alpha}\) fixes a direction. So <em>every</em> ket is “spin up along some \(\hat{\mathbf n}\)”. That is exactly why a single ket cannot describe a beam of randomly pointing spins, the starting point of <a href="density-operator.html">Chapter 3.3</a>. To practise reading \((\beta,\alpha)\) off a state, try the <a href="bloch-sphere-game.html">Bloch Sphere Explorer</a>.</p>
+</section>
+
+<!-- ============ 12. Play ============ -->
+<section class="section">
+  <h2 id="play" data-toc="Games and what's next">Games and what comes next</h2>
+  <div class="cards">
+    <a class="card" href="precession-game.html">
+      <div class="card-icon" aria-hidden="true">🧭</div>
+      <span class="tag">Minigame</span>
+      <h3>Spin Pilot</h3>
+      <p>Every field pulse is a rotation \(\mathcal D(\hat{\mathbf n},\phi)\). Steer a spin to its target with as few pulses as you can.</p>
+      <span class="go">Play →</span>
+    </a>
+    <a class="card" href="bloch-sphere-game.html">
+      <div class="card-icon" aria-hidden="true">🌐</div>
+      <span class="tag">Minigame</span>
+      <h3>Bloch Sphere Explorer</h3>
+      <p>Set the two angles and see the spinor \(\big(\cos\frac{\beta}{2}, e^{i\alpha}\sin\frac{\beta}{2}\big)\), its arrow and its measurement chances.</p>
+      <span class="go">Play →</span>
+    </a>
+    <a class="card" href="stationary-states.html">
+      <div class="card-icon" aria-hidden="true">⏱️</div>
+      <span class="tag">Look back · 2.2</span>
+      <h3>Stationary states and spin precession</h3>
+      <p>The same precession, seen from the energy levels: two phases turning at \(\pm\omega/2\).</p>
+      <span class="go">Read →</span>
+    </a>
+    <a class="card" href="density-operator.html">
+      <div class="card-icon" aria-hidden="true">🎲</div>
+      <span class="tag">Next chapter · 3.3</span>
+      <h3>Mixed states and the density operator</h3>
+      <p>Every ket points somewhere. So how do we describe an unpolarised beam from a hot oven? With mixtures and the density operator.</p>
+      <span class="go">Read →</span>
+    </a>
+  </div>
+</section>
+
+<!-- ============ 13. Quiz ============ -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="Rotating a spin ½">
+    <div class="quiz-q" data-answer="B">
+      <p>Under the rotation \(|\psi\rangle \to e^{-iS_z\phi/\hbar}|\psi\rangle\), the average \(\langle S_y\rangle\) becomes:</p>
+      <ol><li>\(\langle S_y\rangle\cos\phi - \langle S_x\rangle\sin\phi\)</li><li>\(\langle S_y\rangle\cos\phi + \langle S_x\rangle\sin\phi\)</li><li>\(\langle S_y\rangle\cos\frac{\phi}{2} + \langle S_x\rangle\sin\frac{\phi}{2}\)</li><li>\(\langle S_y\rangle\), unchanged</li></ol>
+      <div class="why"><p>The average spin vector turns like an ordinary vector by the full angle \(\phi\), counterclockwise about \(z\): \(y' = x\sin\phi + y\cos\phi\). Half angles appear in the spinor, not in averages.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>In the Baker–Hausdorff series for \(e^{iS_z\phi/\hbar}S_xe^{-iS_z\phi/\hbar}\), what is the double commutator \([S_z,[S_z,S_x]]\)?</p>
+      <ol><li>\(0\)</li><li>\(i\hbar S_y\)</li><li>\(\hbar^2 S_x\)</li><li>\(-\hbar^2 S_x\)</li></ol>
+      <div class="why"><p>\([S_z,S_x] = i\hbar S_y\), then \([S_z, i\hbar S_y] = i\hbar(-i\hbar S_x) = \hbar^2 S_x\). Multiplied by \((i\phi/\hbar)^2/2!\) it gives the term \(-\frac{\phi^2}{2}S_x\) of the cosine series.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>An electron sits in a field \(B\hat{\mathbf z}\), so \(H = \omega S_z\) with \(\omega = |e|B/m_e\). Its spin starts along \(+x\). What is \(\langle S_x\rangle_t\)?</p>
+      <ol><li>\(\frac{\hbar}{2}\cos\omega t\)</li><li>\(\frac{\hbar}{2}\cos\frac{\omega t}{2}\)</li><li>\(\frac{\hbar}{2}\)</li><li>\(\frac{\hbar}{2}\sin\omega t\)</li></ol>
+      <div class="why"><p>\(\mathcal U(t,0) = \mathcal D_z(\omega t)\), so \(\langle S_x\rangle_t = \langle S_x\rangle_0\cos\omega t - \langle S_y\rangle_0\sin\omega t = \frac{\hbar}{2}\cos\omega t\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>What is the commutator \([\sigma_z,\sigma_x]\)?</p>
+      <ol><li>\(2i\sigma_y\)</li><li>\(-2i\sigma_y\)</li><li>\(0\)</li><li>\(2\sigma_y\)</li></ol>
+      <div class="why"><p>\([\sigma_i,\sigma_j] = 2i\epsilon_{ijk}\sigma_k\) and \((z,x,y)\) is cyclic, so \([\sigma_z,\sigma_x] = 2i\sigma_y\). Check: \(\sigma_z\sigma_x = i\sigma_y\) and \(\sigma_x\sigma_z = -i\sigma_y\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Which set of properties holds for every Pauli matrix \(\sigma_i\)?</p>
+      <ol><li>\(\sigma_i^\dagger = \sigma_i\), \(\det\sigma_i = 1\), \(\operatorname{Tr}\sigma_i = 2\)</li><li>\(\sigma_i^\dagger = -\sigma_i\), \(\det\sigma_i = -1\), \(\operatorname{Tr}\sigma_i = 0\)</li><li>\(\sigma_i^\dagger = \sigma_i\), \(\det\sigma_i = -1\), \(\operatorname{Tr}\sigma_i = 0\)</li><li>\(\sigma_i^\dagger = \sigma_i\), \(\det\sigma_i = 0\), \(\operatorname{Tr}\sigma_i = 0\)</li></ol>
+      <div class="why"><p>They are Hermitian with eigenvalues \(+1\) and \(-1\). The trace is the sum of eigenvalues, \(0\), and the determinant is their product, \(-1\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="9" data-tol="0.01">
+      <p>For \(\mathbf a = (1,2,2)\), the matrix \((\mathbf a\cdot\boldsymbol\sigma)^2\) equals \(k\,\mathbb I_2\). What is \(k\)?</p>
+      <div class="why"><p>Use \((\mathbf a\cdot\boldsymbol\sigma)(\mathbf b\cdot\boldsymbol\sigma) = (\mathbf a\cdot\mathbf b)\mathbb I_2 + i(\mathbf a\times\mathbf b)\cdot\boldsymbol\sigma\) with \(\mathbf b = \mathbf a\). The cross product vanishes, so \(k = |\mathbf a|^2 = 1 + 4 + 4 = 9\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>With \(S_k \doteq \frac{\hbar}{2}\sigma_k\), the spin-½ rotation operator \(\mathcal D(\hat{\mathbf n},\phi)\) is:</p>
+      <ol><li>\(\cos\phi\,\mathbb I_2 - i\sin\phi\,\hat{\mathbf n}\cdot\boldsymbol\sigma\)</li><li>\(\cos\frac{\phi}{2}\,\mathbb I_2 - i\sin\frac{\phi}{2}\,\hat{\mathbf n}\cdot\boldsymbol\sigma\)</li><li>\(\cos\frac{\phi}{2}\,\mathbb I_2 + \sin\frac{\phi}{2}\,\hat{\mathbf n}\cdot\boldsymbol\sigma\)</li><li>\(e^{-i\phi}\,\mathbb I_2\)</li></ol>
+      <div class="why"><p>Since \((\hat{\mathbf n}\cdot\boldsymbol\sigma)^2 = \mathbb I_2\), the series of \(e^{-i\hat{\mathbf n}\cdot\boldsymbol\sigma\phi/2}\) splits into \(\cos\frac{\phi}{2}\) (even powers) and \(-i\sin\frac{\phi}{2}\,\hat{\mathbf n}\cdot\boldsymbol\sigma\) (odd powers).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>Which matrix represents \(\mathcal D_z(\phi) = e^{-iS_z\phi/\hbar}\)?</p>
+      <ol><li>\(\begin{pmatrix} \cos\phi & -\sin\phi \\ \sin\phi & \cos\phi\end{pmatrix}\)</li><li>\(\begin{pmatrix} e^{-i\phi} & 0 \\ 0 & e^{i\phi}\end{pmatrix}\)</li><li>\(\begin{pmatrix} \cos\frac{\phi}{2} & -\sin\frac{\phi}{2} \\ \sin\frac{\phi}{2} & \cos\frac{\phi}{2}\end{pmatrix}\)</li><li>\(\begin{pmatrix} e^{-i\phi/2} & 0 \\ 0 & e^{i\phi/2}\end{pmatrix}\)</li></ol>
+      <div class="why"><p>With \(n_x = n_y = 0\), \(n_z = 1\), the general matrix has diagonal entries \(\cos\frac{\phi}{2} \mp i\sin\frac{\phi}{2} = e^{\mp i\phi/2}\). Option C is \(\mathcal D_y(\phi)\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="720" data-tol="1">
+      <p>What is the smallest rotation angle, in degrees, after which a spin-½ <em>ket</em> is exactly back to itself, sign included?</p>
+      <div class="why"><p>\(\mathcal D(\hat{\mathbf n},2\pi) \doteq -\mathbb I_2\) but \(\mathcal D(\hat{\mathbf n},4\pi) \doteq +\mathbb I_2\). So you need \(4\pi\), i.e. 720°. This holds for every state and every axis: even a state along the axis picks up the phase \(e^{-i\phi/2}\), which is \(-1\) at 360°.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0" data-tol="0.01">
+      <p>In the neutron interferometer, the field in one path turns the spin by \(\phi = 360^\circ\). Using \(I(\phi) = \frac12\big(1+\cos\frac{\phi}{2}\big)\), what is the count rate as a fraction of its value at \(\phi = 0\)?</p>
+      <div class="why"><p>\(I(2\pi) = \frac12(1 + \cos\pi) = 0\), while \(I(0) = 1\). The rotated half carries a factor \(-1\) and cancels the other half. An ordinary vector would give full intensity here.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>Using \(\chi = \big(\cos\frac{\beta}{2}e^{-i\alpha/2},\ \sin\frac{\beta}{2}e^{i\alpha/2}\big)^{\mathsf T}\), which spinor (up to a global phase) points along \(+y\)?</p>
+      <ol><li>\((1,0)^{\mathsf T}\)</li><li>\(\frac{1}{\sqrt2}(1,1)^{\mathsf T}\)</li><li>\(\frac{1}{\sqrt2}(1,-i)^{\mathsf T}\)</li><li>\(\frac{1}{\sqrt2}(1,i)^{\mathsf T}\)</li></ol>
+      <div class="why"><p>\(+y\) means \(\beta = \pi/2\), \(\alpha = \pi/2\): \(\chi = \frac{1}{\sqrt2}(e^{-i\pi/4}, e^{i\pi/4})^{\mathsf T} = e^{-i\pi/4}\frac{1}{\sqrt2}(1, i)^{\mathsf T} = e^{-i\pi/4}|{+i}\rangle\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.75" data-tol="0.01">
+      <p>A spin points up along a direction with polar angle \(\beta = 60^\circ\) (any \(\alpha\)). What is the probability of finding \(S_z = +\hbar/2\)?</p>
+      <div class="why"><p>\(|c_0|^2 = \cos^2\frac{\beta}{2} = \cos^2 30^\circ = 0.75\). The azimuth \(\alpha\) only enters through phases.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 14. Summary ============ -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>Spin obeys \([S_i,S_j] = i\hbar\epsilon_{ijk}S_k\), so \(\mathcal D(\hat{\mathbf n},\phi) = e^{-i\mathbf S\cdot\hat{\mathbf n}\phi/\hbar}\) rotates spin states.</li>
+    <li>With the Baker–Hausdorff lemma, \(e^{iS_z\phi/\hbar}S_xe^{-iS_z\phi/\hbar} = S_x\cos\phi - S_y\sin\phi\). The averages \(\langle\mathbf S\rangle\) rotate exactly like a 3D vector under \(R_z(\phi)\).</li>
+    <li>For \(H = \omega S_z\), \(\mathcal U(t,0) = \mathcal D_z(\omega t)\): spin precession is a rotation about the field at rate \(\omega = |e|B/m_e\).</li>
+    <li>Kets become spinors \((c_0,c_1)^{\mathsf T}\) and \(S_k \doteq \frac{\hbar}{2}\sigma_k\). Pauli rules: \(\sigma_i^2 = \mathbb I_2\), \(\{\sigma_i,\sigma_j\} = 2\delta_{ij}\mathbb I_2\), \([\sigma_i,\sigma_j] = 2i\epsilon_{ijk}\sigma_k\), \((\mathbf a\cdot\boldsymbol\sigma)(\mathbf b\cdot\boldsymbol\sigma) = \mathbf a\cdot\mathbf b\,\mathbb I_2 + i(\mathbf a\times\mathbf b)\cdot\boldsymbol\sigma\).</li>
+    <li>\(\mathcal D(\hat{\mathbf n},\phi) \doteq \cos\frac{\phi}{2}\mathbb I_2 - i\sin\frac{\phi}{2}\,\hat{\mathbf n}\cdot\boldsymbol\sigma\), a unitary matrix with determinant 1 (SU(2)).</li>
+    <li>A \(2\pi\) rotation gives \(-\mathbb I_2\): the ket is a spinor and needs \(4\pi\) to return. Neutron interferometry sees this as a count rate \(\frac12(1+\cos\frac{\phi}{2})\) with period 720°.</li>
+    <li>Spin up along \(\hat{\mathbf n}(\beta,\alpha)\): \(\chi = \big(\cos\frac{\beta}{2}e^{-i\alpha/2},\ \sin\frac{\beta}{2}e^{i\alpha/2}\big)^{\mathsf T}\), made by rotating \(|0\rangle\) about \(y\) by \(\beta\), then about \(z\) by \(\alpha\).</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

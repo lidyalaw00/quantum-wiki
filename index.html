@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quantum Wiki</title>
-<meta name="description" content="A small wiki on quantum mechanics and quantum information, written in plain words, with clear equations, pictures and minigames.">
+<meta name="description" content="A study wiki for a first course in quantum mechanics, following Sakurai's Modern Quantum Mechanics: plain words, step-by-step maths, interactive widgets, quizzes and minigames.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
@@ -12,6 +12,17 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script defer src="assets/site.js"></script>
+<style>
+.part-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin: 16px 0; }
+.part-cards .card { padding: 20px; }
+.part-cards .card h3 { font-size: 22px; }
+.part-cards .card .chapters { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; margin: 4px 0 12px; line-height: 1.55; flex: 0; }
+.cards.mini { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
+.cards.mini .card { padding: 14px; }
+.cards.mini .card h3 { font-size: 17px; }
+.cards.mini .card p { font-size: 13px; }
+.cards.mini .card-icon { font-size: 22px; }
+</style>
 <style id="license-footer-style">
 footer .license-notice{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:12px;width:calc(100% - 40px);max-width:1120px;margin:0 auto;padding:20px 0 6px;border-top:1px solid currentColor;border-color:color-mix(in srgb,currentColor 15%,transparent);font-size:12px;line-height:1.6;text-align:center;letter-spacing:.01em}
 footer .license-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 18px}
@@ -40,57 +51,66 @@ footer .footer-back-top{display:block;width:fit-content;margin:18px auto 0;color
 <main id="main">
 <div class="eyebrow">Welcome</div>
 <h1>Quantum Wiki</h1>
-<p class="lead">Short, clear notes on quantum mechanics and quantum information. Every page uses plain words, step-by-step maths, pictures, and small games you can play.</p>
+<p class="lead">Study notes for a first course in quantum mechanics. Each chapter explains one idea in plain words, works through the maths one step at a time, and lets you try it out with small widgets, a quiz and games.</p>
+<p>You do not need to read everything at once. Pick a part, read a chapter, then check yourself with its quiz. If a word is new, look it up in the <a href="glossary.html">Glossary</a>.</p>
 
 <section>
-  <h2 id="topics">Topics</h2>
-  <p>Read these in order. Each one builds on the one before.</p>
-  <div class="cards">
-    <a class="card" href="projectors.html">
-      <span class="tag">Topic 1</span>
-      <h3>Projectors</h3>
-      <p>What a projector does to a state, what its rank means, and how it describes a measurement. Includes a four-level demo.</p>
-      <span class="go">Read →</span>
+  <h2 id="organisation">How this wiki is organised</h2>
+  <p>The chapters follow the course in three parts. Each part has an overview page with a review quiz that covers the whole part.</p>
+  <div class="part-cards">
+    <a class="card" href="part-1.html">
+      <span class="tag">Part I · 12 chapters + 2 deep dives</span>
+      <h3>Fundamental concepts</h3>
+      <p>What a quantum state is, how we measure it, and why some quantities cannot be known together. Starts from the Stern–Gerlach experiment and ends with wave functions.</p>
+      <p class="chapters">1.1 Stern–Gerlach · 1.2 Polarised light · 1.3 Kets and bras · 1.4 Operators · 1.5 Eigenkets and matrices · 1.6 Measurement · 1.7 Spin ½ · 1.8 Compatible observables · 1.9 Uncertainty · 1.10 Change of basis · 1.11 Position and momentum · 1.12 Wave functions</p>
+      <span class="go">Go to Part I →</span>
     </a>
-    <a class="card" href="qubit-projectors.html">
-      <span class="tag">Topic 2</span>
-      <h3>Qubit projectors and the Bloch sphere</h3>
-      <p>Why every rank-one qubit projector is \(\tfrac12(I + \mathbf r\cdot\boldsymbol\sigma)\) with \(|\mathbf r| = 1\), in four short steps.</p>
-      <span class="go">Read →</span>
+    <a class="card" href="part-2.html">
+      <span class="tag">Part II · 8 chapters</span>
+      <h3>Quantum dynamics</h3>
+      <p>How states change in time. The Schrödinger equation, the two pictures, the harmonic oscillator and what potentials really do.</p>
+      <p class="chapters">2.1 Time evolution · 2.2 Stationary states · 2.3 Time–energy uncertainty · 2.4 Schrödinger and Heisenberg pictures · 2.5 Harmonic oscillator · 2.6 Coherent states · 2.7 Wave equation · 2.8 Aharonov–Bohm</p>
+      <span class="go">Go to Part II →</span>
     </a>
-  </div>
-</section>
-
-<section class="section">
-  <h2 id="games">Minigames</h2>
-  <p>Learn by playing. Each game comes with an explanation and challenges. <a href="minigames.html">See all minigames →</a></p>
-  <div class="cards">
-    <a class="card" href="bloch-sphere-game.html">
-      <div class="card-icon" aria-hidden="true">🌐</div>
-      <span class="tag">Game 1</span>
-      <h3>Bloch Sphere Explorer</h3>
-      <p>Move a qubit state around a 3D sphere with two angles.</p>
-      <span class="go">Play →</span>
-    </a>
-    <a class="card" href="bb84-game.html">
-      <div class="card-icon" aria-hidden="true">🔐</div>
-      <span class="tag">Game 2</span>
-      <h3>BB84 Secret Key Game</h3>
-      <p>Share a secret key with photons, and catch the spy.</p>
-      <span class="go">Play →</span>
+    <a class="card" href="part-3.html">
+      <span class="tag">Part III · 3 chapters</span>
+      <h3>Angular momentum</h3>
+      <p>Why turning things in a different order matters, how a spin ½ rotates, and how to describe a beam that is not in a single state.</p>
+      <p class="chapters">3.1 Rotations · 3.2 Rotating a spin ½ · 3.3 The density operator</p>
+      <span class="go">Go to Part III →</span>
     </a>
   </div>
 </section>
 
 <section class="section">
-  <h2 id="path">A suggested path</h2>
+  <h2 id="start">Start here</h2>
+  <p>New to the subject? This path takes you from the first experiment to the main tools, with a game at each stop.</p>
   <ol class="path">
-    <li>Read <a href="projectors.html">Projectors</a> and try the four-level demo.</li>
-    <li>Read <a href="qubit-projectors.html">Qubit projectors and the Bloch sphere</a> and play with the projector builder.</li>
-    <li>Play the <a href="bloch-sphere-game.html">Bloch Sphere Explorer</a> and solve its challenges.</li>
-    <li>Play the <a href="bb84-game.html">BB84 Secret Key Game</a> and try to catch Eve.</li>
-    <li>Look up any unfamiliar word in the <a href="glossary.html">Glossary</a>.</li>
+    <li>Read <a href="stern-gerlach.html">1.1 The Stern–Gerlach experiment</a>, then play the <a href="sg-lab-game.html">Stern–Gerlach Lab</a>.</li>
+    <li>Read <a href="polarization.html">1.2 Polarised light</a> and solve the <a href="polarizer-game.html">Polariser Puzzle</a>.</li>
+    <li>Learn the language: <a href="kets.html">1.3 Kets and bras</a>, <a href="operators.html">1.4 Operators</a> and <a href="eigenkets.html">1.5 Eigenkets</a>.</li>
+    <li>Read <a href="measurement.html">1.6 Measurement</a> and <a href="spin-half.html">1.7 Spin ½</a>, then try <a href="guess-state-game.html">Guess the Qubit</a> and the <a href="bloch-sphere-game.html">Bloch Sphere Explorer</a>.</li>
+    <li>Read <a href="compatible.html">1.8 Compatible observables</a> and <a href="uncertainty.html">1.9 Uncertainty</a>, then play <a href="commute-game.html">Commute or Not?</a></li>
+    <li>Finish Part I and take the <a href="part-1.html">Part I review quiz</a>.</li>
+    <li>Move on to <a href="time-evolution.html">2.1 Time evolution</a> and keep going through <a href="part-2.html">Part II</a> and <a href="part-3.html">Part III</a>.</li>
   </ol>
+</section>
+
+<section class="section">
+  <h2 id="games">Play and learn</h2>
+  <p>Every game has its own page with an explanation and a quiz. <a href="minigames.html">See all minigames →</a></p>
+  <div class="cards mini">
+    <a class="card" href="sg-lab-game.html"><div class="card-icon" aria-hidden="true">🧲</div><span class="tag">Part I</span><h3>Stern–Gerlach Lab</h3><p>Chain magnets and bring back atoms you threw away.</p><span class="go">Play →</span></a>
+    <a class="card" href="polarizer-game.html"><div class="card-icon" aria-hidden="true">🕶️</div><span class="tag">Part I</span><h3>Polariser Puzzle</h3><p>Rotate filters to get light through crossed polarisers.</p><span class="go">Play →</span></a>
+    <a class="card" href="guess-state-game.html"><div class="card-icon" aria-hidden="true">🎯</div><span class="tag">Part I</span><h3>Guess the Qubit</h3><p>Measure copies of a hidden state and work out where it points.</p><span class="go">Play →</span></a>
+    <a class="card" href="commute-game.html"><div class="card-icon" aria-hidden="true">🃏</div><span class="tag">Parts I–III</span><h3>Commute or Not?</h3><p>Decide fast whether two operators commute.</p><span class="go">Play →</span></a>
+    <a class="card" href="bloch-sphere-game.html"><div class="card-icon" aria-hidden="true">🌐</div><span class="tag">Part I · QNFI</span><h3>Bloch Sphere Explorer</h3><p>Move a qubit state around a 3D sphere with two angles.</p><span class="go">Play →</span></a>
+    <a class="card" href="precession-game.html"><div class="card-icon" aria-hidden="true">🧭</div><span class="tag">Parts II–III</span><h3>Spin Pilot</h3><p>Steer a spin with magnetic-field pulses to a target.</p><span class="go">Play →</span></a>
+    <a class="card" href="oscillator-game.html"><div class="card-icon" aria-hidden="true">🪜</div><span class="tag">Part II</span><h3>Ladder Climber</h3><p>Climb the oscillator's energy ladder with operator cards.</p><span class="go">Play →</span></a>
+    <a class="card" href="circuit-game.html"><div class="card-icon" aria-hidden="true">🔌</div><span class="tag">Quantum info · QNFI</span><h3>Quantum Circuit Challenge</h3><p>Line up gates to make a target state.</p><span class="go">Play →</span></a>
+    <a class="card" href="chsh-game.html"><div class="card-icon" aria-hidden="true">🔗</div><span class="tag">Quantum info · QNFI</span><h3>CHSH Bell Test</h3><p>Beat the classical limit of 2 with entangled pairs.</p><span class="go">Play →</span></a>
+    <a class="card" href="bb84-game.html"><div class="card-icon" aria-hidden="true">🔐</div><span class="tag">Quantum info · QNFI</span><h3>BB84 Secret Key Game</h3><p>Share a secret key with photons, and catch the spy.</p><span class="go">Play →</span></a>
+  </div>
 </section>
 
 <section class="section">
@@ -101,19 +121,30 @@ footer .footer-back-top{display:block;width:fit-content;margin:18px auto 0;color
       <tr><td>\(|\psi\rangle\)</td><td>“ket psi”</td><td>A quantum state (a column of numbers).</td></tr>
       <tr><td>\(\langle\psi|\)</td><td>“bra psi”</td><td>The conjugate transpose of \(|\psi\rangle\) (a row).</td></tr>
       <tr><td>\(\langle\varphi|\psi\rangle\)</td><td>“bra-ket”</td><td>The overlap of two states (a number).</td></tr>
-      <tr><td>\(|\varphi\rangle\langle\varphi|\)</td><td>“ket-bra”</td><td>A matrix. When \(|\varphi\rangle\) has length 1, it is the projector onto \(|\varphi\rangle\).</td></tr>
-      <tr><td>\(P^\dagger\)</td><td>“P dagger”</td><td>The conjugate transpose of \(P\).</td></tr>
-      <tr><td>\(\operatorname{Tr}(P)\)</td><td>“trace of P”</td><td>The sum of the diagonal entries.</td></tr>
-      <tr><td>\(I\)</td><td>“identity”</td><td>The matrix that changes nothing.</td></tr>
-      <tr><td>\(\sigma_x, \sigma_y, \sigma_z\)</td><td>“sigma x, y, z”</td><td>The three Pauli matrices.</td></tr>
+      <tr><td>\(|\varphi\rangle\langle\varphi|\)</td><td>“ket-bra”</td><td>An operator (a matrix). When \(|\varphi\rangle\) has length 1, it is the projector onto \(|\varphi\rangle\).</td></tr>
+      <tr><td>\(A^\dagger\)</td><td>“A dagger”</td><td>The adjoint of \(A\): its conjugate transpose.</td></tr>
+      <tr><td>\(I\)</td><td>“identity”</td><td>The operator that changes nothing.</td></tr>
+      <tr><td>\(\hbar\)</td><td>“h-bar”</td><td>Planck’s constant divided by \(2\pi\), about \(1.05\times10^{-34}\) J·s.</td></tr>
+      <tr><td>\([A,B]\)</td><td>“commutator of A and B”</td><td>\(AB-BA\). It is zero when the order does not matter.</td></tr>
+      <tr><td>\(\{A,B\}\)</td><td>“anticommutator of A and B”</td><td>\(AB+BA\).</td></tr>
+      <tr><td>\(\langle A\rangle\)</td><td>“expectation value of A”</td><td>The average result of measuring \(A\) many times: \(\langle\psi|A|\psi\rangle\).</td></tr>
+      <tr><td>\(\Delta A\)</td><td>“delta A”</td><td>\(A-\langle A\rangle I\). Its average square \(\langle(\Delta A)^2\rangle\) is the variance, the spread of results.</td></tr>
+      <tr><td>\(\sigma_x, \sigma_y, \sigma_z\)</td><td>“sigma x, y, z”</td><td>The three Pauli matrices. Spin ½ is \(\mathbf S = \tfrac{\hbar}{2}\boldsymbol\sigma\).</td></tr>
       <tr><td>\(\mathbf r\)</td><td>“r” (bold)</td><td>A 3D arrow, such as the Bloch vector.</td></tr>
+      <tr><td>\(H\)</td><td>“the Hamiltonian”</td><td>The energy operator. It decides how states change in time.</td></tr>
+      <tr><td>\(\mathcal U(t,t_0)\)</td><td>“U of t, t-nought”</td><td>The time-evolution operator: it takes the state at time \(t_0\) to the state at time \(t\).</td></tr>
+      <tr><td>\(a,\ a^\dagger\)</td><td>“a” and “a dagger”</td><td>The lowering and raising (annihilation and creation) operators of the harmonic oscillator.</td></tr>
+      <tr><td>\(\mathbf J = (J_x, J_y, J_z)\)</td><td>“J”</td><td>Angular momentum in general (orbital or spin). It generates rotations.</td></tr>
+      <tr><td>\(\rho\)</td><td>“rho”</td><td>The density operator. It describes a mixed beam as well as a pure state.</td></tr>
+      <tr><td>\(\operatorname{tr}(A)\)</td><td>“trace of A”</td><td>The sum of the diagonal entries of \(A\). It is the same in every basis.</td></tr>
     </tbody>
   </table></div>
 </section>
 
 <section class="section">
   <h2 id="about">About</h2>
-  <p>Quantum Wiki is a small, growing study reference. Equations are typeset with <a href="https://katex.org" target="_blank" rel="noopener">KaTeX</a>. The minigames come from the <a href="https://quantumncku.wixstudio.com/qnfi/blank-2" target="_blank" rel="noopener">QNFI group at NCKU</a>.</p>
+  <p>Quantum Wiki is a study companion to the course <em>Quantum Mechanics</em> taught by Prof. Yeong-Cherng Liang at National Cheng Kung University (NCKU), Taiwan. The chapters follow his lecture slides, which in turn follow J. J. Sakurai and J. Napolitano, <em>Modern Quantum Mechanics</em>. Any mistakes on this site are ours, not the course’s.</p>
+  <p>Four of the games, the <a href="bloch-sphere-game.html">Bloch Sphere Explorer</a>, the <a href="bb84-game.html">BB84 Secret Key Game</a>, the <a href="circuit-game.html">Quantum Circuit Challenge</a> and the <a href="chsh-game.html">CHSH Bell Test</a>, come from the <a href="https://quantumncku.wixstudio.com/qnfi/blank-2" target="_blank" rel="noopener">minigames page of the QNFI group at NCKU</a> and are shown here inside pages with explanations. The other six games were made for this wiki. Equations are typeset with <a href="https://katex.org" target="_blank" rel="noopener">KaTeX</a>.</p>
 </section>
 
 <footer class="footer" style="padding:24px 0"><div class="license-notice"><span>Original educational content</span><div class="license-links"><a class="license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a class="license-scope" href="license.html">Scope and third-party exceptions <span aria-hidden="true">↗</span></a></div></div><a class="footer-back-top" href="#">Back to top ↑</a></footer>

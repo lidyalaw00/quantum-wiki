@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Part I · Fundamental concepts · Quantum Wiki</title>
+<meta name="description" content="Overview of Part I (fundamental concepts): what it is about, the learning path through every chapter, a concept map, a key-formula cheat sheet, the matching games and a 15-question review quiz.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<style>
+  .p1-big { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
+  .p1-big > div { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+  .p1-big b { display: block; color: var(--accent); margin-bottom: 4px; }
+  .p1-big p { margin: 0; font-size: 15px; color: var(--muted); }
+  .chapters .ch-tag { display: inline-block; margin-left: 6px; padding: 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent2); border: 1px solid var(--accent2); border-radius: 20px; vertical-align: 2px; }
+  .chapters li.deep a { margin-left: 26px; border-style: dashed; }
+  figure.figure svg.p1-map-wide { max-width: 720px; }
+  figure.figure svg.p1-map-narrow { display: none; max-width: 360px; }
+  @media (max-width: 600px) {
+    figure.figure svg.p1-map-wide { display: none; }
+    figure.figure svg.p1-map-narrow { display: block; }
+    .chapters li.deep a { margin-left: 14px; }
+  }
+  .fig .p1-node { fill: var(--paper); stroke: var(--accent); stroke-width: 1.6; transition: fill .15s; }
+  .fig a:hover .p1-node, .fig a:focus .p1-node { fill: var(--accent-bg); }
+  .fig a:focus { outline: none; }
+  .fig a:focus-visible .p1-node { stroke-width: 3; }
+  .fig text.p1-t { font-weight: 700; font-size: 15px; }
+  .fig text.p1-n { fill: var(--accent); font-size: 12.5px; font-weight: 700; letter-spacing: .04em; }
+  .fig text.p1-d { fill: var(--muted); font-size: 13px; }
+  .fig .p1-arrow { stroke: var(--accent); stroke-width: 2; fill: none; }
+  table.p1-sheet td { vertical-align: top; }
+  table.p1-sheet td:first-child { white-space: nowrap; font-weight: 700; }
+  table.p1-sheet td:nth-child(2) { width: 48%; }
+  table.p1-sheet .f { position: relative; line-height: 2;
+  } @media (min-width: 601px) { table.p1-sheet .f { white-space: nowrap; } }
+  table.p1-sheet .f { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+  table.p1-sheet td.w { color: var(--muted); font-size: 14.5px; }
+  @media (max-width: 600px) {
+    table.p1-sheet thead { display: none; }
+    table.p1-sheet, table.p1-sheet tbody, table.p1-sheet tr, table.p1-sheet td { display: block; width: 100%; box-sizing: border-box; }
+    table.p1-sheet tr { border-bottom: 1px solid var(--line); padding: 8px 0; }
+    table.p1-sheet tr:last-child { border-bottom: 0; }
+    table.p1-sheet td { border-bottom: 0; padding: 3px 12px; }
+  }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="part-1"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part I</div>
+<h1>Part I · Fundamental concepts</h1>
+<p class="lead">Part I builds the language of quantum mechanics from scratch: what a quantum state is, how we describe the things we measure, and what a measurement does. Everything later in the wiki (time evolution, the oscillator, angular momentum) is written in this language.</p>
+<div class="meta"><span>12 chapters + 2 deep dives</span><span>Concept map</span><span>Formula cheat sheet</span><span>15-question review quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Fundamental Concepts</em> and Sakurai, <em>Modern Quantum Mechanics</em>, Chapter 1.</p>
+
+<!-- ================= What Part I is about ================= -->
+<section>
+  <h2 id="about">What Part I is about</h2>
+  <p>It starts with one experiment. Silver atoms are sent through an uneven magnet, and they land in <strong>two</strong> spots instead of a smear. If you measure the spin along \(z\) and then along \(x\), the \(z\) information is lost. Classical physics cannot explain this. Part I builds the smallest set of rules that can.</p>
+  <p>Those rules come in three pieces:</p>
+  <div class="p1-big">
+    <div><b>States are vectors</b><p>A state is a ket \(|\psi\rangle\) in a complex vector space. You can add kets (superposition), and the overall phase does not matter.</p></div>
+    <div><b>Observables are operators</b><p>A measurable quantity is a self-adjoint operator. Its eigenvalues are the possible results, and its eigenkets form a basis.</p></div>
+    <div><b>Measurement is random</b><p>Born's rule gives the chance of each result. The state then jumps to the matching eigenket. Measuring usually changes the state.</p></div>
+  </div>
+  <p>The rest of Part I uses these three pieces. Spin ½ is the simplest worked example. Then come two questions: can two quantities be sharp at the same time (compatibility and uncertainty), and how do the numbers change when you change basis? Part I ends with position and momentum. They have a continuous spectrum, so sums turn into integrals, and the components of a ket in the position basis become the <strong>wave function</strong> \(\psi(x)\).</p>
+  <div class="plain"><p><strong>In short.</strong> Part I answers three questions: what is a state, what is an observable, and what happens when you measure? The answers are kets, self-adjoint operators and Born's rule.</p></div>
+</section>
+
+<!-- ================= Learning path ================= -->
+<section class="section">
+  <h2 id="path">Learning path</h2>
+  <p>Read the chapters in this order. The two <strong>deep dives</strong> (dashed boxes) are optional and add more detail to the chapter just above them.</p>
+  <ol class="chapters">
+    <li><a href="stern-gerlach.html"><span class="ch-num">1.1</span><span><span class="ch-title">The Stern–Gerlach experiment</span><span class="ch-sub">Silver atoms land in two spots: spin is quantised, and measuring \(S_x\) wipes out what you knew about \(S_z\).</span></span></a></li>
+    <li><a href="polarization.html"><span class="ch-num">1.2</span><span><span class="ch-title">Polarised light: an analogy</span><span class="ch-sub">Polarising filters behave like SG magnets, which shows that spin states are vectors and need complex numbers.</span></span></a></li>
+    <li><a href="kets.html"><span class="ch-num">1.3</span><span><span class="ch-title">Kets, bras and state space</span><span class="ch-sub">States as rays in a Hilbert space, bras, the inner product, normalisation and why only relative phases matter.</span></span></a></li>
+    <li><a href="operators.html"><span class="ch-num">1.4</span><span><span class="ch-title">Operators and observables</span><span class="ch-sub">Linear operators, the adjoint, self-adjoint versus Hermitian, operator products and outer products.</span></span></a></li>
+    <li><a href="eigenkets.html"><span class="ch-num">1.5</span><span><span class="ch-title">Eigenkets, bases and matrices</span><span class="ch-sub">Real eigenvalues and orthogonal eigenkets, completeness, and kets, bras and operators as columns, rows and matrices.</span></span></a></li>
+    <li class="deep"><a href="projectors.html"><span class="ch-num">1.5+</span><span><span class="ch-title">Projectors <span class="ch-tag">deep dive</span></span><span class="ch-sub">Operators that keep one part of a state: \(P^\dagger = P\), \(P^2 = P\), and the rank as the trace.</span></span></a></li>
+    <li><a href="measurement.html"><span class="ch-num">1.6</span><span><span class="ch-title">Measurement</span><span class="ch-sub">Born's rule, the state-update rule, POVMs, projective measurements, expectation values and filters.</span></span></a></li>
+    <li><a href="spin-half.html"><span class="ch-num">1.7</span><span><span class="ch-title">Spin ½ operators</span><span class="ch-sub">Spin ½ states and operators built from SG experiments alone: Pauli matrices, ladder operators, \(\mathbf S^2 = \tfrac34\hbar^2\).</span></span></a></li>
+    <li class="deep"><a href="qubit-projectors.html"><span class="ch-num">1.7+</span><span><span class="ch-title">Qubit projectors and the Bloch sphere <span class="ch-tag">deep dive</span></span><span class="ch-sub">Why every rank-one qubit projector is \((\mathbb I + \mathbf r\cdot\boldsymbol\sigma)/2\) with \(|\mathbf r| = 1\): a point on the Bloch sphere.</span></span></a></li>
+    <li><a href="compatible.html"><span class="ch-num">1.8</span><span><span class="ch-title">Compatible and incompatible observables</span><span class="ch-sub">Commuting operators share eigenkets; CSCOs label states; a middle measurement destroys interference.</span></span></a></li>
+    <li><a href="uncertainty.html"><span class="ch-num">1.9</span><span><span class="ch-title">Variance and uncertainty</span><span class="ch-sub">The spread of results, zero only for eigenstates, and the uncertainty relation \(\sigma_A\sigma_B \ge \tfrac12|\langle[A,B]\rangle|\) with its proof.</span></span></a></li>
+    <li><a href="change-of-basis.html"><span class="ch-num">1.10</span><span><span class="ch-title">Change of basis</span><span class="ch-sub">Unitary matrices, similarity transformations, the invariant trace, and diagonalising an observable.</span></span></a></li>
+    <li><a href="position-momentum.html"><span class="ch-num">1.11</span><span><span class="ch-title">Position, momentum and translation</span><span class="ch-sub">Continuous spectra, the translation operator, momentum as its generator, and \([x, p] = i\hbar\).</span></span></a></li>
+    <li><a href="wave-functions.html"><span class="ch-num">1.12</span><span><span class="ch-title">Wave functions and wave packets</span><span class="ch-sub">\(\psi(x) = \langle x|\psi\rangle\), momentum as \(-i\hbar\,\partial_x\), plane waves, the Fourier pair and the Gaussian packet.</span></span></a></li>
+  </ol>
+</section>
+
+<!-- ================= Concept map ================= -->
+<section class="section">
+  <h2 id="map">Concept map</h2>
+  <p>Each idea in Part I rests on the one before it. Click a box to open that chapter.</p>
+  <figure class="figure">
+    <svg class="fig p1-map-wide" viewBox="0 0 720 362" role="img" aria-label="Concept map of Part I in nine steps: Stern–Gerlach experiments and light, then kets and bras, then operators and eigenkets, then measurement, then spin one half, then compatibility and uncertainty, then change of basis, then position and momentum, then wave functions.">
+      <defs>
+        <marker id="p1-arr-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fill-accent" d="M0 0 L10 5 L0 10 z"/></marker>
+      </defs>
+      <!-- arrows -->
+      <line class="p1-arrow" x1="212" y1="50" x2="256" y2="50" marker-end="url(#p1-arr-w)"/>
+      <line class="p1-arrow" x1="462" y1="50" x2="506" y2="50" marker-end="url(#p1-arr-w)"/>
+      <line class="p1-arrow" x1="610" y1="92" x2="610" y2="137" marker-end="url(#p1-arr-w)"/>
+      <line class="p1-arrow" x1="508" y1="181" x2="464" y2="181" marker-end="url(#p1-arr-w)"/>
+      <line class="p1-arrow" x1="258" y1="181" x2="214" y2="181" marker-end="url(#p1-arr-w)"/>
+      <line class="p1-arrow" x1="110" y1="223" x2="110" y2="268" marker-end="url(#p1-arr-w)"/>
+      <line class="p1-arrow" x1="212" y1="312" x2="256" y2="312" marker-end="url(#p1-arr-w)"/>
+      <line class="p1-arrow" x1="462" y1="312" x2="506" y2="312" marker-end="url(#p1-arr-w)"/>
+      <!-- row 1 -->
+      <a href="stern-gerlach.html"><rect class="p1-node" x="10" y="10" width="200" height="80" rx="10"/>
+        <text class="p1-t" x="110" y="37" text-anchor="middle">Stern–Gerlach, light</text>
+        <text class="p1-n" x="110" y="57" text-anchor="middle">1.1 · 1.2</text>
+        <text class="p1-d" x="110" y="77" text-anchor="middle">spin gives two results</text></a>
+      <a href="kets.html"><rect class="p1-node" x="260" y="10" width="200" height="80" rx="10"/>
+        <text class="p1-t" x="360" y="37" text-anchor="middle">Kets and bras</text>
+        <text class="p1-n" x="360" y="57" text-anchor="middle">1.3</text>
+        <text class="p1-d" x="360" y="77" text-anchor="middle">a state is a vector |ψ⟩</text></a>
+      <a href="operators.html"><rect class="p1-node" x="510" y="10" width="200" height="80" rx="10"/>
+        <text class="p1-t" x="610" y="37" text-anchor="middle">Operators, eigenkets</text>
+        <text class="p1-n" x="610" y="57" text-anchor="middle">1.4 · 1.5 · 1.5+</text>
+        <text class="p1-d" x="610" y="77" text-anchor="middle">observables are matrices</text></a>
+      <!-- row 2 (right to left) -->
+      <a href="measurement.html"><rect class="p1-node" x="510" y="141" width="200" height="80" rx="10"/>
+        <text class="p1-t" x="610" y="168" text-anchor="middle">Measurement</text>
+        <text class="p1-n" x="610" y="188" text-anchor="middle">1.6</text>
+        <text class="p1-d" x="610" y="208" text-anchor="middle">Born rule, state update</text></a>
+      <a href="spin-half.html"><rect class="p1-node" x="260" y="141" width="200" height="80" rx="10"/>
+        <text class="p1-t" x="360" y="168" text-anchor="middle">Spin ½</text>
+        <text class="p1-n" x="360" y="188" text-anchor="middle">1.7 · 1.7+</text>
+        <text class="p1-d" x="360" y="208" text-anchor="middle">Pauli matrices, Bloch sphere</text></a>
+      <a href="compatible.html"><rect class="p1-node" x="10" y="141" width="200" height="80" rx="10"/>
+        <text class="p1-t" x="110" y="168" text-anchor="middle">Compatibility, spread</text>
+        <text class="p1-n" x="110" y="188" text-anchor="middle">1.8 · 1.9</text>
+        <text class="p1-d" x="110" y="208" text-anchor="middle">commute? uncertainty</text></a>
+      <!-- row 3 -->
+      <a href="change-of-basis.html"><rect class="p1-node" x="10" y="272" width="200" height="80" rx="10"/>
+        <text class="p1-t" x="110" y="299" text-anchor="middle">Change of basis</text>
+        <text class="p1-n" x="110" y="319" text-anchor="middle">1.10</text>
+        <text class="p1-d" x="110" y="339" text-anchor="middle">same ket, new numbers</text></a>
+      <a href="position-momentum.html"><rect class="p1-node" x="260" y="272" width="200" height="80" rx="10"/>
+        <text class="p1-t" x="360" y="299" text-anchor="middle">Position, momentum</text>
+        <text class="p1-n" x="360" y="319" text-anchor="middle">1.11</text>
+        <text class="p1-d" x="360" y="339" text-anchor="middle">[x, p] = iħ</text></a>
+      <a href="wave-functions.html"><rect class="p1-node" x="510" y="272" width="200" height="80" rx="10"/>
+        <text class="p1-t" x="610" y="299" text-anchor="middle">Wave functions</text>
+        <text class="p1-n" x="610" y="319" text-anchor="middle">1.12</text>
+        <text class="p1-d" x="610" y="339" text-anchor="middle">ψ(x) = ⟨x|ψ⟩</text></a>
+    </svg>
+    <svg class="fig p1-map-narrow" viewBox="0 0 340 752" role="img" aria-label="Concept map of Part I in nine steps, from top to bottom: Stern–Gerlach experiments and light, kets and bras, operators and eigenkets, measurement, spin one half, compatibility and uncertainty, change of basis, position and momentum, wave functions.">
+      <defs>
+        <marker id="p1-arr-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fill-accent" d="M0 0 L10 5 L0 10 z"/></marker>
+      </defs>
+      <line class="p1-arrow" x1="170" y1="72" x2="170" y2="90" marker-end="url(#p1-arr-n)"/>
+      <line class="p1-arrow" x1="170" y1="156" x2="170" y2="174" marker-end="url(#p1-arr-n)"/>
+      <line class="p1-arrow" x1="170" y1="240" x2="170" y2="258" marker-end="url(#p1-arr-n)"/>
+      <line class="p1-arrow" x1="170" y1="324" x2="170" y2="342" marker-end="url(#p1-arr-n)"/>
+      <line class="p1-arrow" x1="170" y1="408" x2="170" y2="426" marker-end="url(#p1-arr-n)"/>
+      <line class="p1-arrow" x1="170" y1="492" x2="170" y2="510" marker-end="url(#p1-arr-n)"/>
+      <line class="p1-arrow" x1="170" y1="576" x2="170" y2="594" marker-end="url(#p1-arr-n)"/>
+      <line class="p1-arrow" x1="170" y1="660" x2="170" y2="678" marker-end="url(#p1-arr-n)"/>
+      <a href="stern-gerlach.html"><rect class="p1-node" x="20" y="8" width="300" height="62" rx="10"/>
+        <text class="p1-t" x="170" y="33" text-anchor="middle">Stern–Gerlach, light · 1.1–1.2</text>
+        <text class="p1-d" x="170" y="56" text-anchor="middle">spin gives two results</text></a>
+      <a href="kets.html"><rect class="p1-node" x="20" y="92" width="300" height="62" rx="10"/>
+        <text class="p1-t" x="170" y="117" text-anchor="middle">Kets and bras · 1.3</text>
+        <text class="p1-d" x="170" y="140" text-anchor="middle">a state is a vector |ψ⟩</text></a>
+      <a href="operators.html"><rect class="p1-node" x="20" y="176" width="300" height="62" rx="10"/>
+        <text class="p1-t" x="170" y="201" text-anchor="middle">Operators, eigenkets · 1.4–1.5+</text>
+        <text class="p1-d" x="170" y="224" text-anchor="middle">observables are matrices</text></a>
+      <a href="measurement.html"><rect class="p1-node" x="20" y="260" width="300" height="62" rx="10"/>
+        <text class="p1-t" x="170" y="285" text-anchor="middle">Measurement · 1.6</text>
+        <text class="p1-d" x="170" y="308" text-anchor="middle">Born rule, state update</text></a>
+      <a href="spin-half.html"><rect class="p1-node" x="20" y="344" width="300" height="62" rx="10"/>
+        <text class="p1-t" x="170" y="369" text-anchor="middle">Spin ½ · 1.7–1.7+</text>
+        <text class="p1-d" x="170" y="392" text-anchor="middle">Pauli matrices, Bloch sphere</text></a>
+      <a href="compatible.html"><rect class="p1-node" x="20" y="428" width="300" height="62" rx="10"/>
+        <text class="p1-t" x="170" y="453" text-anchor="middle">Compatibility, spread · 1.8–1.9</text>
+        <text class="p1-d" x="170" y="476" text-anchor="middle">commute? uncertainty</text></a>
+      <a href="change-of-basis.html"><rect class="p1-node" x="20" y="512" width="300" height="62" rx="10"/>
+        <text class="p1-t" x="170" y="537" text-anchor="middle">Change of basis · 1.10</text>
+        <text class="p1-d" x="170" y="560" text-anchor="middle">same ket, new numbers</text></a>
+      <a href="position-momentum.html"><rect class="p1-node" x="20" y="596" width="300" height="62" rx="10"/>
+        <text class="p1-t" x="170" y="621" text-anchor="middle">Position, momentum · 1.11</text>
+        <text class="p1-d" x="170" y="644" text-anchor="middle">[x, p] = iħ</text></a>
+      <a href="wave-functions.html"><rect class="p1-node" x="20" y="680" width="300" height="62" rx="10"/>
+        <text class="p1-t" x="170" y="705" text-anchor="middle">Wave functions · 1.12</text>
+        <text class="p1-d" x="170" y="728" text-anchor="middle">ψ(x) = ⟨x|ψ⟩</text></a>
+    </svg>
+    <figcaption>The road through Part I. Experiments show that states must be vectors. Operators describe what we measure, and the measurement rule links the two. Spin ½ is the first full example. Then come compatibility and uncertainty, changing basis, and finally the continuous case: position, momentum and the wave function.</figcaption>
+  </figure>
+  <p>Some links skip a step. The uncertainty relation (1.9) uses the commutators from spin ½ (1.7). The translation operator in 1.11 is a unitary operator, like the change-of-basis matrices in 1.10.</p>
+</section>
+
+<!-- ================= Cheat sheet ================= -->
+<section class="section">
+  <h2 id="formulas">Key formulas cheat sheet</h2>
+  <p>The most important formula from each chapter. Click the chapter number to see where it comes from.</p>
+  <div class="table-wrap">
+  <table class="data p1-sheet">
+    <thead><tr><th>Ch.</th><th>Formula</th><th>In words</th></tr></thead>
+    <tbody>
+      <tr><td><a href="stern-gerlach.html#force">1.1</a></td><td><div class="f">\(F_z \simeq \mu_z\,\dfrac{\partial B_z}{\partial z}\)<br>\(S_z = \pm\tfrac{\hbar}{2}\)</div></td><td class="w">Only an uneven field pushes the atom, and only two results ever appear.</td></tr>
+      <tr><td><a href="polarization.html#light">1.2</a></td><td><div class="f">\(I_{\text{out}} = I_{\text{in}}\cos^2\theta\)</div></td><td class="w">Malus's law. A filter angle \(\theta\) matches a spin angle \(2\theta\).</td></tr>
+      <tr><td><a href="kets.html#inner-product">1.3</a></td><td><div class="f">\(\langle\varphi|\psi\rangle = \langle\psi|\varphi\rangle^*\)<br>\(\langle\psi|\psi\rangle \ge 0\)</div></td><td class="w">Rules of the inner product. A normalised state has \(\langle\psi|\psi\rangle = 1\).</td></tr>
+      <tr><td><a href="operators.html#adjoint-product">1.4</a></td><td><div class="f">\((XY)^\dagger = Y^\dagger X^\dagger\)<br>\(A = A^\dagger\)</div></td><td class="w">The dagger reverses the order. Observables are self-adjoint.</td></tr>
+      <tr><td><a href="eigenkets.html#closure">1.5</a></td><td><div class="f">\(\sum_i |i\rangle\langle i| = \mathbb I\)<br>\(A = \sum_i \lambda_i\,|i\rangle\langle i|\)</div></td><td class="w">Completeness, and an observable is diagonal in its own eigenbasis.</td></tr>
+      <tr><td><a href="projectors.html#what">1.5+</a></td><td><div class="f">\(P^\dagger = P\)<br>\(P^2 = P\)<br>\(\operatorname{rank}P = \operatorname{Tr}P\)</div></td><td class="w">A projector keeps one part of a state. Its eigenvalues are 0 or 1.</td></tr>
+      <tr><td><a href="measurement.html#axiom">1.6</a></td><td><div class="f">\(\mathrm{Prob}(m) = \langle\psi|M_m^\dagger M_m|\psi\rangle\)<br>\(|\psi\rangle \to \dfrac{M_m|\psi\rangle}{\sqrt{\mathrm{Prob}(m)}}\)</div></td><td class="w">Born's rule and the state update.</td></tr>
+      <tr><td><a href="measurement.html#expectation">1.6</a></td><td><div class="f">\(\langle A\rangle = \langle\psi|A|\psi\rangle\)<br>\(\langle A\rangle = \sum_i \lambda_i\,|\langle i|\psi\rangle|^2\)</div></td><td class="w">The average of many results. It is not always an eigenvalue.</td></tr>
+      <tr><td><a href="spin-half.html#pauli">1.7</a></td><td><div class="f">\(S_k = \tfrac{\hbar}{2}\sigma_k\)<br>\([S_j, S_k] = i\hbar\,\epsilon_{jk\ell}S_\ell\)<br>\(\mathbf S^2 = \tfrac34\hbar^2\,\mathbb I\)</div></td><td class="w">Spin ½ in Pauli matrices and its commutation rules.</td></tr>
+      <tr><td><a href="qubit-projectors.html#step4">1.7+</a></td><td><div class="f">\(\Pi = \tfrac12(\mathbb I + \mathbf r\cdot\boldsymbol\sigma)\)<br>\(|\mathbf r| = 1\)</div></td><td class="w">Every pure qubit state is a point on the Bloch sphere.</td></tr>
+      <tr><td><a href="compatible.html#shared-eigenkets">1.8</a></td><td><div class="f">\([A, B] = 0\)<br>\(\Rightarrow\) common eigenkets \(|a, b\rangle\)</div></td><td class="w">Commuting observables can both be sharp at once.</td></tr>
+      <tr><td><a href="uncertainty.html#relation">1.9</a></td><td><div class="f">\(\langle(\Delta A)^2\rangle = \langle A^2\rangle - \langle A\rangle^2\)<br>\(\sigma_A\sigma_B \ge \tfrac12\bigl|\langle[A,B]\rangle\bigr|\)</div></td><td class="w">Variance, and the Robertson uncertainty relation.</td></tr>
+      <tr><td><a href="change-of-basis.html#operators">1.10</a></td><td><div class="f">\(U_{ij} = \langle i|j'\rangle\)<br>\(\psi' = U^\dagger\psi\)<br>\(X' = U^\dagger X U\)</div></td><td class="w">New numbers for the same ket and operator. The trace stays the same.</td></tr>
+      <tr><td><a href="position-momentum.html#ccr">1.11</a></td><td><div class="f">\([x_i, p_j] = i\hbar\,\delta_{ij}\)<br>\(\mathcal T(\Delta x) = e^{-i p\,\Delta x/\hbar}\)</div></td><td class="w">Momentum generates translations.</td></tr>
+      <tr><td><a href="wave-functions.html#plane-wave">1.12</a></td><td><div class="f">\(\psi(x) = \langle x|\psi\rangle\)<br>\(p \doteq -i\hbar\,\partial_x\)<br>\(\langle x|p\rangle = \dfrac{e^{ipx/\hbar}}{\sqrt{2\pi\hbar}}\)</div></td><td class="w">The wave function, momentum as a derivative, and plane waves.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ================= Games ================= -->
+<section class="section">
+  <h2 id="games">Games for Part I</h2>
+  <p>These games let you practise the Part I ideas. Each one says which chapters it uses.</p>
+  <div class="cards">
+    <a class="card" href="sg-lab-game.html">
+      <span class="tag">Chapters 1.1 · 1.8</span>
+      <h3>Stern–Gerlach Lab</h3>
+      <p>Chain SG magnets, block beams and tilt axes. Bring back spin-down atoms and see interference when a magnet is taken out.</p>
+      <span class="go">Play →</span>
+    </a>
+    <a class="card" href="polarizer-game.html">
+      <span class="tag">Chapter 1.2</span>
+      <h3>Polariser Puzzle</h3>
+      <p>Rotate filters to sneak light through crossed polarisers and hit target percentages with Malus's law.</p>
+      <span class="go">Play →</span>
+    </a>
+    <a class="card" href="bloch-sphere-game.html">
+      <span class="tag">Chapters 1.3 · 1.7+</span>
+      <h3>Bloch Sphere Explorer</h3>
+      <p>Turn two dials and watch a qubit state move around the Bloch sphere, with its formula changing live.</p>
+      <span class="go">Play →</span>
+    </a>
+    <a class="card" href="guess-state-game.html">
+      <span class="tag">Chapters 1.6 · 1.7</span>
+      <h3>Guess the Qubit</h3>
+      <p>Spend a few copies of a hidden qubit on X, Y and Z measurements, then point your guess on the Bloch sphere.</p>
+      <span class="go">Play →</span>
+    </a>
+    <a class="card" href="commute-game.html">
+      <span class="tag">Chapters 1.7 · 1.8 · 1.11</span>
+      <h3>Commute or Not?</h3>
+      <p>A fast card game: decide whether two operators commute, then pick the exact commutator.</p>
+      <span class="go">Play →</span>
+    </a>
+  </div>
+  <p>All games are listed on the <a href="minigames.html">minigames page</a>.</p>
+</section>
+
+<!-- ================= Review quiz ================= -->
+<section class="section">
+  <h2 id="quiz">Review quiz</h2>
+  <p>Fifteen questions, about one per chapter. Each explanation links to the chapter where the idea is explained. For number answers you can type a decimal or a fraction such as <code>1/4</code>.</p>
+  <div class="quiz" data-title="Part I review quiz">
+
+    <div class="quiz-q" data-answer="C">
+      <p>Atoms leave an SG\(\hat z\) magnet and only the \(S_z{+}\) beam is kept. It goes through an SG\(\hat x\) magnet, and only the \(S_x{+}\) beam is kept. A last SG\(\hat z\) magnet follows. What comes out of it?</p>
+      <ol>
+        <li>Only \(S_z{+}\) atoms, as at the start</li>
+        <li>Only \(S_z{-}\) atoms</li>
+        <li>Half \(S_z{+}\) and half \(S_z{-}\)</li>
+        <li>A continuous smear on the screen</li>
+      </ol>
+      <div class="why"><p>The \(S_x\) measurement wipes out the earlier \(S_z\) information, so the \(S_z{-}\) beam comes back with half of the atoms. There are still only two spots, never a smear. See <a href="stern-gerlach.html#sequential">Chapter 1.1: sequential experiments</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-type="number" data-answer="0.25" data-tol="0.01">
+      <p>Light polarised along \(x\) passes a filter at 45°, then a filter along \(y\). What fraction of the starting intensity comes out?</p>
+      <div class="why"><p>Malus's law twice: \(\cos^2 45^\circ \times \cos^2 45^\circ = \tfrac12\cdot\tfrac12 = \tfrac14\). Without the middle filter nothing gets through. The 45° filter erases the “polarised along \(x\)” information, just like the SG\(\hat x\) magnet does for spin. See <a href="polarization.html#three-filters">Chapter 1.2: the three-filter surprise</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="D">
+      <p>Which two kets describe the <em>same</em> physical state?</p>
+      <ol>
+        <li>\(\tfrac{1}{\sqrt2}(|0\rangle + |1\rangle)\) and \(\tfrac{1}{\sqrt2}(|0\rangle - |1\rangle)\)</li>
+        <li>\(|0\rangle\) and \(|1\rangle\)</li>
+        <li>\(\tfrac{1}{\sqrt2}(|0\rangle + |1\rangle)\) and \(\tfrac{1}{\sqrt2}(|0\rangle + i|1\rangle)\)</li>
+        <li>\(\tfrac{1}{\sqrt2}(|0\rangle + |1\rangle)\) and \(-\tfrac{1}{\sqrt2}(|0\rangle + |1\rangle)\)</li>
+      </ol>
+      <div class="why"><p>The two kets in D differ only by the overall factor \(-1 = e^{i\pi}\), and an overall phase cannot be measured: a state is a ray. In A and C the <em>relative</em> phase between \(|0\rangle\) and \(|1\rangle\) is different, and that can be measured. In B the kets are orthogonal. See <a href="kets.html#phase">Chapter 1.3: overall phase</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="A">
+      <p>What is the adjoint of a product, \((XY)^\dagger\)?</p>
+      <ol>
+        <li>\(Y^\dagger X^\dagger\)</li>
+        <li>\(X^\dagger Y^\dagger\)</li>
+        <li>\(YX\)</li>
+        <li>\(X^\dagger Y\)</li>
+      </ol>
+      <div class="why"><p>The dagger reverses the order, just like the transpose of a matrix product: \((XY)^\dagger = Y^\dagger X^\dagger\). See <a href="operators.html#adjoint-product">Chapter 1.4: the adjoint of a product</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="C">
+      <p>\(A\) is a self-adjoint operator. Which statement is always true?</p>
+      <ol>
+        <li>Its eigenvalues can be complex numbers.</li>
+        <li>Every ket is an eigenket of \(A\).</li>
+        <li>Eigenkets with different eigenvalues are orthogonal.</li>
+        <li>\(A\) commutes with every other operator.</li>
+      </ol>
+      <div class="why"><p>Work out \(\langle\lambda_j|A|\lambda_i\rangle\) in two ways and you get \((\lambda_i - \lambda_j)\langle\lambda_j|\lambda_i\rangle = 0\). Different eigenvalues therefore force \(\langle\lambda_j|\lambda_i\rangle = 0\). The same trick shows the eigenvalues are real. See <a href="eigenkets.html#self-adjoint">Chapter 1.5: self-adjoint operators</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-type="number" data-answer="2" data-tol="0.01">
+      <p>In a four-level system, \(P = |0\rangle\langle 0| + |2\rangle\langle 2|\). What is the rank of \(P\)?</p>
+      <div class="why"><p>The rank is the trace: \(\operatorname{Tr}P = 1 + 1 = 2\). \(P\) keeps two directions (\(|0\rangle\) and \(|2\rangle\)) and removes the other two, so its eigenvalues are \(1, 1, 0, 0\). See <a href="projectors.html#rank">Deep dive 1.5+: rank</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-type="number" data-answer="0.25" data-tol="0.01">
+      <p>A spin is in \(|\psi\rangle = \tfrac{\sqrt3}{2}|S_z;+\rangle + \tfrac12|S_z;-\rangle\). What is \(\langle S_z\rangle\), in units of \(\hbar\)?</p>
+      <div class="why"><p>Born's rule gives \(\mathrm{Prob}(+) = \tfrac34\) and \(\mathrm{Prob}(-) = \tfrac14\). So \(\langle S_z\rangle = \tfrac34\cdot\tfrac{\hbar}{2} - \tfrac14\cdot\tfrac{\hbar}{2} = \tfrac{\hbar}{4}\). One measurement never gives \(\hbar/4\): only the average over many runs does. See <a href="measurement.html#expectation">Chapter 1.6: expectation values</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="B">
+      <p>What is the commutator \([S_x, S_y]\) of two spin components?</p>
+      <ol>
+        <li>\(0\)</li>
+        <li>\(i\hbar S_z\)</li>
+        <li>\(-i\hbar S_z\)</li>
+        <li>\(\tfrac12\hbar^2\,\mathbb I\)</li>
+      </ol>
+      <div class="why"><p>\([S_j, S_k] = i\hbar\,\epsilon_{jk\ell}S_\ell\), and \(xyz\) is a cyclic order, so \([S_x, S_y] = +i\hbar S_z\). This rule holds for every angular momentum. For spin ½ the <em>anti</em>commutator \(\{S_x, S_y\}\) is zero. See <a href="spin-half.html#commutators">Chapter 1.7: commutation relations</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="A">
+      <p>Which operator is the projector onto \(|S_x;+\rangle = \tfrac{1}{\sqrt2}(|0\rangle + |1\rangle)\)?</p>
+      <ol>
+        <li>\(\tfrac12(\mathbb I + \sigma_x)\)</li>
+        <li>\(\tfrac12(\mathbb I + \sigma_z)\)</li>
+        <li>\(\sigma_x\)</li>
+        <li>\(\tfrac12(\mathbb I - \sigma_x)\)</li>
+      </ol>
+      <div class="why"><p>\(|S_x;+\rangle\) sits at \(\mathbf r = (1, 0, 0)\) on the Bloch sphere, so \(\Pi = \tfrac12(\mathbb I + \mathbf r\cdot\boldsymbol\sigma) = \tfrac12(\mathbb I + \sigma_x)\). \(\sigma_x\) itself has an eigenvalue \(-1\), so it is not a projector. Option D is the projector onto \(|S_x;-\rangle\). See <a href="qubit-projectors.html#step4">Deep dive 1.7+: points on the Bloch sphere</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="D">
+      <p>\([A, B] = 0\). You measure \(A\), then \(B\), then \(A\) again. What does the second \(A\) measurement give?</p>
+      <ol>
+        <li>A random result, because \(B\) disturbed the state</li>
+        <li>Each eigenvalue of \(A\) with equal chance</li>
+        <li>Nothing: \(B\) cannot be measured after \(A\)</li>
+        <li>The same result as the first \(A\) measurement, with certainty</li>
+      </ol>
+      <div class="why"><p>Compatible observables share a complete set of eigenkets \(|a, b\rangle\). Measuring \(B\) leaves the state inside the eigenspace of the \(A\) result, so the second \(A\) result is certain. See <a href="compatible.html#measuring-compatible">Chapter 1.8: measuring compatible observables</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-type="number" data-answer="0.5" data-tol="0.01">
+      <p>A spin is in \(|S_z;+\rangle\). What is the standard deviation \(\sigma_{S_x}\) of \(S_x\), in units of \(\hbar\)?</p>
+      <div class="why"><p>\(\langle S_x^2\rangle = \hbar^2/4\) and \(\langle S_x\rangle = 0\), so the variance is \(\hbar^2/4\) and \(\sigma_{S_x} = \hbar/2\). \(S_z\) is sharp in this state (variance 0) and \(S_x\) is as fuzzy as a spin component can be. The same holds for \(S_y\), and \(\sigma_{S_x}\sigma_{S_y} = \hbar^2/4 = \tfrac12|\langle i\hbar S_z\rangle|\), so the uncertainty relation holds with equality. See <a href="uncertainty.html#spin-example">Chapter 1.9: spin ½, sharp and fuzzy</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="C">
+      <p>You switch to a new orthonormal basis with a unitary \(U\). Which of these can change?</p>
+      <ol>
+        <li>The trace of an operator \(X\)</li>
+        <li>The eigenvalues of \(X\)</li>
+        <li>The individual matrix elements \(X_{ij}\)</li>
+        <li>The expectation value \(\langle\psi|X|\psi\rangle\)</li>
+      </ol>
+      <div class="why"><p>The matrix becomes \(X' = U^\dagger X U\), so its entries generally change. The trace, the determinant, the eigenvalues and expectation values do not depend on the basis. See <a href="change-of-basis.html#trace">Chapter 1.10: what does not change</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="B">
+      <p>What is the commutator \([x, p_y]\)?</p>
+      <ol>
+        <li>\(i\hbar\)</li>
+        <li>\(0\)</li>
+        <li>\(-i\hbar\)</li>
+        <li>\(i\hbar\,p_x\)</li>
+      </ol>
+      <div class="why"><p>The canonical commutation relations are \([x_i, p_j] = i\hbar\,\delta_{ij}\). A position along \(x\) and a momentum along \(y\) are different directions, so they commute. Only \([x, p_x] = i\hbar\). See <a href="position-momentum.html#ccr">Chapter 1.11: the canonical commutation relations</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="A">
+      <p>In the position basis, what is \(\langle x|p|\psi\rangle\)?</p>
+      <ol>
+        <li>\(-i\hbar\,\dfrac{\mathrm d\psi}{\mathrm dx}\)</li>
+        <li>\(x\,\psi(x)\)</li>
+        <li>\(i\hbar\,\dfrac{\mathrm d\psi}{\mathrm dx}\)</li>
+        <li>\(\psi(x)\) times a fixed number \(p\)</li>
+      </ol>
+      <div class="why"><p>Momentum generates translations, \(\mathcal T(\Delta x) = e^{-ip\Delta x/\hbar}\). Comparing a small shift with a Taylor expansion gives \(p \doteq -i\hbar\,\partial_x\). See <a href="wave-functions.html#momentum-operator">Chapter 1.12: momentum as a derivative</a>.</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="D">
+      <p>A Gaussian wave packet has the minimum product \(\Delta x\,\Delta p = \hbar/2\). You make it half as wide in \(x\) and keep it Gaussian. What happens to \(\Delta p\)?</p>
+      <ol>
+        <li>It halves</li>
+        <li>It stays the same</li>
+        <li>It becomes zero</li>
+        <li>It doubles</li>
+      </ol>
+      <div class="why"><p>For the Gaussian, \(\langle(\Delta x)^2\rangle = d^2/2\) and \(\langle(\Delta p)^2\rangle = \hbar^2/2d^2\), so \(\Delta p = \hbar/(\sqrt2\,d)\). Halving \(d\) doubles \(\Delta p\), and the product stays at \(\hbar/2\). See <a href="wave-functions.html#gaussian">Chapter 1.12: the Gaussian wave packet</a>.</p></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= Next ================= -->
+<section class="section">
+  <h2 id="next">Where next</h2>
+  <p>Part I describes states at a single moment. <a href="part-2.html">Part II</a> lets them change in time, starting with <a href="time-evolution.html">time evolution</a> and the Schrödinger equation. If a word is unclear, look it up in the <a href="glossary.html">glossary</a>.</p>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

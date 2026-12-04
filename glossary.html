@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Glossary · Quantum Wiki</title>
-<meta name="description" content="Short, plain-word meanings of the terms used on Quantum Wiki: projector, rank, trace, Pauli matrices, Bloch sphere, QBER and more.">
+<meta name="description" content="Short, plain-word meanings of the terms used on Quantum Wiki: kets, operators, commutators, measurement, time evolution, the harmonic oscillator, rotations, density operators, BB84 and more.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
@@ -12,6 +12,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
 <style id="course-navigation-style">
 .course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
 .course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
@@ -31,99 +32,499 @@
 <aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
 
 <main id="main">
-<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span>›</span><span>Glossary</span></nav>
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
 <div class="eyebrow">Word list</div>
 <h1>Glossary</h1>
-<p class="lead">Short meanings of the words used on this site, in plain language. Words are grouped by theme.</p>
+<p class="lead">Short meanings of the words used on this site, in plain language. The 169 words are grouped by topic and sorted A–Z inside each group; each one links to the page section where it is explained. Use the <a href="#a-z">A–Z index</a> at the bottom if you do not know the group.</p>
+
+<nav class="az" aria-label="Glossary groups"><a href="#maths">Maths words</a><a href="#spin-light">Spin, magnets and light</a><a href="#states">Quantum states</a><a href="#state-space">Part I · kets and state space</a><a href="#operators">Part I · operators and observables</a><a href="#measuring">Measurement</a><a href="#waves">Part I · position, momentum and wave functions</a><a href="#dynamics">Part II · time evolution</a><a href="#oscillator">Part II · the harmonic oscillator</a><a href="#flow-gauge">Part II · probability flow and gauge</a><a href="#rotations">Part III · rotations and angular momentum</a><a href="#ensembles">Part III · mixed states</a><a href="#bell">Circuits and Bell tests</a><a href="#crypto">Secret keys (BB84)</a><a href="#a-z">A–Z index</a></nav>
 
 <section>
   <h2 id="maths">Maths words</h2>
+  <p class="muted">Linear algebra and calculus tools used all through the course.</p>
   <dl class="glossary">
+    <dt id="anti-hermitian">Anti-Hermitian (anti-self-adjoint)</dt>
+    <dd>An operator with \(C^\dagger = -C\). Its expectation values are purely imaginary. The commutator of two Hermitian operators is always anti-Hermitian. <span class="see">See: <a href="uncertainty.html#proof">Proving the uncertainty relation</a>, <a href="position-momentum.html#commutator">Position and K do not commute</a>.</span></dd>
     <dt id="basis">Basis</dt>
-    <dd>A set of building blocks that every other state (or matrix) can be made from, like the \(x\), \(y\), \(z\) directions for 3D arrows. For a qubit, \(|0\rangle, |1\rangle\) is the usual basis, and \(|+\rangle, |-\rangle\) is another one.</dd>
+    <dd>A set of building blocks that every other state (or matrix) can be made from, like the \(x\), \(y\), \(z\) directions for 3D arrows. For a qubit, \(|0\rangle, |1\rangle\) is the usual basis, and \(|+\rangle, |-\rangle\) is another one. <span class="see">See: <a href="eigenkets.html#base-kets">Eigenkets as base kets</a>.</span></dd>
+    <dt id="cauchy-schwarz">Cauchy–Schwarz inequality</dt>
+    <dd>\(\langle\alpha|\alpha\rangle\langle\beta|\beta\rangle \ge |\langle\alpha|\beta\rangle|^2\): the overlap of two vectors is never bigger than the product of their lengths. Equality holds only when they are parallel. <span class="see">See: <a href="uncertainty.html#proof">Proving the uncertainty relation</a>.</span></dd>
     <dt id="dagger">Conjugate transpose \((\dagger)\)</dt>
-    <dd>\(M^\dagger\) means: flip the matrix over its main diagonal, then replace every number by its complex conjugate (change \(i\) to \(-i\)).</dd>
+    <dd>\(M^\dagger\) means: flip the matrix over its main diagonal, then replace every number by its complex conjugate (change \(i\) to \(-i\)). <span class="see">See: <a href="operators.html#adjoint">The adjoint (dagger)</a>.</span></dd>
+    <dt id="determinant">Determinant</dt>
+    <dd>A single number computed from a square matrix. It is zero exactly when the matrix has no inverse, it equals the product of the eigenvalues, and it does not change under a change of basis. <span class="see">See: <a href="change-of-basis.html#eigenproblem">Finding eigenvalues and eigenvectors</a>.</span></dd>
+    <dt id="dirac-delta">Dirac delta \(\delta(x)\)</dt>
+    <dd>An infinitely thin spike of total area 1, zero except at \(x = 0\). Inside an integral it picks out one value: \(\int f(y)\,\delta(x-y)\,dy = f(x)\). It is the continuous version of the Kronecker delta. <span class="see">See: <a href="position-momentum.html#position-kets">Position eigenkets in one dimension</a>.</span></dd>
     <dt id="eigenvalue">Eigenvalue</dt>
-    <dd>If a matrix only stretches a direction without turning it, \(M|v\rangle = \lambda|v\rangle\), then \(\lambda\) is the stretch factor, called an eigenvalue. A projector only has eigenvalues 0 (removed) and 1 (kept).</dd>
+    <dd>If a matrix only stretches a direction without turning it, \(M|v\rangle = \lambda|v\rangle\), then \(\lambda\) is the stretch factor, called an eigenvalue. A projector only has eigenvalues 0 (removed) and 1 (kept). <span class="see">See: <a href="operators.html#eigen">Eigenkets, eigenvalues and eigenstates</a>.</span></dd>
+    <dt id="fourier-transform">Fourier transform</dt>
+    <dd>Writing a function as a sum of plane waves. \(\psi(x)\) and \(\tilde\psi(p)\) are Fourier transforms of each other (with \(\hbar\) in the exponent), so a narrow function in one is wide in the other. <span class="see">See: <a href="wave-functions.html#fourier">Position and momentum: a Fourier pair</a>, <a href="time-energy.html#dephasing">Dephasing</a>.</span></dd>
+    <dt id="gram-schmidt">Gram–Schmidt orthogonalisation</dt>
+    <dd>A step-by-step recipe that turns independent kets into an orthonormal set: from each ket remove its parts along the ones already done, then normalise. <span class="see">See: <a href="eigenkets.html#orthonormal">Orthonormal, degenerate and complete</a>.</span></dd>
     <dt id="hermitian">Hermitian</dt>
-    <dd>A matrix that equals its own conjugate transpose, \(M^\dagger = M\). Its eigenvalues are always real numbers, which is why measurable quantities use Hermitian matrices.</dd>
+    <dd>A matrix that equals its own conjugate transpose, \(M^\dagger = M\). Its eigenvalues are always real numbers, which is why measurable quantities use Hermitian matrices. <span class="see">See: <a href="operators.html#hermitian">Self-adjoint and Hermitian</a>.</span></dd>
     <dt id="identity">Identity matrix \(I\)</dt>
-    <dd>The matrix that changes nothing: \(I|\psi\rangle = |\psi\rangle\). It has 1s on the diagonal and 0s elsewhere.</dd>
+    <dd>The matrix that changes nothing: \(I|\psi\rangle = |\psi\rangle\). It has 1s on the diagonal and 0s elsewhere. It is also written \(\mathbb 1\) or \(\mathbb I\). <span class="see">See: <a href="eigenkets.html#closure">The completeness relation</a>.</span></dd>
+    <dt id="kronecker-delta">Kronecker delta \(\delta_{ij}\)</dt>
+    <dd>Equal to 1 when the two labels are the same and 0 otherwise. For an orthonormal basis, \(\langle i|j\rangle = \delta_{ij}\). <span class="see">See: <a href="eigenkets.html#orthonormal">Orthonormal, degenerate and complete</a>.</span></dd>
+    <dt id="laplacian">Laplacian \(\nabla^2\)</dt>
+    <dd>The sum of second derivatives, \(\nabla^2 = \partial_x^2 + \partial_y^2 + \partial_z^2\), the divergence of the gradient. The kinetic energy in the wave equation is \(-\frac{\hbar^2}{2m}\nabla^2\). <span class="see">See: <a href="wave-equation.html#ket-to-wave">From the ket equation to the wave equation</a>.</span></dd>
+    <dt id="levi-civita">Levi-Civita symbol \(\varepsilon_{jkl}\)</dt>
+    <dd>\(+1\) for cyclic orders of \(xyz\) (\(xyz, yzx, zxy\)), \(-1\) for anticyclic orders, and 0 if an index repeats. It writes the cyclic pattern \([S_j, S_k] = i\hbar\,\varepsilon_{jkl} S_l\) in one line. <span class="see">See: <a href="spin-half.html#commutators">Commutation and anticommutation relations</a>, <a href="rotations.html#fcr">Angular momentum commutators</a>.</span></dd>
+    <dt id="orthogonal-matrix">Orthogonal matrix</dt>
+    <dd>A real square matrix with \(R^{\mathsf T}R = I\). It keeps all lengths and angles. Ordinary rotations in 3D are orthogonal matrices with determinant \(+1\). <span class="see">See: <a href="rotations.html#matrices">Rotations as 3×3 orthogonal matrices</a>.</span></dd>
     <dt id="orthonormal">Orthonormal</dt>
-    <dd>A set of states that each have length 1 and are all at right angles to each other.</dd>
+    <dd>A set of states that each have length 1 and are all at right angles to each other: \(\langle i|j\rangle = \delta_{ij}\). <span class="see">See: <a href="eigenkets.html#orthonormal">Orthonormal, degenerate and complete</a>.</span></dd>
+    <dt id="positive-semidefinite">Positive semidefinite (PSD)</dt>
+    <dd>An operator \(A\) with \(\langle\varphi|A|\varphi\rangle \ge 0\) for every ket. For a Hermitian operator this is the same as all eigenvalues being \(\ge 0\). Written \(A \succeq 0\). <span class="see">See: <a href="measurement.html#instruments">Measurement operators: positivity and completeness</a>.</span></dd>
     <dt id="rank">Rank</dt>
-    <dd>For a projector: the number of independent directions it keeps. It equals the trace. <span class="see">See <a href="projectors.html#rank">Projectors</a>.</span></dd>
+    <dd>For a projector: the number of independent directions it keeps. It equals the trace. For a density operator, rank 1 means a pure state. <span class="see">See: <a href="projectors.html#rank">Projectors</a>.</span></dd>
+    <dt id="similarity-transformation">Similarity transformation</dt>
+    <dd>The rule \(X' = S^{-1} X S\) that gives an operator’s matrix in a new basis. For a unitary change of basis it is \(X' = U^\dagger X U\). <span class="see">See: <a href="change-of-basis.html#operators">New matrices for the same operator</a>.</span></dd>
     <dt id="subspace">Subspace</dt>
-    <dd>A flat space that sits inside the full space and passes through the origin, such as a line or a plane. Adding or stretching states inside it keeps you inside it.</dd>
+    <dd>A flat space that sits inside the full space and passes through the origin, such as a line or a plane. Adding or stretching states inside it keeps you inside it. <span class="see">See: <a href="projectors.html#what">What is a projector?</a>.</span></dd>
     <dt id="trace">Trace \((\operatorname{Tr})\)</dt>
-    <dd>The sum of the numbers on the main diagonal of a matrix. It also equals the sum of the eigenvalues.</dd>
+    <dd>The sum of the numbers on the main diagonal of a matrix. It also equals the sum of the eigenvalues, and it does not change under a change of basis. <span class="see">See: <a href="change-of-basis.html#trace">What does not change: the trace</a>.</span></dd>
     <dt id="unit-vector">Unit vector</dt>
-    <dd>An arrow of length exactly 1.</dd>
+    <dd>An arrow of length exactly 1, such as the direction \(\hat{\mathbf n}\) of a rotation axis. <span class="see">See: <a href="spin-half.html#any-direction">Spin along any direction</a>.</span></dd>
+  </dl>
+</section>
+
+<section class="section">
+  <h2 id="spin-light">Spin, magnets and light</h2>
+  <p class="muted">Words from the Stern–Gerlach experiment and the polarised-light analogy.</p>
+  <dl class="glossary">
+    <dt id="bohr-magneton">Bohr magneton \(\mu_B\)</dt>
+    <dd>The natural unit of an electron’s magnetic moment, \(\mu_B = e\hbar/2m_e \approx 9.27\times10^{-24}\) J/T. <span class="see">See: <a href="stern-gerlach.html#current-loop">Where μ ∝ L comes from</a>.</span></dd>
+    <dt id="g-factor">g-factor</dt>
+    <dd>A number that multiplies the classical ratio \(\mu/L\). For electron spin \(g \approx 2\) (more precisely 2.0023). <span class="see">See: <a href="stern-gerlach.html#current-loop">Where μ ∝ L comes from</a>.</span></dd>
+    <dt id="gyromagnetic-ratio">Gyromagnetic ratio \(\gamma\)</dt>
+    <dd>The ratio \(\mu/L\) of magnetic moment to angular momentum. For a classical charge \(Q\) of mass \(m\) going round it is \(Q/2m\). <span class="see">See: <a href="stern-gerlach.html#current-loop">Where μ ∝ L comes from</a>.</span></dd>
+    <dt id="magnetic-moment">Magnetic moment \(\boldsymbol\mu\)</dt>
+    <dd>A vector that says how strongly something acts like a tiny bar magnet and which way it points. Its energy in a field \(\mathbf B\) is \(-\boldsymbol\mu\cdot\mathbf B\), and only an uneven field pushes it sideways. <span class="see">See: <a href="stern-gerlach.html#force">The force: only an uneven field pushes</a>.</span></dd>
+    <dt id="malus-law">Malus’s law</dt>
+    <dd>A polariser at angle \(\theta\) to the light’s polarisation lets through the fraction \(\cos^2\theta\) of the intensity. For single photons it is the chance of getting through. <span class="see">See: <a href="polarizer-game.html#malus">The one rule: Malus’s law</a>.</span></dd>
+    <dt id="polariser">Polariser (polarising filter)</dt>
+    <dd>A filter that lets through only light polarised along its axis. It acts like a Stern–Gerlach magnet with one beam blocked: a selective measurement. <span class="see">See: <a href="polarization.html#light">Polarised light and filters</a>.</span></dd>
+    <dt id="space-quantisation">Space quantisation</dt>
+    <dd>The finding that a component of spin (or of the magnetic moment) can take only certain separate values. In Stern–Gerlach this shows up as separate spots, not a smear. <span class="see">See: <a href="stern-gerlach.html#two-spots">What was seen: two spots</a>.</span></dd>
+    <dt id="spin">Spin</dt>
+    <dd>A particle’s built-in angular momentum \(\mathbf S\), which does not come from moving through space. For an electron, any one component of it can only be measured as \(+\hbar/2\) or \(-\hbar/2\). <span class="see">See: <a href="stern-gerlach.html#two-spots">What was seen: two spots</a>, <a href="spin-half.html#sz">Spin ½ operators</a>.</span></dd>
+    <dt id="stern-gerlach-experiment">Stern–Gerlach experiment</dt>
+    <dd>Silver atoms are sent through an uneven magnetic field and land on a screen in two spots, not a smear. It showed that spin components are quantised, and sequences of such magnets show how measurement changes the state. <span class="see">See: <a href="stern-gerlach.html#setup">The experiment</a>, <a href="stern-gerlach.html#sequential">Sequential experiments</a>.</span></dd>
   </dl>
 </section>
 
 <section class="section">
   <h2 id="states">Quantum states</h2>
+  <p class="muted">The basic words for describing a quantum state, especially a qubit.</p>
   <dl class="glossary">
-    <dt id="bra-ket">Bra–ket notation</dt>
-    <dd>\(|\psi\rangle\) (a “ket”) is a state, written as a column of numbers. \(\langle\psi|\) (a “bra”) is its conjugate transpose, a row. \(\langle\varphi|\psi\rangle\) is a number that measures overlap, and \(|\varphi\rangle\langle\varphi|\) is a matrix.</dd>
     <dt id="bloch-sphere">Bloch sphere</dt>
     <dd>A ball of radius 1 that pictures every state of one qubit. Pure states are on the surface; mixed states are inside. <span class="see">Play with it in the <a href="bloch-sphere-game.html">Bloch Sphere Explorer</a>.</span></dd>
     <dt id="bloch-vector">Bloch vector</dt>
-    <dd>The arrow \(\mathbf r\) from the centre of the Bloch sphere to the state. The state's matrix is \(\tfrac12(I + \mathbf r\cdot\boldsymbol\sigma)\).</dd>
-    <dt id="density-matrix">Density matrix</dt>
-    <dd>A matrix \(\rho\) that describes a quantum state, even one with some randomness in it. For a pure state, \(\rho = |\psi\rangle\langle\psi|\).</dd>
+    <dd>The arrow \(\mathbf r\) from the centre of the Bloch sphere to the state. The state’s matrix is \(\tfrac12(I + \mathbf r\cdot\boldsymbol\sigma)\), and \(\mathbf r = \langle\boldsymbol\sigma\rangle\). <span class="see">See: <a href="density-operator.html#bloch-ball">The Bloch ball</a>.</span></dd>
+    <dt id="bra-ket"><span id="ket"></span><span id="bra"></span>Bra–ket notation</dt>
+    <dd>\(|\psi\rangle\) (a “ket”) is a state, written as a column of numbers. \(\langle\psi|\) (a “bra”) is its conjugate transpose, a row. \(\langle\varphi|\psi\rangle\) is a number that measures overlap, and \(|\varphi\rangle\langle\varphi|\) is a matrix. <span class="see">See: <a href="kets.html#bras">Bras and the dual correspondence</a>, <a href="eigenkets.html#columns">Kets as columns, bras as rows</a>.</span></dd>
+    <dt id="density-matrix"><span id="density-operator"></span>Density matrix (density operator)</dt>
+    <dd>A matrix \(\rho\) that describes a quantum state, even one with some randomness in it: \(\rho = \sum_i w_i |\psi_i\rangle\langle\psi_i|\). For a pure state, \(\rho = |\psi\rangle\langle\psi|\). <span class="see">See: <a href="density-operator.html#density-operator">The density operator</a>.</span></dd>
+    <dt id="global-phase">Global phase</dt>
+    <dd>An overall factor \(e^{i\varphi}\) that multiplies a whole ket. It changes no measurement probability, so it has no physical effect. <span class="see">See: <a href="kets.html#phase">Overall phase: why a state is a ray</a>, <a href="aharonov-bohm.html#relative-phase">Global phase vs relative phase</a>.</span></dd>
     <dt id="mixed-state">Mixed state</dt>
-    <dd>A state with some randomness, like “\(|0\rangle\) or \(|1\rangle\), each with chance 50%”. For a qubit, its Bloch vector is shorter than 1.</dd>
+    <dd>A state with some randomness, like “\(|0\rangle\) or \(|1\rangle\), each with chance 50%”. It needs a density operator, not a single ket. For a qubit, its Bloch vector is shorter than 1. <span class="see">See: <a href="density-operator.html#mixed">Mixed ensembles</a>.</span></dd>
     <dt id="normalised">Normalised</dt>
-    <dd>Having length 1, so that all the probabilities add up to 1.</dd>
+    <dd>Having length 1, \(\langle\psi|\psi\rangle = 1\), so that all the probabilities add up to 1. <span class="see">See: <a href="kets.html#normalising">Normalised kets</a>.</span></dd>
     <dt id="pauli">Pauli matrices</dt>
-    <dd>The three \(2\times2\) matrices \(\sigma_x, \sigma_y, \sigma_z\). Together with \(I\) they can build every Hermitian \(2\times 2\) matrix. <span class="see">See <a href="qubit-projectors.html#tools">Qubit projectors</a>.</span></dd>
+    <dd>The three \(2\times2\) matrices \(\sigma_x, \sigma_y, \sigma_z\), with \(\mathbf S = \tfrac{\hbar}{2}\boldsymbol\sigma\) for spin ½. Together with \(I\) they can build every Hermitian \(2\times 2\) matrix. <span class="see">See: <a href="qubit-projectors.html#tools">Qubit projectors</a>, <a href="spin-rotations.html#pauli-props">Properties of the Pauli matrices</a>.</span></dd>
     <dt id="phase">Phase</dt>
-    <dd>A complex factor \(e^{i\varphi}\) in front of part of a state. On the Bloch sphere it is the angle around the equator.</dd>
+    <dd>A complex factor \(e^{i\varphi}\) in front of part of a state. On the Bloch sphere it is the angle around the equator. <span class="see">See: <a href="time-evolution.html#energy-eigenkets">Energy eigenkets: phases that turn</a>.</span></dd>
     <dt id="pure-state">Pure state</dt>
-    <dd>A state we know completely, \(|\psi\rangle\). For a qubit, its Bloch vector has length exactly 1.</dd>
+    <dd>A state we know completely, \(|\psi\rangle\), so \(\rho = |\psi\rangle\langle\psi|\) and \(\operatorname{Tr}\rho^2 = 1\). For a qubit, its Bloch vector has length exactly 1. <span class="see">See: <a href="density-operator.html#purity">Purity: pure or mixed?</a>.</span></dd>
     <dt id="qubit">Qubit</dt>
-    <dd>The quantum version of a bit. It has two basic states, \(|0\rangle\) and \(|1\rangle\), and can also be in any superposition of them.</dd>
+    <dd>The quantum version of a bit. It has two basic states, \(|0\rangle\) and \(|1\rangle\), and can also be in any superposition of them. A spin ½ is a qubit. <span class="see">See: <a href="spin-half.html#sz">Sz in its own basis: the qubit</a>.</span></dd>
+    <dt id="relative-phase">Relative phase</dt>
+    <dd>The phase difference between the parts of a superposition. Unlike a global phase it can be measured, through interference. <span class="see">See: <a href="aharonov-bohm.html#relative-phase">Global phase vs relative phase</a>, <a href="stationary-states.html#stationary">Stationary and nonstationary states</a>.</span></dd>
     <dt id="superposition">Superposition</dt>
-    <dd>A state made by adding basis states together, like \(\alpha|0\rangle + \beta|1\rangle\).</dd>
+    <dd>A state made by adding basis states together, like \(\alpha|0\rangle + \beta|1\rangle\). <span class="see">See: <a href="kets.html#axiom-1">Axiom 1: states are rays</a>.</span></dd>
+  </dl>
+</section>
+
+<section class="section">
+  <h2 id="state-space">Part I · kets and state space</h2>
+  <p class="muted">The vector-space language behind Axiom 1.</p>
+  <dl class="glossary">
+    <dt id="degree-of-freedom">Degree of freedom</dt>
+    <dd>One physical property of a system being described, such as spin along \(z\) or position. The number of its distinct alternatives sets the dimension of the state space. <span class="see">See: <a href="kets.html#dimension">The quantum state space and its dimension</a>.</span></dd>
+    <dt id="dimension">Dimension (of state space)</dt>
+    <dd>The number of linearly independent kets needed to build every state. It equals the number of independent eigenkets of an observable; for spin ½ it is 2. <span class="see">See: <a href="eigenkets.html#labels">Naming eigenkets, and counting dimensions</a>.</span></dd>
+    <dt id="dual-space">Dual (bra) space</dt>
+    <dd>The vector space of bras. Each bra \(\langle\varphi|\) is a linear function that takes a ket and gives a complex number, \(\langle\varphi|\psi\rangle\). <span class="see">See: <a href="kets.html#bras">Bras and the dual correspondence</a>.</span></dd>
+    <dt id="hilbert-space">Hilbert space</dt>
+    <dd>A complex vector space with an inner product that is also complete (limits of sequences that bunch up stay inside the space). The kets of a system live here. <span class="see">See: <a href="kets.html#axiom-1">Axiom 1: states are rays in a Hilbert space</a>.</span></dd>
+    <dt id="inner-product">Inner product</dt>
+    <dd>The complex number \(\langle\varphi|\psi\rangle\) measuring the overlap of two kets; in a basis it is \(\sum_i \varphi_i^*\psi_i\) (row times column). Swapping the two gives the complex conjugate, and \(\langle\psi|\psi\rangle \ge 0\). <span class="see">See: <a href="kets.html#inner-product">The inner product</a>.</span></dd>
+    <dt id="norm">Norm</dt>
+    <dd>The length of a ket, \(\lVert\psi\rVert = \sqrt{\langle\psi|\psi\rangle}\). It is zero only for the null ket. <span class="see">See: <a href="kets.html#normalising">Normalised kets</a>.</span></dd>
+    <dt id="null-ket">Null ket</dt>
+    <dd>The zero vector 0 of the ket space. The vector-space rules need it, but it is not a physical state (and it is not the oscillator ground state \(|0\rangle\)). <span class="see">See: <a href="kets.html#vector-space">The eight rules of a vector space</a>.</span></dd>
+    <dt id="orthogonal">Orthogonal</dt>
+    <dd>Two kets are orthogonal when their inner product is zero, \(\langle\varphi|\psi\rangle = 0\). Physically, the two states can be told apart perfectly by one measurement. <span class="see">See: <a href="kets.html#orthogonality">Orthogonal kets</a>.</span></dd>
+    <dt id="phase-space">Phase space</dt>
+    <dd>The classical state space of all positions and momenta (\(6N\) dimensions for \(N\) particles in 3D). For one oscillator it is the \((x, p)\) plane, which is the same as the complex \(\alpha\)-plane of coherent states. <span class="see">See: <a href="kets.html#classical-state">The classical picture</a>, <a href="coherent-states.html#phase-space">The phase-space ball</a>.</span></dd>
+    <dt id="ray">Ray</dt>
+    <dd>All non-zero complex multiples \(c|\psi\rangle\) of a ket. They all describe the same physical state, so a state is really a ray, not one ket. <span class="see">See: <a href="kets.html#phase">Overall phase: why a state is a ray</a>.</span></dd>
+    <dt id="vector-space">Vector space</dt>
+    <dd>A set of objects that can be added and multiplied by numbers while following eight rules (commutative, associative, zero, inverses, and four rules for multiplying by numbers). <span class="see">See: <a href="kets.html#vector-space">The eight rules of a vector space</a>.</span></dd>
+  </dl>
+</section>
+
+<section class="section">
+  <h2 id="operators">Part I · operators and observables</h2>
+  <p class="muted">Operators, their matrices, commutators and changes of basis.</p>
+  <dl class="glossary">
+    <dt id="adjoint">Adjoint (dagger) \(A^\dagger\)</dt>
+    <dd>The partner operator defined by \(\langle\varphi|A\psi\rangle = \langle A^\dagger\varphi|\psi\rangle\) for all kets. For matrices it is the conjugate transpose, and \((AB)^\dagger = B^\dagger A^\dagger\). <span class="see">See: <a href="operators.html#adjoint">The adjoint (dagger)</a>.</span></dd>
+    <dt id="anticommutator">Anticommutator \(\{A,B\}\)</dt>
+    <dd>\(\{A, B\} = AB + BA\). For spin ½, different components anticommute: \(\{S_j, S_k\} = \tfrac12\hbar^2\delta_{jk} I\). <span class="see">See: <a href="spin-half.html#commutators">Commutation and anticommutation relations</a>.</span></dd>
+    <dt id="canonical-commutation">Canonical commutation relations</dt>
+    <dd>\([x_i, x_j] = 0\), \([p_i, p_j] = 0\) and \([x_i, p_j] = i\hbar\,\delta_{ij}\): the basic commutators of position and momentum. <span class="see">See: <a href="position-momentum.html#ccr">The canonical commutation relations</a>.</span></dd>
+    <dt id="commutator">Commutator \([A,B]\)</dt>
+    <dd>\([A, B] = AB - BA\). It measures how much the order of two operators matters, and it is zero exactly when the order does not matter. <span class="see">See: <a href="spin-half.html#commutators">Spin commutators</a>, <a href="commute-game.html#commutator">Commute or Not?</a>.</span></dd>
+    <dt id="compatible-observables">Compatible observables</dt>
+    <dd>Two observables whose operators commute, \([A,B] = 0\). They share a complete set of eigenkets, and measuring one does not spoil the result of the other. <span class="see">See: <a href="compatible.html#definition">Compatible or incompatible?</a>.</span></dd>
+    <dt id="completeness-relation">Completeness relation (closure)</dt>
+    <dd>For an orthonormal basis, the projectors onto all base kets add up to the identity: \(\sum_i |i\rangle\langle i| = I\), or \(\int dx\,|x\rangle\langle x| = I\). You can insert it anywhere to expand a ket or matrix element. <span class="see">See: <a href="eigenkets.html#closure">The completeness relation (closure)</a>.</span></dd>
+    <dt id="csco">Complete set of commuting observables (CSCO)</dt>
+    <dd>A maximal set of mutually commuting observables. Together their eigenvalues label every basis ket uniquely, \(|K\rangle = |a, b, c, \dots\rangle\). <span class="see">See: <a href="compatible.html#csco">Maximal commuting sets (CSCO)</a>.</span></dd>
+    <dt id="domain">Domain</dt>
+    <dd>The set of kets (functions) an operator is allowed to act on. In infinite dimensions the boundary conditions belong to it, and self-adjoint needs the same domain as the adjoint. <span class="see">See: <a href="operators.html#momentum">The momentum operator and its domain</a>.</span></dd>
+    <dt id="eigenket">Eigenket</dt>
+    <dd>A non-null ket that an operator only stretches by a number, its eigenvalue: \(A|\lambda\rangle = \lambda|\lambda\rangle\). The physical state it describes is an eigenstate. <span class="see">See: <a href="operators.html#eigen">Eigenkets, eigenvalues and eigenstates</a>.</span></dd>
+    <dt id="generator">Generator</dt>
+    <dd>The Hermitian operator \(G\) in a small transformation \(U = I - iG\varepsilon\). Momentum\(/\hbar\) generates translations, angular momentum\(/\hbar\) generates rotations and the Hamiltonian\(/\hbar\) generates time evolution. <span class="see">See: <a href="position-momentum.html#momentum">Momentum generates translations</a>, <a href="time-evolution.html#generator">The Hamiltonian as generator</a>, <a href="rotations.html#generators">Rotation generators</a>.</span></dd>
+    <dt id="matrix-element">Matrix element</dt>
+    <dd>A number of the form \(\langle\beta|X|\alpha\rangle\). With basis kets it gives the entry \(X_{ij} = \langle i|X|j\rangle\) in row \(i\) (the bra) and column \(j\) (the ket). <span class="see">See: <a href="eigenkets.html#matrices">Operators as matrices</a>.</span></dd>
+    <dt id="observable">Observable</dt>
+    <dd>A measurable physical quantity, represented by a self-adjoint (Hermitian) operator (Axiom 2). Its eigenvalues are the possible measurement results. <span class="see">See: <a href="operators.html#big-idea">What we measure</a>, <a href="measurement.html#axiom">The measurement axiom</a>.</span></dd>
+    <dt id="operator">Operator</dt>
+    <dd>A rule that takes in a ket and gives back a ket, written on the left: \(X|\psi\rangle\). A linear operator respects sums and multiples. <span class="see">See: <a href="operators.html#linear">Linear operators</a>.</span></dd>
+    <dt id="outer-product">Outer product</dt>
+    <dd>A ket times a bra, \(|\beta\rangle\langle\alpha|\). It is an operator (a column times a row is a matrix), not a number: it sends \(|\chi\rangle\) to \(|\beta\rangle\langle\alpha|\chi\rangle\). Its adjoint is \(|\alpha\rangle\langle\beta|\). <span class="see">See: <a href="operators.html#outer">The outer product</a>.</span></dd>
+    <dt id="poisson-bracket">Poisson bracket</dt>
+    <dd>The classical bracket \(\{A, B\} = \sum_s (\partial_{q_s}A\,\partial_{p_s}B - \partial_{p_s}A\,\partial_{q_s}B)\). Dirac’s rule maps it to the commutator divided by \(i\hbar\). <span class="see">See: <a href="position-momentum.html#dirac">Dirac's rule</a>.</span></dd>
+    <dt id="self-adjoint">Self-adjoint operator</dt>
+    <dd>An operator equal to its own adjoint, \(A^\dagger = A\), with the same domain; in finite dimensions the same as Hermitian. Observables are self-adjoint, so their eigenvalues are real and eigenkets for different eigenvalues are perpendicular. <span class="see">See: <a href="eigenkets.html#self-adjoint">Self-adjoint operators</a>, <a href="operators.html#hermitian">Self-adjoint and Hermitian</a>.</span></dd>
+    <dt id="simultaneous-eigenket">Simultaneous eigenket</dt>
+    <dd>A ket that is an eigenket of two or more operators at once, labelled by all of their eigenvalues, for example \(|a, b\rangle\). Commuting observables always have a full set of them. <span class="see">See: <a href="compatible.html#degenerate-case">Simultaneous eigenkets</a>.</span></dd>
+    <dt id="spectral-decomposition">Spectral decomposition</dt>
+    <dd>Writing an observable as \(A = \sum_i \lambda_i |i\rangle\langle i|\) using its eigenvalues and eigenkets. In its own eigenbasis \(A\) is diagonal, and any function is \(f(A) = \sum_i f(\lambda_i)|i\rangle\langle i|\). <span class="see">See: <a href="eigenkets.html#spectral">Diagonal in its own eigenbasis</a>.</span></dd>
+    <dt id="transformation-matrix">Transformation matrix</dt>
+    <dd>The matrix \(U_{ij} = \langle i|j'\rangle\) of the change-of-basis operator in the old basis. Its columns are the new basis kets written in the old basis. <span class="see">See: <a href="change-of-basis.html#components">New numbers for the same ket</a>.</span></dd>
+    <dt id="translation-operator">Translation operator</dt>
+    <dd>The unitary operator \(\mathcal T(\Delta x)\) that shifts a state in space, \(\mathcal T|x\rangle = |x + \Delta x\rangle\). A tiny shift is \(I - i(p/\hbar)dx\), and a finite one is \(e^{-ip\Delta x/\hbar}\). <span class="see">See: <a href="position-momentum.html#translation">The translation operator</a>.</span></dd>
+    <dt id="unitarily-equivalent">Unitarily equivalent observables</dt>
+    <dd>Two observables linked by a unitary, \(B = U^\dagger A U\). They have exactly the same eigenvalues (spectrum) but rotated eigenkets. <span class="see">See: <a href="change-of-basis.html#equivalent">Unitarily equivalent observables</a>.</span></dd>
+    <dt id="unitary">Unitary operator</dt>
+    <dd>An operator with \(U^\dagger U = UU^\dagger = I\) (its adjoint is its inverse). It keeps lengths and inner products, so it maps one orthonormal basis to another and keeps total probability 1. <span class="see">See: <a href="change-of-basis.html#unitary">Changing basis with a unitary operator</a>.</span></dd>
   </dl>
 </section>
 
 <section class="section">
   <h2 id="measuring">Measurement</h2>
+  <p class="muted">What happens when we measure, and how to describe the spread of results.</p>
   <dl class="glossary">
     <dt id="born-rule">Born rule</dt>
-    <dd>The rule for the chance of an outcome: \(p = \langle\psi|P|\psi\rangle\), where \(P\) is the projector for that outcome.</dd>
+    <dd>The rule for the chance of an outcome: \(p = \langle\psi|P|\psi\rangle\), where \(P\) is the projector for that outcome. For an eigenket \(|i\rangle\) it is \(|\langle i|\psi\rangle|^2\). <span class="see">See: <a href="measurement.html#axiom">The measurement axiom</a>.</span></dd>
+    <dt id="covariance">Covariance</dt>
+    <dd>\(\operatorname{cov}(A,B) = \tfrac12\langle\{A,B\}\rangle - \langle A\rangle\langle B\rangle\). It measures how the fluctuations of \(A\) and \(B\) go together, and it is the extra term in the Robertson–Schrödinger relation. <span class="see">See: <a href="uncertainty.html#proof">Proving the uncertainty relation</a>.</span></dd>
     <dt id="degeneracy">Degeneracy</dt>
-    <dd>When several different directions give the same measurement result. The measurement cannot tell them apart.</dd>
+    <dd>When several independent eigenkets share the same eigenvalue. A measurement of that observable alone cannot tell them apart. <span class="see">See: <a href="eigenkets.html#orthonormal">Orthonormal, degenerate and complete</a>, <a href="compatible.html#degeneracy">Compatibility and degeneracy</a>.</span></dd>
+    <dt id="expectation-value">Expectation value \(\langle A\rangle\)</dt>
+    <dd>The average result \(\langle A\rangle = \langle\psi|A|\psi\rangle = \sum_i \lambda_i\,\mathrm{Prob}(i|\psi)\) of many measurements of \(A\) on identically prepared systems. It is usually not itself an eigenvalue. <span class="see">See: <a href="measurement.html#expectation">Expectation values</a>.</span></dd>
+    <dt id="interference-term">Interference term</dt>
+    <dd>The cross terms \(x_b x_{b'}^*\) (\(b \ne b'\)) in \(|\sum_b x_b|^2\). They are why adding amplitudes differs from adding probabilities. <span class="see">See: <a href="compatible.html#interference">Remove the B filter: interference</a>.</span></dd>
+    <dt id="povm">POVM</dt>
+    <dd>Positive-operator-valued measure: a set of positive semidefinite operators \(E_m = M_m^\dagger M_m\) that add up to the identity. It gives the outcome probabilities \(\langle\psi|E_m|\psi\rangle\) but not the state afterwards. <span class="see">See: <a href="measurement.html#povm">POVMs: just the statistics</a>.</span></dd>
     <dt id="projective-measurement">Projective measurement</dt>
-    <dd>A measurement described by a set of projectors, one for each outcome, that add up to \(I\).</dd>
+    <dd>A measurement described by a set of orthogonal projectors, one for each outcome, that add up to \(I\). Repeating it at once gives the same result again. <span class="see">See: <a href="measurement.html#projective">Projective measurements</a>.</span></dd>
     <dt id="projector">Projector</dt>
-    <dd>A matrix \(P\) with \(P^\dagger = P\) and \(P^2 = P\). It keeps the part of a state inside a subspace and removes the rest. <span class="see">See <a href="projectors.html">Projectors</a>.</span></dd>
+    <dd>A matrix \(P\) with \(P^\dagger = P\) and \(P^2 = P\). It keeps the part of a state inside a subspace and removes the rest; for one normalised ket it is \(|i\rangle\langle i|\). <span class="see">See <a href="projectors.html">Projectors</a> and <a href="eigenkets.html#projector">the projection operator</a>.</span></dd>
+    <dt id="pure-ensemble">Pure ensemble</dt>
+    <dd>A large collection of identically prepared systems, all described by the same ket \(|\psi\rangle\). <span class="see">See: <a href="measurement.html#expectation">Expectation values</a>, <a href="density-operator.html#pure-vs-mixed">Polarised and unpolarised beams</a>.</span></dd>
+    <dt id="quantum-instrument">Quantum instrument</dt>
+    <dd>The full description of a measurement: one measurement operator \(M_m\) (or completely positive map) for each outcome. It gives both the outcome probabilities and the state afterwards. <span class="see">See: <a href="measurement.html#instruments">Measurement operators</a>.</span></dd>
+    <dt id="quantum-zeno-effect">Quantum Zeno effect</dt>
+    <dd>Measuring a system again and again, very often, keeps it stuck in (or drags it along with) the measured state, because each measurement resets it before it can drift away. <span class="see">See: <a href="sg-lab-game.html#small-steps">Many small steps</a>.</span></dd>
+    <dt id="selective-measurement">Selective measurement (filtration)</dt>
+    <dd>A measurement that keeps only one outcome channel and blocks the others. It applies the projector \(|i\rangle\langle i|\), so it prepares the state \(|i\rangle\). <span class="see">See: <a href="measurement.html#selective">Selective measurement (filtration)</a>.</span></dd>
     <dt id="state-update">State after a measurement</dt>
-    <dd>If the outcome for \(P\) happens, the new state is \(P|\psi\rangle / \sqrt{p}\): the kept part, stretched back to length 1.</dd>
+    <dd>If the outcome for \(P\) happens, the new state is \(P|\psi\rangle / \sqrt{p}\): the kept part, stretched back to length 1. <span class="see">See: <a href="measurement.html#axiom">The measurement axiom</a>.</span></dd>
+    <dt id="uncertainty-relation">Uncertainty relation</dt>
+    <dd>A lower limit on the product of two spreads: \(\langle(\Delta A)^2\rangle\langle(\Delta B)^2\rangle \ge \tfrac14|\langle[A,B]\rangle|^2\) (Robertson), plus a covariance term (Schrödinger). For position and momentum, \(\Delta x\,\Delta p \ge \hbar/2\). <span class="see">See: <a href="uncertainty.html#relation">The uncertainty relation</a>.</span></dd>
+    <dt id="variance">Variance (dispersion)</dt>
+    <dd>The average squared distance of results from their mean, \(\langle(\Delta A)^2\rangle = \langle A^2\rangle - \langle A\rangle^2\). Its square root is the uncertainty \(\Delta A\). It is zero only for an eigenstate. <span class="see">See: <a href="uncertainty.html#variance">Variance: a number for the spread</a>.</span></dd>
+  </dl>
+</section>
+
+<section class="section">
+  <h2 id="waves">Part I · position, momentum and wave functions</h2>
+  <p class="muted">Observables with a continuous range of values, and the wave functions that come with them.</p>
+  <dl class="glossary">
+    <dt id="continuous-spectrum">Continuous spectrum</dt>
+    <dd>Possible values of an observable that fill a whole range (like position or momentum) instead of forming a list. Sums become integrals, and the “eigenkets” cannot be normalised. <span class="see">See: <a href="position-momentum.html#continuous">Observables with a continuous spectrum</a>.</span></dd>
+    <dt id="de-broglie">De Broglie relation</dt>
+    <dd>\(p = \hbar k\), or wavelength \(\lambda = h/p = 2\pi\hbar/p\): momentum fixes the wavelength of a particle’s plane wave. <span class="see">See: <a href="wave-functions.html#plane-wave">Plane waves</a>.</span></dd>
+    <dt id="eigenfunction">Eigenfunction</dt>
+    <dd>The wave function \(u_i(x) = \langle x|i\rangle\) of an eigenket \(|i\rangle\). The operator acting on it gives back the same function times the eigenvalue. <span class="see">See: <a href="wave-functions.html#eigenfunctions">Eigenfunctions of an observable</a>.</span></dd>
+    <dt id="gaussian-wave-packet">Gaussian wave packet</dt>
+    <dd>\(\psi(x) = \pi^{-1/4}d^{-1/2}\exp(ikx - x^2/2d^2)\): a plane wave inside a bell-shaped envelope, with \(\langle p\rangle = \hbar k\) and \(\Delta x\,\Delta p = \hbar/2\). <span class="see">See: <a href="wave-functions.html#gaussian">The Gaussian wave packet</a>.</span></dd>
+    <dt id="minimum-uncertainty">Minimum-uncertainty state</dt>
+    <dd>A state with \(\Delta x\,\Delta p = \hbar/2\) exactly, the smallest value the uncertainty relation allows. Gaussian packets and coherent states are examples. <span class="see">See: <a href="wave-functions.html#gaussian">The Gaussian wave packet</a>, <a href="coherent-states.html#min-uncertainty">Minimum uncertainty</a>.</span></dd>
+    <dt id="momentum-wave-function">Momentum-space wave function</dt>
+    <dd>\(\tilde\psi(p) = \langle p|\psi\rangle\). \(|\tilde\psi(p)|^2\,dp\) is the chance to find momentum between \(p\) and \(p + dp\). <span class="see">See: <a href="wave-functions.html#momentum-space">The momentum-space wave function</a>.</span></dd>
+    <dt id="plane-wave">Plane wave</dt>
+    <dd>\(\langle x|p\rangle = e^{ipx/\hbar}/\sqrt{2\pi\hbar}\), the momentum eigenfunction. It has the same size everywhere and flat wavefronts, so it cannot be normalised and is not a true state. <span class="see">See: <a href="wave-functions.html#plane-wave">Plane waves: the function ⟨x|p⟩</a>.</span></dd>
+    <dt id="probability-density">Probability density</dt>
+    <dd>Probability per unit length (or volume), \(\rho = |\psi|^2\). \(|\psi(x)|^2\,dx\) is the chance to find the particle between \(x\) and \(x + dx\). <span class="see">See: <a href="wave-functions.html#position-basis">The wave function ψ(x) = ⟨x|ψ⟩</a>, <a href="wave-equation.html#density">Wave function versus density</a>.</span></dd>
+    <dt id="wave-function">Wave function</dt>
+    <dd>\(\psi(x) = \langle x|\psi\rangle\), the components of a state ket in the position basis. It is a probability amplitude: \(|\psi(x)|^2\) is the probability density. <span class="see">See: <a href="wave-functions.html#position-basis">The wave function ψ(x) = ⟨x|ψ⟩</a>.</span></dd>
+    <dt id="wave-packet">Wave packet</dt>
+    <dd>A localised wave function built from a superposition of plane waves with a spread of momenta. A free packet spreads out as time goes on. <span class="see">See: <a href="wave-functions.html#gaussian">The Gaussian wave packet</a>, <a href="heisenberg-picture.html#spreading">A free wave packet spreads</a>.</span></dd>
+  </dl>
+</section>
+
+<section class="section">
+  <h2 id="dynamics">Part II · time evolution</h2>
+  <p class="muted">How states and observables change in time.</p>
+  <dl class="glossary">
+    <dt id="bohr-frequency">Bohr frequency</dt>
+    <dd>An angular frequency \(\omega_{ij} = |E_i - E_j|/\hbar\) fixed by an energy difference. Averages in a nonstationary state oscillate at these frequencies. <span class="see">See: <a href="stationary-states.html#stationary">Stationary and nonstationary states</a>.</span></dd>
+    <dt id="constant-of-motion">Constant of the motion</dt>
+    <dd>An observable that commutes with the Hamiltonian (and has no explicit time dependence). Its average, and its Heisenberg operator, never change in time. <span class="see">See: <a href="time-energy.html#rate">How fast does an average change?</a>, <a href="heisenberg-picture.html#eom">Heisenberg equation of motion</a>.</span></dd>
+    <dt id="correlation-amplitude">Correlation amplitude</dt>
+    <dd>\(C(t) = \langle\psi(0)|\psi(t)\rangle\): how much the state at time \(t\) still overlaps with its start. A wide energy spread makes it decay fast. <span class="see">See: <a href="time-energy.html#correlation">The correlation amplitude</a>.</span></dd>
+    <dt id="dyson-series">Dyson series</dt>
+    <dd>The general solution for the time-evolution operator when the Hamiltonian at different times does not commute: a sum of terms with 0, 1, 2, … Hamiltonians, integrated over ordered times with later times on the left. <span class="see">See: <a href="time-evolution.html#dyson">Non-commuting H(t) and the Dyson series</a>.</span></dd>
+    <dt id="ehrenfest-theorem">Ehrenfest’s theorem</dt>
+    <dd>\(m\,d^2\langle x\rangle/dt^2 = d\langle p\rangle/dt = -\langle \nabla V\rangle\): the centre of a wave packet obeys Newton’s law with the force averaged over the packet. <span class="see">See: <a href="heisenberg-picture.html#ehrenfest">Ehrenfest’s theorem</a>.</span></dd>
+    <dt id="hamiltonian">Hamiltonian \(H\)</dt>
+    <dd>The energy operator of a system. Its eigenvalues are the allowed energies, and it generates time evolution through the Schrödinger equation \(i\hbar\,\partial_t|\psi\rangle = H|\psi\rangle\). <span class="see">See: <a href="time-evolution.html#generator">The Hamiltonian as generator</a>, <a href="heisenberg-picture.html#hamiltonian">Building the quantum Hamiltonian</a>.</span></dd>
+    <dt id="heisenberg-equation">Heisenberg equation of motion</dt>
+    <dd>\(dA_H/dt = \frac{1}{i\hbar}[A_H, H]\): how an observable changes in the Heisenberg picture. It is the quantum version of Hamilton’s equations with Poisson brackets. <span class="see">See: <a href="heisenberg-picture.html#eom">The Heisenberg equation of motion</a>.</span></dd>
+    <dt id="heisenberg-picture">Heisenberg picture</dt>
+    <dd>A description in which state kets are frozen and observables move, \(A(t) = U^\dagger(t)\,A\,U(t)\). It gives the same predictions as the Schrödinger picture. <span class="see">See: <a href="heisenberg-picture.html#pictures">The Schrödinger and Heisenberg pictures</a>.</span></dd>
+    <dt id="larmor-frequency"><span id="larmor-precession"></span>Larmor frequency and precession</dt>
+    <dd>A magnetic moment in a field \(B\) turns (precesses) about the field at the rate \(\omega = \gamma B\). For electron spin \(\gamma \approx e/m_e\) (\(g \approx 2\)), so \(\omega \approx eB/m_e\). <span class="see">See: <a href="stationary-states.html#precession">Precession about the field</a>, <a href="precession-game.html#larmor">Spin Pilot: Larmor precession</a>.</span></dd>
+    <dt id="mandelstam-tamm">Mandelstam–Tamm relation</dt>
+    <dd>\(\Delta E\,\Delta A \ge \tfrac{\hbar}{2}\,|d\langle A\rangle/dt|\): the time–energy uncertainty relation. The time for an average to change noticeably is at least about \(\hbar/2\Delta E\). <span class="see">See: <a href="time-energy.html#mandelstam-tamm">The Mandelstam–Tamm relation</a>.</span></dd>
+    <dt id="no-cloning">No-cloning theorem</dt>
+    <dd>No linear (hence no quantum) process can turn an unknown state \(|\psi\rangle\) into two copies \(|\psi\rangle|\psi\rangle\) for every possible \(|\psi\rangle\). <span class="see">See: <a href="time-evolution.html#properties">Three rules: unitary, composable, continuous</a>.</span></dd>
+    <dt id="quantum-speed-limit">Quantum speed limit</dt>
+    <dd>The shortest time for a state to become orthogonal to its start: at least \(\pi\hbar/2\Delta E\). A state cannot change faster than its energy spread allows. <span class="see">See: <a href="time-energy.html#speed-limit">The quantum speed limit</a>.</span></dd>
+    <dt id="schrodinger-equation">Schrödinger equation</dt>
+    <dd>\(i\hbar\,\frac{d}{dt}|\psi(t)\rangle = H|\psi(t)\rangle\): the equation of motion for state kets. In the position basis it becomes the wave equation for \(\psi(\mathbf r, t)\). <span class="see">See: <a href="time-evolution.html#schrodinger-ket">The Schrödinger equation for state kets</a>, <a href="wave-equation.html#ket-to-wave">The wave equation</a>.</span></dd>
+    <dt id="schrodinger-picture">Schrödinger picture</dt>
+    <dd>A description in which state kets move with \(U(t)\) and observables stay fixed. <span class="see">See: <a href="heisenberg-picture.html#pictures">The Schrödinger and Heisenberg pictures</a>.</span></dd>
+    <dt id="spin-precession">Spin precession</dt>
+    <dd>The steady turning of the average spin \(\langle\mathbf S\rangle\) around a magnetic field, at a fixed angle to it and at the Larmor frequency. <span class="see">See: <a href="stationary-states.html#precession">Precession about the field</a>, <a href="spin-rotations.html#precession">Precession is a rotation in time</a>.</span></dd>
+    <dt id="stationary-state">Stationary state</dt>
+    <dd>An energy eigenstate. In time it only gains an overall phase \(e^{-iEt/\hbar}\), so every probability and expectation value stays constant. <span class="see">See: <a href="stationary-states.html#stationary">Stationary and nonstationary states</a>.</span></dd>
+    <dt id="time-evolution-operator">Time-evolution operator \(\mathcal U(t, t_0)\)</dt>
+    <dd>The unitary operator that takes the state at time \(t_0\) to the state at time \(t\): \(|\psi(t)\rangle = \mathcal U(t,t_0)|\psi(t_0)\rangle\). For a constant Hamiltonian \(\mathcal U = e^{-iH(t-t_0)/\hbar}\). <span class="see">See: <a href="time-evolution.html#operator">The time-evolution operator</a>.</span></dd>
+    <dt id="transition-amplitude">Transition amplitude</dt>
+    <dd>\(c_i(t) = \langle i|\mathcal U(t,0)|\lambda\rangle\), the amplitude to find a system prepared in \(|\lambda\rangle\) in the state \(|i\rangle\) at time \(t\). Its square is the transition probability. <span class="see">See: <a href="heisenberg-picture.html#transition">Transition amplitudes</a>.</span></dd>
+  </dl>
+</section>
+
+<section class="section">
+  <h2 id="oscillator">Part II · the harmonic oscillator</h2>
+  <p class="muted">Ladder operators, energy levels and coherent states.</p>
+  <dl class="glossary">
+    <dt id="baker-hausdorff">Baker–Hausdorff (BCH) formula</dt>
+    <dd>\(e^{X}Ae^{-X} = A + [X,A] + \tfrac{1}{2!}[X,[X,A]] + \dots\), and \(e^{A+B} = e^Ae^Be^{-[A,B]/2}\) when \([A,B]\) commutes with both. Used to move operators through exponentials. <span class="see">See: <a href="coherent-states.html#baker-hausdorff">The Baker–Hausdorff lemma</a>, <a href="coherent-states.html#displacement">The BCH formula</a>.</span></dd>
+    <dt id="coherent-state">Coherent state</dt>
+    <dd>An eigenstate of the lowering operator, \(a|\alpha\rangle = \alpha|\alpha\rangle\). It is the ground-state packet pushed to a new place in phase space, and it swings back and forth like a classical mass on a spring without spreading. <span class="see">See: <a href="coherent-states.html#coherent">The coherent state</a>.</span></dd>
+    <dt id="displacement-operator">Displacement operator \(D(\alpha)\)</dt>
+    <dd>The unitary operator \(D(\alpha) = \exp(\alpha a^\dagger - \alpha^* a)\). It shifts a state in position and momentum, and it makes a coherent state from the ground state: \(|\alpha\rangle = D(\alpha)|0\rangle\). <span class="see">See: <a href="coherent-states.html#displacement">The displacement operator</a>.</span></dd>
+    <dt id="ground-state">Ground state</dt>
+    <dd>The state with the lowest possible energy. For the oscillator it is \(|0\rangle\), fixed by \(a|0\rangle = 0\), with a Gaussian wave function. <span class="see">See: <a href="harmonic-oscillator.html#ground-state">The ground state</a>.</span></dd>
+    <dt id="harmonic-oscillator">Harmonic oscillator (SHO)</dt>
+    <dd>A system pulled back with a force proportional to its displacement, like a mass on a spring: \(H = p^2/2m + \tfrac12 m\omega^2x^2\). Its energies are \(E_n = \hbar\omega(n + \tfrac12)\). <span class="see">See: <a href="harmonic-oscillator.html#why">Why the oscillator matters</a>.</span></dd>
+    <dt id="hermite-polynomial">Hermite polynomial</dt>
+    <dd>The polynomials \(H_n(z) = (-1)^n e^{z^2}\frac{d^n}{dz^n}e^{-z^2}\) (1, \(2z\), \(4z^2 - 2\), …) that, times a Gaussian, give the oscillator wave functions. <span class="see">See: <a href="harmonic-oscillator.html#excited">Excited states: Hermite wave functions</a>.</span></dd>
+    <dt id="ladder-operator"><span id="ladder-operators"></span>Ladder operators \(a, a^\dagger\)</dt>
+    <dd>The annihilation (lowering) operator \(a\) and creation (raising) operator \(a^\dagger\), with \([a, a^\dagger] = 1\). They move an oscillator one energy level down or up: \(a^\dagger|n\rangle = \sqrt{n+1}\,|n+1\rangle\). <span class="see">See: <a href="harmonic-oscillator.html#ladder-ops">Creation, annihilation and number operators</a>, <a href="oscillator-game.html#cards">Ladder Climber</a>.</span></dd>
+    <dt id="number-operator">Number operator \(N\)</dt>
+    <dd>\(N = a^\dagger a\). Its eigenvalue \(n = 0, 1, 2, \dots\) counts the energy quanta in the oscillator, and \(H = \hbar\omega(N + \tfrac12)\). <span class="see">See: <a href="harmonic-oscillator.html#ladder-ops">Creation, annihilation and number operators</a>.</span></dd>
+    <dt id="parity">Parity</dt>
+    <dd>Whether a wave function is even (\(\psi(-x) = \psi(x)\)) or odd (\(\psi(-x) = -\psi(x)\)). Oscillator level \(n\) has parity \((-1)^n\). <span class="see">See: <a href="harmonic-oscillator.html#excited">Excited states</a>.</span></dd>
+    <dt id="poisson-distribution">Poisson distribution</dt>
+    <dd>The counting statistics of independent random events, \(\mathrm{Prob}(n) = \bar n^n e^{-\bar n}/n!\). Its variance equals its mean. The number of quanta in a coherent state follows it. <span class="see">See: <a href="coherent-states.html#counting">Counting quanta</a>.</span></dd>
+    <dt id="zero-point-energy">Zero-point energy</dt>
+    <dd>The lowest energy a quantum system can have, \(E_0 = \tfrac12\hbar\omega\) for the oscillator. It is not zero, because a state with \(x = p = 0\) exactly would break the uncertainty relation. <span class="see">See: <a href="harmonic-oscillator.html#floor">An energy floor</a>.</span></dd>
+  </dl>
+</section>
+
+<section class="section">
+  <h2 id="flow-gauge">Part II · probability flow and gauge</h2>
+  <p class="muted">The wave equation, how probability flows, and what potentials really do.</p>
+  <dl class="glossary">
+    <dt id="aharonov-bohm">Aharonov–Bohm effect</dt>
+    <dd>A charged particle’s interference pattern shifts because of a potential along its paths, even where the electric and magnetic fields are zero. The shift is set by the enclosed magnetic flux. <span class="see">See: <a href="aharonov-bohm.html#magnetic">The magnetic Aharonov–Bohm effect</a>, <a href="aharonov-bohm.html#cages">The scalar effect</a>.</span></dd>
+    <dt id="bohmian-mechanics">Bohmian mechanics</dt>
+    <dd>The de Broglie–Bohm (pilot-wave) theory: particles always have definite positions and are pushed along by the wave function. It gives the same predictions as standard quantum mechanics. <span class="see">See: <a href="wave-equation.html#bohm">Bohmian mechanics</a>.</span></dd>
+    <dt id="boundary-condition">Boundary condition</dt>
+    <dd>A requirement on a solution at edges or far away (such as zero at a wall or at infinity). It is what makes bound-state energy levels discrete. <span class="see">See: <a href="wave-equation.html#stationary">The time-independent equation</a>.</span></dd>
+    <dt id="continuity-equation">Continuity equation</dt>
+    <dd>\(\partial_t\rho + \nabla\cdot\mathbf j = 0\): probability is never created or destroyed, it only flows from place to place. <span class="see">See: <a href="wave-equation.html#continuity">Probability flows</a>.</span></dd>
+    <dt id="gauge-transformation">Gauge transformation</dt>
+    <dd>Changing the potentials (\(\phi \to \phi - \partial_t\Lambda\), \(\mathbf A \to \mathbf A + \nabla\Lambda\)) together with the phase of the wave function. The fields and every measurable result stay the same. <span class="see">See: <a href="aharonov-bohm.html#gauge">Gauge transformations</a>, <a href="aharonov-bohm.html#em-gauge">Gauge freedom of φ and A</a>.</span></dd>
+    <dt id="guiding-equation">Guiding equation</dt>
+    <dd>Bohm’s law of motion \(d\mathbf x/dt = \nabla S/m = \mathbf j/\rho\), which moves the particle along the probability flow. <span class="see">See: <a href="wave-equation.html#bohm">Bohmian mechanics</a>.</span></dd>
+    <dt id="hamilton-jacobi">Hamilton–Jacobi equation</dt>
+    <dd>The classical equation \(|\nabla S|^2/2m + V + \partial_t S = 0\) for Hamilton’s principal function \(S\). It is the \(\hbar\)-free part of the Schrödinger equation in polar form. <span class="see">See: <a href="wave-equation.html#classical-limit">The Hamilton–Jacobi limit</a>.</span></dd>
+    <dt id="local-potential">Local potential</dt>
+    <dd>A potential that is diagonal in position: it just multiplies the wave function by \(V(\mathbf r)\) and never links different points. <span class="see">See: <a href="wave-equation.html#ket-to-wave">From the ket equation to the wave equation</a>.</span></dd>
+    <dt id="magnetic-flux">Magnetic flux \(\Phi\)</dt>
+    <dd>The amount of magnetic field passing through a surface, \(\Phi = \int\mathbf B\cdot d\mathbf a = \oint\mathbf A\cdot d\mathbf l\). In the Aharonov–Bohm effect the phase shift is \(q\Phi/\hbar\). <span class="see">See: <a href="aharonov-bohm.html#magnetic">The magnetic Aharonov–Bohm effect</a>.</span></dd>
+    <dt id="polar-decomposition">Polar (Madelung) form</dt>
+    <dd>Writing a wave function as size times phase, \(\psi = \sqrt\rho\,e^{iS/\hbar}\) with real \(S\). Then the flux is \(\mathbf j = \rho\nabla S/m\). <span class="see">See: <a href="wave-equation.html#polar">The polar form</a>.</span></dd>
+    <dt id="probability-flux">Probability flux (current) \(\mathbf j\)</dt>
+    <dd>\(\mathbf j = \frac{\hbar}{m}\operatorname{Im}(\psi^*\nabla\psi)\): how much probability flows across a unit area per unit time. It is zero for a real wave function. <span class="see">See: <a href="wave-equation.html#continuity">Probability flows</a>, <a href="wave-equation.html#flux-examples">Flux examples</a>.</span></dd>
+    <dt id="quantum-potential">Quantum potential</dt>
+    <dd>\(Q = -\frac{\hbar^2}{2m}\frac{\nabla^2\sqrt\rho}{\sqrt\rho}\), the extra term that separates quantum from classical motion. Dropping it gives the classical Hamilton–Jacobi equation. <span class="see">See: <a href="wave-equation.html#classical-limit">The Hamilton–Jacobi limit</a>.</span></dd>
+    <dt id="vector-potential">Vector potential \(\mathbf A\)</dt>
+    <dd>The potential whose curl is the magnetic field, \(\mathbf B = \nabla\times\mathbf A\). It is not unique (gauge freedom), but its loop integral, the flux, is physical. <span class="see">See: <a href="aharonov-bohm.html#em-gauge">Gauge freedom of φ and A</a>.</span></dd>
+  </dl>
+</section>
+
+<section class="section">
+  <h2 id="rotations">Part III · rotations and angular momentum</h2>
+  <p class="muted">Rotations, their generators, and the spin ½ representation.</p>
+  <dl class="glossary">
+    <dt id="angular-momentum"><span id="rotation-generator"></span>Angular momentum \(\mathbf J\)</dt>
+    <dd>The generator of rotations: a small rotation by \(d\phi\) about \(\hat{\mathbf n}\) is \(I - i(\mathbf J\cdot\hat{\mathbf n})d\phi/\hbar\). Its components obey \([J_i, J_j] = i\hbar\,\varepsilon_{ijk}J_k\); spin and orbital angular momentum are both examples. <span class="see">See: <a href="rotations.html#generators">Generators</a>, <a href="rotations.html#fcr">The commutation relations of angular momentum</a>.</span></dd>
+    <dt id="rotation-operator">Rotation operator \(\mathcal D(R)\)</dt>
+    <dd>The unitary operator that rotates a quantum state: \(\mathcal D(\hat{\mathbf n}, \phi) = \exp(-i\,\mathbf J\cdot\hat{\mathbf n}\,\phi/\hbar)\). For spin ½ it is \(\cos\frac\phi2\,I - i\sin\frac\phi2\,\boldsymbol\sigma\cdot\hat{\mathbf n}\). <span class="see">See: <a href="rotations.html#operators">Rotation operators on quantum states</a>, <a href="spin-rotations.html#rotation-matrix">The 2×2 rotation matrix</a>.</span></dd>
+    <dt id="so3">SO(3)</dt>
+    <dd>The group of ordinary rotations in 3D: real \(3\times3\) orthogonal matrices with determinant \(+1\). A turn by \(2\pi\) is the identity. <span class="see">See: <a href="rotations.html#groups">Groups and orbital angular momentum</a>.</span></dd>
+    <dt id="spinor">Spinor</dt>
+    <dd>A two-component column \(\binom{c_\uparrow}{c_\downarrow}\) describing a spin-½ state. Unlike an ordinary vector it changes sign under a full \(2\pi\) rotation and needs \(4\pi\) to come back. <span class="see">See: <a href="spin-rotations.html#pauli">Pauli matrices and two-component spinors</a>, <a href="spin-rotations.html#spinor-sign">A full turn gives −1</a>.</span></dd>
+    <dt id="spin-ladder">Spin raising and lowering operators \(S_\pm\)</dt>
+    <dd>\(S_\pm = S_x \pm iS_y\). \(S_+\) turns \(|{\downarrow}\rangle\) into \(\hbar|{\uparrow}\rangle\), \(S_-\) does the reverse, and each gives zero on the other state. <span class="see">See: <a href="spin-half.html#ladder">Raising and lowering operators</a>.</span></dd>
+    <dt id="su2">SU(2)</dt>
+    <dd>The group of \(2\times2\) unitary matrices with determinant 1, the rotation matrices of spin ½. Two of them (\(\pm U\)) belong to each ordinary rotation in SO(3). <span class="see">See: <a href="rotations.html#groups">Groups</a>, <a href="spin-rotations.html#spinor-sign">Vector or spinor?</a>.</span></dd>
+    <dt id="spin-squared">Total spin squared \(\mathbf S^2\)</dt>
+    <dd>\(\mathbf S^2 = S_x^2 + S_y^2 + S_z^2\). For spin ½ it is \(\tfrac34\hbar^2 I\) on every state, so it commutes with every component. <span class="see">See: <a href="spin-half.html#s-squared">The total spin squared S²</a>.</span></dd>
+  </dl>
+</section>
+
+<section class="section">
+  <h2 id="ensembles">Part III · mixed states</h2>
+  <p class="muted">Ensembles that cannot be described by a single ket.</p>
+  <dl class="glossary">
+    <dt id="ensemble">Ensemble</dt>
+    <dd>A large collection of systems prepared in the same way. Probabilities and averages in quantum mechanics are statements about ensembles. <span class="see">See: <a href="density-operator.html#pure-vs-mixed">Polarised and unpolarised beams</a>.</span></dd>
+    <dt id="ensemble-average">Ensemble average</dt>
+    <dd>The average of an observable over a mixed ensemble, \([A] = \sum_i w_i\langle\psi_i|A|\psi_i\rangle = \operatorname{Tr}(\rho A)\). <span class="see">See: <a href="density-operator.html#ensemble-average">The ensemble average</a>.</span></dd>
+    <dt id="incoherent-mixture">Incoherent mixture</dt>
+    <dd>A mix of states with classical probabilities \(w_i\) and no fixed phase between them. Unlike a superposition, it shows no interference terms. <span class="see">See: <a href="density-operator.html#mixed">Mixed ensembles</a>.</span></dd>
+    <dt id="purity">Purity \(\operatorname{Tr}\rho^2\)</dt>
+    <dd>A number that says how mixed a state is: 1 for a pure state, smaller for a mixture, down to \(1/d\) for the completely mixed state in \(d\) dimensions. For a qubit it is \(\tfrac12(1 + |\mathbf r|^2)\). <span class="see">See: <a href="density-operator.html#purity">Purity: pure or mixed?</a>.</span></dd>
+  </dl>
+</section>
+
+<section class="section">
+  <h2 id="bell">Circuits and Bell tests</h2>
+  <p class="muted">Words from the Quantum Circuit and CHSH games.</p>
+  <dl class="glossary">
+    <dt id="chsh-inequality">CHSH inequality</dt>
+    <dd>\(|S| = |E(a,b) - E(a,b') + E(a',b) + E(a',b')| \le 2\) for any local hidden-variable model. Quantum mechanics can reach \(2\sqrt2\). <span class="see">See: <a href="chsh-game.html#s-value">The CHSH number S</a>.</span></dd>
+    <dt id="entanglement">Entanglement</dt>
+    <dd>A state of two or more systems that cannot be written as a product of separate states, like \((|00\rangle + |11\rangle)/\sqrt2\). Results on the parts are correlated more strongly than any classical model allows. <span class="see">See: <a href="circuit-game.html#bell">CNOT and Bell states</a>, <a href="chsh-game.html#idea">The idea in one minute</a>.</span></dd>
+    <dt id="fidelity">Fidelity</dt>
+    <dd>How close two states are: for pure states \(F = |\langle\varphi|\psi\rangle|^2\), from 0 (orthogonal) to 1 (the same). <span class="see">See: <a href="circuit-game.html#fidelity">Fidelity: how close are you?</a>, <a href="guess-state-game.html#fidelity">How the score works</a>.</span></dd>
+    <dt id="local-hidden-variables">Local hidden variables</dt>
+    <dd>A classical model in which each particle carries pre-set answers and nothing travels faster than light. Every such model obeys the CHSH bound 2. <span class="see">See: <a href="chsh-game.html#classical">Why classical models stop at 2</a>.</span></dd>
+    <dt id="quantum-gate">Quantum gate</dt>
+    <dd>A unitary operation on one or a few qubits, such as \(X\), \(H\) (Hadamard) or CNOT. A quantum circuit is a sequence of gates. <span class="see">See: <a href="circuit-game.html#gates">The gates</a>.</span></dd>
+    <dt id="singlet-state">Singlet state</dt>
+    <dd>The two-spin state \((|{\uparrow\downarrow}\rangle - |{\downarrow\uparrow}\rangle)/\sqrt2\) with total spin 0. Along any shared axis the two spins always come out opposite. <span class="see">See: <a href="chsh-game.html#setup">The experiment</a>.</span></dd>
+    <dt id="tsirelson-bound">Tsirelson’s bound</dt>
+    <dd>\(|S| \le 2\sqrt2 \approx 2.83\): the largest CHSH value quantum mechanics allows. <span class="see">See: <a href="chsh-game.html#quantum">The quantum value and Tsirelson’s bound</a>.</span></dd>
   </dl>
 </section>
 
 <section class="section">
   <h2 id="crypto">Secret keys (BB84)</h2>
+  <p class="muted">Words from the BB84 Secret Key Game.</p>
   <dl class="glossary">
     <dt id="bb84">BB84</dt>
     <dd>A method for sharing a secret key using single photons, invented by Charles Bennett and Gilles Brassard in 1984. <span class="see">Play the <a href="bb84-game.html">BB84 Secret Key Game</a>.</span></dd>
     <dt id="binary-entropy">Binary entropy \(h_2\)</dt>
-    <dd>\(h_2(p) = -p\log_2 p - (1-p)\log_2(1-p)\). How unpredictable a yes/no event with chance \(p\) is, measured in bits. It is 0 when \(p\) is 0 or 1, and 1 when \(p = \tfrac12\).</dd>
+    <dd>\(h_2(p) = -p\log_2 p - (1-p)\log_2(1-p)\). How unpredictable a yes/no event with chance \(p\) is, measured in bits. It is 0 when \(p\) is 0 or 1, and 1 when \(p = \tfrac12\). <span class="see">See: <a href="bb84-game.html#rate">When is the key safe?</a>.</span></dd>
     <dt id="error-correction">Error correction</dt>
-    <dd>Fixing the bits where Alice's and Bob's strings disagree, by talking over a public line.</dd>
+    <dd>Fixing the bits where Alice’s and Bob’s strings disagree, by talking over a public line. <span class="see">See: <a href="bb84-game.html#steps">What happens, step by step</a>.</span></dd>
     <dt id="key">Key</dt>
-    <dd>A shared string of random bits used to lock and unlock secret messages.</dd>
+    <dd>A shared string of random bits used to lock and unlock secret messages. <span class="see">See: <a href="bb84-game.html#idea">The idea in one minute</a>.</span></dd>
     <dt id="privacy-amplification">Privacy amplification</dt>
-    <dd>Shrinking a key in a clever way so that anything an eavesdropper partly knows about it becomes useless.</dd>
+    <dd>Shrinking a key in a clever way so that anything an eavesdropper partly knows about it becomes useless. <span class="see">See: <a href="bb84-game.html#steps">What happens, step by step</a>.</span></dd>
     <dt id="qber">QBER</dt>
-    <dd>Quantum bit error rate: the share of kept (sifted) bits where Alice and Bob disagree.</dd>
+    <dd>Quantum bit error rate: the share of kept (sifted) bits where Alice and Bob disagree. Too high a QBER means an eavesdropper may be listening. <span class="see">See: <a href="bb84-game.html#eve">Why Eve gets caught</a>.</span></dd>
     <dt id="sifting">Sifting</dt>
-    <dd>Keeping only the rounds where Alice and Bob happened to use the same basis.</dd>
+    <dd>Keeping only the rounds where Alice and Bob happened to use the same basis. <span class="see">See: <a href="bb84-game.html#steps">What happens, step by step</a>.</span></dd>
   </dl>
+</section>
+
+<section class="section">
+  <h2 id="a-z">A–Z index</h2>
+  <p class="muted">Every word on this page in alphabetical order. Click a word to jump to its meaning.</p>
+  <nav class="az" aria-label="Letters"><a href="#az-a">A</a><a href="#az-b">B</a><a href="#az-c">C</a><a href="#az-d">D</a><a href="#az-e">E</a><a href="#az-f">F</a><a href="#az-g">G</a><a href="#az-h">H</a><a href="#az-i">I</a><a href="#az-k">K</a><a href="#az-l">L</a><a href="#az-m">M</a><a href="#az-n">N</a><a href="#az-o">O</a><a href="#az-p">P</a><a href="#az-q">Q</a><a href="#az-r">R</a><a href="#az-s">S</a><a href="#az-t">T</a><a href="#az-u">U</a><a href="#az-v">V</a><a href="#az-w">W</a><a href="#az-z">Z</a></nav>
+  <h3 id="az-a">A</h3>
+  <p><a href="#adjoint">Adjoint (dagger) \(A^\dagger\)</a> · <a href="#aharonov-bohm">Aharonov–Bohm effect</a> · <a href="#angular-momentum">Angular momentum \(\mathbf J\)</a> · <a href="#anticommutator">Anticommutator \(\{A,B\}\)</a> · <a href="#anti-hermitian">Anti-Hermitian (anti-self-adjoint)</a></p>
+  <h3 id="az-b">B</h3>
+  <p><a href="#baker-hausdorff">Baker–Hausdorff (BCH) formula</a> · <a href="#basis">Basis</a> · <a href="#bb84">BB84</a> · <a href="#binary-entropy">Binary entropy \(h_2\)</a> · <a href="#bloch-sphere">Bloch sphere</a> · <a href="#bloch-vector">Bloch vector</a> · <a href="#bohmian-mechanics">Bohmian mechanics</a> · <a href="#bohr-frequency">Bohr frequency</a> · <a href="#bohr-magneton">Bohr magneton \(\mu_B\)</a> · <a href="#born-rule">Born rule</a> · <a href="#boundary-condition">Boundary condition</a> · <a href="#bra-ket">Bra–ket notation</a></p>
+  <h3 id="az-c">C</h3>
+  <p><a href="#canonical-commutation">Canonical commutation relations</a> · <a href="#cauchy-schwarz">Cauchy–Schwarz inequality</a> · <a href="#chsh-inequality">CHSH inequality</a> · <a href="#coherent-state">Coherent state</a> · <a href="#commutator">Commutator \([A,B]\)</a> · <a href="#compatible-observables">Compatible observables</a> · <a href="#completeness-relation">Completeness relation (closure)</a> · <a href="#csco">Complete set of commuting observables (CSCO)</a> · <a href="#dagger">Conjugate transpose \((\dagger)\)</a> · <a href="#constant-of-motion">Constant of the motion</a> · <a href="#continuity-equation">Continuity equation</a> · <a href="#continuous-spectrum">Continuous spectrum</a> · <a href="#correlation-amplitude">Correlation amplitude</a> · <a href="#covariance">Covariance</a></p>
+  <h3 id="az-d">D</h3>
+  <p><a href="#de-broglie">De Broglie relation</a> · <a href="#degeneracy">Degeneracy</a> · <a href="#degree-of-freedom">Degree of freedom</a> · <a href="#density-matrix">Density matrix (density operator)</a> · <a href="#determinant">Determinant</a> · <a href="#dimension">Dimension (of state space)</a> · <a href="#dirac-delta">Dirac delta \(\delta(x)\)</a> · <a href="#displacement-operator">Displacement operator \(D(\alpha)\)</a> · <a href="#domain">Domain</a> · <a href="#dual-space">Dual (bra) space</a> · <a href="#dyson-series">Dyson series</a></p>
+  <h3 id="az-e">E</h3>
+  <p><a href="#ehrenfest-theorem">Ehrenfest’s theorem</a> · <a href="#eigenfunction">Eigenfunction</a> · <a href="#eigenket">Eigenket</a> · <a href="#eigenvalue">Eigenvalue</a> · <a href="#ensemble">Ensemble</a> · <a href="#ensemble-average">Ensemble average</a> · <a href="#entanglement">Entanglement</a> · <a href="#error-correction">Error correction</a> · <a href="#expectation-value">Expectation value \(\langle A\rangle\)</a></p>
+  <h3 id="az-f">F</h3>
+  <p><a href="#fidelity">Fidelity</a> · <a href="#fourier-transform">Fourier transform</a></p>
+  <h3 id="az-g">G</h3>
+  <p><a href="#gauge-transformation">Gauge transformation</a> · <a href="#gaussian-wave-packet">Gaussian wave packet</a> · <a href="#generator">Generator</a> · <a href="#g-factor">g-factor</a> · <a href="#global-phase">Global phase</a> · <a href="#gram-schmidt">Gram–Schmidt orthogonalisation</a> · <a href="#ground-state">Ground state</a> · <a href="#guiding-equation">Guiding equation</a> · <a href="#gyromagnetic-ratio">Gyromagnetic ratio \(\gamma\)</a></p>
+  <h3 id="az-h">H</h3>
+  <p><a href="#hamiltonian">Hamiltonian \(H\)</a> · <a href="#hamilton-jacobi">Hamilton–Jacobi equation</a> · <a href="#harmonic-oscillator">Harmonic oscillator (SHO)</a> · <a href="#heisenberg-equation">Heisenberg equation of motion</a> · <a href="#heisenberg-picture">Heisenberg picture</a> · <a href="#hermite-polynomial">Hermite polynomial</a> · <a href="#hermitian">Hermitian</a> · <a href="#hilbert-space">Hilbert space</a></p>
+  <h3 id="az-i">I</h3>
+  <p><a href="#identity">Identity matrix \(I\)</a> · <a href="#incoherent-mixture">Incoherent mixture</a> · <a href="#inner-product">Inner product</a> · <a href="#interference-term">Interference term</a></p>
+  <h3 id="az-k">K</h3>
+  <p><a href="#key">Key</a> · <a href="#kronecker-delta">Kronecker delta \(\delta_{ij}\)</a></p>
+  <h3 id="az-l">L</h3>
+  <p><a href="#ladder-operator">Ladder operators \(a, a^\dagger\)</a> · <a href="#laplacian">Laplacian \(\nabla^2\)</a> · <a href="#larmor-frequency">Larmor frequency and precession</a> · <a href="#levi-civita">Levi-Civita symbol \(\varepsilon_{jkl}\)</a> · <a href="#local-hidden-variables">Local hidden variables</a> · <a href="#local-potential">Local potential</a></p>
+  <h3 id="az-m">M</h3>
+  <p><a href="#magnetic-flux">Magnetic flux \(\Phi\)</a> · <a href="#magnetic-moment">Magnetic moment \(\boldsymbol\mu\)</a> · <a href="#malus-law">Malus’s law</a> · <a href="#mandelstam-tamm">Mandelstam–Tamm relation</a> · <a href="#matrix-element">Matrix element</a> · <a href="#minimum-uncertainty">Minimum-uncertainty state</a> · <a href="#mixed-state">Mixed state</a> · <a href="#momentum-wave-function">Momentum-space wave function</a></p>
+  <h3 id="az-n">N</h3>
+  <p><a href="#no-cloning">No-cloning theorem</a> · <a href="#norm">Norm</a> · <a href="#normalised">Normalised</a> · <a href="#null-ket">Null ket</a> · <a href="#number-operator">Number operator \(N\)</a></p>
+  <h3 id="az-o">O</h3>
+  <p><a href="#observable">Observable</a> · <a href="#operator">Operator</a> · <a href="#orthogonal">Orthogonal</a> · <a href="#orthogonal-matrix">Orthogonal matrix</a> · <a href="#orthonormal">Orthonormal</a> · <a href="#outer-product">Outer product</a></p>
+  <h3 id="az-p">P</h3>
+  <p><a href="#parity">Parity</a> · <a href="#pauli">Pauli matrices</a> · <a href="#phase">Phase</a> · <a href="#phase-space">Phase space</a> · <a href="#plane-wave">Plane wave</a> · <a href="#poisson-bracket">Poisson bracket</a> · <a href="#poisson-distribution">Poisson distribution</a> · <a href="#polariser">Polariser (polarising filter)</a> · <a href="#polar-decomposition">Polar (Madelung) form</a> · <a href="#positive-semidefinite">Positive semidefinite (PSD)</a> · <a href="#povm">POVM</a> · <a href="#privacy-amplification">Privacy amplification</a> · <a href="#probability-density">Probability density</a> · <a href="#probability-flux">Probability flux (current) \(\mathbf j\)</a> · <a href="#projective-measurement">Projective measurement</a> · <a href="#projector">Projector</a> · <a href="#pure-ensemble">Pure ensemble</a> · <a href="#pure-state">Pure state</a> · <a href="#purity">Purity \(\operatorname{Tr}\rho^2\)</a></p>
+  <h3 id="az-q">Q</h3>
+  <p><a href="#qber">QBER</a> · <a href="#quantum-gate">Quantum gate</a> · <a href="#quantum-instrument">Quantum instrument</a> · <a href="#quantum-potential">Quantum potential</a> · <a href="#quantum-speed-limit">Quantum speed limit</a> · <a href="#quantum-zeno-effect">Quantum Zeno effect</a> · <a href="#qubit">Qubit</a></p>
+  <h3 id="az-r">R</h3>
+  <p><a href="#rank">Rank</a> · <a href="#ray">Ray</a> · <a href="#relative-phase">Relative phase</a> · <a href="#rotation-operator">Rotation operator \(\mathcal D(R)\)</a></p>
+  <h3 id="az-s">S</h3>
+  <p><a href="#schrodinger-equation">Schrödinger equation</a> · <a href="#schrodinger-picture">Schrödinger picture</a> · <a href="#selective-measurement">Selective measurement (filtration)</a> · <a href="#self-adjoint">Self-adjoint operator</a> · <a href="#sifting">Sifting</a> · <a href="#similarity-transformation">Similarity transformation</a> · <a href="#simultaneous-eigenket">Simultaneous eigenket</a> · <a href="#singlet-state">Singlet state</a> · <a href="#so3">SO(3)</a> · <a href="#space-quantisation">Space quantisation</a> · <a href="#spectral-decomposition">Spectral decomposition</a> · <a href="#spin">Spin</a> · <a href="#spinor">Spinor</a> · <a href="#spin-precession">Spin precession</a> · <a href="#spin-ladder">Spin raising and lowering operators \(S_\pm\)</a> · <a href="#state-update">State after a measurement</a> · <a href="#stationary-state">Stationary state</a> · <a href="#stern-gerlach-experiment">Stern–Gerlach experiment</a> · <a href="#su2">SU(2)</a> · <a href="#subspace">Subspace</a> · <a href="#superposition">Superposition</a></p>
+  <h3 id="az-t">T</h3>
+  <p><a href="#time-evolution-operator">Time-evolution operator \(\mathcal U(t, t_0)\)</a> · <a href="#spin-squared">Total spin squared \(\mathbf S^2\)</a> · <a href="#trace">Trace \((\operatorname{Tr})\)</a> · <a href="#transformation-matrix">Transformation matrix</a> · <a href="#transition-amplitude">Transition amplitude</a> · <a href="#translation-operator">Translation operator</a> · <a href="#tsirelson-bound">Tsirelson’s bound</a></p>
+  <h3 id="az-u">U</h3>
+  <p><a href="#uncertainty-relation">Uncertainty relation</a> · <a href="#unitarily-equivalent">Unitarily equivalent observables</a> · <a href="#unitary">Unitary operator</a> · <a href="#unit-vector">Unit vector</a></p>
+  <h3 id="az-v">V</h3>
+  <p><a href="#variance">Variance (dispersion)</a> · <a href="#vector-potential">Vector potential \(\mathbf A\)</a> · <a href="#vector-space">Vector space</a></p>
+  <h3 id="az-w">W</h3>
+  <p><a href="#wave-function">Wave function</a> · <a href="#wave-packet">Wave packet</a></p>
+  <h3 id="az-z">Z</h3>
+  <p><a href="#zero-point-energy">Zero-point energy</a></p>
 </section>
 
 <footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>

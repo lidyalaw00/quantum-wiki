@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stern–Gerlach Lab · Quantum Wiki</title>
+<meta name="description" content="A puzzle game with chains of Stern–Gerlach magnets for spin-½ atoms: block beams, tilt magnets, bring back S_z− atoms, hit exact fractions, drag a spin round with many small steps, and predict what the detectors will count.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/sg-lab-game.js"></script>
+<style>
+.sg-game { position: relative; }
+.sg-game [hidden] { display: none !important; }
+.sg-levels button { min-width: 0; padding: 6px 4px; line-height: 1.2; }
+.sg-levels button small { display: block; font-size: 11px; color: var(--accent2); letter-spacing: 1px; font-weight: 400; }
+.sg-brief { background: var(--soft); border-radius: 9px; padding: 10px 14px; margin: 0 0 12px; }
+.sg-brief p { margin: 4px 0 0; font-size: 15px; }
+.sg-brief b#sg-lvl-name { font-size: 16px; }
+#sg-stage { height: 260px; touch-action: manipulation; cursor: pointer; }
+#sg-stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sg-hint-line { font-size: 12px; color: var(--muted); margin: 6px 0 0; line-height: 1.9; }
+.sg-group { margin: 0 0 12px; }
+.sg-stars-live { font-size: 20px; color: var(--accent2); letter-spacing: 3px; }
+.sg-opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 6px 0 10px; }
+.sg-opt { font: inherit; font-size: 16px; font-weight: 700; padding: 8px 4px; border-radius: 7px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.sg-opt:hover:not(:disabled) { border-color: var(--accent); }
+.sg-opt[aria-pressed="true"] { border-color: var(--accent); }
+.sg-opt.right { background: color-mix(in srgb, var(--good) 18%, var(--bg)); border-color: var(--good); color: var(--good); }
+.sg-opt.wrong { background: color-mix(in srgb, var(--bad) 15%, var(--bg)); border-color: var(--bad); color: var(--bad); }
+.sg-opt:disabled { cursor: default; }
+.sg-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sg-stat-grid .stat b small { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+.sg-steps-wrap { margin-top: 14px; }
+.sg-steps { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.sg-steps th, .sg-steps td { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; }
+.sg-overlay { position: absolute; inset: 0; z-index: 5; display: flex; align-items: flex-start; justify-content: center; padding: 70px 12px 12px; border-radius: 12px; background: color-mix(in srgb, var(--bg) 78%, transparent); }
+.sg-card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; max-width: 460px; width: 100%; text-align: center; box-shadow: var(--shadow); }
+.sg-card h3 { margin: 0 0 4px; }
+.sg-card p { font-size: 15px; margin: 8px 0; }
+.sg-big-stars { font-size: 40px; color: var(--accent2); letter-spacing: 6px; line-height: 1.2; }
+.sg-card .btn-row { justify-content: center; }
+@media (max-width: 780px) { #sg-stage { height: 230px; } .sg-overlay { padding-top: 30px; } .sg-big-stars { font-size: 32px; } }
+@media (max-width: 420px) { .sg-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="sg-lab-game"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Minigame · Part I</div>
+<h1>Stern–Gerlach Lab</h1>
+<p class="lead">Silver atoms fly out of an oven and through a row of Stern–Gerlach magnets. Each magnet splits the beam in two. You choose where each magnet points and which beams go on. Can you bring back atoms you threw away, hit an exact fraction, or turn “spin up” into “spin down”? Every number in the lab comes from one rule: an atom whose spin points at angle \(\Theta\) to a magnet’s axis goes “up” with probability <span class="nowrap" style="white-space:nowrap">\(\cos^2(\Theta/2)\).</span></p>
+<ul class="learn" aria-label="What you will learn"><li>The SG magnet as a measurement</li><li>Born probabilities \(\cos^2(\Theta/2)\)</li><li>Blockers and eigenstates</li><li>Experiments (a), (b), (c)</li><li>A–B–C chain and interference</li><li>Many small steps</li></ul>
+<div class="meta"><span>Level: beginner</span><span>About 25 minutes</span><span>Game · 7 levels + free lab</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Fundamental Concepts 1</em> (the Stern–Gerlach and sequential Stern–Gerlach experiments), <em>Fundamental Concepts 7</em> (spin-½ states along any direction) and <em>Fundamental Concepts 8</em> (the A–B–C chain of selective measurements). Sakurai &amp; Napolitano, <em>Modern Quantum Mechanics</em>, §1.1 and §1.4. Background pages: <a href="stern-gerlach.html">1.1 The Stern–Gerlach experiment</a>, <a href="spin-half.html">1.7 Spin ½ operators</a> and <a href="compatible.html">1.8 Compatible and incompatible observables</a>.</p>
+
+<!-- ================= PLAY ================= -->
+<section>
+  <h2 id="play">Play</h2>
+  <p>The oven is on the left and two counters (the screen) are on the right. Each box is a Stern–Gerlach magnet; the letter on it is its axis, and the small arrow shows that axis in the \(x\)–\(z\) plane (\(z\) up, \(x\) to the right). The upper output of a magnet is its “+” beam and the lower one its “−” beam. Thick beams carry many atoms, dashed beams none. Grey magnets are fixed; magnets marked “yours” are yours to change.</p>
+  <ul>
+    <li><strong>Select</strong> a magnet by clicking or tapping it. Then pick its axis (\(x\), \(y\), \(z\) or any angle in the \(x\)–\(z\) plane) and which beams go on.</li>
+    <li><strong>Block</strong> a beam by clicking just to the right of the magnet, on the beam itself. A hatched blocker appears. Click again to open it.</li>
+    <li><strong>Fire</strong> 1, 100 or 1000 atoms and watch them fly. The counters show random counts; the exact probabilities stand next to them.</li>
+    <li>When you think you have it, press <strong>Test my set-up</strong>. Fewer failed tests means more stars.</li>
+  </ul>
+
+  <div class="widget sg-game" id="sg-game">
+    <div class="widget-head"><h3>Stern–Gerlach Lab</h3><span id="sg-total">Stars 0 / 21</span></div>
+    <div class="seg sg-levels" id="sg-levels" role="group" aria-label="Choose a level" style="margin-top:14px"></div>
+    <div class="sg-brief"><b id="sg-lvl-name">Level 1</b><p id="sg-lvl-goal"></p></div>
+    <canvas id="sg-stage" class="stage" tabindex="0" role="img" aria-label="Stern–Gerlach bench: oven, a row of magnets and two counters. Keyboard: left and right arrows select a magnet, up and down arrows turn it, 1, 2 and 3 choose which beams go on, Enter fires 100 atoms."></canvas>
+    <p class="sg-hint-line">Keyboard: click the bench, then <span class="kbd">←</span> <span class="kbd">→</span> select a magnet, <span class="kbd">↑</span> <span class="kbd">↓</span> turn it by 5° (<span class="kbd">Shift</span> for 15°), <span class="kbd">1</span> keep +, <span class="kbd">2</span> keep −, <span class="kbd">3</span> both, <span class="kbd">A</span> add, <span class="kbd">O</span> take out, <span class="kbd">Enter</span> fire 100.</p>
+    <div class="widget-grid">
+      <div>
+        <div class="sg-group" id="sg-edit-group">
+          <p class="control-label" id="sg-sel-label">Selected magnet</p>
+          <div class="seg" id="sg-axis" role="group" aria-label="Axis of the selected magnet">
+            <button type="button" data-axis="z" aria-pressed="true">z axis</button><button type="button" data-axis="x" aria-pressed="false">x axis</button><button type="button" data-axis="y" aria-pressed="false">y axis</button>
+          </div>
+          <div class="slider-row" id="sg-theta-row"><label for="sg-theta">Angle</label><input type="range" id="sg-theta" min="0" max="180" step="5" value="0"><output id="sg-theta-out" for="sg-theta">0°</output></div>
+          <p class="control-label">Beams that go on</p>
+          <div class="seg" id="sg-keep" role="group" aria-label="Which beams of the selected magnet go on">
+            <button type="button" data-keep="+" aria-pressed="false">Keep +</button><button type="button" data-keep="-" aria-pressed="false">Keep −</button><button type="button" data-keep="both" aria-pressed="true">Both</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn" id="sg-add" hidden>Add magnet</button>
+            <button type="button" class="btn" id="sg-del" hidden>Delete magnet</button>
+            <button type="button" class="btn" id="sg-out" hidden>Take out</button>
+          </div>
+          <p class="widget-note" id="sg-lock-note"></p>
+        </div>
+        <div class="sg-group" id="sg-fire-group">
+          <p class="control-label">Fire atoms</p>
+          <div class="btn-row">
+            <button type="button" class="btn" id="sg-fire1">Fire 1</button>
+            <button type="button" class="btn" id="sg-fire100">Fire 100</button>
+            <button type="button" class="btn" id="sg-fire1000">Fire 1000</button>
+            <button type="button" class="btn" id="sg-clear">Clear counts</button>
+          </div>
+        </div>
+        <div class="sg-group" id="sg-predict-group" hidden>
+          <p class="control-label" id="sg-round">Round 1 of 5</p>
+          <div class="sg-opts" id="sg-options" role="group" aria-label="Your prediction"></div>
+          <button type="button" class="btn primary" id="sg-next-round" hidden>Next round</button>
+        </div>
+        <div class="sg-group" id="sg-presets-group" hidden>
+          <p class="control-label">Presets</p>
+          <div class="btn-row" id="sg-presets">
+            <button type="button" class="btn" data-preset="a">(a) z → z</button>
+            <button type="button" class="btn" data-preset="b">(b) z → x</button>
+            <button type="button" class="btn" data-preset="c">(c) z → x → z</button>
+            <button type="button" class="btn" data-preset="abc">A–B–C</button>
+            <button type="button" class="btn" data-preset="zeno">Small steps</button>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="sg-test">Test my set-up</button>
+          <button type="button" class="btn" id="sg-reset">Reset level</button>
+        </div>
+        <details class="more"><summary>Hint</summary><div><p id="sg-hint"></p></div></details>
+      </div>
+      <div class="widget-out">
+        <div class="out-label" id="sg-main-label">Result</div>
+        <div class="big-number" id="sg-main">—</div>
+        <div class="bar-bg"><div class="bar-fill" id="sg-bar" style="width:0%"></div></div>
+        <p class="widget-note" id="sg-exact"></p>
+        <div class="stat-grid sg-stat-grid">
+          <div class="stat"><span class="out-label" id="sg-up-label">Upper detector</span><b id="sg-up">0</b></div>
+          <div class="stat"><span class="out-label" id="sg-dn-label">Lower detector</span><b id="sg-dn">0</b></div>
+          <div class="stat"><span class="out-label">Atoms arrived / fired</span><b id="sg-fired">0 / 0</b></div>
+          <div class="stat"><span class="out-label">Stopped by blockers</span><b id="sg-absorbed">0</b></div>
+          <div class="stat"><span class="out-label">Stars now</span><b id="sg-stars-now" class="sg-stars-live">★★★</b></div>
+        </div>
+        <p class="widget-note" id="sg-msg" aria-live="polite"></p>
+      </div>
+    </div>
+    <details class="more sg-steps-wrap"><summary>Show the maths for this set-up</summary><div>
+      <div class="table-wrap"><table class="sg-steps">
+        <thead><tr><th>Magnet</th><th>Atoms in (share of oven)</th><th>How it splits: \(\cos^2(\Theta/2)\) / \(\sin^2(\Theta/2)\)</th><th>Out + / −</th></tr></thead>
+        <tbody id="sg-steps"></tbody>
+      </table></div>
+      <p class="widget-note">\(\Theta\) is the angle between the spin of the incoming beam and the magnet’s axis. The shares are of all the atoms that leave the oven.</p>
+    </div></details>
+    <div class="sg-overlay" id="sg-overlay" hidden>
+      <div class="sg-card" role="dialog" aria-modal="false" aria-labelledby="sg-ov-title">
+        <h3 id="sg-ov-title">Level complete!</h3>
+        <div class="sg-big-stars" id="sg-ov-stars" aria-label="stars">★★★</div>
+        <p id="sg-ov-score"></p>
+        <p id="sg-ov-why"></p>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="sg-ov-next">Next level</button>
+          <button type="button" class="btn" id="sg-ov-stay">Stay here</button>
+          <button type="button" class="btn" id="sg-ov-reset" hidden>Reset all stars</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LEVELS ================= -->
+<section class="section">
+  <h2 id="levels">The levels</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Level</th><th>Goal</th><th>What it teaches</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1. Spin up only</strong></td><td>One SG\(\hat z\) magnet of yours, then a fixed SG\(\hat z\) analyser. Keep the analyser’s \(S_z-\) counter at zero.</td><td>Blocking one output keeps one value. Repeating the same measurement gives the same answer: experiment (a).</td></tr>
+      <tr><td><strong>2. Split it 50/50</strong></td><td>Pure \(S_z+\) atoms come in. Turn your magnet so its two beams are equal.</td><td>\(\cos^2(\Theta/2) = \tfrac12\) at \(\Theta = 90^\circ\): experiment (b).</td></tr>
+      <tr><td><strong>3. Bring back \(S_z-\)</strong></td><td>From pure \(S_z+\), get at least 10% out as \(S_z-\). You may add one magnet.</td><td>A measurement of \(S_x\) wipes out the \(S_z\) information: experiment (c).</td></tr>
+      <tr><td><strong>4. Exactly one eighth</strong></td><td>Put exactly 12.5% of the oven atoms into the final \(S_z-\) beam with at most 3 magnets along \(x\), \(y\), \(z\).</td><td>Probabilities multiply along a chain.</td></tr>
+      <tr><td><strong>5. Small steps</strong></td><td>Turn as many \(S_z+\) atoms as you can into \(S_z-\) with up to 5 tilted magnets. Stars at 25%, 50%, 65%.</td><td>\(N\) equal steps pass \(\cos^{2N}(90^\circ/N) \to 1\).</td></tr>
+      <tr><td><strong>6. Make it vanish</strong></td><td>A middle SG\(\hat x\) magnet with both beams open lets half the \(S_z+\) atoms out as \(S_z-\). Make that zero without blocking anything.</td><td>Remove the middle measurement and the two routes interfere: the A–B–C chain.</td></tr>
+      <tr><td><strong>7. Predict the fraction</strong></td><td>Five fixed set-ups. Predict the share of oven atoms in the marked detector, then watch 1000 atoms.</td><td>Using the rule magnet by magnet, without the lab’s help.</td></tr>
+      <tr><td><strong>Free lab</strong></td><td>Up to 7 magnets, any axis, block anything, take magnets out. Presets for the classic experiments.</td><td>Your own experiments.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Stars: levels 1–4 and 6 give 3 stars if your first test passes, 2 after one failed test and 1 after more. Level 5 gives stars by how much you reach, and level 7 by how many rounds you get right (3, 4 or 5 of 5). That makes 21 stars in all. Your best result in each level is kept on this device.</p>
+  <details class="more"><summary>Show the solutions (spoilers)</summary><div>
+    <ol class="challenges">
+      <li><p><strong>Level 1.</strong> Block the lower (\(S_z-\)) beam of your magnet. Half the oven atoms pass as \(S_z+\), and the analyser sends all of them up.</p></li>
+      <li><p><strong>Level 2.</strong> Any axis at 90° to \(z\): \(x\), \(y\), or the 90° setting of the slider. Then \(P(+) = \cos^2 45^\circ = \tfrac12\).</p></li>
+      <li><p><strong>Level 3.</strong> Add a magnet along \(x\). Keeping one beam gives \(\tfrac12\cdot\tfrac12 = 25\%\); keeping both gives \(50\%\). Any axis tilted by \(\Theta\) from \(z\) and keeping its + beam gives \(\cos^2(\Theta/2)\sin^2(\Theta/2) = \tfrac14\sin^2\Theta\), so you need \(\Theta\) between about 40° and 140°.</p></li>
+      <li><p><strong>Level 4.</strong> SG\(\hat z\) keep +, then SG\(\hat x\) keep +, then SG\(\hat z\): \(\tfrac12\cdot\tfrac12\cdot\tfrac12 = \tfrac18\). Also SG\(\hat x\)+, SG\(\hat y\)+, SG\(\hat z\) or similar.</p></li>
+      <li><p><strong>Level 5.</strong> Five magnets at 30°, 60°, 90°, 120°, 150°, each keeping +: six steps of 30°, so \(\bigl(\cos^2 15^\circ\bigr)^6 \approx 66.0\%\).</p></li>
+      <li><p><strong>Level 6.</strong> Take the middle magnet out (the two routes cancel), or turn it to the \(z\) axis (it then commutes with the first and last magnets).</p></li>
+      <li><p><strong>Level 7.</strong> Start with \(\tfrac12\) at the first magnet. At every later magnet, find \(\Theta\) between the incoming spin and the axis, and multiply by \(\cos^2(\Theta/2)\) for “+” or \(\sin^2(\Theta/2)\) for “−”.</p></li>
+    </ol>
+  </div></details>
+</section>
+
+<!-- ================= DEVICE ================= -->
+<section class="section">
+  <h2 id="device">How one Stern–Gerlach magnet works</h2>
+  <p>In the real experiment, silver atoms are heated in an oven, escape through a small hole, are narrowed into a thin beam (collimated) and fly through the magnet. A silver atom has 47 electrons. 46 of them form a round (spherically symmetric) cloud with no net angular momentum, so, ignoring the tiny spin of the nucleus, the atom’s angular momentum is just the spin of the one outer (5s) electron. The atom therefore behaves like a tiny magnet: its magnetic moment \(\boldsymbol\mu\) is proportional to the electron spin \(\mathbf S\). In a magnetic field the atom has energy \(-\boldsymbol\mu\cdot\mathbf B\). A Stern–Gerlach magnet makes the field <em>uneven</em> (stronger near one pole), so the atom feels a force along the axis of the magnet, here called \(z\):</p>
+  <div class="eq">\[ F_z = \frac{\partial}{\partial z}\bigl(\boldsymbol\mu\cdot\mathbf B\bigr) \approx \mu_z\,\frac{\partial B_z}{\partial z} \;\propto\; S_z . \]</div>
+  <p>So the sideways kick measures the spin component along the axis. Classically the little magnets leave the oven pointing every which way, so \(\mu_z\) could take any value between \(-|\boldsymbol\mu|\) and \(+|\boldsymbol\mu|\), and you would expect one long smear of deflections. What Stern and Gerlach saw (in 1922) was <strong>two spots</strong>: along any axis \(\hat n\), the spin component \(\mathbf S\cdot\hat n\) only ever takes the two values \(+\hbar/2\) and \(-\hbar/2\). (The full story is on <a href="stern-gerlach.html">1.1 The Stern–Gerlach experiment</a>.) Which spot is drawn on top is only a convention; in the game the “+” beam always goes up. We call a magnet with axis \(\hat n\) “SG\(\hat n\)”, for example SG\(\hat z\) or SG\(\hat x\).</p>
+  <p>So for the game a magnet is a box with one way in and two ways out:</p>
+  <ul>
+    <li>The upper beam carries the atoms found with \(\mathbf S\cdot\hat n = +\hbar/2\); the lower beam those with \(-\hbar/2\).</li>
+    <li>A <strong>blocker</strong> (a stopper on one output) throws one beam away. A magnet with one output blocked is a <a href="glossary.html#selective-measurement">selective measurement</a>, or <strong>filter</strong>: it keeps one value.</li>
+    <li>An atom leaving the “+” output is in the state \(|\hat n;+\rangle\), the <strong>eigenstate</strong> of \(\mathbf S\cdot\hat n\) with value \(+\hbar/2\). An atom leaving “−” is in \(|\hat n;-\rangle\). Whatever happened before is forgotten (the <a href="glossary.html#state-update">state update</a> of a measurement).</li>
+  </ul>
+
+  <h3>The probability rule</h3>
+  <p>For spin ½ (lecture <em>Fundamental Concepts 7</em>, see <a href="spin-half.html">1.7</a>) the state that points “up” along the direction with polar angle \(\theta\) and azimuth \(\phi\) is</p>
+  <div class="eq">\[ \begin{aligned} |\hat n;+\rangle &= \cos\frac{\theta}{2}\,|S_z;+\rangle + e^{i\phi}\sin\frac{\theta}{2}\,|S_z;-\rangle, \\ |\hat n;-\rangle &= \sin\frac{\theta}{2}\,|S_z;+\rangle - e^{i\phi}\cos\frac{\theta}{2}\,|S_z;-\rangle . \end{aligned} \]</div>
+  <p>Special cases: \(\theta = 90^\circ\), \(\phi = 0\) gives \(S_x\), and \(\phi = 90^\circ\) gives \(S_y\):</p>
+  <div class="eq">\[ \begin{aligned} |S_x;\pm\rangle &= \tfrac{1}{\sqrt2}\bigl(|S_z;+\rangle \pm |S_z;-\rangle\bigr), \\ |S_y;\pm\rangle &= \tfrac{1}{\sqrt2}\bigl(|S_z;+\rangle \pm i\,|S_z;-\rangle\bigr). \end{aligned} \]</div>
+  <p>Now send an atom in the state \(|S_z;+\rangle\) into an SG\(\hat n\) magnet tilted by \(\Theta\) from \(z\). The <a href="glossary.html#born-rule">Born rule</a> gives the chance of each output:</p>
+  <ol class="steps">
+    <li><p>Take the overlap with the “+” state: \(\langle\hat n;+|S_z;+\rangle = \cos\frac{\Theta}{2}\) (the \(e^{i\phi}\) sits on the other component and drops out).</p></li>
+    <li><p>Square it: \(P(+) = |\langle\hat n;+|S_z;+\rangle|^2 = \cos^2\frac{\Theta}{2}\).</p></li>
+    <li><p>The two outputs are the only possibilities, so \(P(-) = 1 - \cos^2\frac{\Theta}{2} = \sin^2\frac{\Theta}{2}\) (check: \(|\langle\hat n;-|S_z;+\rangle|^2 = \sin^2\frac{\Theta}{2}\)).</p></li>
+    <li><p>Nothing is special about \(z\). If the incoming spin points along any direction \(\hat m\), the same steps work with \(\Theta\) as the angle between \(\hat m\) and \(\hat n\), and \(\cos^2\frac{\Theta}{2} = \tfrac12(1 + \cos\Theta) = \tfrac12(1 + \hat m\cdot\hat n)\).</p></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result (the one rule of the lab)</span>\[ \boxed{\begin{aligned} P(+) &= \cos^2\frac{\Theta}{2} = \tfrac12\bigl(1 + \hat m\cdot\hat n\bigr), \\ P(-) &= \sin^2\frac{\Theta}{2} = \tfrac12\bigl(1 - \hat m\cdot\hat n\bigr) \end{aligned}} \]
+  <p>\(\hat m\): direction of the incoming spin. \(\hat n\): axis of the magnet. After the magnet the atom points along \(+\hat n\) or \(-\hat n\).</p></div>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 570 200" role="img" aria-label="Left: the spin direction m along z and a magnet axis n tilted by the angle Theta in the x-z plane. Right: the plus beam gets cos squared of Theta over 2, the minus beam sin squared of Theta over 2.">
+      <g transform="translate(110,110)">
+        <line class="stroke dash" x1="-90" y1="0" x2="90" y2="0" stroke-width="1"/>
+        <line class="stroke dash" x1="0" y1="80" x2="0" y2="-90" stroke-width="1"/>
+        <text x="94" y="5" class="muted">x</text><text x="5" y="-92" class="muted">z</text>
+        <line class="accent2" x1="0" y1="0" x2="0" y2="-70" stroke-width="3"/>
+        <polygon class="fill-accent2" points="0,-78 -6,-66 6,-66"/>
+        <text x="-26" y="-58" fill="currentColor">m̂</text>
+        <line class="accent" x1="0" y1="0" x2="49" y2="-49" stroke-width="3"/>
+        <polygon class="fill-accent" points="55,-55 41,-49 49,-41"/>
+        <text x="58" y="-56">n̂</text>
+        <path class="stroke" d="M0,-30 A30,30 0 0 1 21.2,-21.2" stroke-width="1.5"/>
+        <text x="8" y="-38">Θ</text>
+        <circle cx="0" cy="0" r="3" class="fill-accent2"/>
+      </g>
+      <g transform="translate(260,0)">
+        <line class="stroke" x1="0" y1="100" x2="70" y2="100" stroke-width="3"/>
+        <rect x="70" y="70" width="70" height="60" rx="6" class="fill-soft stroke" stroke-width="1.5"/>
+        <text x="94" y="105" font-size="15">SG n̂</text>
+        <line class="accent" x1="140" y1="88" x2="230" y2="50" stroke-width="4"/>
+        <line class="accent2" x1="140" y1="112" x2="230" y2="150" stroke-width="2.5"/>
+        <text x="180" y="42">+ : cos²(Θ/2)</text>
+        <text x="180" y="174">− : sin²(Θ/2)</text>
+        <text x="-10" y="150" class="muted">spin along m̂</text>
+      </g>
+    </svg>
+    <figcaption>Left: the incoming spin \(\hat m\) and the magnet axis \(\hat n\), at angle \(\Theta\). Right: the magnet sends a fraction \(\cos^2(\Theta/2)\) up and \(\sin^2(\Theta/2)\) down. In the game all axes lie in the \(x\)–\(z\) plane, except the \(y\) axis.</figcaption>
+  </figure>
+
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Angle \(\Theta\) between spin and axis</th><th>0°</th><th>60°</th><th>90°</th><th>120°</th><th>180°</th></tr></thead>
+    <tbody>
+      <tr><td>\(P(+) = \cos^2(\Theta/2)\)</td><td>1</td><td>3/4</td><td>1/2</td><td>1/4</td><td>0</td></tr>
+      <tr><td>\(P(-) = \sin^2(\Theta/2)\)</td><td>0</td><td>1/4</td><td>1/2</td><td>3/4</td><td>1</td></tr>
+    </tbody>
+  </table></div>
+  <p>Two useful facts for the game. The axes \(x\), \(y\) and \(z\) are all at 90° to each other, so a spin along one of them splits 50/50 at a magnet along another. And a spin along \(-\hat n\) (it left a “−” output) is at angle \(180^\circ - \Theta\) to a new axis, so its \(P(+)\) is \(\sin^2(\Theta/2)\) instead.</p>
+
+  <h3>Atoms from the oven</h3>
+  <p>The oven sends out atoms with random spin directions. Averaged over all directions, \(\hat m\cdot\hat n\) is zero, so the first magnet splits them <strong>50/50, whatever its axis</strong>. In density-operator language the oven beam is the completely mixed state \(\rho = \tfrac12\mathbb I\) (see <a href="density-operator.html">3.3 Mixed states</a>), and \(\operatorname{tr}(\rho\,|\hat n;\pm\rangle\langle\hat n;\pm|) = \tfrac12\). This is why every chain in the game starts with a factor \(\tfrac12\).</p>
+  <div class="plain warn"><p><strong>Careful.</strong> The angle that matters is the angle on the sphere of spin directions, and the probability uses <em>half</em> of it. Opposite spins (\(S_z+\) and \(S_z-\), 180° apart) never pass each other’s filter. For light filters the same thing happens at 90° (see <a href="polarization.html">1.2 Polarised light</a>), which is why Malus’s law has \(\cos^2\theta\) without the half.</p></div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-type="number" data-answer="0.25" data-tol="0.005">
+      <p>An atom leaves the “+” output of an SG\(\hat z\) magnet and enters a magnet tilted 120° from \(z\). What is the chance it goes “+”? (Give a decimal.)</p>
+      <div class="why"><p>\(\Theta = 120^\circ\), so \(P(+) = \cos^2 60^\circ = \tfrac14\). Equivalently \(\tfrac12(1 + \cos 120^\circ) = \tfrac12(1 - \tfrac12) = \tfrac14\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CLASSIC ================= -->
+<section class="section">
+  <h2 id="classic">The three classic experiments</h2>
+  <p>The lecture (after Sakurai Fig. 1.3) chains magnets in three ways. All three are in the game: levels 1–3, the Free lab presets, and several rounds of level 7.</p>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 560 300" role="img" aria-label="Three chains. (a) Oven, SG z keep plus, SG z: only S z plus comes out. (b) Oven, SG z keep plus, SG x: S x plus and S x minus, 50 percent each. (c) Oven, SG z keep plus, SG x keep plus, SG z: S z plus and S z minus, 50 percent each.">
+      <defs><pattern id="sgl-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--ink)" stroke-width="1.6"/></pattern></defs>
+      <!-- (a) -->
+      <g transform="translate(0,10)">
+        <text x="4" y="46" font-weight="700">(a)</text>
+        <rect x="34" y="28" width="38" height="28" rx="5" class="fill-soft stroke"/><text x="38" y="72" class="muted" font-size="11">oven</text>
+        <line class="stroke" x1="72" y1="42" x2="110" y2="42" stroke-width="2"/>
+        <rect x="110" y="24" width="56" height="36" rx="5" class="fill-soft stroke"/><text x="122" y="47">SG ẑ</text>
+        <line class="accent" x1="166" y1="34" x2="230" y2="42" stroke-width="3"/>
+        <line class="accent2" x1="166" y1="50" x2="196" y2="62" stroke-width="2"/>
+        <rect x="196" y="56" width="10" height="16" fill="url(#sgl-hatch)" class="stroke"/>
+        <rect x="230" y="24" width="56" height="36" rx="5" class="fill-soft stroke"/><text x="242" y="47">SG ẑ</text>
+        <line class="accent" x1="286" y1="34" x2="350" y2="22" stroke-width="3"/>
+        <line class="stroke dash" x1="286" y1="50" x2="350" y2="62" stroke-width="1"/>
+        <text x="356" y="26">S<tspan baseline-shift="sub" font-size="10">z</tspan>+ : 100%</text>
+        <text x="356" y="66" class="muted">S<tspan baseline-shift="sub" font-size="10">z</tspan>− : 0%</text>
+      </g>
+      <!-- (b) -->
+      <g transform="translate(0,105)">
+        <text x="4" y="46" font-weight="700">(b)</text>
+        <rect x="34" y="28" width="38" height="28" rx="5" class="fill-soft stroke"/>
+        <line class="stroke" x1="72" y1="42" x2="110" y2="42" stroke-width="2"/>
+        <rect x="110" y="24" width="56" height="36" rx="5" class="fill-soft stroke"/><text x="122" y="47">SG ẑ</text>
+        <line class="accent" x1="166" y1="34" x2="230" y2="42" stroke-width="3"/>
+        <line class="accent2" x1="166" y1="50" x2="196" y2="62" stroke-width="2"/>
+        <rect x="196" y="56" width="10" height="16" fill="url(#sgl-hatch)" class="stroke"/>
+        <rect x="230" y="24" width="56" height="36" rx="5" class="fill-soft stroke"/><text x="242" y="47">SG x̂</text>
+        <line class="accent" x1="286" y1="34" x2="350" y2="22" stroke-width="2.2"/>
+        <line class="accent2" x1="286" y1="50" x2="350" y2="62" stroke-width="2.2"/>
+        <text x="356" y="26">S<tspan baseline-shift="sub" font-size="10">x</tspan>+ : 50%</text>
+        <text x="356" y="66">S<tspan baseline-shift="sub" font-size="10">x</tspan>− : 50%</text>
+      </g>
+      <!-- (c) -->
+      <g transform="translate(0,200)">
+        <text x="4" y="46" font-weight="700">(c)</text>
+        <rect x="34" y="28" width="38" height="28" rx="5" class="fill-soft stroke"/>
+        <line class="stroke" x1="72" y1="42" x2="100" y2="42" stroke-width="2"/>
+        <rect x="100" y="24" width="56" height="36" rx="5" class="fill-soft stroke"/><text x="112" y="47">SG ẑ</text>
+        <line class="accent" x1="156" y1="34" x2="210" y2="42" stroke-width="3"/>
+        <line class="accent2" x1="156" y1="50" x2="184" y2="62" stroke-width="2"/>
+        <rect x="184" y="56" width="10" height="16" fill="url(#sgl-hatch)" class="stroke"/>
+        <rect x="210" y="24" width="56" height="36" rx="5" class="fill-soft stroke"/><text x="222" y="47">SG x̂</text>
+        <line class="accent" x1="266" y1="34" x2="320" y2="42" stroke-width="2.5"/>
+        <line class="accent2" x1="266" y1="50" x2="294" y2="62" stroke-width="2"/>
+        <rect x="294" y="56" width="10" height="16" fill="url(#sgl-hatch)" class="stroke"/>
+        <rect x="320" y="24" width="56" height="36" rx="5" class="fill-soft stroke"/><text x="332" y="47">SG ẑ</text>
+        <line class="accent" x1="376" y1="34" x2="430" y2="22" stroke-width="2.2"/>
+        <line class="accent2" x1="376" y1="50" x2="430" y2="62" stroke-width="2.2"/>
+        <text x="436" y="26">S<tspan baseline-shift="sub" font-size="10">z</tspan>+ : 50%</text>
+        <text x="436" y="66" font-weight="700">S<tspan baseline-shift="sub" font-size="10">z</tspan>− : 50%  !</text>
+      </g>
+    </svg>
+    <figcaption>The three sequential experiments (after Sakurai Fig. 1.3). Hatched blocks are blockers. Percentages are of the atoms entering the last magnet.</figcaption>
+  </figure>
+
+  <h3>(a) \(S_z\), then \(S_z\) again</h3>
+  <p>Keep the \(S_z+\) beam and send it into a second SG\(\hat z\). All of it comes out \(S_z+\). With the rule: the atoms point along \(+z\), the axis is \(z\), \(\Theta = 0\), so \(P(+) = \cos^2 0 = 1\). The measurement is <strong>repeatable</strong>, and the output of a magnet is an eigenstate of that spin component: \(S_z|S_z;+\rangle = +\tfrac{\hbar}{2}|S_z;+\rangle\).</p>
+
+  <h3>(b) \(S_z\), then \(S_x\)</h3>
+  <p>Keep \(S_z+\) and send it into SG\(\hat x\): now \(\Theta = 90^\circ\) and the beam splits <strong>50/50</strong>, \(|\langle S_x;\pm|S_z;+\rangle|^2 = \bigl|\tfrac{1}{\sqrt2}\bigr|^2 = \tfrac12\). You might still think that half of the \(S_z+\) atoms “also have” \(S_x+\) and half “have” \(S_x-\).</p>
+
+  <h3>(c) \(S_z\), then \(S_x\), then \(S_z\): the revival of \(S_z-\)</h3>
+  <p>Keep \(S_z+\), keep only \(S_x+\), and measure \(S_z\) once more. If the atoms remembered being \(S_z+\), all would come out \(S_z+\). Instead the last magnet gives <strong>50% \(S_z+\) and 50% \(S_z-\)</strong>. Every \(S_z-\) atom was thrown away at the start, and yet \(S_z-\) atoms are back. The rule explains it: after the \(S_x\) filter the atom is in \(|S_x;+\rangle\), and from there \(\Theta = 90^\circ\) to \(z\), so \(\tfrac12\) each way.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>\(N\) atoms leave the oven</th><th>after 1st magnet (kept)</th><th>after 2nd magnet</th><th>out of 3rd magnet</th></tr></thead>
+    <tbody>
+      <tr><td>(a)</td><td>\(N/2\) as \(S_z+\)</td><td>\(N/2\) \(S_z+\), 0 \(S_z-\)</td><td>–</td></tr>
+      <tr><td>(b)</td><td>\(N/2\) as \(S_z+\)</td><td>\(N/4\) \(S_x+\), \(N/4\) \(S_x-\)</td><td>–</td></tr>
+      <tr><td>(c)</td><td>\(N/2\) as \(S_z+\)</td><td>\(N/4\) kept as \(S_x+\)</td><td>\(N/8\) \(S_z+\), \(N/8\) \(S_z-\)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="plain"><p><strong>What it means.</strong> Selecting \(S_x+\) <em>destroys</em> all earlier information about \(S_z\). A silver atom cannot carry definite values of \(S_z\) and \(S_x\) at once, like a label that the magnets just read: a “hidden label” model gets (a) and (b) right but predicts 100% \(S_z+\) in (c). \(S_z\) and \(S_x\) are <strong>incompatible</strong> observables, \([S_z, S_x] = i\hbar S_y \neq 0\) (see <a href="compatible.html">1.8</a>). The same pattern appears with polarisers: two crossed filters block everything, and a 45° filter between them lets light back (play <a href="polarizer-game.html">Polariser Puzzle</a>).</p></div>
+
+  <h3>Keeping both \(S_x\) beams</h3>
+  <p>What if in (c) the middle magnet keeps <em>both</em> beams (level 3 lets you try)? Each atom still left SG\(\hat x\) through one definite output, so it is either \(|S_x;+\rangle\) or \(|S_x;-\rangle\), and each of those gives \(S_z-\) half of the time. Probabilities of the two routes add: \(\tfrac12\cdot\tfrac12 + \tfrac12\cdot\tfrac12 = \tfrac12\) of the \(S_z+\) atoms come out \(S_z-\). That seems harmless, but compare it with no middle magnet at all, where the answer is 0. That difference is the subject of the next section.</p>
+</section>
+
+<!-- ================= ABC ================= -->
+<section class="section">
+  <h2 id="abc-chain" data-toc="The A–B–C chain">The A–B–C chain: removing the middle magnet</h2>
+  <p>The lecture (<em>Fundamental Concepts 8</em>) makes the last point general. Three measuring devices stand in a row. \(A\) keeps the outcome \(a\), so the state leaving it is \(|a\rangle\). \(B\) measures, and \(C\) keeps the outcome \(c\).</p>
+
+  <h3>B selects one outcome</h3>
+  <p>\(B\) gives \(b\) with probability \(|\langle b|a\rangle|^2\), and the state becomes \(|b\rangle\). Then \(C\) gives \(c\) with probability \(|\langle c|b\rangle|^2\). The steps multiply:</p>
+  <div class="eq">\[ \mathrm{Prob}(b\to c\,|\,a) = |\langle c|b\rangle|^2\,|\langle b|a\rangle|^2 . \]</div>
+  <p>Example: \(|a\rangle = |S_z;+\rangle\), \(B = S_x\) keeping \(|S_x;+\rangle\), \(|c\rangle = |S_z;-\rangle\) gives \(\tfrac12\cdot\tfrac12 = \tfrac14\). That is experiment (c), and level 3 with one beam kept.</p>
+
+  <h3>B measures, outcome ignored</h3>
+  <p>Let every output of \(B\) go on to \(C\) (each atom still takes one definite route). Add the probabilities of the routes:</p>
+  <div class="result"><span class="eq-label">B present</span>\[ \sum_b |\langle c|b\rangle|^2\,|\langle b|a\rangle|^2 = \sum_b \langle c|b\rangle\langle b|a\rangle\langle a|b\rangle\langle b|c\rangle . \]</div>
+
+  <h3>B taken out</h3>
+  <p>Now remove \(B\). The state \(|a\rangle\) goes straight to \(C\), and the probability is \(|\langle c|a\rangle|^2\). Insert the completeness relation \(\sum_b |b\rangle\langle b| = \mathbb I\) twice:</p>
+  <div class="result"><span class="eq-label">B absent</span>\[ \begin{aligned} |\langle c|a\rangle|^2 &= \langle c|a\rangle\langle a|c\rangle \\ &= \sum_b\sum_{b'} \langle c|b\rangle\langle b|a\rangle\langle a|b'\rangle\langle b'|c\rangle . \end{aligned} \]</div>
+  <p>The first sum keeps only \(b = b'\); the second has all pairs. Write \(x_b = \langle c|b\rangle\langle b|a\rangle\) for the <strong>amplitude</strong> of route \(b\). Then</p>
+  <div class="eq">\[ \begin{aligned} P_{\text{with }B} &= \sum_b |x_b|^2, \\ P_{\text{without }B} &= \Bigl|\sum_b x_b\Bigr|^2 \\ &= \sum_b |x_b|^2 + \sum_{b\neq b'} x_b\,x_{b'}^* . \end{aligned} \]</div>
+  <p>With \(B\): square each amplitude, then add. Without \(B\): add the amplitudes, then square.</p>
+  <p>The cross terms \(\sum_{b\neq b'} x_b x_{b'}^*\) are the <a href="glossary.html#interference-term">interference terms</a>. Doing the \(B\) measurement, even if nobody looks at its result, removes them.</p>
+
+  <h3>Worked example: level 6</h3>
+  <p>\(|a\rangle = |S_z;+\rangle\), \(B = S_x\), \(|c\rangle = |S_z;-\rangle\). Using \(|S_x;\pm\rangle = \tfrac{1}{\sqrt2}(|S_z;+\rangle \pm |S_z;-\rangle)\):</p>
+  <div class="eq">\[ \begin{aligned} x_+ &= \langle S_z;-|S_x;+\rangle\langle S_x;+|S_z;+\rangle \\ &= \tfrac{1}{\sqrt2}\cdot\tfrac{1}{\sqrt2} = +\tfrac12, \\ x_- &= \langle S_z;-|S_x;-\rangle\langle S_x;-|S_z;+\rangle \\ &= \bigl(-\tfrac{1}{\sqrt2}\bigr)\cdot\tfrac{1}{\sqrt2} = -\tfrac12 . \end{aligned} \]</div>
+  <div class="compare">
+    <div><h4>Middle SG\(\hat x\) present</h4><p>\(|x_+|^2 + |x_-|^2 = \tfrac14 + \tfrac14 = \tfrac12\)</p></div>
+    <div><h4>Middle magnet taken out</h4><p>\(|x_+ + x_-|^2 = |\tfrac12 - \tfrac12|^2 = 0\)</p></div>
+  </div>
+  <p>Without \(B\) the two routes cancel exactly. That is how level 6 is solved by <em>removing</em> a magnet.</p>
+  <div class="result"><span class="eq-label">When are the two the same?</span><p>They agree if \([A,B] = 0\) or \([B,C] = 0\): then \(|a\rangle\) or \(|c\rangle\) is itself an eigenket of \(B\), only one route has a nonzero amplitude, and there is no cross term. (This is enough, but not needed: special set-ups can cancel by accident.) In level 6, turning the middle magnet to \(z\) makes it commute with \(A\) and \(C\).</p></div>
+  <p>For spin ½ with \(A\) keeping “up” along \(\hat n_a\), \(C\) keeping “up” along \(\hat n_c\) and \(B\) along \(\hat n_b\), the rule \(\tfrac12(1+\hat m\cdot\hat n)\) used twice gives</p>
+  <div class="eq">\[ \begin{aligned} P_{\text{with }B} &= \tfrac12\bigl[1 + (\hat n_b\cdot\hat n_a)(\hat n_b\cdot\hat n_c)\bigr], \\ P_{\text{without }B} &= \tfrac12\bigl[1 + \hat n_a\cdot\hat n_c\bigr] . \end{aligned} \]</div>
+  <p>For \(\hat n_a = \hat z\), \(\hat n_c = -\hat z\) and \(B\) at angle \(\theta\) from \(z\): \(P_{\text{with }B} = \tfrac12\sin^2\theta\) and \(P_{\text{without }B} = 0\). (Derivation on <a href="compatible.html">1.8 Compatible and incompatible observables</a>.)</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>With B or without B?</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">A keeps \(S_z+\). C keeps:</p>
+        <div class="seg" id="sg-abc-c" role="group" aria-label="What the last filter keeps">
+          <button type="button" data-c="zm" aria-pressed="true">\(S_z-\)</button><button type="button" data-c="xp" aria-pressed="false">\(S_x+\)</button>
+        </div>
+        <div class="slider-row"><label for="sg-abc-theta">B at</label><input type="range" id="sg-abc-theta" min="0" max="180" step="5" value="90"><output id="sg-abc-theta-out" for="sg-abc-theta">90°</output></div>
+        <canvas class="plot short" id="sg-abc-plot" aria-label="Plot of the probability of reaching C against the angle of magnet B, with B present and with B taken out"></canvas>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">B present (outcome ignored)</span><b id="sg-abc-with">0.500</b></div>
+          <div class="stat"><span class="out-label">B taken out</span><b id="sg-abc-without">0.000</b></div>
+        </div>
+        <p class="widget-note" id="sg-abc-amps"></p>
+        <p class="widget-note" id="sg-abc-note"></p>
+      </div>
+    </div>
+  </div>
+  <div class="plain"><p><strong>In short.</strong> If the route through \(B\) is (or could be) known, probabilities add. If it is not, amplitudes add, and they can cancel. The count at \(C\) depends on whether the \(B\) measurement was really done.</p></div>
+</section>
+
+<!-- ================= ZENO ================= -->
+<section class="section">
+  <h2 id="small-steps">Many small steps: dragging the spin round</h2>
+  <p>An \(S_z+\) atom never comes out \(S_z-\) from a single SG\(\hat z\). One magnet at 90° in between gives \(\tfrac12\cdot\tfrac12 = 25\%\). Can more magnets do better? Put \(N-1\) magnets at the angles \(180^\circ/N,\ 2\cdot180^\circ/N,\ \dots\) and keep the “+” beam of each. The final SG\(\hat z\)’s “−” output is a spin along \(180^\circ\), so there are \(N\) equal steps of \(180^\circ/N\). Each step passes \(\cos^2(90^\circ/N)\):</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \boxed{\;T_N = \Bigl[\cos^2\!\Bigl(\frac{\pi}{2N}\Bigr)\Bigr]^{N} \;\approx\; e^{-\pi^2/4N} \;\xrightarrow{\;N\to\infty\;}\; 1\;} \]</div>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>\(N\) (steps)</th><th>1</th><th>2</th><th>3</th><th>4</th><th>6</th><th>10</th><th>100</th></tr></thead>
+    <tbody><tr><td>magnets in between</td><td>0</td><td>1</td><td>2</td><td>3</td><td>5</td><td>9</td><td>99</td></tr><tr><td>\(T_N\)</td><td>0</td><td>0.250</td><td>0.422</td><td>0.531</td><td>0.660</td><td>0.781</td><td>0.976</td></tr></tbody>
+  </table></div>
+  <details class="more"><summary>Show why \(T_N \to 1\)</summary><div>
+    <p>Take the logarithm and use \(\ln\cos x \approx -x^2/2\) for small \(x\):</p>
+    <div class="eq">\[ \begin{aligned} \ln T_N &= 2N\ln\cos\frac{\pi}{2N} \\ &\approx 2N\cdot\Bigl(-\frac12\Bigl(\frac{\pi}{2N}\Bigr)^2\Bigr) \\ &= -\frac{\pi^2}{4N} \;\to\; 0 . \end{aligned} \]</div>
+    <p>Each step loses only about \((\pi/2N)^2\), and there are \(N\) steps, so the total loss shrinks like \(1/N\). For a fixed number of steps, equal steps are the best choice. The reason: \(\ln\cos x\) curves downwards (it is concave), so for a fixed total angle the sum \(\sum_i \ln\cos(\delta_i/2)\) is largest when all the steps \(\delta_i\) are equal. The same idea appears on the <a href="polarizer-game.html">Polariser Puzzle</a> page.</p>
+  </div></details>
+  <p>This is a cousin of the <a href="glossary.html#quantum-zeno-effect">quantum Zeno effect</a>: frequent measurements make the state follow the measuring direction. Here the measurement direction turns slowly and the spin is dragged along with it. Level 5 allows up to 5 magnets, so the best is \(T_6 \approx 66\%\).</p>
+  <div class="widget">
+    <div class="widget-head"><h3>The spin staircase</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="sg-zeno-n">\(N\)</label><input type="range" id="sg-zeno-n" min="1" max="30" step="1" value="2"><output id="sg-zeno-n-out" for="sg-zeno-n">2</output></div>
+        <canvas class="plot short" id="sg-zeno-plot" aria-label="Plot of the share of S_z plus atoms that come out S_z minus against the number of steps N"></canvas>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="out-label">\(S_z+\) atoms that come out \(S_z-\)</div>
+        <div class="big-number" id="sg-zeno-val">25.0%</div>
+        <p class="widget-note" id="sg-zeno-note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COUNTS ================= -->
+<section class="section">
+  <h2 id="counts">One atom at a time: counts and probabilities</h2>
+  <p>Press <strong>Fire 1</strong>. A single atom goes up or down at each magnet, at random, and lands whole in one counter (or hits a blocker). Nothing in the rules tells you which. Only the <em>fractions</em> over many atoms follow \(\cos^2(\Theta/2)\). The game draws a random number for each atom at each magnet (a Monte Carlo simulation), exactly as the Born rule says, and shows the exact probability next to the counts.</p>
+  <p>With \(n\) atoms and true probability \(p\), the measured fraction \(k/n\) wobbles around \(p\) by about</p>
+  <div class="eq">\[ \sigma = \sqrt{\frac{p(1-p)}{n}} . \]</div>
+  <p>For example, \(p = \tfrac12\) and \(n = 1000\) give \(\sigma = \sqrt{0.25/1000} \approx 1.6\%\).</p>
+  <p>So 100 atoms give a rough answer (about \(\pm 5\%\)) and 1000 atoms a good one. That is why the <strong>Test</strong> button judges your set-up by its exact probabilities, not by one lucky run.</p>
+  <div class="plain"><p><strong>In short.</strong> The probability is for one atom; the fraction is for many. A single atom never splits in two.</p></div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="The physics behind the game">
+    <div class="quiz-q" data-answer="B">
+      <p>Atoms from the oven pass an SG magnet tilted 60° from \(z\). What fraction goes into its “+” beam?</p>
+      <ol><li>\(\cos^2 30^\circ = 3/4\)</li><li>1/2: oven atoms have random spins, so any first magnet splits them 50/50</li><li>\(\cos^2 60^\circ = 1/4\)</li><li>1, because the oven atoms point up</li></ol>
+      <div class="why"><p>The oven beam is unpolarised (\(\rho = \tfrac12\mathbb I\)). Averaged over random directions, \(\tfrac12(1+\hat m\cdot\hat n)\) is \(\tfrac12\) for every axis.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.125" data-tol="0.002">
+      <p>Experiment (c): SG\(\hat z\) keep +, SG\(\hat x\) keep +, then SG\(\hat z\). What share of the <em>oven</em> atoms ends in the final \(S_z-\) counter? (Give a decimal.)</p>
+      <div class="why"><p>\(\tfrac12\) pass the first filter, \(\tfrac12\) of those are \(S_x+\), \(\tfrac12\) of those come out \(S_z-\): \(\tfrac18 = 0.125\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.75" data-tol="0.005">
+      <p>An \(S_z+\) atom enters a magnet whose axis is 60° from \(z\). What is the probability that it goes “+”? (Give a decimal.)</p>
+      <div class="why"><p>\(\cos^2(60^\circ/2) = \cos^2 30^\circ = \tfrac34\), or \(\tfrac12(1+\cos 60^\circ) = 0.75\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Why do \(S_z-\) atoms reappear in experiment (c)?</p>
+      <ol><li>The \(S_x\) magnet flips some spins with its strong field by accident</li><li>Some \(S_z-\) atoms leak past the first blocker</li><li>After the \(S_x\) filter the atom is in \(|S_x;+\rangle\), which holds no memory of \(S_z+\); from there \(S_z\) splits 50/50</li><li>Each atom carries hidden \(S_z\) and \(S_x\) labels, and the second magnet reads the \(S_z\) label wrongly</li></ol>
+      <div class="why"><p>A magnet’s output is an eigenstate of its own spin component. \(|S_x;+\rangle = \tfrac{1}{\sqrt2}(|S_z;+\rangle + |S_z;-\rangle)\) gives \(\tfrac12\) each way. Hidden labels would predict no \(S_z-\) at all.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>\(S_z+\) atoms pass a middle SG\(\hat x\) with <em>both</em> beams open, then an SG\(\hat z\). Half come out \(S_z-\). What happens if the middle magnet is taken out?</p>
+      <ol><li>None come out \(S_z-\): the route amplitudes \(+\tfrac12\) and \(-\tfrac12\) cancel</li><li>Still half, since both beams were open anyway</li><li>A quarter, because one route is lost</li><li>All of them come out \(S_z-\)</li></ol>
+      <div class="why"><p>With \(B\) measured, probabilities add: \(\tfrac14+\tfrac14\). Without \(B\), amplitudes add first: \(|\tfrac12-\tfrac12|^2 = 0 = |\langle S_z;-|S_z;+\rangle|^2\). That is interference.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>In the A–B–C chain, the results with \(B\) present (outcome ignored) and \(B\) absent are certainly equal when…</p>
+      <ol><li>\(B\) has more than two outcomes</li><li>\(A\) and \(C\) are the same observable</li><li>never: they always differ</li><li>\([A,B] = 0\) or \([B,C] = 0\), so only one route has a nonzero amplitude</li></ol>
+      <div class="why"><p>If \(|a\rangle\) or \(|c\rangle\) is an eigenket of \(B\), only one \(b\) contributes and there are no cross terms. (The condition is sufficient, not necessary.)</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>With 5 magnets at 30°, 60°, 90°, 120°, 150° (each keeping +) between SG\(\hat z\)+ and an SG\(\hat z\) analyser, about 66% of the \(S_z+\) atoms come out \(S_z-\). Why do more, smaller steps help?</p>
+      <ol><li>More magnets add more atoms to the beam</li><li>Each step of \(\delta\) loses only about \((\delta/2)^2\), so \(N\) steps lose about \(\pi^2/4N\) in total, which shrinks as \(N\) grows</li><li>Magnets at large angles do not measure anything</li><li>It is a random effect that disappears with more atoms</li></ol>
+      <div class="why"><p>\(T_N = \cos^{2N}(\pi/2N) \approx e^{-\pi^2/4N}\). For \(N = 6\) steps: \((\cos^2 15^\circ)^6 \approx 0.660\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>You fire 100 atoms at a set-up whose exact probability is 25% and count 29 in the detector. What should you conclude?</p>
+      <ol><li>The Born rule is wrong for this set-up</li><li>The magnet is broken</li><li>Nothing unusual: the spread is about \(\sqrt{0.25\cdot0.75/100} \approx 4\%\), so 29% is within normal wobble</li><li>Exactly 25 atoms must arrive every time</li></ol>
+      <div class="why"><p>Single atoms are random. Counts scatter by about \(\sqrt{p(1-p)/n}\) around the exact value; more atoms shrink the scatter.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>An SG\(\hat n\) magnet measures \(\mathbf S\cdot\hat n\) and splits a beam into \(+\hbar/2\) and \(-\hbar/2\). A blocker keeps one output; the atoms that leave are in the eigenstate \(|\hat n;\pm\rangle\).</li>
+    <li>A spin along \(\hat m\) goes “+” with \(P = \cos^2(\Theta/2) = \tfrac12(1+\hat m\cdot\hat n)\) and “−” with \(\sin^2(\Theta/2)\). Oven atoms split 50/50 along any axis.</li>
+    <li>(a) \(S_z\) then \(S_z\): no change. (b) \(S_z\) then \(S_x\): 50/50. (c) \(S_z+\), \(S_x+\), \(S_z\): \(S_z-\) comes back, because the \(S_x\) measurement wipes out the \(S_z\) information.</li>
+    <li>A–B–C chain: with \(B\) measured, route probabilities add, \(\sum_b|x_b|^2\); with \(B\) removed, route amplitudes add, \(|\sum_b x_b|^2\). The difference is interference, absent if \([A,B]=0\) or \([B,C]=0\).</li>
+    <li>\(N\) equal small steps turn \(S_z+\) into \(S_z-\) with probability \(\cos^{2N}(\pi/2N) \to 1\).</li>
+    <li>Single atoms are random; only fractions over many atoms follow the Born rule. More games: <a href="minigames.html">all minigames</a>.</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

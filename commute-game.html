@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Commute or Not? · Quantum Wiki</title>
+<meta name="description" content="A fast card game about commutators: decide whether two operators commute, then pick the exact value of the commutator, with the physics of spin, position, momentum, the oscillator and compatible observables explained.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/commute-game.js"></script>
+<style>
+.cg-game { position: relative; }
+.cg-game [hidden] { display: none !important; }
+.cg-modes button { min-width: 0; padding: 6px 4px; line-height: 1.25; }
+.cg-modes button small { display: block; font-size: 11px; color: var(--accent2); letter-spacing: 1px; font-weight: 400; }
+.cg-brief { background: var(--soft); border-radius: 9px; padding: 10px 14px; margin: 0 0 12px; }
+.cg-brief p { margin: 4px 0 0; font-size: 15px; }
+.cg-hud { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; }
+.cg-hud .stat { padding: 6px 8px; text-align: center; }
+.cg-hud .stat b { font-size: 20px; }
+.cg-timebar { height: 6px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 0 0 12px; }
+.cg-timebar span { display: block; height: 100%; width: 100%; background: var(--accent); transition: width .2s linear; }
+.cg-timebar.low span { background: var(--bad); }
+.cg-stage { display: flex; justify-content: center; padding: 4px 0 6px; }
+.cg-card { position: relative; width: 100%; max-width: 420px; min-height: 168px; border: 2px solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: var(--shadow); padding: 14px 14px 12px; text-align: center; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; transition: border-color .15s, background .15s; }
+.cg-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.cg-card.good { border-color: var(--good); background: color-mix(in srgb, var(--good) 9%, var(--paper)); }
+.cg-card.bad { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 9%, var(--paper)); }
+.cg-ctx { font-size: 12px; color: var(--muted); letter-spacing: .3px; min-height: 18px; padding: 0 72px; }
+.cg-ask { font-size: 13px; color: var(--accent2); font-weight: 700; margin-top: 2px; min-height: 18px; }
+.cg-expr { font-size: 30px; margin: 10px 0 4px; min-height: 52px; display: flex; align-items: center; justify-content: center; overflow-x: auto; overflow-y: hidden; }
+.cg-expr .katex { font-size: 1em; }
+.cg-swipe { font-size: 12px; color: var(--muted); }
+.cg-stamp { position: absolute; top: 8px; right: 10px; font-weight: 800; font-size: 13px; padding: 2px 8px; border-radius: 12px; }
+.cg-stamp.good { color: var(--good); border: 2px solid var(--good); }
+.cg-stamp.bad { color: var(--bad); border: 2px solid var(--bad); }
+.cg-bin { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 420px; margin: 10px auto 4px; }
+.cg-bin .btn { padding: 12px 8px; font-size: 15px; flex-direction: column; gap: 2px; }
+.cg-bin .btn small { font-weight: 400; font-size: 12px; color: var(--muted); }
+.cg-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 520px; margin: 10px auto 4px; }
+.cg-opts .btn { justify-content: flex-start; padding: 10px 10px; min-height: 52px; font-weight: 400; font-size: 17px; overflow-x: auto; }
+.cg-opts .btn .kbd { margin-right: 4px; }
+.cg-opts .btn.right, .cg-bin .btn.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, var(--bg)); }
+.cg-opts .btn.wrong, .cg-bin .btn.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--bg)); }
+.cg-feedback { max-width: 560px; margin: 8px auto 0; min-height: 44px; font-size: 15px; }
+.cg-feedback p { margin: 4px 0; }
+.cg-feedback .ok { color: var(--good); font-weight: 700; }
+.cg-feedback .no { color: var(--bad); font-weight: 700; }
+.cg-controls { justify-content: center; }
+.cg-keys { font-size: 12px; color: var(--muted); text-align: center; margin: 6px 0 0; }
+.cg-overlay { position: absolute; inset: 0; z-index: 5; display: flex; align-items: flex-start; justify-content: center; padding: 60px 10px 10px; border-radius: 12px; background: color-mix(in srgb, var(--bg) 80%, transparent); overflow-y: auto; }
+.cg-result { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 18px 18px; max-width: 520px; width: 100%; text-align: center; box-shadow: var(--shadow); }
+.cg-result h3 { margin: 0 0 4px; }
+.cg-big-stars { font-size: 40px; color: var(--accent2); letter-spacing: 6px; line-height: 1.2; }
+.cg-result .btn-row { justify-content: center; }
+.cg-missed { text-align: left; font-size: 14px; max-height: 260px; overflow-y: auto; border-top: 1px solid var(--line); margin-top: 8px; padding-top: 6px; }
+.cg-missed li { margin: 6px 0; }
+.cg-star-line { color: var(--accent2); letter-spacing: 2px; }
+.cg-calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cg-calc-grid label { font-size: 13px; color: var(--muted); display: block; }
+.cg-calc-grid select { width: 100%; }
+.cg-mats { overflow-x: auto; font-size: 15px; }
+.cg-mats p { margin: 6px 0; }
+.cg-badge { display: inline-block; padding: 3px 10px; border-radius: 14px; font-weight: 700; font-size: 13px; margin: 4px 4px 0 0; }
+.cg-badge.yes { color: var(--good); border: 1.5px solid var(--good); }
+.cg-badge.no { color: var(--bad); border: 1.5px solid var(--bad); }
+.cg-badge.info { color: var(--accent2); border: 1.5px solid var(--accent2); }
+.cg-deck-table td, .cg-deck-table th { vertical-align: top; }
+.section .table-wrap, .cg-mats, .cg-opts .btn, .cg-expr { position: relative; } /* keep KaTeX's hidden MathML inside the scroll box */
+@media (max-width: 560px) {
+  .cg-expr { font-size: 24px; }
+  .cg-hud .stat b { font-size: 17px; }
+  .cg-opts { grid-template-columns: 1fr; }
+  .cg-modes button { font-size: 13px; }
+  .cg-overlay { padding-top: 20px; }
+}
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="commute-game"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Minigame · Parts I–III</div>
+<h1>Commute or Not?</h1>
+<p class="lead">Two operators <em>commute</em> when the order does not matter: \(AB=BA\). Whether they do decides almost everything in quantum mechanics: which quantities can be known together, which states can carry two labels, and how big an uncertainty must be. In this card game you decide, fast, whether a pair commutes, and in harder rounds you pick the exact value of the commutator \([A,B]=AB-BA\).</p>
+<ul class="learn" aria-label="What you will learn"><li>Spin and angular momentum commutators</li><li>\([x,p]=i\hbar\) and its relatives</li><li>Ladder operators</li><li>Anticommutators of Pauli matrices</li><li>Why commuting means compatible</li></ul>
+<div class="meta"><span>Level: beginner → intermediate</span><span>About 25 minutes</span><span>Game · 4 modes</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Fundamental Concepts 7, 8 and 11</em>, <em>Quantum Dynamics 5</em> and <em>Theory of Angular Momentum 2</em> (Sakurai, <em>Modern Quantum Mechanics</em>, §1.4, §1.6, §2.3, §3.1–3.2). Background pages: <a href="compatible.html">1.8 Compatible and incompatible observables</a>, <a href="spin-half.html">1.7 Spin ½ operators</a>, <a href="position-momentum.html">1.11 Position, momentum and translation</a>, <a href="harmonic-oscillator.html">2.5 The harmonic oscillator</a> and <a href="rotations.html">3.1 Rotations and angular momentum</a>.</p>
+
+<!-- ================= PLAY ================= -->
+<section>
+  <h2 id="play">Play</h2>
+  <p>Each card shows a bracket of two operators. In the <strong>Learn</strong> and <strong>Quick</strong> modes you only say whether it is zero (the operators commute) or not. In the <strong>Value</strong> and <strong>Expert</strong> modes you pick the right value out of four. After every card a one-line reason appears, with a link to the chapter where it comes from. Letters are operators; \(\hbar\) is written out; a plain number such as \(1\) or \(i\hbar\) means that number times the identity \(\mathbb I\).</p>
+
+  <div class="widget cg-game" id="cg-game">
+    <div class="widget-head"><h3>Commute or Not?</h3><span id="cg-total">Stars 0 / 12</span></div>
+    <div class="seg cg-modes" id="cg-modes" role="group" aria-label="Choose a mode" style="margin-top:14px">
+      <button type="button" data-mode="0" aria-pressed="true">Learn<small id="cg-st0">☆☆☆</small></button>
+      <button type="button" data-mode="1" aria-pressed="false">Quick&nbsp;60&nbsp;s<small id="cg-st1">☆☆☆</small></button>
+      <button type="button" data-mode="2" aria-pressed="false">Value<small id="cg-st2">☆☆☆</small></button>
+      <button type="button" data-mode="3" aria-pressed="false">Expert<small id="cg-st3">☆☆☆</small></button>
+    </div>
+    <div class="cg-brief"><b id="cg-mode-name">Learn</b><p id="cg-mode-goal"></p></div>
+
+    <div class="cg-hud" aria-label="Score board">
+      <div class="stat"><span class="out-label" id="cg-h1-label">Card</span><b id="cg-h1">0 / 12</b></div>
+      <div class="stat"><span class="out-label">Score</span><b id="cg-score">0</b></div>
+      <div class="stat"><span class="out-label">Streak</span><b id="cg-streak">0</b></div>
+      <div class="stat"><span class="out-label" id="cg-h4-label">Level</span><b id="cg-h4">1</b></div>
+    </div>
+    <div class="cg-timebar" id="cg-timebar" hidden><span id="cg-timefill"></span></div>
+
+    <div class="cg-stage">
+      <div class="cg-card" id="cg-card" tabindex="0" role="group" aria-roledescription="card" aria-label="Current card">
+        <div class="cg-ctx" id="cg-ctx">Press Start to deal the first card</div>
+        <div class="cg-ask" id="cg-ask"></div>
+        <div class="cg-expr" id="cg-expr" aria-live="polite">\([A,B]\;\overset{?}{=}\;0\)</div>
+        <div class="cg-swipe" id="cg-swipe">Swipe left: zero · swipe right: not zero</div>
+        <span class="cg-stamp" id="cg-stamp" hidden></span>
+      </div>
+    </div>
+
+    <div class="cg-bin" id="cg-bin">
+      <button type="button" class="btn" id="cg-zero" disabled><span>← \(=0\)</span><small>they commute</small></button>
+      <button type="button" class="btn" id="cg-nonzero" disabled><span>\(\neq 0\) →</span><small>they do not</small></button>
+    </div>
+    <div class="cg-opts" id="cg-opts" hidden>
+      <button type="button" class="btn" data-opt="0"><span class="kbd">1</span><span class="cg-opt-tex"></span></button>
+      <button type="button" class="btn" data-opt="1"><span class="kbd">2</span><span class="cg-opt-tex"></span></button>
+      <button type="button" class="btn" data-opt="2"><span class="kbd">3</span><span class="cg-opt-tex"></span></button>
+      <button type="button" class="btn" data-opt="3"><span class="kbd">4</span><span class="cg-opt-tex"></span></button>
+    </div>
+
+    <div class="cg-feedback" id="cg-feedback" aria-live="polite"></div>
+    <div class="btn-row cg-controls">
+      <button type="button" class="btn primary" id="cg-start">Start</button>
+      <button type="button" class="btn" id="cg-next" hidden>Next card</button>
+      <button type="button" class="btn" id="cg-quit" hidden>End round</button>
+    </div>
+    <p class="cg-keys">Keyboard: <span class="kbd">←</span> zero · <span class="kbd">→</span> not zero · <span class="kbd">1</span>–<span class="kbd">4</span> pick a value · <span class="kbd">Enter</span> start / next card. Touch: swipe the card or tap the buttons.</p>
+
+    <div class="cg-overlay" id="cg-overlay" hidden>
+      <div class="cg-result" role="dialog" aria-modal="false" aria-labelledby="cg-ov-title">
+        <h3 id="cg-ov-title">Round over</h3>
+        <div class="cg-big-stars" id="cg-ov-stars" aria-label="stars">☆☆☆</div>
+        <p id="cg-ov-score"></p>
+        <p id="cg-ov-note" class="smalltext"></p>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="cg-ov-again">Play again</button>
+          <button type="button" class="btn" id="cg-ov-next">Next mode</button>
+          <button type="button" class="btn" id="cg-ov-close">Close</button>
+        </div>
+        <div class="cg-missed" id="cg-missed"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="rules">How the game works</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Mode</th><th>What you do</th><th>Stars</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1. Learn</strong></td><td>12 cards, no clock. Decide: is the bracket zero or not? Read the reason after each card, then press <em>Next card</em>.</td><td>★ 7 right · ★★ 9 right · ★★★ 11 right</td></tr>
+      <tr><td><strong>2. Quick 60 s</strong></td><td>As many cards as you can in 60 seconds. Every 6 right answers the level goes up and harder cards join the deck. A streak raises the multiplier: ×2 from the 4th right answer in a row, ×3 from the 8th, and so on up to ×5. A wrong answer costs 3 seconds and resets the streak. The clock stops while the reason is shown.</td><td>★ 100 · ★★ 250 · ★★★ 500 points</td></tr>
+      <tr><td><strong>3. Value</strong></td><td>10 cards. Pick the value of the bracket from four options. 10 points per right answer, plus up to 10 for speed, plus 5 when you are on a streak of 3 or more.</td><td>★ 6 right · ★★ 8 right · ★★★ 10 right</td></tr>
+      <tr><td><strong>4. Expert</strong></td><td>Like Value, but with the tricky cards: products such as \([x^2,p]\), \(L_z\) with positions, anticommutators, \(S_\pm\), projectors and the translation operator.</td><td>★ 6 right · ★★ 8 right · ★★★ 10 right</td></tr>
+    </tbody>
+  </table></div>
+  <p>Your best stars in each mode are kept on this device. At the end of a round you see every card you missed, with the right value and a link to the chapter that explains it. The whole deck is listed in <a href="#deck">the card list</a> further down (spoilers!).</p>
+  <div class="plain"><p><strong>Three tricks that solve most cards.</strong> (1) Anything commutes with itself, with the identity, and with any function of itself. (2) Things about different directions (\(x\) and \(p_y\), \(p_x\) and \(p_y\)) commute; the same direction (\(x\) and \(p_x\)) gives \(i\hbar\). (3) For a product use the product rule \([A,BC]=[A,B]C+B[A,C]\). Each is explained below.</p></div>
+</section>
+
+<!-- ================= THE COMMUTATOR ================= -->
+<section class="section">
+  <h2 id="commutator">What a commutator measures</h2>
+  <p>Operators act one after the other, read from right to left: \(AB|\psi\rangle\) means "first \(B\), then \(A\)". Numbers do not care about order (\(2\times3=3\times2\)), but operators often do. The <a href="glossary.html#commutator">commutator</a> measures how much the order matters:</p>
+  <div class="result"><span class="eq-label">Definitions</span>\[ [A,B]=AB-BA,\qquad \{A,B\}=AB+BA . \]</div>
+  <p>The second bracket, with curly braces, is the <a href="glossary.html#anticommutator">anticommutator</a>. If \([A,B]=0\) we say \(A\) and \(B\) <strong>commute</strong>; if \(\{A,B\}=0\) they <strong>anticommute</strong> (swapping them only flips the sign). Any product can be split into these two halves:</p>
+  <div class="eq">\[ AB=\tfrac12\big([A,B]+\{A,B\}\big), \qquad A^2=\tfrac12\{A,A\}. \]</div>
+  <p>For observables (<a href="glossary.html#hermitian">Hermitian</a> operators) the commutator has a physical meaning. Observables are called <a href="glossary.html#compatible-observables">compatible</a> when their operators commute and <strong>incompatible</strong> when they do not:</p>
+  <div class="compare">
+    <div><h4>Compatible: \([A,B]=0\)</h4><p>There is a full basis of kets that are eigenkets of both. You can measure \(A\), then \(B\), then \(A\) again and get the first answer back for sure. No uncertainty limit between them. Example: \(S^2\) and \(S_z\).</p></div>
+    <div><h4>Incompatible: \([A,B]\neq0\)</h4><p>No full basis of common eigenkets. Measuring \(B\) can scramble what you knew about \(A\). Their spreads obey an uncertainty relation set by \(\langle[A,B]\rangle\). Example: \(S_x\) and \(S_y\).</p></div>
+  </div>
+
+  <h3>The rules you need to compute commutators</h3>
+  <p>These rules follow straight from the definition. They also hold, word for word, for the classical Poisson bracket, which is why Dirac could turn classical brackets into quantum commutators (see <a href="#canonical">below</a>).</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Rule</th><th>Formula</th><th>Used for</th></tr></thead>
+    <tbody>
+      <tr><td>Self</td><td>\([A,A]=0\)</td><td>\([S_x,S_x]=0\)</td></tr>
+      <tr><td>Swap flips the sign</td><td>\([A,B]=-[B,A]\)</td><td>\([p,x]=-i\hbar\)</td></tr>
+      <tr><td>Numbers commute</td><td>\([A,c\,\mathbb I]=0\)</td><td>\([A,\mathbb I]=0\), \([H,\tfrac12\hbar\omega]=0\)</td></tr>
+      <tr><td>Linearity</td><td>\([A+B,C]=[A,C]+[B,C]\)</td><td>\([S_z,S_x+iS_y]\)</td></tr>
+      <tr><td>Product rule</td><td>\([A,BC]=[A,B]C+B[A,C]\), \(\;[AB,C]=A[B,C]+[A,C]B\)</td><td>\([x,p^2]\), \([N,a]\)</td></tr>
+      <tr><td>Jacobi identity</td><td>\([A,[B,C]]+[B,[C,A]]+[C,[A,B]]=0\)</td><td>checking long calculations</td></tr>
+      <tr><td>Functions of one operator</td><td>\([A,f(A)]=0\)</td><td>\([H,N]=0\) when \(H=\hbar\omega(N+\tfrac12)\)</td></tr>
+    </tbody>
+  </table></div>
+  <details class="more"><summary>Show why the product rule holds</summary><div>
+    <p>Add and subtract \(BAC\) in the middle:</p>
+    <div class="eq">\[ \begin{aligned} [A,BC] &= ABC-BCA \\ &= ABC-BAC+BAC-BCA \\ &= (AB-BA)C+B(AC-CA) \\ &= [A,B]C+B[A,C]. \end{aligned} \]</div>
+    <p>Keep the order of \(B\) and \(C\) exactly as it was: operators that do not commute cannot be moved past each other.</p>
+  </div></details>
+  <details class="more"><summary>Show why the commutator of two observables is anti-Hermitian</summary><div>
+    <p>Using \((XY)^\dagger=Y^\dagger X^\dagger\) and \(A^\dagger=A\), \(B^\dagger=B\):</p>
+    <div class="eq">\[ [A,B]^\dagger=(AB-BA)^\dagger=B^\dagger A^\dagger-A^\dagger B^\dagger=BA-AB=-[A,B]. \]</div>
+    <p>An anti-Hermitian operator is \(i\) times a Hermitian one. That is why commutators of observables always carry an \(i\): \([x,p]=i\hbar\), \([S_x,S_y]=i\hbar S_z\). A card that offers \([x,p]=\hbar\) (no \(i\)) is a trap.</p>
+  </div></details>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Commutator calculator (spin ½ and qubit operators)</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="cg-calc-grid">
+          <div><label for="cg-ca">Operator \(A\)</label><select id="cg-ca"></select></div>
+          <div><label for="cg-cb">Operator \(B\)</label><select id="cg-cb"></select></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="cg-cswap">Swap \(A\leftrightarrow B\)</button>
+          <button type="button" class="btn" id="cg-crand">Random pair</button>
+        </div>
+        <p class="widget-note">All matrices are in the basis \(\{|0\rangle,|1\rangle\}\) of \(S_z\), with \(S_k=\tfrac{\hbar}{2}\sigma_k\), \(|\pm\rangle=(|0\rangle\pm|1\rangle)/\sqrt2\) and \(S_\pm=S_x\pm iS_y\). The result is also written as a mix of \(\mathbb I\), \(S_x\), \(S_y\), \(S_z\) (or of \(\mathbb I\) and the Pauli matrices).</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="cg-mats" id="cg-cout"></div>
+        <div id="cg-cbadges"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="C">
+      <p>\(A\) and \(B\) are both Hermitian. What kind of operator is \([A,B]\)?</p>
+      <ol><li>Hermitian</li><li>Always zero</li><li>Anti-Hermitian: \([A,B]^\dagger=-[A,B]\)</li><li>Unitary</li></ol>
+      <div class="why"><p>\([A,B]^\dagger=B^\dagger A^\dagger-A^\dagger B^\dagger=BA-AB=-[A,B]\). That is why an \(i\) appears in \([x,p]=i\hbar\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SPIN / ANGULAR MOMENTUM ================= -->
+<section class="section">
+  <h2 id="spin" data-toc="Spin & angular momentum">Spin and angular momentum cards</h2>
+  <p>For a spin ½ in the basis \(|0\rangle=|S_z;+\rangle\), \(|1\rangle=|S_z;-\rangle\), the three spin components are \(S_k=\tfrac{\hbar}{2}\sigma_k\) with the <a href="glossary.html#pauli">Pauli matrices</a></p>
+  <div class="eq">\[ \sigma_x=\begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad \sigma_y=\begin{pmatrix}0&-i\\ i&0\end{pmatrix},\qquad \sigma_z=\begin{pmatrix}1&0\\0&-1\end{pmatrix}. \]</div>
+  <p>Multiplying them out gives \(\sigma_x\sigma_y=i\sigma_z\) but \(\sigma_y\sigma_x=-i\sigma_z\). So \(S_xS_y=\tfrac{i\hbar}{2}S_z\), \(S_yS_x=-\tfrac{i\hbar}{2}S_z\), and the difference is \(i\hbar S_z\). The same works for every pair, with a cyclic pattern \(x\to y\to z\to x\):</p>
+  <div class="result"><span class="eq-label">Key result · spin commutators</span>\[ \boxed{[S_j,S_k]=i\hbar\sum_\ell\epsilon_{jk\ell}\,S_\ell}\qquad [S_x,S_y]=i\hbar S_z,\quad [S_y,S_z]=i\hbar S_x,\quad [S_z,S_x]=i\hbar S_y. \]</div>
+  <p>The <a href="glossary.html#levi-civita">Levi-Civita symbol</a> \(\epsilon_{jk\ell}\) is the bookkeeping: it is \(+1\) when \(j,k,\ell\) go round the circle in the arrow direction (\(xyz\), \(yzx\), \(zxy\)), \(-1\) when they go against it (\(yxz\), \(xzy\), \(zyx\)), and \(0\) when an index repeats. Each swap of two indices flips the sign: \(\epsilon_{xyz}=+1\), \(\epsilon_{yxz}=-1\), \(\epsilon_{yzx}=+1\).</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 520 210" role="img" aria-labelledby="cg-f1t">
+      <title id="cg-f1t">The cyclic wheel x, y, z: going with the arrows gives plus i hbar, against them gives minus i hbar.</title>
+      <defs><marker id="cg-arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+      <circle cx="120" cy="105" r="70" class="stroke dash" stroke-width="1"/>
+      <path d="M 156 50 A 70 70 0 0 1 182 140" class="accent" stroke-width="2.5" marker-end="url(#cg-arr1)"/>
+      <path d="M 158 166 A 70 70 0 0 1 64 150" class="accent" stroke-width="2.5" marker-end="url(#cg-arr1)"/>
+      <path d="M 52 128 A 70 70 0 0 1 90 42" class="accent" stroke-width="2.5" marker-end="url(#cg-arr1)"/>
+      <circle cx="120" cy="35" r="17" class="fill-bg"/><text x="120" y="41" text-anchor="middle" style="font-size:17px;font-weight:700">x</text>
+      <circle cx="181" cy="140" r="17" class="fill-bg"/><text x="181" y="146" text-anchor="middle" style="font-size:17px;font-weight:700">y</text>
+      <circle cx="59" cy="140" r="17" class="fill-bg"/><text x="59" y="146" text-anchor="middle" style="font-size:17px;font-weight:700">z</text>
+      <text x="270" y="60">With the arrows (ε = +1):</text>
+      <text x="270" y="82" class="muted">[Sx, Sy] = +iħ Sz,  [Sy, Sz] = +iħ Sx</text>
+      <text x="270" y="122">Against the arrows (ε = −1):</text>
+      <text x="270" y="144" class="muted">[Sy, Sx] = −iħ Sz,  [Sz, Sy] = −iħ Sx</text>
+      <text x="270" y="184">Same letter twice (ε = 0): [Sx, Sx] = 0</text>
+    </svg>
+    <figcaption>Read the first two letters of the bracket. Going round with the arrows gives \(+i\hbar\) times the third component; going against them gives \(-i\hbar\).</figcaption>
+  </figure>
+  <details class="more"><summary>Show the full matrix check of \([S_x,S_y]=i\hbar S_z\)</summary><div>
+    <div class="eq">\[ \begin{aligned} \sigma_x\sigma_y &= \begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}0&-i\\ i&0\end{pmatrix}=\begin{pmatrix}i&0\\0&-i\end{pmatrix}=i\sigma_z,\\ \sigma_y\sigma_x &= \begin{pmatrix}0&-i\\ i&0\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix}=\begin{pmatrix}-i&0\\0&i\end{pmatrix}=-i\sigma_z,\\ [S_x,S_y] &= \tfrac{\hbar^2}{4}\big(i\sigma_z-(-i\sigma_z)\big)=\tfrac{\hbar^2}{4}\,2i\sigma_z=i\hbar\,\tfrac{\hbar}{2}\sigma_z=i\hbar S_z. \end{aligned} \]</div>
+    <p>With the Levi-Civita sum: \([S_x,S_y]=\sum_\ell i\hbar\epsilon_{xy\ell}S_\ell=i\hbar\epsilon_{xyz}S_z=i\hbar S_z\); the \(\ell=x\) and \(\ell=y\) terms vanish because an index repeats.</p>
+  </div></details>
+
+  <h3>Anticommutators: special to spin ½</h3>
+  <p>The same multiplication shows that for spin ½ two <em>different</em> components anticommute, while a component with itself gives a multiple of the identity:</p>
+  <div class="result"><span class="eq-label">Key result · spin ½ only</span>\[ \{S_j,S_k\}=\tfrac12\hbar^2\,\delta_{jk}\,\mathbb I, \qquad\text{so}\qquad \{S_x,S_y\}=0,\quad S_x^2=\tfrac12\{S_x,S_x\}=\tfrac14\hbar^2\,\mathbb I. \]</div>
+  <p>The commutation relations hold for <em>every</em> angular momentum; the anticommutation relations are unique to spin ½. Adding the three squares gives the total spin squared:</p>
+  <div class="eq">\[ S^2=S_x^2+S_y^2+S_z^2=\tfrac14\hbar^2\mathbb I+\tfrac14\hbar^2\mathbb I+\tfrac14\hbar^2\mathbb I=\tfrac34\hbar^2\,\mathbb I \quad\Longrightarrow\quad [S^2,S_i]=0 . \]</div>
+  <p>For spin ½ this is trivial, since \(S^2\) is a multiple of the identity and the identity commutes with everything. For a single spin \(s\), \(S^2=s(s+1)\hbar^2\,\mathbb I\) (for \(s=\tfrac12\): \(\tfrac12\cdot\tfrac32=\tfrac34\)). For combined systems \(S^2\) is no longer a multiple of \(\mathbb I\), yet \([S^2,S_i]=0\) still holds. A neat spin-½ trap: \([S_x^2,S_y]=0\), because \(S_x^2\) is just a number times \(\mathbb I\). For higher spins that card would be non-zero.</p>
+  <p>Since \(\sigma_k=2S_k/\hbar\), the Pauli matrices inherit both rules, with different numbers in front:</p>
+  <div class="result"><span class="eq-label">Key result · Pauli matrices</span>\[ [\sigma_i,\sigma_j]=2i\,\epsilon_{ijk}\,\sigma_k,\qquad \{\sigma_i,\sigma_j\}=2\delta_{ij}\,\mathbb I_2,\qquad \sigma_i\sigma_j=\delta_{ij}\mathbb I_2+i\epsilon_{ijk}\sigma_k . \]</div>
+  <p>Adding the two equations \(\sigma_x\sigma_y-\sigma_y\sigma_x=2i\sigma_z\) and \(\sigma_x\sigma_y+\sigma_y\sigma_x=0\) gives \(2\sigma_x\sigma_y=2i\sigma_z\), i.e. \(\sigma_x\sigma_y=i\sigma_z\). Each Pauli matrix is Hermitian, traceless and has determinant \(-1\). For two ordinary vectors \(\vec a,\vec b\) this gives the useful identity \((\vec a\cdot\vec\sigma)(\vec b\cdot\vec\sigma)=\vec a\cdot\vec b\,\mathbb I_2+i(\vec a\times\vec b)\cdot\vec\sigma\); for example \(\vec a=(1,2,2)\) gives \((\vec a\cdot\vec\sigma)^2=9\,\mathbb I_2\).</p>
+  <div class="plain warn"><p><strong>Careful with the factor 2.</strong> \([S_x,S_y]=i\hbar S_z\) but \([\sigma_x,\sigma_y]=2i\sigma_z\). Both say the same thing: insert \(S_k=\tfrac\hbar2\sigma_k\) and the factors work out. The game offers \(i\sigma_z\) as a trap.</p></div>
+
+  <h3>Raising and lowering spin</h3>
+  <p>The ladder operators \(S_\pm=S_x\pm iS_y\) (so \(S_+=\hbar|0\rangle\langle1|\), \(S_-=\hbar|1\rangle\langle0|\)) are not Hermitian, so they are not observables, but they are great cards. By linearity,</p>
+  <div class="eq">\[ [S_z,S_+]=[S_z,S_x]+i[S_z,S_y]=i\hbar S_y+i(-i\hbar S_x)=\hbar(S_x+iS_y)=\hbar S_+ ,\qquad [S_z,S_-]=-\hbar S_- . \]</div>
+  <p>This says \(S_+\) raises the \(S_z\) value by \(\hbar\): \(S_z(S_+|\psi\rangle)=(m+1)\hbar\,S_+|\psi\rangle\) when \(S_z|\psi\rangle=m\hbar|\psi\rangle\). The oscillator below uses exactly the same trick.</p>
+
+  <h3>Any angular momentum: where \(i\hbar\epsilon_{ijk}\) comes from</h3>
+  <p>The spin rule is the simplest case of a rule that holds for <em>every</em> angular momentum \(J\) (spin, orbital, or both together):</p>
+  <div class="result"><span class="eq-label">Key result · fundamental commutation relations</span>\[ [J_i,J_j]=i\hbar\,\epsilon_{ijk}\,J_k ,\qquad [J^2,J_k]=0 . \]</div>
+  <p>It comes from geometry alone. Angular momentum is defined as the generator of rotations: a tiny rotation by \(\mathrm d\phi\) about axis \(\hat n\) is \(\mathcal D(\hat n,\mathrm d\phi)=\mathbb I-\tfrac{i}{\hbar}\vec J\cdot\hat n\,\mathrm d\phi\), and a finite one is \(\exp(-i\vec J\cdot\hat n\,\phi/\hbar)\). Rotations about different axes do not commute, and the quantum operators must copy that.</p>
+  <details class="more"><summary>Show the derivation from rotations</summary><div>
+    <ol class="steps">
+      <li><p>Ordinary 3D rotation matrices by a small angle \(\epsilon\), kept to second order (\(\cos\epsilon\approx1-\epsilon^2/2\), \(\sin\epsilon\approx\epsilon\)), multiplied in both orders, differ only in two entries of size \(\epsilon^2\):</p>
+      <div class="eq">\[ [R_x(\epsilon),R_y(\epsilon)]=\begin{pmatrix}0&-\epsilon^2&0\\ \epsilon^2&0&0\\0&0&0\end{pmatrix}=R_z(\epsilon^2)-\mathbb I . \]</div>
+      <p>To first order in \(\epsilon\), small rotations commute; to second order, the mismatch is itself a rotation about \(z\) by \(\epsilon^2\).</p></li>
+      <li><p>Assume the quantum rotation operators multiply like the matrices they represent (a matrix representation of the rotation group): \([\mathcal D(x,\epsilon),\mathcal D(y,\epsilon)]=\mathcal D(z,\epsilon^2)-\mathbb I\).</p></li>
+      <li><p>Expand each exponential to second order, \(\mathcal D(\hat n,\epsilon)\approx\mathbb I-\tfrac{i}{\hbar}J_n\epsilon-\tfrac{1}{2\hbar^2}J_n^2\epsilon^2\):</p>
+      <div class="eq">\[ \Big(\mathbb I-\tfrac{iJ_x\epsilon}{\hbar}-\tfrac{J_x^2\epsilon^2}{2\hbar^2}\Big)\Big(\mathbb I-\tfrac{iJ_y\epsilon}{\hbar}-\tfrac{J_y^2\epsilon^2}{2\hbar^2}\Big)-(x\leftrightarrow y)=-\tfrac{iJ_z\epsilon^2}{\hbar}+O(\epsilon^3). \]</div></li>
+      <li><p>The identity terms, the first-order terms and the squares cancel between the two orders. Only the cross terms survive:</p>
+      <div class="eq">\[ \Big(-\tfrac{i\epsilon}{\hbar}\Big)^2\big(J_xJ_y-J_yJ_x\big)=-\tfrac{i\epsilon^2}{\hbar}J_z \;\Longrightarrow\; -\tfrac{\epsilon^2}{\hbar^2}[J_x,J_y]=-\tfrac{i\epsilon^2}{\hbar}J_z \;\Longrightarrow\; [J_x,J_y]=i\hbar J_z . \]</div></li>
+    </ol>
+    <p>Nothing here used \(\vec r\times\vec p\), which is why the rule also holds for spin. Because the generators do not commute, the rotation group SO(3) is called <em>non-Abelian</em>; translations, whose generators \(p_x,p_y,p_z\) all commute, form an <em>Abelian</em> group.</p>
+  </div></details>
+
+  <h3>Orbital angular momentum \(L=r\times p\)</h3>
+  <p>For orbital angular momentum we can also check the rule by brute force from \([x_i,p_j]=i\hbar\delta_{ij}\). With \(L_x=yp_z-zp_y\), \(L_y=zp_x-xp_z\), \(L_z=xp_y-yp_x\):</p>
+  <div class="eq">\[ \begin{aligned} [L_x,L_y] &= [yp_z-zp_y,\;zp_x-xp_z] = y[p_z,z]p_x+x[z,p_z]p_y = -i\hbar\,yp_x+i\hbar\,xp_y = i\hbar L_z,\\ [L_z,x] &= [xp_y-yp_x,\;x] = -y[p_x,x] = i\hbar\,y,\\ [L_z,y] &= [xp_y-yp_x,\;y] = x[p_y,y] = -i\hbar\,x,\\ [L_z,z] &= 0,\qquad [L_z,p_x] = [x,p_x]\,p_y = i\hbar\,p_y . \end{aligned} \]</div>
+  <p>So \(L_z\) "turns" \(x\) into \(y\) and \(y\) into \(-x\): the commutator with \(L_z\) is a small rotation about \(z\). This works for any vector operator, including \(\vec p\). (This brute-force route cannot justify the spin relations, because spin has no \(\vec r\times\vec p\) form.) Since \(\mathbf L^2\) and \(L_z\) commute, states are labelled \(|\ell,m_\ell\rangle\) with \(\mathbf L^2|\ell,m_\ell\rangle=\ell(\ell+1)\hbar^2|\ell,m_\ell\rangle\) and \(L_z|\ell,m_\ell\rangle=m_\ell\hbar|\ell,m_\ell\rangle\).</p>
+  <details class="more"><summary>Why commutators make things rotate (Baker–Hausdorff)</summary><div>
+    <p>Rotate a spin by \(\phi\) about \(z\): \(|\psi\rangle\to e^{-iS_z\phi/\hbar}|\psi\rangle\). The new \(\langle S_x\rangle\) is the old expectation value of \(e^{iS_z\phi/\hbar}S_xe^{-iS_z\phi/\hbar}\). The Baker–Hausdorff lemma writes this as nested commutators,</p>
+    <div class="eq">\[ e^{iG\lambda}Ae^{-iG\lambda}=A+i\lambda[G,A]+\frac{(i\lambda)^2}{2!}[G,[G,A]]+\cdots \]</div>
+    <p>With \(G=S_z\), \(A=S_x\), \(\lambda=\phi/\hbar\): \([S_z,S_x]=i\hbar S_y\), \([S_z,[S_z,S_x]]=\hbar^2S_x\), \([S_z,[S_z,[S_z,S_x]]]=i\hbar^3S_y\), and so on with period two. The even terms build a cosine series and the odd ones a sine series:</p>
+    <div class="eq">\[ e^{iS_z\phi/\hbar}S_xe^{-iS_z\phi/\hbar}=S_x\cos\phi-S_y\sin\phi . \]</div>
+    <p>So the average spin vector turns like an ordinary arrow, purely because of \([S_z,S_x]=i\hbar S_y\). With \(H=\omega S_z\) and \(\phi=\omega t\) this is spin precession (see <a href="spin-rotations.html">3.2 Rotating a spin ½</a>).</p>
+  </div></details>
+</section>
+
+<!-- ================= POSITION / MOMENTUM ================= -->
+<section class="section">
+  <h2 id="canonical" data-toc="Position & momentum">Position and momentum cards</h2>
+  <p>Momentum is the generator of <em>translations</em>. A tiny shift by \(\mathrm d\vec r\) moves a position eigenket, \(\mathcal T(\mathrm d\vec r)|\vec r\rangle=|\vec r+\mathrm d\vec r\rangle\), and has the form</p>
+  <div class="eq">\[ \mathcal T(\mathrm d\vec r)=\mathbb I-\frac{i\,\vec p\cdot\mathrm d\vec r}{\hbar} . \]</div>
+  <p>Compare "shift, then read the position" with "read the position, then shift". Acting on \(|\vec r\rangle\), the first gives \((\vec r+\mathrm d\vec r)|\vec r+\mathrm d\vec r\rangle\) and the second \(\vec r\,|\vec r+\mathrm d\vec r\rangle\). They differ by \(\mathrm d\vec r\), for every \(|\vec r\rangle\), so</p>
+  <div class="eq">\[ [\vec r,\mathcal T(\mathrm d\vec r)]=\mathrm d\vec r\,\mathbb I \;\Longrightarrow\; -\frac{i}{\hbar}[\vec r,\vec p\cdot\mathrm d\vec r]=\mathrm d\vec r\,\mathbb I . \]</div>
+  <p>Choosing \(\mathrm d\vec r\) along \(x\), \(y\) and \(z\) in turn (the component of \(\vec r\) and the direction of the shift can be chosen independently) gives the canonical commutation relations:</p>
+  <div class="result"><span class="eq-label">Key result · canonical commutation relations</span>\[ \boxed{[x_i,x_j]=0,\qquad [p_i,p_j]=0,\qquad [x_i,p_j]=i\hbar\,\delta_{ij}\,\mathbb I} \]</div>
+  <p>In words: positions commute with positions, momenta with momenta, and a position fails to commute only with the momentum <em>along the same axis</em>. So \([x,p_x]=i\hbar\) but \([x,p_y]=0\): a shift along \(y\) does not change \(x\). Before the identification \(\vec K=\vec p/\hbar\) (wave number, from de Broglie's \(\vec p=\hbar\vec k\)) the same relation reads \([x,K_x]=i\).</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 520 190" role="img" aria-labelledby="cg-f2t">
+      <title id="cg-f2t">Two paths around a rectangle, x then y and y then x, end at the same corner.</title>
+      <defs><marker id="cg-arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+      <marker id="cg-arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent2)"/></marker></defs>
+      <rect x="60" y="40" width="230" height="110" class="fill-soft"/>
+      <path d="M60 154 L286 154" class="accent" stroke-width="3" marker-end="url(#cg-arr2)"/>
+      <path d="M294 150 L294 44" class="accent" stroke-width="3" marker-end="url(#cg-arr2)"/>
+      <path d="M56 150 L56 44" class="accent2" stroke-width="3" marker-end="url(#cg-arr3)"/>
+      <path d="M60 36 L286 36" class="accent2" stroke-width="3" marker-end="url(#cg-arr3)"/>
+      <circle cx="58" cy="152" r="6" class="fill-accent"/>
+      <circle cx="292" cy="38" r="6" class="fill-accent2"/>
+      <text x="175" y="176" text-anchor="middle">Δx</text>
+      <text x="310" y="100">Δy</text>
+      <text x="38" y="100" text-anchor="end">Δy</text>
+      <text x="175" y="26" text-anchor="middle">Δx</text>
+      <text x="340" y="70">x then y  (teal)</text>
+      <text x="340" y="92">y then x  (orange)</text>
+      <text x="340" y="126" class="muted">same end point, so</text>
+      <text x="340" y="146" class="muted">[px, py] = 0</text>
+    </svg>
+    <figcaption>Translations in different directions commute: \(\mathcal T(\Delta x\,\hat x)\mathcal T(\Delta y\,\hat y)=\mathcal T(\Delta y\,\hat y)\mathcal T(\Delta x\,\hat x)\). Their generators must commute too, so \([p_x,p_y]=0\). Rotations about different axes do <em>not</em> commute, which is why \(L_x\) and \(L_y\) do not.</figcaption>
+  </figure>
+  <details class="more"><summary>Show why commuting translations force \([p_x,p_y]=0\)</summary><div>
+    <p>A finite translation is many tiny ones in a row: \(\mathcal T(\Delta x\,\hat x)=\lim_{N\to\infty}\big(\mathbb I-\tfrac{ip_x}{\hbar}\tfrac{\Delta x}{N}\big)^N=\exp(-ip_x\Delta x/\hbar)\). Expand both orders of the two exponentials to second order:</p>
+    <div class="eq">\[ \Big(\mathbb I-\tfrac{ip_x\Delta x}{\hbar}-\tfrac{p_x^2\Delta x^2}{2\hbar^2}\Big)\Big(\mathbb I-\tfrac{ip_y\Delta y}{\hbar}-\tfrac{p_y^2\Delta y^2}{2\hbar^2}\Big)-(\text{other order})=-\frac{\Delta x\,\Delta y}{\hbar^2}[p_x,p_y]+\cdots \]</div>
+    <p>The left side is zero for every \(\Delta x,\Delta y\), so \([p_x,p_y]=0\). Then the momenta have common eigenkets \(|\vec p\rangle=|p_x,p_y,p_z\rangle\), and \([\vec p,\mathcal T(\mathrm d\vec r)]=0\): translating a momentum eigenket only multiplies it by a phase, \(\mathcal T(\Delta\vec r)|\vec p\rangle=e^{-i\vec p\cdot\Delta\vec r/\hbar}|\vec p\rangle\).</p>
+  </div></details>
+
+  <h3>Products: \([x^2,p]\), \([x,p^2]\) and the free particle</h3>
+  <p>Use the product rule and \([x,p]=i\hbar\) (one dimension, \(p=p_x\)):</p>
+  <div class="eq">\[ \begin{aligned} [x^2,p] &= x[x,p]+[x,p]x = 2i\hbar\,x, & [p,x^2] &= -2i\hbar\,x,\\ [x,p^2] &= [x,p]p+p[x,p] = 2i\hbar\,p, & [x^3,p] &= 3i\hbar\,x^2 . \end{aligned} \]</div>
+  <p>The pattern is a derivative: \([f(x),p]=i\hbar f'(x)\) and \([x,g(p)]=i\hbar g'(p)\). For a free particle, \(H_{\text{free}}=p^2/2m\) is a function of \(p\) alone, so</p>
+  <div class="eq">\[ [H_{\text{free}},p]=0,\qquad [x,H_{\text{free}}]=\frac{[x,p^2]}{2m}=\frac{i\hbar\,p}{m}. \]</div>
+  <p>The first says momentum is conserved for a free particle; the second says the position changes with velocity \(p/m\) (the Heisenberg equation of motion uses exactly this commutator).</p>
+
+  <h3>Dirac's rule: from Poisson brackets to commutators</h3>
+  <p>In classical mechanics the Poisson bracket (written \([A,B]_{\text{classical}}\) here, so it is not confused with the anticommutator) is \([A,B]_{\text{classical}}=\sum_s\big(\tfrac{\partial A}{\partial q_s}\tfrac{\partial B}{\partial p_s}-\tfrac{\partial A}{\partial p_s}\tfrac{\partial B}{\partial q_s}\big)\), and \([x_i,p_j]_{\text{classical}}=\delta_{ij}\). Dirac (1925) noticed that quantum commutators follow from the replacement</p>
+  <div class="eq">\[ [A,B]_{\text{classical}}\;\longrightarrow\;[\,A,B\,]=i\hbar\,[A,B]_{\text{classical}}\,\mathbb I . \]</div>
+  <p>Example: \([x^2,p]_{\text{classical}}=2x\) gives \([x^2,p]=2i\hbar x\), matching the product rule. The \(i\) is needed because a Poisson bracket of real functions is real, while a commutator of Hermitian operators is anti-Hermitian; the \(\hbar\) fixes the units. Not every commutator has a classical twin: spin has none.</p>
+
+  <h3>What a non-zero commutator costs: uncertainty</h3>
+  <p>For any state, the spreads of two observables obey (see <a href="uncertainty.html">1.9 Variance and uncertainty</a>)</p>
+  <div class="eq">\[ \langle(\Delta A)^2\rangle\langle(\Delta B)^2\rangle\ \ge\ \tfrac14\big|\langle[A,B]\rangle\big|^2 . \]</div>
+  <p>With \([x,p_x]=i\hbar\) this gives \(\langle(\Delta x)^2\rangle\langle(\Delta p_x)^2\rangle\ge\hbar^2/4\), i.e. \(\Delta x\,\Delta p_x\ge\hbar/2\). With \([x,p_y]=0\) there is no limit at all: \(x\) and \(p_y\) can both be sharp. For spin, \([S_x,S_y]=i\hbar S_z\) gives a bound that depends on the state through \(\langle S_z\rangle\).</p>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>What is \([x^2,p]\)?</p>
+      <ol><li>\(i\hbar\,x\)</li><li>\(2i\hbar\,x\)</li><li>\(2i\hbar\,p\)</li><li>\(0\)</li></ol>
+      <div class="why"><p>Product rule: \([x^2,p]=x[x,p]+[x,p]x=i\hbar x+i\hbar x=2i\hbar x\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LADDER ================= -->
+<section class="section">
+  <h2 id="ladder">Oscillator ladder cards</h2>
+  <p>For the harmonic oscillator \(H=\tfrac{p^2}{2m}+\tfrac12m\omega^2x^2\), define the annihilation and creation operators</p>
+  <div class="eq">\[ a=\sqrt{\tfrac{m\omega}{2\hbar}}\Big(x+\tfrac{ip}{m\omega}\Big),\qquad a^\dagger=\sqrt{\tfrac{m\omega}{2\hbar}}\Big(x-\tfrac{ip}{m\omega}\Big). \]</div>
+  <p>Their commutator follows from \([x,p]=i\hbar\). The \([x,x]\) and \([p,p]\) pieces vanish and the two cross terms are equal:</p>
+  <div class="eq">\[ [a,a^\dagger]=\frac{m\omega}{2\hbar}\Big(-\frac{i}{m\omega}[x,p]+\frac{i}{m\omega}[p,x]\Big)=\frac{m\omega}{2\hbar}\Big(\frac{\hbar}{m\omega}+\frac{\hbar}{m\omega}\Big)=1 . \]</div>
+  <p>With the number operator \(N=a^\dagger a\) the Hamiltonian becomes \(H=\hbar\omega\big(N+\tfrac12\big)\), so \([H,N]=0\): \(H\) and \(N\) share the eigenkets \(|n\rangle\). Now the product rule \([AB,C]=A[B,C]+[A,C]B\):</p>
+  <div class="result"><span class="eq-label">Key result · ladder commutators</span>\[ [a,a^\dagger]=1,\qquad [N,a]=a^\dagger[a,a]+[a^\dagger,a]a=-a,\qquad [N,a^\dagger]=a^\dagger[a,a^\dagger]+[a^\dagger,a^\dagger]a=a^\dagger . \]</div>
+  <p>These two little commutators are the engine of the whole oscillator. Write \(Na=aN+[N,a]=aN-a\) and act on an eigenket \(N|n\rangle=n|n\rangle\):</p>
+  <div class="eq">\[ N\big(a|n\rangle\big)=(n-1)\,a|n\rangle,\qquad N\big(a^\dagger|n\rangle\big)=(n+1)\,a^\dagger|n\rangle . \]</div>
+  <p>So \(a\) moves one rung down and \(a^\dagger\) one rung up the energy ladder. Taking norms fixes the numbers, \(a|n\rangle=\sqrt n\,|n-1\rangle\) and \(a^\dagger|n\rangle=\sqrt{n+1}\,|n+1\rangle\), using \(aa^\dagger=a^\dagger a+[a,a^\dagger]=N+1\). The ladder must stop at \(a|0\rangle=0\), which gives \(n=0,1,2,\dots\) and \(E_n=(n+\tfrac12)\hbar\omega\). In energy language, \([H,a]=-\hbar\omega\,a\) and \([H,a^\dagger]=\hbar\omega\,a^\dagger\): each step removes or adds one quantum \(\hbar\omega\).</p>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 520 220" role="img" aria-labelledby="cg-f3t">
+      <title id="cg-f3t">Energy ladder of the oscillator: a-dagger moves up one rung, a moves down one rung, a acting on the ground state gives zero.</title>
+      <defs><marker id="cg-arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+      <marker id="cg-arr5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent2)"/></marker></defs>
+      <line x1="80" y1="190" x2="230" y2="190" class="stroke" stroke-width="2"/>
+      <line x1="80" y1="145" x2="230" y2="145" class="stroke" stroke-width="2"/>
+      <line x1="80" y1="100" x2="230" y2="100" class="stroke" stroke-width="2"/>
+      <line x1="80" y1="55" x2="230" y2="55" class="stroke" stroke-width="2"/>
+      <text x="70" y="195" text-anchor="end">n = 0</text><text x="70" y="150" text-anchor="end">n = 1</text><text x="70" y="105" text-anchor="end">n = 2</text><text x="70" y="60" text-anchor="end">n = 3</text>
+      <text x="240" y="195" class="muted">½ ħω</text><text x="240" y="150" class="muted">3/2 ħω</text><text x="240" y="105" class="muted">5/2 ħω</text><text x="240" y="60" class="muted">7/2 ħω</text>
+      <text x="155" y="30" text-anchor="middle" class="muted">⋮</text>
+      <path d="M120 140 L120 106" class="accent" stroke-width="2.5" marker-end="url(#cg-arr4)"/>
+      <text x="114" y="128" text-anchor="end">a†</text>
+      <path d="M190 105 L190 139" class="accent2" stroke-width="2.5" marker-end="url(#cg-arr5)"/>
+      <text x="196" y="128">a</text>
+      <text x="320" y="80">[N, a†] = +a†  : one rung up</text>
+      <text x="320" y="104">[N, a] = −a  : one rung down</text>
+      <text x="320" y="128">spacing ħω, [H, a] = −ħω a</text>
+      <text x="320" y="170" class="muted">a|0⟩ = 0 (the null ket):</text>
+      <text x="320" y="190" class="muted">the ladder stops at the bottom</text>
+    </svg>
+    <figcaption>The energy ladder. The commutators \([N,a^\dagger]=a^\dagger\) and \([N,a]=-a\) are what make \(a^\dagger\) and \(a\) step up and down by exactly one rung.</figcaption>
+  </figure>
+  <div class="plain warn"><p><strong>Careful.</strong> \([a,a^\dagger]=1\) can only hold in an infinite-dimensional space. For finite matrices the trace of any commutator is zero, but \(\operatorname{Tr}\mathbb I=d\). If you cut the oscillator off at \(d\) levels you get \([a,a^\dagger]=\operatorname{diag}(1,\dots,1,-(d-1))\). The same argument shows \([x,p]=i\hbar\) needs infinitely many dimensions.</p></div>
+  <p>Position and momentum do <em>not</em> commute with \(H\): \([x,H]=\tfrac{i\hbar p}{m}\) and \([p,H]=-i\hbar m\omega^2x\). That is why \(x=\sqrt{\tfrac{\hbar}{2m\omega}}(a+a^\dagger)\) and \(p=-i\sqrt{\tfrac{m\hbar\omega}{2}}(a-a^\dagger)\) are not diagonal in the \(|n\rangle\) basis: energy eigenstates are not position or momentum eigenstates. In \(|n\rangle\), \(\langle x\rangle=\langle p\rangle=0\) and \(\Delta x\,\Delta p=\hbar(n+\tfrac12)\), smallest for the ground state.</p>
+</section>
+
+<!-- ================= COMPATIBLE ================= -->
+<section class="section">
+  <h2 id="compatible" data-toc="Why commuting matters">Why "commute" matters: compatible observables</h2>
+  <p>Commuting is not just algebra. For observables it decides what can be known at the same time.</p>
+
+  <h3>Commuting operators share eigenkets</h3>
+  <p><strong>Theorem.</strong> Let \(A\) and \(B\) be compatible, \([A,B]=0\), and let \(A\) have non-degenerate eigenvalues \(\lambda_i\) with eigenkets \(|i\rangle\). Then the matrix of \(B\) in this basis, \(\langle i|B|j\rangle\), is diagonal, so every \(|i\rangle\) is also an eigenket of \(B\).</p>
+  <ol class="steps">
+    <li><p>\(A|j\rangle=\lambda_j|j\rangle\). Taking the bra of \(A|i\rangle=\lambda_i|i\rangle\) gives \(\langle i|A^\dagger=\lambda_i^*\langle i|\); since \(A\) is Hermitian, \(\langle i|A=\lambda_i\langle i|\).</p></li>
+    <li><p>Sandwich the commutator, acting with \(A\) to the left in the first term and to the right in the second:</p>
+    <div class="eq">\[ 0=\langle i|[A,B]|j\rangle=\langle i|AB|j\rangle-\langle i|BA|j\rangle=(\lambda_i-\lambda_j)\,\langle i|B|j\rangle . \]</div></li>
+    <li><p>For \(i\neq j\) the eigenvalues differ, so \(\langle i|B|j\rangle=0\). Then \(B=\sum_i|i\rangle\langle i|B|i\rangle\langle i|\) and \(B|j\rangle=\langle j|B|j\rangle\,|j\rangle\). \(\blacksquare\)</p></li>
+  </ol>
+  <p>If \(A\) is <a href="glossary.html#degeneracy">degenerate</a>, the same argument shows \(B\) is <em>block</em>-diagonal, one block per repeated eigenvalue. Inside each block we may take any combinations of the kets (they all have the same \(A\) value), so we pick the ones that diagonalise that block of \(B\). Either way:</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ [A,B]=0\ \Longrightarrow\ \text{a complete set of simultaneous eigenkets } |a,b\rangle:\quad A|a,b\rangle=\lambda_a|a,b\rangle,\ \ B|a,b\rangle=\mu_b|a,b\rangle . \]</div>
+  <p>Example: every spin-½ state has \(S^2=\tfrac34\hbar^2\), so "the state with \(S^2=\tfrac34\hbar^2\)" is ambiguous (the eigenvalue is 2-fold degenerate and every basis is an eigenbasis). Adding the commuting \(S_z\) fixes it: \(|\tfrac34\hbar^2,\pm\tfrac\hbar2\rangle\) are just \(|0\rangle,|1\rangle\). In the same way \(|\ell,m_\ell\rangle\) needs both numbers: \(\ell=1\) allows \(m_\ell=-1,0,1\), and \(m_\ell=1\) allows \(\ell=1,2,\dots\). When we keep adding commuting observables until any further one would break commutation, we have a <strong>complete set of commuting observables</strong> (maximal commuting set); its joint labels pick out each basis ket uniquely, e.g. \(\{H,\mathbf L^2,L_z\}\) giving \(|n,\ell,m_\ell\rangle\) for a spinless hydrogen atom. For spin ½, \(\{S^2,S_x\}\) is already maximal: \(S_y\) cannot join, because \([S_x,S_y]\neq0\).</p>
+  <details class="more"><summary>A small example where neither operator alone is enough</summary><div>
+    <div class="eq">\[ A=\begin{pmatrix}1&0&0\\0&1&0\\0&0&2\end{pmatrix},\qquad B=\begin{pmatrix}1&0&0\\0&-1&0\\0&0&1\end{pmatrix},\qquad [A,B]=0 . \]</div>
+    <p>\(A\) alone cannot tell \(|1\rangle\) from \(|2\rangle\) (both give 1), and \(B\) alone cannot tell \(|1\rangle\) from \(|3\rangle\). Together the pairs \((1,+1)\), \((1,-1)\), \((2,+1)\) are all different, so \(\{A,B\}\) is a complete set of commuting observables. Start in \((|1\rangle+|2\rangle+|3\rangle)/\sqrt3\): measuring \(A\) gives 1 with probability \(2/3\) (projector \(|1\rangle\langle1|+|2\rangle\langle2|\), rank 2) and leaves \((|1\rangle+|2\rangle)/\sqrt2\); then \(B\) gives \(\pm1\) with probability \(\tfrac12\) each; then \(A\) gives 1 again for sure.</p>
+  </div></details>
+
+  <h3>Measuring one after the other</h3>
+  <p>If \([A,B]=0\), measure \(A\) (get \(\lambda_a\)), then \(B\) (get \(\mu_b\)), then \(A\) again: the third result is \(\lambda_a\) with certainty. The \(B\) measurement leaves the state inside the \(\lambda_a\) eigenspace (any superposition of kets with the same \(A\) value still has that value), so it does not destroy what \(A\) told us:</p>
+  <div class="eq">\[ |\psi\rangle\ \xrightarrow[\ \lambda_a\ ]{A}\ |\varphi_a\rangle\ \xrightarrow[\ \mu_b\ ]{B}\ |a,b\rangle\ \xrightarrow[\ \lambda_a\ ]{A}\ |a,b\rangle . \]</div>
+  <p>With degeneracy, the projector for outcome \(\lambda_a\) is \(E_a=\sum_{i\in I_a}|a,b^{(i)}\rangle\langle a,b^{(i)}|\), whose rank equals the degeneracy.</p>
+  <p><strong>Incompatible observables have no complete set of common eigenkets.</strong> Suppose they did. Then on every basis ket \(AB|a,b\rangle=\lambda_a\mu_b|a,b\rangle=BA|a,b\rangle\); any ket is a combination of these, so \(AB=BA\) on every ket, i.e. \([A,B]=0\), a contradiction. A few shared eigenkets are still possible: the \(\ell=0\) state is an eigenket of both \(L_x\) and \(L_z\) (both give 0), although \([L_z,L_x]=i\hbar L_y\neq0\). For spin ½, \(S_x\) and \(S_z\) share no eigenket at all.</p>
+  <p>For a chain of filters \(A\to B\to C\), measuring the middle observable \(B\) (even if you ignore its result) gives \(\sum_b|\langle c|b\rangle|^2|\langle b|a\rangle|^2\), while removing \(B\) gives \(|\langle c|a\rangle|^2=\big|\sum_b\langle c|b\rangle\langle b|a\rangle\big|^2\). The difference is the interference terms. They are guaranteed to agree if \([A,B]=0\) or \([B,C]=0\). Example: \(S_z{+}\to S_x\to S_z{-}\) gives \(\tfrac12\cdot\tfrac12+\tfrac12\cdot\tfrac12=\tfrac12\) with the \(S_x\) filter and \(0\) without it.</p>
+
+  <h3>Projectors: when do they commute?</h3>
+  <p>A <a href="glossary.html#projector">projector</a> satisfies \(P^2=P=P^\dagger\). Two <strong>orthogonal projectors commute</strong>: if \(P_1P_2=0\) then also \(P_2P_1=(P_1P_2)^\dagger=0\), so \([P_1,P_2]=0\). Example: \(P_0=|0\rangle\langle0|\) and \(P_1=|1\rangle\langle1|\) give \(P_0P_1=|0\rangle\langle0|1\rangle\langle1|=0=P_1P_0\). The spectral projectors of one observable all commute with each other and with the observable itself. But projectors for <em>different</em> observables usually do not: \([\,|0\rangle\langle0|,\,|+\rangle\langle+|\,]=\tfrac{i}{2}\sigma_y\neq0\), the projector version of \([S_z,S_x]\neq0\). Try it in the calculator above. More in <a href="projectors.html">1.5+ Projectors</a> and <a href="qubit-projectors.html">1.7+ Qubit projectors</a>.</p>
+</section>
+
+<!-- ================= DECK ================= -->
+<section class="section">
+  <h2 id="deck">All the cards</h2>
+  <p>Every card in the game, sorted by topic, with its value and the one-line reason. The level shows when the card joins the Quick round (1 = from the start, 3 = expert).</p>
+  <details class="more" id="cg-deck-box"><summary>Show the whole deck (spoilers)</summary><div>
+    <div class="table-wrap"><table class="data cg-deck-table">
+      <thead><tr><th>Bracket</th><th>Value</th><th>Level</th><th>Why</th></tr></thead>
+      <tbody id="cg-deck"></tbody>
+    </table></div>
+  </div></details>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="The physics behind the cards">
+    <div class="quiz-q" data-answer="B">
+      <p>What is \([S_y,S_x]\)?</p>
+      <ol><li>\(i\hbar S_z\)</li><li>\(-i\hbar S_z\)</li><li>\(0\)</li><li>\(-i\hbar S_x\)</li></ol>
+      <div class="why"><p>\(y\to x\) goes against the cyclic order, so \(\epsilon_{yxz}=-1\) and \([S_y,S_x]=-[S_x,S_y]=-i\hbar S_z\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Which pair of observables is compatible?</p>
+      <ol><li>\(x\) and \(p_x\)</li><li>\(S_x\) and \(S_y\)</li><li>\(\mathbf L^2\) and \(L_z\)</li><li>\(L_z\) and \(x\)</li></ol>
+      <div class="why"><p>\([\mathbf L^2,L_z]=0\), so they share the eigenkets \(|\ell,m_\ell\rangle\). The others give \(i\hbar\), \(i\hbar S_z\) and \(i\hbar y\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="3" data-tol="0.01">
+      <p>Write \([x^3,p]=c\;i\hbar\,x^2\). What is the number \(c\)?</p>
+      <div class="why"><p>Product rule twice: \([x^3,p]=x^2[x,p]+[x^2,p]x=i\hbar x^2+2i\hbar x^2=3i\hbar x^2\), so \(c=3\) (the derivative of \(x^3\)).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>Why does \(a\) lower the oscillator level by exactly one?</p>
+      <ol><li>Because \([N,a]=-a\), so \(N(a|n\rangle)=(n-1)\,a|n\rangle\)</li><li>Because \(a\) is Hermitian</li><li>Because \([a,a^\dagger]=0\)</li><li>Because \(H\) and \(a\) commute</li></ol>
+      <div class="why"><p>\(Na=aN+[N,a]=aN-a\), so on \(|n\rangle\) we get \((n-1)a|n\rangle\). (\(a\) is not Hermitian, \([a,a^\dagger]=1\), and \([H,a]=-\hbar\omega a\neq0\).)</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>\([A,B]=0\) and \(A\) has non-degenerate eigenvalues. In the eigenbasis of \(A\), the matrix of \(B\) is</p>
+      <ol><li>proportional to the identity</li><li>zero</li><li>block-diagonal with 2×2 blocks</li><li>diagonal</li></ol>
+      <div class="why"><p>\((\lambda_i-\lambda_j)\langle i|B|j\rangle=0\) and \(\lambda_i\neq\lambda_j\) for \(i\neq j\), so all off-diagonal entries vanish. The eigenkets of \(A\) are eigenkets of \(B\) too.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.5" data-tol="0.01">
+      <p>Spin ½ in \(|S_z;+\rangle\) passes an \(S_x\) measurement (both outputs kept, result ignored), then an \(S_z\) filter that keeps only \(S_z;-\). What fraction gets through?</p>
+      <div class="why"><p>\(\sum_b|\langle S_z;-|b\rangle|^2|\langle b|S_z;+\rangle|^2=\tfrac12\cdot\tfrac12+\tfrac12\cdot\tfrac12=\tfrac12\). Without the \(S_x\) measurement it would be \(0\): \(S_x\) does not commute with \(S_z\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Using \([\sigma_x,\sigma_y]=2i\sigma_z\) and \(\{\sigma_x,\sigma_y\}=0\), what is \(\sigma_x\sigma_y\)?</p>
+      <ol><li>\(0\)</li><li>\(2i\sigma_z\)</li><li>\(i\sigma_z\)</li><li>\(\mathbb I\)</li></ol>
+      <div class="why"><p>\(\sigma_x\sigma_y=\tfrac12([\sigma_x,\sigma_y]+\{\sigma_x,\sigma_y\})=\tfrac12(2i\sigma_z+0)=i\sigma_z\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>For which pair is there <em>no</em> uncertainty limit, so both can be sharp at once?</p>
+      <ol><li>\(x\) and \(p_x\)</li><li>\(x\) and \(p_y\)</li><li>\(S_x\) and \(S_z\) for a spin in \(|S_y;+\rangle\)</li><li>\(H\) and \(x\) for the oscillator</li></ol>
+      <div class="why"><p>\([x,p_y]=0\), so the bound \(\tfrac14|\langle[x,p_y]\rangle|^2\) is zero, and there are states in which \(x\) and \(p_y\) both have sharp values. For \(S_x,S_z\) in \(|S_y;+\rangle\) the bound is \(\tfrac14\hbar^2\langle S_y\rangle^2=\hbar^4/16\neq0\).</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>\([A,B]=AB-BA\), \(\{A,B\}=AB+BA\). Zero commutator: compatible observables, a shared eigenbasis, no uncertainty limit, and \(A\to B\to A\) gives the first result back.</li>
+    <li>Angular momentum: \([J_i,J_j]=i\hbar\epsilon_{ijk}J_k\) (from non-commuting rotations), \([J^2,J_k]=0\). Spin ½: \([S_x,S_y]=i\hbar S_z\), \(\{S_j,S_k\}=\tfrac12\hbar^2\delta_{jk}\mathbb I\), \(S^2=\tfrac34\hbar^2\mathbb I\).</li>
+    <li>Pauli: \([\sigma_i,\sigma_j]=2i\epsilon_{ijk}\sigma_k\), \(\{\sigma_i,\sigma_j\}=2\delta_{ij}\mathbb I\), \(\sigma_x\sigma_y=i\sigma_z\).</li>
+    <li>Canonical: \([x_i,x_j]=[p_i,p_j]=0\), \([x_i,p_j]=i\hbar\delta_{ij}\) (momentum generates translations). Products: \([x^2,p]=2i\hbar x\), \([x,p^2]=2i\hbar p\), \([H_{\text{free}},p]=0\). Orbital: \([L_z,x]=i\hbar y\), \([L_z,y]=-i\hbar x\).</li>
+    <li>Oscillator: \([a,a^\dagger]=1\), \([N,a]=-a\), \([N,a^\dagger]=a^\dagger\), so \(a\) and \(a^\dagger\) step down and up the ladder.</li>
+    <li>Tools: \([A,B]=-[B,A]\), product rule \([A,BC]=[A,B]C+B[A,C]\), \([A,f(A)]=0\); orthogonal projectors commute.</li>
+    <li>More games: <a href="minigames.html">all minigames</a>.</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>

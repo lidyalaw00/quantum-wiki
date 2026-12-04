@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The harmonic oscillator · Quantum Wiki</title>
+<meta name="description" content="The quantum harmonic oscillator solved with ladder operators: the energy ladder, the ground-state Gaussian, matrices of a, a†, x, p and the Hermite wave functions.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('quantum-wiki-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/quiz.js"></script>
+<script defer src="assets/plot.js"></script>
+<script defer src="assets/js/harmonic-oscillator.js"></script>
+<style>
+  canvas.plot.ho-floor { height: 240px; }
+  canvas.plot.ho-ladder { height: 300px; }
+  canvas.plot.ho-wf { height: 320px; }
+  .ho-formula { overflow-x: auto; overflow-y: hidden; margin: 6px 0; font-size: 15px; min-height: 26px; }
+  .ho-scroll { max-height: 230px; overflow: auto; }
+  .ho-scroll table.data td { white-space: nowrap; }
+  table.data tr.bad td { color: var(--bad); font-weight: 600; }
+  table.data tr.ok td { color: var(--good); font-weight: 600; }
+  .ho-mat { display: grid; grid-template-columns: auto repeat(6, minmax(0, 1fr)); gap: 3px; margin: 8px 0; font-size: 13px; }
+  .ho-mat .h { color: var(--muted); font-size: 12px; text-align: center; align-self: center; padding: 2px 4px; white-space: nowrap; }
+  .ho-mat button { min-width: 0; min-height: 36px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); cursor: pointer; overflow: hidden; font: inherit; }
+  .ho-mat button.zero { color: var(--muted); opacity: .55; }
+  .ho-mat button.nz { background: var(--accent-bg); border-color: var(--accent); font-weight: 600; }
+  .ho-mat button.art { border: 2px dashed var(--bad); }
+  .ho-mat button.sel { outline: 3px solid var(--accent2); outline-offset: 1px; }
+  .ho-mat .katex { font-size: 1em; }
+  .ho-ops { flex-wrap: wrap; }
+  main .slider-row { grid-template-columns: auto minmax(0, 1fr) 48px; }
+  main .slider-row label { white-space: nowrap; }
+  .ho-ket { font-size: 22px; min-height: 36px; overflow-x: auto; overflow-y: hidden; }
+  @media (max-width: 420px) { .ho-mat { font-size: 11px; } .ho-mat button { min-height: 32px; } }
+</style>
+<style id="course-navigation-style">
+.course-home-header{display:block!important;position:relative;z-index:5;margin:0!important;padding:12px 20px!important;border:0;border-bottom:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#225759;font:600 14px/1.5 system-ui,sans-serif;text-align:center;width:100%;box-sizing:border-box}
+.course-home-header a{color:inherit!important;text-decoration:none!important;display:inline-block;padding:3px 8px}.course-home-header a:hover{text-decoration:underline!important}
+.course-license-footer{display:flex!important;flex-direction:column;align-items:center;gap:12px;clear:both;position:relative;width:100%;box-sizing:border-box;margin:32px 0 0!important;padding:24px 20px!important;border:0;border-top:1px solid #dbe5e6;border-radius:0;background:#f1f7f7;color:#46676a;font:12px/1.6 system-ui,sans-serif;text-align:center}
+.course-license-footer .course-license-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px}.course-license-footer a{color:inherit!important;text-decoration:none!important}.course-license-footer a:hover{text-decoration:underline!important}.course-license-footer .course-license-badge{border:1px solid #b6cecf;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em}.course-home-header a:focus-visible,.course-license-footer a:focus-visible{outline:2px solid #087b76;outline-offset:4px}
+@media print{.course-home-header,.course-license-footer{display:none!important}}
+</style></head>
+<body data-page="harmonic-oscillator"><nav class="course-home-header" aria-label="Course home"><a href="/quantum-wiki/">← Quantum Wiki</a></nav>
+<header class="header"><div class="header-inner">
+<button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+<a href="index.html" class="brand" aria-label="Quantum Wiki home"><span class="brand-mark"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="2.7" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(-42 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="6.2" stroke="currentColor" stroke-width="1.3" transform="rotate(42 16 16)"/><circle cx="25.2" cy="8.6" r="2" fill="currentColor"/></svg></span><span><span class="brand-name">Quantum Wiki</span><span class="brand-sub">Quantum ideas in plain words</span></span></a>
+<div class="header-spacer"></div>
+<button class="theme" id="theme" type="button"><span id="theme-icon">◐</span><span id="theme-text">Dark mode</span></button>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+
+<main id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb" data-auto></nav>
+<div class="eyebrow">Part II · Chapter 2.5</div>
+<h1>The harmonic oscillator</h1>
+<p class="lead">A mass on a spring is the most useful model in all of quantum mechanics. On this page we solve it with algebra alone: two “ladder” operators give every energy level, show that the levels are evenly spaced, and hand us all the wave functions.</p>
+<div class="meta"><span>Level: intermediate</span><span>About 45 minutes</span><span>5 interactive widgets</span><span>Quiz</span></div>
+<p class="source-note">Follows the lecture slides <em>Quantum Dynamics 4</em> (end), <em>Quantum Dynamics 5</em> and the start of <em>Quantum Dynamics 6</em> (Sakurai, <em>Modern Quantum Mechanics</em>, §2.3).</p>
+
+<!-- ============ 1. Why ============ -->
+<section class="section">
+  <h2 id="why">Why the oscillator matters</h2>
+  <p>A <a href="glossary.html#harmonic-oscillator">simple harmonic oscillator</a> (SHO, 簡諧振子) is anything that is pulled back to its resting place with a force proportional to how far it has moved. The textbook picture is a mass \(m\) hanging on a spring. The lecture gives three reasons why this simple system is so important:</p>
+  <ul>
+    <li><strong>To some extent, any potential well looks like an SHO.</strong> Zoom in on the bottom of any smooth valley and it looks like a parabola.</li>
+    <li>So the SHO describes things from <strong>molecular vibrations</strong> (分子振動) to <strong>nuclear structure</strong> (核子結構).</li>
+    <li>It is the <strong>starting point of quantum field theory</strong> (量子場論), where every mode of a field behaves like an oscillator.</li>
+  </ul>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 560 230" role="img" aria-label="A bumpy potential with several wells; near the bottom of the deepest well a parabola fits it closely">
+      <path class="stroke" d="M30 215 H545 M30 215 V12" fill="none" stroke-width="1.2"/>
+      <path class="accent" fill="none" stroke-width="2.6" d="M30.0 27.7 L34.2 23.7 L38.5 21.3 L42.7 20.7 L47.0 21.8 L51.2 24.6 L55.5 29.0 L59.8 34.8 L64.0 41.6 L68.3 49.4 L72.5 57.6 L76.7 66.1 L81.0 74.5 L85.2 82.5 L89.5 90.0 L93.8 96.6 L98.0 102.4 L102.3 107.2 L106.5 111.1 L110.8 114.1 L115.0 116.3 L119.3 118.0 L123.5 119.3 L127.7 120.4 L132.0 121.6 L136.2 123.2 L140.5 125.3 L144.8 128.0 L149.0 131.6 L153.2 136.0 L157.5 141.2 L161.8 147.2 L166.0 153.9 L170.2 161.0 L174.5 168.2 L178.8 175.4 L183.0 182.2 L187.2 188.3 L191.5 193.3 L195.8 197.1 L200.0 199.4 L204.2 200.0 L208.5 198.7 L212.8 195.7 L217.0 190.8 L221.2 184.3 L225.5 176.3 L229.8 167.0 L234.0 156.9 L238.3 146.2 L242.5 135.4 L246.8 124.9 L251.0 115.0 L255.2 106.2 L259.5 98.7 L263.8 92.8 L268.0 88.7 L272.2 86.5 L276.5 86.3 L280.8 88.1 L285.0 91.6 L289.2 96.7 L293.5 103.2 L297.8 110.7 L302.0 118.9 L306.2 127.4 L310.5 136.0 L314.8 144.1 L319.0 151.6 L323.3 158.2 L327.5 163.8 L331.8 168.0 L336.0 171.0 L340.2 172.8 L344.5 173.3 L348.8 172.7 L353.0 171.3 L357.2 169.3 L361.5 166.8 L365.8 164.2 L370.0 161.7 L374.2 159.4 L378.5 157.6 L382.8 156.5 L387.0 155.9 L391.2 156.1 L395.5 156.9 L399.8 158.2 L404.0 159.8 L408.2 161.6 L412.5 163.2 L416.8 164.4 L421.0 165.0 L425.2 164.7 L429.5 163.2 L433.8 160.5 L438.0 156.2 L442.2 150.5 L446.5 143.3 L450.8 134.7 L455.0 124.8 L459.2 113.9 L463.5 102.2 L467.8 90.2 L472.0 78.1 L476.2 66.3 L480.5 55.2 L484.7 45.2 L489.0 36.5 L493.2 29.5 L497.5 24.4 L501.7 21.2 L506.0 20.0 L510.3 20.8 L514.5 23.5 L518.8 27.8 L523.0 33.5 L527.2 40.4 L531.5 47.9 L535.8 55.7 L540.0 63.5"/>
+      <path class="accent2 dash" fill="none" stroke-width="2.2" d="M156.6 91.5 L159.0 102.1 L161.3 112.1 L163.7 121.6 L166.0 130.6 L168.3 139.0 L170.7 146.8 L173.0 154.2 L175.3 160.9 L177.7 167.2 L180.0 172.9 L182.4 178.0 L184.7 182.6 L187.0 186.7 L189.4 190.2 L191.7 193.2 L194.1 195.7 L196.4 197.6 L198.7 198.9 L201.1 199.7 L203.4 200.0 L205.7 199.7 L208.1 198.9 L210.4 197.6 L212.8 195.7 L215.1 193.2 L217.4 190.2 L219.8 186.7 L222.1 182.6 L224.4 178.0 L226.8 172.9 L229.1 167.2 L231.5 160.9 L233.8 154.2 L236.1 146.8 L238.5 139.0 L240.8 130.6 L243.1 121.6 L245.5 112.1 L247.8 102.1 L250.1 91.5"/>
+      <circle class="fill-accent2" cx="203.4" cy="200" r="4"/>
+      <text x="38" y="14">V(x)</text><text x="528" y="210">x</text>
+      <text x="258" y="70" class="muted">another well</text>
+      <text x="100" y="80">parabola fit</text>
+      <text x="176" y="226" class="muted">x₀ (a minimum)</text>
+    </svg>
+    <figcaption>A bumpy potential (green) with several wells, like the lecturer's sketch. Near the bottom of a well, the parabola \(V(x_0)+\tfrac12V''(x_0)(x-x_0)^2\) (dashed orange) fits it very well. Small wobbles in any well are therefore oscillator motion.</figcaption>
+  </figure>
+
+  <h3>Why every well is a parabola at the bottom</h3>
+  <p>Expand \(V\) around a minimum \(x_0\) (Taylor series). The straight-line term vanishes because the slope is zero there, \(V'(x_0)=0\):</p>
+  <div class="eq">\[ \begin{gathered} V(x) \approx V(x_0) + \tfrac12 V''(x_0)\,(x-x_0)^2, \\ k = V''(x_0), \qquad \omega = \sqrt{\frac{V''(x_0)}{m}}. \end{gathered} \]</div>
+  <p>Example: for \(V(x) = V_0\bigl(1-\cos(x/a)\bigr)\) we get \(V''(0) = V_0/a^2\), so small oscillations have \(\omega = \sqrt{V_0/(ma^2)}\).</p>
+
+  <h3>The Hamiltonian</h3>
+  <p>Classically, a spring with stiffness \(k\) (the spring constant) gives the potential \(\tfrac12 kx^2\), and the mass swings with angular frequency</p>
+  <div class="eq">\[ \omega = \sqrt{\frac{k}{m}}, \qquad\text{so}\qquad \tfrac12 kx^2 = \tfrac12 m\omega^2 x^2 . \]</div>
+  <p>For example, a 0.5 kg mass on a spring with \(k = 200\) N/m has \(\omega = \sqrt{200/0.5} = 20\) rad/s.</p>
+  <p>To get the quantum <a href="glossary.html#hamiltonian">Hamiltonian</a> we use the usual recipe: take the classical energy and replace the numbers \(x, p\) by the operators \(\boldsymbol x, \boldsymbol p\) (bold letters are operators):</p>
+  <div class="result"><span class="eq-label">The SHO Hamiltonian</span>\[ \boldsymbol H = \frac{\boldsymbol p^2}{2m} + \frac{m\omega^2\boldsymbol x^2}{2} = \frac12 m\omega^2\Bigl(\boldsymbol x^2 + \frac{\boldsymbol p^2}{m^2\omega^2}\Bigr) \]</div>
+  <p>The last form pulls out \(\tfrac12 m\omega^2\). It looks like “a sum of two squares”, and that is the hint for everything that follows. The only extra fact we need is the <a href="glossary.html#commutator">commutator</a> \([\boldsymbol x,\boldsymbol p] = i\hbar\,\mathbb I\).</p>
+  <div class="plain"><p><strong>In short.</strong> Learn the oscillator once, and you understand the bottom of every potential well, from molecules to nuclei to light.</p></div>
+</section>
+
+<!-- ============ 2. Energy floor ============ -->
+<section class="section">
+  <h2 id="floor" data-toc="An energy floor">An energy floor: completing the square</h2>
+  <p>Before solving anything, the lecturer shows a neat trick that proves the energy can never drop below a certain value.</p>
+
+  <h3>The trick: \(\boldsymbol O^\dagger\boldsymbol O\) plus a constant</h3>
+  <p>Suppose we can write a Hamiltonian as \(\boldsymbol H = \boldsymbol O^\dagger\boldsymbol O + c\,\mathbb I\) for some operator \(\boldsymbol O\) and some number \(c\). Then for every normalised state \(|\psi\rangle\):</p>
+  <div class="eq">\[ \langle\boldsymbol H\rangle_{\psi} = \underbrace{\langle\psi|\boldsymbol O^\dagger\boldsymbol O|\psi\rangle}_{=\ \|\boldsymbol O|\psi\rangle\|^2\ \ge\ 0} + c\,\underbrace{\langle\psi|\psi\rangle}_{=\ 1} \;\ge\; c . \]</div>
+  <p>The first term is the squared length of the ket \(\boldsymbol O|\psi\rangle\), and a squared length is never negative. So no state can have average energy below \(c\), and no energy eigenvalue can be below \(c\) either.</p>
+
+  <h3>Completing the square for the oscillator</h3>
+  <p>For ordinary numbers, \(x^2 + y^2 = (x - iy)(x + iy)\). So we try</p>
+  <div class="eq">\[ \boldsymbol H \overset{?}{=} \tfrac12 m\omega^2\Bigl(\boldsymbol x - \frac{i\boldsymbol p}{m\omega}\Bigr)\Bigl(\boldsymbol x + \frac{i\boldsymbol p}{m\omega}\Bigr). \]</div>
+  <p>For operators this is <em>almost</em> right. Multiply out carefully, keeping the order of \(\boldsymbol x\) and \(\boldsymbol p\):</p>
+  <ol class="steps">
+    <li><p>Expand the product. The cross terms do not cancel, they leave a commutator:</p>
+      <div class="eq">\[ \Bigl(\boldsymbol x - \frac{i\boldsymbol p}{m\omega}\Bigr)\Bigl(\boldsymbol x + \frac{i\boldsymbol p}{m\omega}\Bigr) = \boldsymbol x^2 + \frac{\boldsymbol p^2}{m^2\omega^2} + \frac{i}{m\omega}\bigl(\boldsymbol x\boldsymbol p - \boldsymbol p\boldsymbol x\bigr). \]</div></li>
+    <li><p>Use \([\boldsymbol x,\boldsymbol p] = i\hbar\,\mathbb I\), so the last term is \(\frac{i}{m\omega}\,i\hbar = -\frac{\hbar}{m\omega}\):</p>
+      <div class="eq">\[ \Bigl(\boldsymbol x - \frac{i\boldsymbol p}{m\omega}\Bigr)\Bigl(\boldsymbol x + \frac{i\boldsymbol p}{m\omega}\Bigr) = \boldsymbol x^2 + \frac{\boldsymbol p^2}{m^2\omega^2} - \frac{\hbar}{m\omega}\,\mathbb I . \]</div></li>
+    <li><p>Multiply by \(\tfrac12 m\omega^2\) and move the leftover constant to the other side:</p>
+      <div class="eq">\[ \boldsymbol H = \tfrac12 m\omega^2\Bigl(\boldsymbol x - \frac{i\boldsymbol p}{m\omega}\Bigr)\Bigl(\boldsymbol x + \frac{i\boldsymbol p}{m\omega}\Bigr) + \frac{\hbar\omega}{2}\,\mathbb I . \]</div></li>
+    <li><p>This has the form \(\boldsymbol O^\dagger\boldsymbol O + c\,\mathbb I\) with (since \(\boldsymbol x\) and \(\boldsymbol p\) are Hermitian)</p>
+      <div class="eq">\[ \boldsymbol O = \sqrt{\tfrac12 m\omega^2}\,\Bigl(\boldsymbol x + \frac{i\boldsymbol p}{m\omega}\Bigr), \qquad c = \frac{\hbar\omega}{2}. \]</div></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result: the energy floor</span>\[ \langle\boldsymbol H\rangle \;\ge\; \frac{\hbar\omega}{2} \quad\text{for every state} \]</div>
+  <p>The oscillator can never have zero energy. Below we will see that the floor is actually reached by one state, the ground state.</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Hunt for the floor with Gaussians</h3><span>Interactive · units \(\hbar = m = \omega = 1\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p>Try the bell-shaped state \(\psi_s(x) \propto e^{-(x-d)^2/2s^2}\) with width \(s\) and centre \(d\). Its energy is</p>
+        <div class="eq">\[ \langle\boldsymbol H\rangle = \underbrace{\frac{\hbar^2}{4ms^2}}_{\langle T\rangle} + \underbrace{\tfrac14 m\omega^2 s^2 + \tfrac12 m\omega^2 d^2}_{\langle V\rangle}. \]</div>
+        <div class="slider-row"><label for="ho-floor-s">width \(s/x_0\)</label><input type="range" id="ho-floor-s" min="0.3" max="3" step="0.01" value="2"><output id="ho-floor-s-o">2</output></div>
+        <div class="slider-row"><label for="ho-floor-d">centre \(d/x_0\)</label><input type="range" id="ho-floor-d" min="-1.5" max="1.5" step="0.01" value="0.5"><output id="ho-floor-d-o">0.5</output></div>
+        <div class="btn-row"><button type="button" class="btn" id="ho-floor-best">Jump to s = x₀, d = 0</button></div>
+        <p class="widget-note">\(x_0 = \sqrt{\hbar/m\omega}\) is the natural length of the oscillator. A narrow state costs kinetic energy, a wide or shifted one costs potential energy.</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <canvas class="plot ho-floor" id="ho-floor-plot" aria-label="Kinetic, potential and total energy of the trial Gaussian against its width, with the floor at one half"></canvas>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">⟨T⟩ / ħω</span><b id="ho-floor-t">–</b></div>
+          <div class="stat"><span class="out-label">⟨V⟩ / ħω</span><b id="ho-floor-v">–</b></div>
+          <div class="stat"><span class="out-label">⟨H⟩ / ħω</span><b id="ho-floor-h">–</b></div>
+        </div>
+        <p class="widget-note" id="ho-floor-note"></p>
+      </div>
+    </div>
+  </div>
+  <div class="plain warn"><p><strong>Careful.</strong> The trial factorisation \(\tfrac12 m\omega^2(\boldsymbol x - i\boldsymbol p/m\omega)(\boldsymbol x + i\boldsymbol p/m\omega)\) is <em>not</em> equal to \(\boldsymbol H\). It misses the constant \(\hbar\omega/2\), because \(\boldsymbol x\) and \(\boldsymbol p\) do not commute. That missing constant is exactly the floor.</p></div>
+</section>
+
+<!-- ============ 3. Ladder operators ============ -->
+<section class="section">
+  <h2 id="ladder-ops" data-toc="a, a† and N">Creation, annihilation and number operators</h2>
+  <p>The two brackets in the trick deserve names. Starting from the <a href="glossary.html#hermitian">Hermitian</a> (self-adjoint) operators \(\boldsymbol x\) and \(\boldsymbol p\), define</p>
+  <div class="result"><span class="eq-label">Definitions</span>\[ \boldsymbol a = \sqrt{\frac{m\omega}{2\hbar}}\Bigl(\boldsymbol x + \frac{i\boldsymbol p}{m\omega}\Bigr), \qquad \boldsymbol a^\dagger = \sqrt{\frac{m\omega}{2\hbar}}\Bigl(\boldsymbol x - \frac{i\boldsymbol p}{m\omega}\Bigr) \]</div>
+  <dl class="definition-list">
+    <dt>\(\boldsymbol a\): annihilation operator (湮滅算符)</dt><dd>Also called the lowering operator. We will see it removes one quantum of energy \(\hbar\omega\).</dd>
+    <dt>\(\boldsymbol a^\dagger\): creation operator (創生算符)</dt><dd>Also called the raising operator. It adds one quantum \(\hbar\omega\).</dd>
+  </dl>
+  <p>Together they are called <a href="glossary.html#ladder-operator">ladder operators</a>. They are <em>not</em> Hermitian: each is the <a href="glossary.html#dagger">conjugate transpose</a> of the other. The prefactor \(\sqrt{m\omega/2\hbar}\) makes them dimensionless (pure numbers, no units).</p>
+
+  <h3>The one commutator you need: \([\boldsymbol a,\boldsymbol a^\dagger] = \mathbb I\)</h3>
+  <ol class="steps">
+    <li><p>Insert the definitions:</p>
+      <div class="eq">\[ [\boldsymbol a,\boldsymbol a^\dagger] = \frac{m\omega}{2\hbar}\Bigl[\boldsymbol x + \frac{i\boldsymbol p}{m\omega},\ \boldsymbol x - \frac{i\boldsymbol p}{m\omega}\Bigr]. \]</div></li>
+    <li><p>The commutator is linear in each slot. \([\boldsymbol x,\boldsymbol x] = 0\) and \([\boldsymbol p,\boldsymbol p] = 0\), so only the cross terms survive:</p>
+      <div class="eq">\[ [\boldsymbol a,\boldsymbol a^\dagger] = \frac{1}{2\hbar}\Bigl(-i[\boldsymbol x,\boldsymbol p] + i[\boldsymbol p,\boldsymbol x]\Bigr). \]</div></li>
+    <li><p>Use \([\boldsymbol x,\boldsymbol p] = i\hbar\,\mathbb I\) and \([\boldsymbol p,\boldsymbol x] = -i\hbar\,\mathbb I\):</p>
+      <div class="eq">\[ [\boldsymbol a,\boldsymbol a^\dagger] = \frac{1}{2\hbar}\bigl(\hbar + \hbar\bigr)\mathbb I = \mathbb I . \]</div></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result</span>\[ [\boldsymbol a,\boldsymbol a^\dagger] = \mathbb I \qquad\Longleftrightarrow\qquad \boldsymbol a\boldsymbol a^\dagger = \boldsymbol a^\dagger\boldsymbol a + \mathbb I \]</div>
+  <p>The canonical rule \([\boldsymbol x,\boldsymbol p] = i\hbar\,\mathbb I\) has turned into an even simpler rule with no \(\hbar\) in it.</p>
+
+  <h3>The number operator and the Hamiltonian</h3>
+  <p>Define the <a href="glossary.html#number-operator">number operator</a></p>
+  <div class="eq">\[ \boldsymbol N \equiv \boldsymbol a^\dagger\boldsymbol a, \qquad \boldsymbol N^\dagger = (\boldsymbol a^\dagger\boldsymbol a)^\dagger = \boldsymbol a^\dagger\boldsymbol a = \boldsymbol N . \]</div>
+  <p>So \(\boldsymbol N\) is Hermitian (self-adjoint) even though \(\boldsymbol a\) is not. Now multiply out \(\boldsymbol N\):</p>
+  <div class="eq">\[ \begin{aligned} \boldsymbol N &= \frac{m\omega}{2\hbar}\Bigl(\boldsymbol x - \frac{i\boldsymbol p}{m\omega}\Bigr)\Bigl(\boldsymbol x + \frac{i\boldsymbol p}{m\omega}\Bigr) \\ &= \frac{m\omega}{2\hbar}\Bigl(\boldsymbol x^2 + \frac{\boldsymbol p^2}{m^2\omega^2}\Bigr) + \frac{i}{2\hbar}[\boldsymbol x,\boldsymbol p] \\ &= \frac{\boldsymbol H}{\hbar\omega} - \frac12\,\mathbb I . \end{aligned} \]</div>
+  <p>In the last line, the first term is \(\frac{m\omega}{2\hbar}\cdot\frac{2\boldsymbol H}{m\omega^2} = \frac{\boldsymbol H}{\hbar\omega}\), and the second is \(\frac{i}{2\hbar}\cdot i\hbar\,\mathbb I = -\frac12\mathbb I\). Rearranging:</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \boldsymbol H = \hbar\omega\Bigl(\boldsymbol N + \tfrac12\,\mathbb I\Bigr) \]</div>
+  <p>The Hamiltonian is just a stretched and shifted copy of \(\boldsymbol N\). So finding the energies means finding the eigenvalues of \(\boldsymbol N\). (Compare with the floor: \(\boldsymbol O = \sqrt{\hbar\omega}\,\boldsymbol a\), so \(\boldsymbol O^\dagger\boldsymbol O = \hbar\omega\boldsymbol N\) and \(c = \hbar\omega/2\).)</p>
+
+  <h3>Going back: \(\boldsymbol x\) and \(\boldsymbol p\) from \(\boldsymbol a\) and \(\boldsymbol a^\dagger\)</h3>
+  <p>Add and subtract the two definitions: \(\boldsymbol a + \boldsymbol a^\dagger = 2\sqrt{\frac{m\omega}{2\hbar}}\,\boldsymbol x\) and \(\boldsymbol a - \boldsymbol a^\dagger = i\sqrt{\frac{2}{m\hbar\omega}}\,\boldsymbol p\). Solving,</p>
+  <div class="result"><span class="eq-label">Inverse relations</span>\[ \begin{gathered} \boldsymbol x = \sqrt{\frac{\hbar}{2m\omega}}\,\bigl(\boldsymbol a + \boldsymbol a^\dagger\bigr), \\ \boldsymbol p = -i\sqrt{\frac{m\hbar\omega}{2}}\,\bigl(\boldsymbol a - \boldsymbol a^\dagger\bigr) = i\sqrt{\frac{m\hbar\omega}{2}}\,\bigl(\boldsymbol a^\dagger - \boldsymbol a\bigr) \end{gathered} \]</div>
+  <div class="plain"><p><strong>In short.</strong> Swap \(\boldsymbol x, \boldsymbol p\) for \(\boldsymbol a, \boldsymbol a^\dagger\). Then the whole problem rests on one rule, \([\boldsymbol a,\boldsymbol a^\dagger] = \mathbb I\), and one formula, \(\boldsymbol H = \hbar\omega(\boldsymbol N + \frac12)\).</p></div>
+</section>
+
+<!-- ============ 4. Eigenkets & the ladder ============ -->
+<section class="section">
+  <h2 id="ladder" data-toc="Climbing the ladder">Energy eigenkets and climbing the ladder</h2>
+  <h3>Label the states by \(n\)</h3>
+  <p>Because \(\boldsymbol H = \hbar\omega(\boldsymbol N + \frac12\mathbb I)\), the two operators commute, \([\boldsymbol H,\boldsymbol N] = 0\). So \(\boldsymbol H\) and \(\boldsymbol N\) share a complete set of simultaneous eigenkets. We label them by the <a href="glossary.html#eigenvalue">eigenvalue</a> \(n\) of \(\boldsymbol N\):</p>
+  <div class="eq">\[ \boldsymbol N|n\rangle = n|n\rangle, \qquad \boldsymbol H|n\rangle = \hbar\omega\bigl(\boldsymbol N + \tfrac12\mathbb I\bigr)|n\rangle = \bigl(n + \tfrac12\bigr)\hbar\omega\,|n\rangle . \]</div>
+  <p>So every \(|n\rangle\) is also an energy eigenket, with energy \(E_n = (n + \frac12)\hbar\omega\). At this point \(n\) is just some real number. We will now find out which values are allowed.</p>
+
+  <h3>\(n\) can never be negative</h3>
+  <p>Take a normalised \(|n\rangle\). The bra that belongs to the ket \(\boldsymbol a|n\rangle\) is \(\langle n|\boldsymbol a^\dagger\), so</p>
+  <div class="eq">\[ n = \langle n|\boldsymbol N|n\rangle = \langle n|\boldsymbol a^\dagger\boldsymbol a|n\rangle = \bigl\|\,\boldsymbol a|n\rangle\bigr\|^2 \;\ge\; 0 . \]</div>
+  <p>The eigenvalue is a squared length, so it is never negative. (We will soon see that it must even be a whole number.)</p>
+
+  <h3>How \(\boldsymbol N\) fails to commute with \(\boldsymbol a\) and \(\boldsymbol a^\dagger\)</h3>
+  <p>Use the product rule for commutators, \([\boldsymbol A\boldsymbol B,\boldsymbol C] = \boldsymbol A[\boldsymbol B,\boldsymbol C] + [\boldsymbol A,\boldsymbol C]\boldsymbol B\), together with \([\boldsymbol a,\boldsymbol a] = 0\) and \([\boldsymbol a^\dagger,\boldsymbol a] = -\mathbb I\):</p>
+  <div class="eq">\[ \begin{aligned} [\boldsymbol N,\boldsymbol a] &= [\boldsymbol a^\dagger\boldsymbol a,\boldsymbol a] = \boldsymbol a^\dagger\underbrace{[\boldsymbol a,\boldsymbol a]}_{0} + \underbrace{[\boldsymbol a^\dagger,\boldsymbol a]}_{-\mathbb I}\boldsymbol a = -\boldsymbol a, \\ [\boldsymbol N,\boldsymbol a^\dagger] &= [\boldsymbol a^\dagger\boldsymbol a,\boldsymbol a^\dagger] = \boldsymbol a^\dagger\underbrace{[\boldsymbol a,\boldsymbol a^\dagger]}_{\mathbb I} + \underbrace{[\boldsymbol a^\dagger,\boldsymbol a^\dagger]}_{0}\boldsymbol a = \boldsymbol a^\dagger . \end{aligned} \]</div>
+  <p>These two little equations are the engine of everything below. (Multiplying by \(\hbar\omega\): \([\boldsymbol H,\boldsymbol a] = -\hbar\omega\,\boldsymbol a\) and \([\boldsymbol H,\boldsymbol a^\dagger] = \hbar\omega\,\boldsymbol a^\dagger\).) Practise commutators like these in <a href="commute-game.html">Commute or Not?</a>.</p>
+
+  <h3>\(\boldsymbol a^\dagger\) goes up one rung, \(\boldsymbol a\) goes down one rung</h3>
+  <p>Write \(\boldsymbol N\boldsymbol a^\dagger = [\boldsymbol N,\boldsymbol a^\dagger] + \boldsymbol a^\dagger\boldsymbol N\) and let it act on \(|n\rangle\):</p>
+  <div class="eq">\[ \begin{aligned} \boldsymbol N\bigl(\boldsymbol a^\dagger|n\rangle\bigr) &= \bigl([\boldsymbol N,\boldsymbol a^\dagger] + \boldsymbol a^\dagger\boldsymbol N\bigr)|n\rangle = \boldsymbol a^\dagger|n\rangle + n\,\boldsymbol a^\dagger|n\rangle = (n+1)\bigl(\boldsymbol a^\dagger|n\rangle\bigr), \\ \boldsymbol N\bigl(\boldsymbol a|n\rangle\bigr) &= \bigl([\boldsymbol N,\boldsymbol a] + \boldsymbol a\boldsymbol N\bigr)|n\rangle = -\boldsymbol a|n\rangle + n\,\boldsymbol a|n\rangle = (n-1)\bigl(\boldsymbol a|n\rangle\bigr). \end{aligned} \]</div>
+  <p>So \(\boldsymbol a^\dagger|n\rangle\) is an eigenket of \(\boldsymbol N\) with eigenvalue \(n+1\): its energy is higher by one <em>quantum</em> \(\hbar\omega\). And \(\boldsymbol a|n\rangle\) has eigenvalue \(n-1\): one quantum lower. This is why \(\boldsymbol a^\dagger\) and \(\boldsymbol a\) are called the <strong>creation</strong> and <strong>annihilation</strong> operators: one quantum of energy is created or destroyed.</p>
+
+  <h3>The square-root factors</h3>
+  <p>\(\boldsymbol a|n\rangle\) has eigenvalue \(n-1\), so it must be a multiple of the normalised eigenket \(|n-1\rangle\) (each level turns out to have only one state, as we will see). Write \(\boldsymbol a|n\rangle = b\,|n-1\rangle\) and take the squared length of both sides:</p>
+  <div class="eq">\[ \underbrace{\langle n|\boldsymbol a^\dagger\boldsymbol a|n\rangle}_{=\ n} = \langle n-1|\,b^*b\,|n-1\rangle = |b|^2 \quad\Longrightarrow\quad |b| = \sqrt n . \]</div>
+  <p>For \(\boldsymbol a^\dagger|n\rangle = c\,|n+1\rangle\), the bra of the left side is \(\langle n|\boldsymbol a\), and we need \(\boldsymbol a\boldsymbol a^\dagger = \boldsymbol N + \mathbb I\):</p>
+  <div class="eq">\[ |c|^2 = \langle n|\boldsymbol a\boldsymbol a^\dagger|n\rangle = \langle n|\bigl(\boldsymbol a^\dagger\boldsymbol a + [\boldsymbol a,\boldsymbol a^\dagger]\bigr)|n\rangle = \langle n|(\boldsymbol N + \mathbb I)|n\rangle = n + 1 . \]</div>
+  <p>We use the convention that these constants are real and positive (any other <a href="glossary.html#phase">phase</a> would only relabel the kets). Then:</p>
+  <div class="result"><span class="eq-label">Key result: the ladder rules</span>\[ \boldsymbol a|n\rangle = \sqrt n\,|n-1\rangle, \qquad \boldsymbol a^\dagger|n\rangle = \sqrt{n+1}\,|n+1\rangle \]</div>
+  <p>Memory aid: the square root always holds the <em>larger</em> of the two labels. Some examples: \(\boldsymbol a|4\rangle = 2|3\rangle\), \(\boldsymbol a^\dagger|3\rangle = 2|4\rangle\), \(\boldsymbol a^\dagger\boldsymbol a|5\rangle = 5|5\rangle\), \(\boldsymbol a\boldsymbol a^\dagger|5\rangle = 6|5\rangle\).</p>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="B">
+      <p>What is \(\boldsymbol a^\dagger|3\rangle\)?</p>
+      <ol><li>\(\sqrt3\,|4\rangle\)</li><li>\(2\,|4\rangle\)</li><li>\(4\,|4\rangle\)</li><li>\(\sqrt3\,|2\rangle\)</li></ol>
+      <div class="why"><p>\(\boldsymbol a^\dagger|n\rangle = \sqrt{n+1}\,|n+1\rangle\). With \(n = 3\) the factor is \(\sqrt4 = 2\) and the new state is \(|4\rangle\). Option A uses the wrong label (\(\sqrt n\) belongs to lowering).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. Integers ============ -->
+<section class="section">
+  <h2 id="integers" data-toc="Why n is a whole number">Why \(n\) must be a whole number</h2>
+  <p>Keep lowering. Each step brings another square-root factor:</p>
+  <div class="eq">\[ \begin{aligned} \boldsymbol a^2|n\rangle &= \boldsymbol a\bigl(\sqrt n\,|n-1\rangle\bigr) = \sqrt{n(n-1)}\,|n-2\rangle, \\ \boldsymbol a^3|n\rangle &= \sqrt{n(n-1)(n-2)}\,|n-3\rangle, \\ &\ \ \vdots \\ \boldsymbol a^k|n\rangle &= \sqrt{n(n-1)\cdots(n-k+1)}\,|n-k\rangle . \end{aligned} \]</div>
+  <p>Each nonzero \(\boldsymbol a^k|n\rangle\) is an eigenket of \(\boldsymbol N\) with eigenvalue \(n-k\). But this <strong>cannot go on forever</strong>: after enough steps \(n-k\) would be negative, which contradicts \(n - k = \|\boldsymbol a|n-k\rangle\|^2 \ge 0\).</p>
+  <p>So the sequence <em>must</em> stop. The only way to stop is that, for some \(k\), the right-hand side becomes the <a href="glossary.html#null-ket">null ket</a> (the zero vector). That needs one of the factors \(n, n-1, n-2, \dots\) to be exactly zero, and that is possible <strong>only if \(n\) is a whole number</strong>. Then the descent reaches \(|0\rangle\) after \(n\) steps, \(\boldsymbol a^n|n\rangle = \sqrt{n!}\,|0\rangle\), and the next step gives</p>
+  <div class="eq">\[ \boldsymbol a^{n+1}|n\rangle = 0 , \]</div>
+  <p>because \(\bigl\|\boldsymbol a|0\rangle\bigr\|^2 = \langle 0|\boldsymbol N|0\rangle = 0\): the only ket with zero length is the null ket.</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>What if <em>n</em> were not a whole number?</h3><span>Interactive</span></div>
+    <div class="widget-grid">
+      <div>
+        <p>Pick a starting eigenvalue \(n\) and keep applying \(\boldsymbol a\). The table shows the eigenvalue \(n-k\) and the squared length \(\|\boldsymbol a^k|n\rangle\|^2 = n(n-1)\cdots(n-k+1)\).</p>
+        <div class="slider-row"><label for="ho-desc-n">start \(n\)</label><input type="range" id="ho-desc-n" min="0" max="5" step="0.05" value="2.5"><output id="ho-desc-n-o">2.5</output></div>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="ho-desc-step">Apply a</button>
+          <button type="button" class="btn" id="ho-desc-all">Apply until it stops</button>
+          <button type="button" class="btn" id="ho-desc-reset">Reset</button>
+        </div>
+        <p class="widget-note">Try 2.5, then 3. A whole number stops cleanly at the null ket. Anything else runs into a negative eigenvalue.</p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="table-wrap ho-scroll"><table class="data" id="ho-desc-table">
+          <thead><tr><th>steps \(k\)</th><th>eigenvalue \(n-k\)</th><th>squared length</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <p class="widget-note" id="ho-desc-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="result"><span class="eq-label">Key result: the spectrum</span>\[ n = 0, 1, 2, \dots \qquad E_n = \Bigl(n + \frac12\Bigr)\hbar\omega \]</div>
+</section>
+
+<!-- ============ 6. Ground state & building ============ -->
+<section class="section">
+  <h2 id="ground-state" data-toc="Ground state, building |n⟩">The ground state and how to build every level</h2>
+  <p>The smallest allowed value is \(n = 0\). So the <a href="glossary.html#ground-state">ground state</a> (基態) of the oscillator is \(|0\rangle\), defined by</p>
+  <div class="result"><span class="eq-label">Ground state</span>\[ \boldsymbol a|0\rangle = 0, \qquad E_0 = \frac12\hbar\omega \]</div>
+  <p>This is the <a href="glossary.html#zero-point-energy">zero-point energy</a>. It is exactly the floor \(c = \hbar\omega/2\) we found by completing the square, so the floor is reached. The oscillator can never be completely at rest.</p>
+  <div class="plain warn"><p><strong>Careful: \(|0\rangle\) is not \(0\).</strong> \(|0\rangle\) is a real, normalised state (\(\langle 0|0\rangle = 1\)) with energy \(\frac12\hbar\omega\). The \(0\) on the right of \(\boldsymbol a|0\rangle = 0\) is the null ket, the zero vector, which is not a physical state at all. There is no state \(|-1\rangle\).</p></div>
+
+  <h3>Climbing up from the ground state</h3>
+  <p>Turn \(\boldsymbol a^\dagger|n\rangle = \sqrt{n+1}\,|n+1\rangle\) around: \(|n+1\rangle = \boldsymbol a^\dagger|n\rangle/\sqrt{n+1}\). Starting from \(|0\rangle\):</p>
+  <div class="eq">\[ \begin{gathered} |1\rangle = \boldsymbol a^\dagger|0\rangle, \\ |2\rangle = \frac{\boldsymbol a^\dagger}{\sqrt2}|1\rangle = \frac{(\boldsymbol a^\dagger)^2}{\sqrt2}|0\rangle, \\ |3\rangle = \frac{\boldsymbol a^\dagger}{\sqrt3}|2\rangle = \frac{(\boldsymbol a^\dagger)^3}{\sqrt{3!}}|0\rangle, \quad\dots \end{gathered} \]</div>
+  <div class="result"><span class="eq-label">Key result: every level from the ground state</span>\[ |n\rangle = \frac{(\boldsymbol a^\dagger)^n}{\sqrt{n!}}\,|0\rangle \]</div>
+  <p>For instance \(|4\rangle = (\boldsymbol a^\dagger)^4|0\rangle/\sqrt{24}\), and \((\boldsymbol a^\dagger)^3|0\rangle = \sqrt1\sqrt2\sqrt3\,|3\rangle = \sqrt6\,|3\rangle\). Each level holds exactly one state: the ground state is fixed by a first-order equation (see below), and everything else is built from it.</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Ladder explorer</h3><span>Interactive · energies in units of \(\hbar\omega\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <label class="control-label" for="ho-lad-mode">Mode</label>
+        <select id="ho-lad-mode">
+          <option value="free">Free play from |0⟩</option>
+          <option value="c1">Challenge 1: make √6 |3⟩ from |0⟩</option>
+          <option value="c2">Challenge 2: make 3 |2⟩ from |2⟩</option>
+          <option value="c3">Challenge 3: make 2√3 |2⟩ from |4⟩</option>
+          <option value="c4">Challenge 4: reach the null ket from |2⟩</option>
+        </select>
+        <div class="ho-formula" id="ho-lad-goal"></div>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="ho-lad-up">Apply a†</button>
+          <button type="button" class="btn primary" id="ho-lad-down">Apply a</button>
+          <button type="button" class="btn" id="ho-lad-n">Apply N</button>
+          <button type="button" class="btn" id="ho-lad-reset">Reset</button>
+        </div>
+        <div class="out-label">Current state</div>
+        <div class="ho-ket" id="ho-lad-ket"></div>
+        <div class="out-label">What you did</div>
+        <div class="ho-formula" id="ho-lad-hist"></div>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">level n</span><b id="ho-lad-level">0</b></div>
+          <div class="stat"><span class="out-label">E / ħω</span><b id="ho-lad-energy">0.5</b></div>
+          <div class="stat"><span class="out-label">moves</span><b id="ho-lad-moves">0</b></div>
+        </div>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <canvas class="plot ho-ladder" id="ho-lad-canvas" aria-label="Energy levels inside the parabola, with the current level highlighted"></canvas>
+        <p class="widget-note" id="ho-lad-note"></p>
+      </div>
+    </div>
+  </div>
+  <p>Want more levels and a score? Play the full game <a href="oscillator-game.html">Ladder Climber</a>.</p>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-type="number" data-answer="6" data-tol="0.01">
+      <p>\((\boldsymbol a^\dagger)^3|0\rangle = c\,|3\rangle\). What is \(c^2\)?</p>
+      <div class="why"><p>Three raising steps give \(\sqrt1\cdot\sqrt2\cdot\sqrt3 = \sqrt6\), so \(c^2 = 6 = 3!\). That is why \(|3\rangle = (\boldsymbol a^\dagger)^3|0\rangle/\sqrt{3!}\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. Matrices ============ -->
+<section class="section">
+  <h2 id="matrices" data-toc="Spectrum and matrices">The spectrum and the matrices of a, a†, x, p</h2>
+  <p>Summing up: the simultaneous eigenkets of \(\boldsymbol H\) and \(\boldsymbol N\) are \(|0\rangle, |1\rangle, |2\rangle, \dots\) with <strong>equally spaced</strong> energies</p>
+  <div class="eq">\[ E_n = \Bigl(n + \frac12\Bigr)\hbar\omega, \quad n = 0, 1, 2, \dots \qquad \Delta E = E_{n+1} - E_n = \hbar\omega . \]</div>
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 360 250" role="img" aria-label="Energy ladder: five evenly spaced levels inside a parabola, labelled one half, three halves, five halves, seven halves and nine halves h-bar omega">
+      <path class="stroke" fill="none" stroke-width="1.6" d="M33.7 19.6 L37.3 33.9 L41.0 47.6 L44.7 60.9 L48.3 73.7 L52.0 85.9 L55.7 97.7 L59.3 108.9 L63.0 119.7 L66.7 129.9 L70.3 139.7 L74.0 149.0 L77.7 157.7 L81.3 166.0 L85.0 173.7 L88.7 181.0 L92.3 187.7 L96.0 194.0 L99.7 199.7 L103.3 205.0 L107.0 209.7 L110.7 214.0 L114.3 217.7 L118.0 221.0 L121.7 223.7 L125.3 226.0 L129.0 227.7 L132.7 229.0 L136.3 229.7 L140.0 230.0 L143.7 229.7 L147.3 229.0 L151.0 227.7 L154.7 226.0 L158.3 223.7 L162.0 221.0 L165.7 217.7 L169.3 214.0 L173.0 209.7 L176.7 205.0 L180.3 199.7 L184.0 194.0 L187.7 187.7 L191.3 181.0 L195.0 173.7 L198.7 166.0 L202.3 157.7 L206.0 149.0 L209.7 139.7 L213.3 129.9 L217.0 119.7 L220.7 108.9 L224.3 97.7 L228.0 85.9 L231.7 73.7 L235.3 60.9 L239.0 47.6 L242.7 33.9 L246.3 19.6"/>
+      <path class="dash stroke" fill="none" stroke-width="1" d="M20 230 H255"/>
+      <g class="accent" stroke-width="3">
+        <path d="M106.7 209.3 H173.3"/><path d="M82.3 168 H197.7"/><path d="M65.5 126.6 H214.5"/><path d="M51.8 85.3 H228.2"/><path d="M40 43.9 H240"/>
+      </g>
+      <text x="262" y="213">n = 0: ½ħω</text>
+      <text x="262" y="172">n = 1: 3⁄2 ħω</text>
+      <text x="262" y="131">n = 2: 5⁄2 ħω</text>
+      <text x="262" y="89">n = 3: 7⁄2 ħω</text>
+      <text x="262" y="48">n = 4: 9⁄2 ħω</text>
+      <path class="accent2" fill="none" stroke-width="1.6" d="M140 207 V171 M135 176 L140 170 L145 176 M135 202 L140 208 L145 202"/>
+      <text x="146" y="194" class="muted">ħω</text>
+      <text x="262" y="234" class="muted">E = 0</text>
+    </svg>
+    <figcaption>The energy ladder (as drawn by the lecturer). The rungs are evenly spaced by \(\hbar\omega\), and the bottom rung sits \(\frac12\hbar\omega\) above the bottom of the parabola.</figcaption>
+  </figure>
+
+  <h3>Matrix elements</h3>
+  <p>Use the eigenkets as a basis. Because they are <a href="glossary.html#orthonormal">orthonormal</a>, \(\langle n'|m\rangle = \delta_{n'm}\), and the ladder rules give the <a href="glossary.html#matrix-element">matrix elements</a> directly:</p>
+  <div class="eq">\[ \langle n'|\boldsymbol a|n\rangle = \sqrt n\,\delta_{n',n-1}, \qquad \langle n'|\boldsymbol a^\dagger|n\rangle = \sqrt{n+1}\,\delta_{n',n+1} . \]</div>
+  <p>Rows are \(n' = 0, 1, 2, \dots\) and columns are \(n = 0, 1, 2, \dots\) (the symbol \(\doteq\) means “is represented by”):</p>
+  <div class="eq">\[ \boldsymbol a \doteq \begin{pmatrix} 0 & 1 & 0 & 0 & \cdots \\ 0 & 0 & \sqrt2 & 0 & \cdots \\ 0 & 0 & 0 & \sqrt3 & \cdots \\ 0 & 0 & 0 & 0 & \ddots \\ \vdots & & & & \ddots \end{pmatrix}, \qquad \boldsymbol a^\dagger \doteq \begin{pmatrix} 0 & 0 & 0 & 0 & \cdots \\ 1 & 0 & 0 & 0 & \cdots \\ 0 & \sqrt2 & 0 & 0 & \cdots \\ 0 & 0 & \sqrt3 & 0 & \cdots \\ \vdots & & & \ddots & \ddots \end{pmatrix} \]</div>
+  <p>\(\boldsymbol a\) has \(1, \sqrt2, \sqrt3, \dots\) just above the diagonal, \(\boldsymbol a^\dagger\) has them just below. \(\boldsymbol N \doteq \operatorname{diag}(0,1,2,3,\dots)\) and \(\boldsymbol H \doteq \hbar\omega\,\operatorname{diag}(\frac12,\frac32,\frac52,\dots)\) are diagonal.</p>
+  <p>Now sandwich the inverse relations for \(\boldsymbol x\) and \(\boldsymbol p\):</p>
+  <div class="result"><span class="eq-label">Position and momentum matrices</span>\[ \begin{aligned} \langle n'|\boldsymbol x|n\rangle &= \sqrt{\frac{\hbar}{2m\omega}}\Bigl(\sqrt n\,\delta_{n',n-1} + \sqrt{n+1}\,\delta_{n',n+1}\Bigr), \\ \langle n'|\boldsymbol p|n\rangle &= i\sqrt{\frac{m\hbar\omega}{2}}\Bigl(\sqrt{n+1}\,\delta_{n',n+1} - \sqrt n\,\delta_{n',n-1}\Bigr). \end{aligned} \]</div>
+  <div class="eq">\[ \begin{gathered} \boldsymbol x \doteq \sqrt{\frac{\hbar}{2m\omega}}\begin{pmatrix} 0 & 1 & 0 & 0 \\ 1 & 0 & \sqrt2 & 0 \\ 0 & \sqrt2 & 0 & \sqrt3 \\ 0 & 0 & \sqrt3 & 0 \end{pmatrix}, \\[4pt] \boldsymbol p \doteq i\sqrt{\frac{m\hbar\omega}{2}}\begin{pmatrix} 0 & -1 & 0 & 0 \\ 1 & 0 & -\sqrt2 & 0 \\ 0 & \sqrt2 & 0 & -\sqrt3 \\ 0 & 0 & \sqrt3 & 0 \end{pmatrix} \end{gathered} \]</div>
+  <p>(top-left \(4\times4\) corners). Sample entries: \(\langle 2|\boldsymbol x|3\rangle = \sqrt{\frac{\hbar}{2m\omega}}\sqrt3\), \(\langle 1|\boldsymbol p|0\rangle = i\sqrt{\frac{m\hbar\omega}{2}}\), \(\langle 0|\boldsymbol p|1\rangle = -i\sqrt{\frac{m\hbar\omega}{2}}\).</p>
+  <p>These matrices are clearly <strong>not diagonal</strong>. That matches \([\boldsymbol x,\boldsymbol H] \ne 0\) and \([\boldsymbol p,\boldsymbol H] \ne 0\) (in fact \([\boldsymbol x,\boldsymbol H] = i\hbar\boldsymbol p/m\) and \([\boldsymbol p,\boldsymbol H] = -i\hbar m\omega^2\boldsymbol x\)): an energy eigenstate is not a position or momentum eigenstate. Also, \(\boldsymbol x\) only links neighbouring rungs \(n \leftrightarrow n\pm1\). So a weak push proportional to \(\boldsymbol x\) (for example a weak electric field acting on a charged oscillator) can, to a first approximation, only move the oscillator up or down by one rung, that is by one quantum \(\hbar\omega\).</p>
+
+  <div class="widget">
+    <div class="widget-head"><h3>6 × 6 matrix viewer</h3><span>Interactive · basis \(|0\rangle,\dots,|5\rangle\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <p class="control-label">Operator</p>
+        <div class="seg ho-ops" id="ho-mat-op" role="group" aria-label="Operator to show">
+          <button type="button" data-op="a" aria-pressed="true">a</button><button type="button" data-op="ad" aria-pressed="false">a†</button><button type="button" data-op="N" aria-pressed="false">N</button><button type="button" data-op="H" aria-pressed="false">H</button><button type="button" data-op="x" aria-pressed="false">x</button><button type="button" data-op="p" aria-pressed="false">p</button><button type="button" data-op="x2" aria-pressed="false">x²</button><button type="button" data-op="p2" aria-pressed="false">p²</button><button type="button" data-op="aad" aria-pressed="false">a a†</button><button type="button" data-op="comm" aria-pressed="false">[a, a†]</button>
+        </div>
+        <p class="widget-note" id="ho-mat-note"></p>
+        <div class="out-label">Clicked entry</div>
+        <div class="ho-formula" id="ho-mat-cell"></div>
+        <p class="widget-note" id="ho-mat-explain"></p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <div class="ho-formula" id="ho-mat-pref"></div>
+        <div class="ho-mat" id="ho-mat-grid"></div>
+        <p class="widget-note">Row \(n'\), column \(n\). Click any entry. A dashed red border marks an entry spoiled by cutting the infinite matrix down to \(6\times6\).</p>
+      </div>
+    </div>
+  </div>
+  <div class="plain warn"><p><strong>Careful: the state space is infinite.</strong> No finite matrices can obey \([\boldsymbol a,\boldsymbol a^\dagger] = \mathbb I\). The <a href="glossary.html#trace">trace</a> (the sum of the diagonal entries) of any commutator of finite matrices is \(0\), because \(\operatorname{Tr}(\boldsymbol A\boldsymbol B) = \operatorname{Tr}(\boldsymbol B\boldsymbol A)\). But \(\operatorname{Tr}\mathbb I = d\) in \(d\) dimensions. A \(d\times d\) cut-off gives \([\boldsymbol a,\boldsymbol a^\dagger] \doteq \operatorname{diag}(1,\dots,1,-(d-1))\): the last entry is an artefact of the cut.</p></div>
+</section>
+
+<!-- ============ 8. Spreads ============ -->
+<section class="section">
+  <h2 id="spreads" data-toc="Spreads and uncertainty">Spreads in |n⟩ and the uncertainty product</h2>
+  <h3>The averages vanish</h3>
+  <p>\(\boldsymbol x\) and \(\boldsymbol p\) are built from \(\boldsymbol a\) and \(\boldsymbol a^\dagger\), which move you one rung. Different rungs are orthogonal, so</p>
+  <div class="eq">\[ \begin{gathered} \langle n|\boldsymbol a|n\rangle = \sqrt n\,\langle n|n-1\rangle = 0, \\ \langle n|\boldsymbol a^\dagger|n\rangle = \sqrt{n+1}\,\langle n|n+1\rangle = 0 \\ \Longrightarrow\quad \langle\boldsymbol x\rangle = \langle\boldsymbol p\rangle = 0 \end{gathered} \]</div>
+  <p>in every energy eigenstate. The particle is, on average, at the centre and at rest.</p>
+
+  <h3>The spreads do not vanish</h3>
+  <p>Work out \(\langle\boldsymbol x^2\rangle\) in \(|n\rangle\), as the lecturer did by hand:</p>
+  <ol class="steps">
+    <li><p>Expand \((\boldsymbol a + \boldsymbol a^\dagger)^2\), keeping the order of the operators:</p>
+      <div class="eq">\[ \langle\boldsymbol x^2\rangle = \frac{\hbar}{2m\omega}\,\langle n|\,\boldsymbol a^2 + (\boldsymbol a^\dagger)^2 + \boldsymbol a\boldsymbol a^\dagger + \boldsymbol a^\dagger\boldsymbol a\,|n\rangle . \]</div></li>
+    <li><p>\(\boldsymbol a^2|n\rangle \propto |n-2\rangle\) and \((\boldsymbol a^\dagger)^2|n\rangle \propto |n+2\rangle\) are orthogonal to \(|n\rangle\), so those two terms give zero.</p></li>
+    <li><p>Use \(\boldsymbol a\boldsymbol a^\dagger = \boldsymbol a^\dagger\boldsymbol a + \mathbb I\):</p>
+      <div class="eq">\[ \langle\boldsymbol x^2\rangle = \frac{\hbar}{2m\omega}\,\langle n|\,2\boldsymbol N + \mathbb I\,|n\rangle = \frac{\hbar}{2m\omega}(2n+1) = \frac{\hbar}{m\omega}\Bigl(n + \frac12\Bigr). \]</div></li>
+    <li><p>The same steps for \(\boldsymbol p^2 = -\frac{m\hbar\omega}{2}\bigl(\boldsymbol a^2 + (\boldsymbol a^\dagger)^2 - \boldsymbol a\boldsymbol a^\dagger - \boldsymbol a^\dagger\boldsymbol a\bigr)\) give</p>
+      <div class="eq">\[ \langle\boldsymbol p^2\rangle = \frac{m\hbar\omega}{2}\,\langle n|\,2\boldsymbol N + \mathbb I\,|n\rangle = m\hbar\omega\Bigl(n + \frac12\Bigr). \]</div></li>
+  </ol>
+  <p>Since the averages are zero, these are also the <a href="glossary.html#variance">variances</a> (\(\Delta\boldsymbol x \equiv \boldsymbol x - \langle\boldsymbol x\rangle\)):</p>
+  <div class="result"><span class="eq-label">Key result</span>\[ \begin{gathered} \langle(\Delta\boldsymbol x)^2\rangle = \frac{\hbar}{m\omega}\Bigl(n+\frac12\Bigr), \qquad \langle(\Delta\boldsymbol p)^2\rangle = m\hbar\omega\Bigl(n+\frac12\Bigr), \\ \langle(\Delta\boldsymbol x)^2\rangle\langle(\Delta\boldsymbol p)^2\rangle = \hbar^2\Bigl(n+\frac12\Bigr)^2 \end{gathered} \]</div>
+  <p>The <a href="glossary.html#uncertainty-relation">uncertainty</a> product is smallest for \(n = 0\), where it equals \(\hbar^2/4\), exactly the Heisenberg limit \(\langle(\Delta\boldsymbol x)^2\rangle\langle(\Delta\boldsymbol p)^2\rangle \ge \hbar^2/4\). So the ground state is a <strong>minimum-uncertainty state</strong>. In numbers: \(\Delta x\,\Delta p = \frac12\hbar, \frac32\hbar, \frac52\hbar, \dots\) for \(n = 0, 1, 2, \dots\)</p>
+  <p>Check: \(\langle\boldsymbol p^2/2m\rangle = \frac12\hbar\omega(n+\frac12) = \langle\frac12 m\omega^2\boldsymbol x^2\rangle\). Kinetic and potential energy each carry half of \(E_n\), and together they give \(E_n = (n+\frac12)\hbar\omega\). This also explains the zero-point energy: zero energy would need \(\langle\boldsymbol x^2\rangle = \langle\boldsymbol p^2\rangle = 0\), which the uncertainty principle forbids.</p>
+
+  <div class="quiz" data-title="Check yourself">
+    <div class="quiz-q" data-answer="D">
+      <p>In the state \(|2\rangle\), what is \(\Delta x\,\Delta p\) (the product of the standard deviations)?</p>
+      <ol><li>\(\hbar/2\)</li><li>\(\hbar\)</li><li>\(3\hbar/2\)</li><li>\(5\hbar/2\)</li></ol>
+      <div class="why"><p>\(\langle(\Delta x)^2\rangle\langle(\Delta p)^2\rangle = \hbar^2(n+\frac12)^2\), so \(\Delta x\,\Delta p = \hbar(n+\frac12) = \frac52\hbar\) for \(n = 2\). Only the ground state reaches \(\hbar/2\).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. Ground state wave function ============ -->
+<section class="section">
+  <h2 id="gaussian" data-toc="Ground-state wave function">The ground-state wave function</h2>
+  <p>So far we only have kets. To get the <a href="glossary.html#wave-function">wave function</a> \(\psi_0(x) \equiv \langle x|0\rangle\), turn the simple condition \(\boldsymbol a|0\rangle = 0\) into position language. We need two facts from <a href="wave-functions.html">wave functions</a>: \(\langle x|\boldsymbol x = x\langle x|\) and \(\langle x|\boldsymbol p|\alpha\rangle = -i\hbar\frac{\partial}{\partial x}\langle x|\alpha\rangle\), that is \(\boldsymbol p \doteq -i\hbar\,\partial/\partial x\).</p>
+  <ol class="steps">
+    <li><p>Project \(\boldsymbol a|0\rangle = 0\) onto \(\langle x|\):</p>
+      <div class="eq">\[ \begin{gathered} \langle x|\boldsymbol a|0\rangle = \sqrt{\frac{m\omega}{2\hbar}}\,\langle x|\Bigl(\boldsymbol x + \frac{i\boldsymbol p}{m\omega}\Bigr)|0\rangle \\ = \sqrt{\frac{m\omega}{2\hbar}}\Bigl(x + \frac{i}{m\omega}\Bigl(-i\hbar\frac{\mathrm d}{\mathrm dx}\Bigr)\Bigr)\langle x|0\rangle = 0 . \end{gathered} \]</div></li>
+    <li><p>Since \(\frac{i}{m\omega}(-i\hbar) = \frac{\hbar}{m\omega}\), we get a first-order differential equation:</p>
+      <div class="eq">\[ \Bigl(x + \frac{\hbar}{m\omega}\frac{\mathrm d}{\mathrm dx}\Bigr)\psi_0(x) = 0 . \]</div></li>
+    <li><p>Introduce the oscillator's natural length \(x_0 \equiv \sqrt{\hbar/m\omega}\), so \(\frac{\hbar}{m\omega} = x_0^2\), and separate the variables:</p>
+      <div class="eq">\[ \begin{gathered} x_0^2\,\frac{\mathrm d\psi_0}{\mathrm dx} = -x\,\psi_0 \\ \Longrightarrow\quad \int\frac{\mathrm d\psi_0}{\psi_0} = -\int\frac{x}{x_0^2}\,\mathrm dx \\ \Longrightarrow\quad C + \ln\psi_0(x) = -\frac{x^2}{2x_0^2}. \end{gathered} \]</div></li>
+    <li><p>Take the exponential: \(\psi_0(x) = A\,e^{-x^2/2x_0^2}\) with \(A = e^{-C}\).</p></li>
+    <li><p><a href="glossary.html#normalised">Normalise</a>, using \(\int_{-\infty}^{\infty} e^{-x^2/x_0^2}\,\mathrm dx = \sqrt\pi\,x_0\):</p>
+      <div class="eq">\[ \begin{gathered} \int_{-\infty}^{\infty}|\psi_0|^2\,\mathrm dx = A^2\sqrt\pi\,x_0 = 1 \\ \Longrightarrow\quad A = \frac{1}{\pi^{1/4}\sqrt{x_0}} \quad(\text{chosen real and positive}). \end{gathered} \]</div></li>
+  </ol>
+  <div class="result"><span class="eq-label">Key result: the ground state is a Gaussian</span>\[ \psi_0(x) = \langle x|0\rangle = \frac{1}{\pi^{1/4}\sqrt{x_0}}\exp\Bigl[-\frac12\Bigl(\frac{x}{x_0}\Bigr)^2\Bigr], \qquad x_0 = \sqrt{\frac{\hbar}{m\omega}} \]</div>
+  <p>Because the equation is first order, its solution is unique up to the constant \(A\). So the ground state is non-degenerate: there is only one.</p>
+
+  <figure class="figure">
+    <svg class="fig" viewBox="0 0 520 240" role="img" aria-label="Parabola potential with the ground-state energy line at one half h-bar omega; the Gaussian probability density sits on that line and leaks a little past the turning points at plus and minus x0">
+      <rect class="fill-soft" x="40" y="15" width="153.3" height="185"/>
+      <rect class="fill-soft" x="346.7" y="15" width="153.3" height="185"/>
+      <path class="stroke" fill="none" stroke-width="1.6" d="M109.0 14.6 L116.7 31.8 L124.3 48.2 L132.0 63.8 L139.7 78.5 L147.3 92.4 L155.0 105.4 L162.7 117.6 L170.3 128.9 L178.0 139.5 L185.7 149.1 L193.3 158.0 L201.0 165.9 L208.7 173.1 L216.3 179.4 L224.0 184.9 L231.7 189.5 L239.3 193.3 L247.0 196.2 L254.7 198.3 L262.3 199.6 L270.0 200.0 L277.7 199.6 L285.3 198.3 L293.0 196.2 L300.7 193.3 L308.3 189.5 L316.0 184.9 L323.7 179.4 L331.3 173.1 L339.0 165.9 L346.7 158.0 L354.3 149.1 L362.0 139.5 L369.7 128.9 L377.3 117.6 L385.0 105.4 L392.7 92.4 L400.3 78.5 L408.0 63.8 L415.7 48.2 L423.3 31.8 L431.0 14.6"/>
+      <path class="stroke" fill="none" stroke-width="1" d="M40 200 H500"/>
+      <path class="dash stroke" fill="none" stroke-width="1" d="M40 158 H500"/>
+      <path class="fill-accent" opacity="0.25" d="M40 158 L66.8 157.9 L82.2 157.8 L97.5 157.6 L112.8 157.2 L128.2 156.3 L143.5 154.5 L155.0 152.5 L166.5 149.5 L178.0 145.6 L189.5 140.6 L201.0 134.7 L212.5 128.2 L224.0 121.5 L235.5 115.3 L247.0 110.3 L258.5 106.9 L270.0 105.8 L281.5 106.9 L293.0 110.3 L304.5 115.3 L316.0 121.5 L327.5 128.2 L339.0 134.7 L350.5 140.6 L362.0 145.6 L373.5 149.5 L385.0 152.5 L396.5 154.5 L411.8 156.3 L427.2 157.2 L442.5 157.6 L457.8 157.8 L473.2 157.9 L500 158 Z"/>
+      <path class="accent" fill="none" stroke-width="2.4" d="M40 158 L66.8 157.9 L82.2 157.8 L97.5 157.6 L112.8 157.2 L128.2 156.3 L143.5 154.5 L155.0 152.5 L166.5 149.5 L178.0 145.6 L189.5 140.6 L201.0 134.7 L212.5 128.2 L224.0 121.5 L235.5 115.3 L247.0 110.3 L258.5 106.9 L270.0 105.8 L281.5 106.9 L293.0 110.3 L304.5 115.3 L316.0 121.5 L327.5 128.2 L339.0 134.7 L350.5 140.6 L362.0 145.6 L373.5 149.5 L385.0 152.5 L396.5 154.5 L411.8 156.3 L427.2 157.2 L442.5 157.6 L457.8 157.8 L473.2 157.9 L500 158"/>
+      <path class="accent2 dash" fill="none" stroke-width="1.5" d="M193.3 15 V200 M346.7 15 V200"/>
+      <text x="178" y="216">−x₀</text><text x="338" y="216">+x₀</text><text x="265" y="216">0</text>
+      <text x="44" y="150">E₀ = ½ħω</text>
+      <text x="282" y="98">|ψ₀(x)|²</text>
+      <text x="44" y="232" class="muted">forbidden region</text><text x="400" y="232" class="muted">forbidden region</text>
+      <text x="436" y="40" class="muted">V(x)</text>
+    </svg>
+    <figcaption>The ground state. The energy \(E_0 = \frac12\hbar\omega\) meets the parabola at the classical turning points \(x = \pm x_0\). The bell curve \(|\psi_0|^2\) spills a little into the shaded regions, where a classical particle with this energy could never be.</figcaption>
+  </figure>
+
+  <h3>Numbers to remember</h3>
+  <ul>
+    <li><strong>Widths:</strong> \(\Delta x = x_0/\sqrt2\) and \(\Delta p = \hbar/(\sqrt2\,x_0)\), so \(\Delta x\,\Delta p = \hbar/2\).</li>
+    <li><strong>Turning points:</strong> \(\frac12 m\omega^2x^2 = \frac12\hbar\omega\) gives \(x = \pm x_0\). The chance of finding the particle beyond them is \(\operatorname{erfc}(1) \approx 0.157\), about 16%, for every oscillator.</li>
+    <li><strong>Size:</strong> \(x_0 \propto 1/\sqrt{m\omega}\), so heavier or stiffer oscillators have narrower ground states. For an electron with \(\hbar\omega = 1\) eV, \(x_0 = \hbar c/\sqrt{mc^2\,\hbar\omega} = 197.3\ \text{eV nm}/\sqrt{0.511\times10^6\ \text{eV}\cdot 1\ \text{eV}} \approx 0.28\) nm, about the size of an atom.</li>
+  </ul>
+  <div class="plain"><p><strong>In short.</strong> One line of algebra, \(\boldsymbol a|0\rangle = 0\), becomes a first-order equation whose answer is the smallest possible Gaussian. Its width is set by \(x_0 = \sqrt{\hbar/m\omega}\).</p></div>
+</section>
+
+<!-- ============ 10. Excited states ============ -->
+<section class="section">
+  <h2 id="excited" data-toc="Excited-state wave functions">Excited states: Hermite wave functions</h2>
+  <p>Every excited state is \(|n\rangle = (\boldsymbol a^\dagger)^n|0\rangle/\sqrt{n!}\). So we only need to know what \(\boldsymbol a^\dagger\) does to a wave function, and apply it \(n\) times to the Gaussian.</p>
+
+  <h3>\(\boldsymbol a^\dagger\) as a differential operator</h3>
+  <p>The first excited state, \(\psi_1(x) \equiv \langle x|1\rangle = \langle x|\boldsymbol a^\dagger|0\rangle\). Insert the definition of \(\boldsymbol a^\dagger\), use \(\boldsymbol p \doteq -i\hbar\,\mathrm d/\mathrm dx\), and note \(\sqrt{m\omega/2\hbar} = 1/(\sqrt2\,x_0)\):</p>
+  <div class="eq">\[ \psi_1(x) = \sqrt{\frac{m\omega}{2\hbar}}\,\langle x|\Bigl(\boldsymbol x - \frac{i\boldsymbol p}{m\omega}\Bigr)|0\rangle = \frac{1}{\sqrt2\,x_0}\Bigl(x - x_0^2\frac{\mathrm d}{\mathrm dx}\Bigr)\psi_0(x) . \]</div>
+  <p>(The bracket comes from \(x - \frac{i}{m\omega}\bigl(-i\hbar\frac{\mathrm d}{\mathrm dx}\bigr) = x - \frac{\hbar}{m\omega}\frac{\mathrm d}{\mathrm dx}\).) So in position space, \(\boldsymbol a^\dagger\) acts as \(\frac{1}{\sqrt2\,x_0}\bigl(x - x_0^2\frac{\mathrm d}{\mathrm dx}\bigr)\). Do the derivative: \(\bigl(x - x_0^2\frac{\mathrm d}{\mathrm dx}\bigr)e^{-x^2/2x_0^2} = x\,e^{-x^2/2x_0^2} + x\,e^{-x^2/2x_0^2} = 2x\,e^{-x^2/2x_0^2}\), so</p>
+  <div class="eq">\[ \psi_1(x) = \sqrt2\,\frac{x}{x_0}\,\psi_0(x) . \]</div>
+  <p>For the second excited state, write \((\boldsymbol a^\dagger)^2 = \boldsymbol a^\dagger\boldsymbol a^\dagger\): turn the left \(\boldsymbol a^\dagger\) into the differential operator acting on \(\langle x|\boldsymbol a^\dagger|0\rangle = \psi_1(x)\), and use the same steps again:</p>
+  <div class="eq">\[ \begin{aligned} \psi_2(x) = \frac{1}{\sqrt2}\langle x|(\boldsymbol a^\dagger)^2|0\rangle &= \frac{1}{\sqrt2}\,\frac{1}{\sqrt2\,x_0}\Bigl(x - x_0^2\frac{\mathrm d}{\mathrm dx}\Bigr)\langle x|\boldsymbol a^\dagger|0\rangle \\ &= \frac{1}{\sqrt{2!}}\Bigl(\frac{1}{\sqrt2\,x_0}\Bigr)^2\Bigl(x - x_0^2\frac{\mathrm d}{\mathrm dx}\Bigr)^2\psi_0(x) \\ &= \frac{1}{\sqrt2}\Bigl(2\frac{x^2}{x_0^2} - 1\Bigr)\psi_0(x). \end{aligned} \]</div>
+
+  <h3>The general formula</h3>
+  <p>Collect the factors: \(\frac{1}{\sqrt{n!}}\bigl(\frac{1}{\sqrt2\,x_0}\bigr)^n = \frac{1}{\sqrt{2^n n!}\,x_0^n}\), times the prefactor \(\frac{1}{\pi^{1/4}x_0^{1/2}} = \bigl(\frac{m\omega}{\pi\hbar}\bigr)^{1/4}\) of \(\psi_0\):</p>
+  <div class="eq">\[ \begin{aligned} \psi_n(x) = \langle x|n\rangle &= \frac{1}{\pi^{1/4}\sqrt{2^n n!}}\,\frac{1}{x_0^{\,n+\frac12}}\Bigl(x - x_0^2\frac{\mathrm d}{\mathrm dx}\Bigr)^n\exp\Bigl[-\frac12\Bigl(\frac{x}{x_0}\Bigr)^2\Bigr] \\ &= \Bigl(\frac{m\omega}{\pi\hbar}\Bigr)^{1/4}\frac{1}{\sqrt{2^n n!}}\,\frac{1}{x_0^{\,n}}\Bigl(x - x_0^2\frac{\mathrm d}{\mathrm dx}\Bigr)^n\exp\Bigl[-\frac12\Bigl(\frac{x}{x_0}\Bigr)^2\Bigr]. \end{aligned} \]</div>
+  <p>With the dimensionless position \(z = x/x_0\), the bracket becomes \(x - x_0^2\frac{\mathrm d}{\mathrm dx} = x_0\bigl(z - \frac{\mathrm d}{\mathrm dz}\bigr)\), and applying \(\bigl(z - \frac{\mathrm d}{\mathrm dz}\bigr)^n\) to \(e^{-z^2/2}\) gives a polynomial times the same Gaussian: \(\bigl(z - \frac{\mathrm d}{\mathrm dz}\bigr)^n e^{-z^2/2} = H_n(z)\,e^{-z^2/2}\). The polynomials \(H_n\) are the <a href="glossary.html#hermite-polynomial">Hermite polynomials</a>:</p>
+  <div class="eq">\[ \begin{gathered} H_n(z) \equiv (-1)^n e^{z^2}\frac{\mathrm d^n}{\mathrm dz^n}\bigl(e^{-z^2}\bigr), \\ H_0 = 1,\quad H_1 = 2z,\quad H_2 = 4z^2 - 2, \\\quad H_3 = 8z^3 - 12z,\quad H_4 = 16z^4 - 48z^2 + 12 . \end{gathered} \]</div>
+  <div class="result"><span class="eq-label">Key result: all oscillator wave functions</span>\[ \psi_n(x) = \Bigl(\frac{m\omega}{\pi\hbar}\Bigr)^{1/4}\frac{1}{\sqrt{2^n n!}}\,\exp\Bigl[-\frac12\Bigl(\frac{x}{x_0}\Bigr)^2\Bigr]\,H_n\Bigl(\frac{x}{x_0}\Bigr) \]</div>
+  <details class="more"><summary>Show why the bracket produces Hermite polynomials</summary><div>
+    <p>Suppose the result after \(n\) steps is \(e^{-z^2/2}f(z)\). One more step gives</p>
+    <div class="eq">\[ \begin{aligned} \Bigl(z - \frac{\mathrm d}{\mathrm dz}\Bigr)\bigl[e^{-z^2/2}f(z)\bigr] &= z\,e^{-z^2/2}f + z\,e^{-z^2/2}f - e^{-z^2/2}f' \\ &= e^{-z^2/2}\bigl[2zf - f'\bigr]. \end{aligned} \]</div>
+    <p>Starting from \(f = H_0 = 1\), the polynomial is updated by \(f \to 2zf - f'\). This is exactly the Hermite rule \(H_{n+1}(z) = 2zH_n(z) - H_n'(z)\) (equivalently \(H_{n+1} = 2zH_n - 2nH_{n-1}\)). For example \(H_1 = 2z\), \(H_2 = 2z\cdot2z - 2 = 4z^2 - 2\). Check with \(n = 2\): \(\frac{1}{\sqrt8}(4z^2 - 2) = \frac{1}{\sqrt2}(2z^2 - 1)\), matching \(\psi_2\) above.</p>
+  </div></details>
+
+  <h3>What the wave functions look like</h3>
+  <ul>
+    <li><strong>Nodes:</strong> \(\psi_n\) crosses zero exactly \(n\) times.</li>
+    <li><strong><a href="glossary.html#parity">Parity</a>:</strong> \(\psi_n(-x) = (-1)^n\psi_n(x)\): even for even \(n\), odd for odd \(n\).</li>
+    <li><strong>Turning points:</strong> \(E_n = \frac12 m\omega^2x^2\) gives \(x = \pm x_0\sqrt{2n+1}\). The wave spreads wider as \(n\) grows, matching \(\langle\boldsymbol x^2\rangle \propto n + \frac12\).</li>
+  </ul>
+
+  <div class="widget">
+    <div class="widget-head"><h3>Wave-function viewer</h3><span>Interactive · \(x\) in units of \(x_0\), \(E\) in units of \(\hbar\omega\)</span></div>
+    <div class="widget-grid">
+      <div>
+        <div class="slider-row"><label for="ho-wf-n">level \(n\)</label><input type="range" id="ho-wf-n" min="0" max="20" step="1" value="0"><output id="ho-wf-n-o">0</output></div>
+        <div class="btn-row"><button type="button" class="btn primary" id="ho-wf-up">Apply a†</button><button type="button" class="btn" id="ho-wf-down">Apply a</button></div>
+        <p class="control-label">Show</p>
+        <div class="seg" id="ho-wf-mode" role="group" aria-label="What to plot">
+          <button type="button" data-m="psi" aria-pressed="true">ψₙ(x)</button><button type="button" data-m="prob" aria-pressed="false">|ψₙ(x)|²</button>
+        </div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="ho-wf-levels" checked> other energy levels</label>
+          <label class="check"><input type="checkbox" id="ho-wf-classical"> classical density (for |ψ|²)</label>
+        </div>
+        <div class="out-label">Hermite polynomial</div>
+        <div class="ho-formula" id="ho-wf-poly"></div>
+        <p class="widget-note" id="ho-wf-note"></p>
+      </div>
+      <div class="widget-out" aria-live="polite">
+        <canvas class="plot ho-wf" id="ho-wf-canvas" aria-label="The oscillator wave function drawn at its energy inside the parabola, with turning points marked"></canvas>
+        <div class="stat-grid">
+          <div class="stat"><span class="out-label">E / ħω</span><b id="ho-wf-e">0.5</b></div>
+          <div class="stat"><span class="out-label">nodes</span><b id="ho-wf-nodes">0</b></div>
+          <div class="stat"><span class="out-label">parity</span><b id="ho-wf-par">even</b></div>
+          <div class="stat"><span class="out-label">turning point / x₀</span><b id="ho-wf-tp">1</b></div>
+          <div class="stat"><span class="out-label">ΔxΔp / ħ</span><b id="ho-wf-unc">0.5</b></div>
+          <div class="stat"><span class="out-label">outside turning points</span><b id="ho-wf-out">15.7%</b></div>
+        </div>
+        <p class="widget-note">Shaded: classically forbidden. Orange dashes: turning points \(\pm\sqrt{2n+1}\). For large \(n\), switch on the classical density and see \(|\psi_n|^2\) wiggle around it. A classical mass spends most of its time near the turning points, because that is where it moves slowest.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11. Where next ============ -->
+<section class="section">
+  <h2 id="next">Where this leads</h2>
+  <ul>
+    <li><strong>Motion.</strong> An energy eigenstate \(|n\rangle\) never moves: \(\langle\boldsymbol x\rangle = 0\) at all times. To see the oscillator swing, we let operators evolve in the <a href="heisenberg-picture.html">Heisenberg picture</a> (one finds \(\boldsymbol a(t) = \boldsymbol a(0)e^{-i\omega t}\)) and build <a href="coherent-states.html">coherent states</a>, the most classical-looking states of the oscillator.</li>
+    <li><strong>Play.</strong> Practise the ladder rules in <a href="oscillator-game.html">Ladder Climber</a>, and commutators like \([\boldsymbol N,\boldsymbol a] = -\boldsymbol a\) in <a href="commute-game.html">Commute or Not?</a>.</li>
+  </ul>
+</section>
+
+<!-- ============ Quiz ============ -->
+<section class="section">
+  <h2 id="quiz">Quiz</h2>
+  <div class="quiz" data-title="The harmonic oscillator">
+    <div class="quiz-q" data-answer="C">
+      <p>With \(\boldsymbol a = \sqrt{\frac{m\omega}{2\hbar}}\bigl(\boldsymbol x + \frac{i\boldsymbol p}{m\omega}\bigr)\), what is \([\boldsymbol a,\boldsymbol a^\dagger]\)?</p>
+      <ol><li>\(0\)</li><li>\(-\mathbb I\)</li><li>\(\mathbb I\)</li><li>\(i\hbar\,\mathbb I\)</li></ol>
+      <div class="why"><p>\([\boldsymbol a,\boldsymbol a^\dagger] = \frac{1}{2\hbar}\bigl(-i[\boldsymbol x,\boldsymbol p] + i[\boldsymbol p,\boldsymbol x]\bigr) = \frac{1}{2\hbar}(\hbar + \hbar)\mathbb I = \mathbb I\). The \(\hbar\) cancels because of the prefactor \(\frac{m\omega}{2\hbar}\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>The SHO Hamiltonian in terms of \(\boldsymbol N = \boldsymbol a^\dagger\boldsymbol a\) is</p>
+      <ol><li>\(\hbar\omega\boldsymbol N\)</li><li>\(\hbar\omega(\boldsymbol N - \frac12\mathbb I)\)</li><li>\(\hbar\omega(\boldsymbol N + \frac12\mathbb I)\)</li><li>\(\frac12\hbar\omega\boldsymbol N^2\)</li></ol>
+      <div class="why"><p>Multiplying out \(\boldsymbol a^\dagger\boldsymbol a\) leaves the cross term \(\frac{i}{2\hbar}[\boldsymbol x,\boldsymbol p] = -\frac12\mathbb I\), so \(\boldsymbol N = \boldsymbol H/\hbar\omega - \frac12\mathbb I\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Why must every eigenvalue \(n\) of \(\boldsymbol N\) satisfy \(n \ge 0\)?</p>
+      <ol><li>Because \(\boldsymbol H\) is defined to be at least \(\frac12\hbar\omega\).</li><li>Because \([\boldsymbol a,\boldsymbol a^\dagger] = \mathbb I\) is positive.</li><li>Because \(n = \langle n|\boldsymbol a^\dagger\boldsymbol a|n\rangle = \|\boldsymbol a|n\rangle\|^2\).</li><li>Because \(\boldsymbol N\) is anti-Hermitian.</li></ol>
+      <div class="why"><p>The eigenvalue equals the squared length of the ket \(\boldsymbol a|n\rangle\), which can never be negative. The same idea (\(\boldsymbol O^\dagger\boldsymbol O + c\)) gave the energy floor. \(\boldsymbol N\) is Hermitian, not anti-Hermitian.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>What is \(\boldsymbol a|0\rangle\)?</p>
+      <ol><li>\(|-1\rangle\)</li><li>\(|0\rangle\)</li><li>\(|1\rangle\)</li><li>the null ket \(0\)</li></ol>
+      <div class="why"><p>\(\|\boldsymbol a|0\rangle\|^2 = \langle 0|\boldsymbol N|0\rangle = 0\), so \(\boldsymbol a|0\rangle\) is the zero vector. There is no state \(|-1\rangle\). The null ket is different from the ground state \(|0\rangle\).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="3.5" data-tol="0.01">
+      <p>What is the energy of the third excited state \(|3\rangle\), in units of \(\hbar\omega\)?</p>
+      <div class="why"><p>\(E_n = (n + \frac12)\hbar\omega\), so \(E_3 = 3.5\,\hbar\omega\). The levels are \(0.5, 1.5, 2.5, 3.5, \dots\), evenly spaced by \(\hbar\omega\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>The commutator \([\boldsymbol N,\boldsymbol a]\) equals</p>
+      <ol><li>\(-\boldsymbol a\)</li><li>\(\boldsymbol a\)</li><li>\(\boldsymbol a^\dagger\)</li><li>\(\mathbb I\)</li></ol>
+      <div class="why"><p>\([\boldsymbol a^\dagger\boldsymbol a,\boldsymbol a] = \boldsymbol a^\dagger[\boldsymbol a,\boldsymbol a] + [\boldsymbol a^\dagger,\boldsymbol a]\boldsymbol a = 0 - \boldsymbol a\). That minus sign is why \(\boldsymbol a\) lowers the eigenvalue of \(\boldsymbol N\) by 1.</p></div>
+    </div>
+    <div class="quiz-q" data-answer="A">
+      <p>Repeated lowering shows that \(n\) must be a whole number. Which statement gives the reason?</p>
+      <ol><li>If \(n\) were not whole, \(\boldsymbol a^k|n\rangle\) would never vanish and would eventually be an eigenket with a negative eigenvalue, which is impossible.</li><li>If \(n\) were not whole, \(\boldsymbol a^\dagger|n\rangle\) could not be normalised.</li><li>A non-integer \(n\) would make \(\boldsymbol H\) non-Hermitian.</li><li>The matrix of \(\boldsymbol a\) only has integer entries.</li></ol>
+      <div class="why"><p>\(\boldsymbol a^k|n\rangle = \sqrt{n(n-1)\cdots(n-k+1)}\,|n-k\rangle\) vanishes only if some factor is zero, which needs a whole number \(n\). Otherwise the descent reaches negative eigenvalues, contradicting \(n \ge 0\). (D is false anyway: the entries are \(\sqrt n\).)</p></div>
+    </div>
+    <div class="quiz-q" data-answer="C">
+      <p>Write \(|3\rangle\) in terms of the ground state.</p>
+      <ol><li>\((\boldsymbol a^\dagger)^3|0\rangle\)</li><li>\(\frac13(\boldsymbol a^\dagger)^3|0\rangle\)</li><li>\(\frac{1}{\sqrt6}(\boldsymbol a^\dagger)^3|0\rangle\)</li><li>\(\frac16(\boldsymbol a^\dagger)^3|0\rangle\)</li></ol>
+      <div class="why"><p>\(|n\rangle = (\boldsymbol a^\dagger)^n|0\rangle/\sqrt{n!}\) and \(\sqrt{3!} = \sqrt6\). Equivalently \((\boldsymbol a^\dagger)^3|0\rangle = \sqrt1\sqrt2\sqrt3\,|3\rangle\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="D">
+      <p>What is \(\langle 2|\boldsymbol x|3\rangle\)?</p>
+      <ol><li>\(\sqrt{\frac{\hbar}{2m\omega}}\,\sqrt2\)</li><li>\(0\)</li><li>\(\sqrt{\frac{\hbar}{2m\omega}}\cdot 3\)</li><li>\(\sqrt{\frac{\hbar}{2m\omega}}\,\sqrt3\)</li></ol>
+      <div class="why"><p>\(\boldsymbol x = \sqrt{\frac{\hbar}{2m\omega}}(\boldsymbol a + \boldsymbol a^\dagger)\). Only \(\boldsymbol a\) takes \(|3\rangle\) to \(|2\rangle\), with factor \(\sqrt3\) (the larger label).</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="1.5" data-tol="0.01">
+      <p>In the state \(|1\rangle\), \(\langle\boldsymbol x^2\rangle\) equals how many times \(\hbar/m\omega\)?</p>
+      <div class="why"><p>\(\langle\boldsymbol x^2\rangle = \frac{\hbar}{m\omega}(n + \frac12)\), so for \(n = 1\) it is \(1.5\,\frac{\hbar}{m\omega} = \frac{3\hbar}{2m\omega}\).</p></div>
+    </div>
+    <div class="quiz-q" data-answer="B">
+      <p>Projecting \(\boldsymbol a|0\rangle = 0\) onto \(\langle x|\) gives which equation for \(\psi_0\)?</p>
+      <ol><li>\(\bigl(x - \frac{\hbar}{m\omega}\frac{\mathrm d}{\mathrm dx}\bigr)\psi_0 = 0\)</li><li>\(\bigl(x + \frac{\hbar}{m\omega}\frac{\mathrm d}{\mathrm dx}\bigr)\psi_0 = 0\)</li><li>\(\bigl(x + \frac{m\omega}{\hbar}\frac{\mathrm d}{\mathrm dx}\bigr)\psi_0 = 0\)</li><li>\(\frac{\mathrm d^2\psi_0}{\mathrm dx^2} + x^2\psi_0 = 0\)</li></ol>
+      <div class="why"><p>With \(\boldsymbol p \doteq -i\hbar\,\mathrm d/\mathrm dx\), \(x + \frac{i}{m\omega}(-i\hbar)\frac{\mathrm d}{\mathrm dx} = x + \frac{\hbar}{m\omega}\frac{\mathrm d}{\mathrm dx}\). Its solution is the Gaussian \(e^{-x^2/2x_0^2}\). Option A is \(\boldsymbol a^\dagger\) in position space, used for excited states.</p></div>
+    </div>
+    <div class="quiz-q" data-type="number" data-answer="0.5" data-tol="0.01">
+      <p>The mass is made 4 times larger, with \(\omega\) unchanged. By what factor does the ground-state width \(x_0\) change? (Give the number new/old.)</p>
+      <div class="why"><p>\(x_0 = \sqrt{\hbar/m\omega} \propto m^{-1/2}\). Four times the mass gives \(1/\sqrt4 = 0.5\): the ground state becomes half as wide.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Summary ============ -->
+<section class="section">
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>\(\boldsymbol H = \frac{\boldsymbol p^2}{2m} + \frac12 m\omega^2\boldsymbol x^2\) describes small oscillations at the bottom of any potential well, with \(\omega = \sqrt{k/m}\).</li>
+    <li>Writing \(\boldsymbol H = \boldsymbol O^\dagger\boldsymbol O + \frac{\hbar\omega}{2}\mathbb I\) proves \(\langle\boldsymbol H\rangle \ge \frac12\hbar\omega\).</li>
+    <li>\(\boldsymbol a = \sqrt{\frac{m\omega}{2\hbar}}(\boldsymbol x + \frac{i\boldsymbol p}{m\omega})\), \([\boldsymbol a,\boldsymbol a^\dagger] = \mathbb I\), \(\boldsymbol N = \boldsymbol a^\dagger\boldsymbol a\), \(\boldsymbol H = \hbar\omega(\boldsymbol N + \frac12\mathbb I)\).</li>
+    <li>\([\boldsymbol N,\boldsymbol a] = -\boldsymbol a\), \([\boldsymbol N,\boldsymbol a^\dagger] = \boldsymbol a^\dagger\); \(\boldsymbol a|n\rangle = \sqrt n\,|n-1\rangle\), \(\boldsymbol a^\dagger|n\rangle = \sqrt{n+1}\,|n+1\rangle\).</li>
+    <li>\(n = 0, 1, 2, \dots\) and \(E_n = (n+\frac12)\hbar\omega\): equally spaced, with zero-point energy \(E_0 = \frac12\hbar\omega\) and \(\boldsymbol a|0\rangle = 0\) (the null ket).</li>
+    <li>\(|n\rangle = (\boldsymbol a^\dagger)^n|0\rangle/\sqrt{n!}\).</li>
+    <li>\(\boldsymbol x = \sqrt{\frac{\hbar}{2m\omega}}(\boldsymbol a + \boldsymbol a^\dagger)\) and \(\boldsymbol p = i\sqrt{\frac{m\hbar\omega}{2}}(\boldsymbol a^\dagger - \boldsymbol a)\) only connect \(n \leftrightarrow n\pm1\); they are not diagonal.</li>
+    <li>In \(|n\rangle\): \(\langle\boldsymbol x\rangle = \langle\boldsymbol p\rangle = 0\), \(\langle\boldsymbol x^2\rangle = \frac{\hbar}{m\omega}(n+\frac12)\), \(\langle\boldsymbol p^2\rangle = m\hbar\omega(n+\frac12)\), \(\Delta x\,\Delta p = \hbar(n+\frac12)\).</li>
+    <li>\(\psi_0(x) = \pi^{-1/4}x_0^{-1/2}e^{-x^2/2x_0^2}\) with \(x_0 = \sqrt{\hbar/m\omega}\), a minimum-uncertainty Gaussian.</li>
+    <li>\(\psi_n(x) = \bigl(\frac{m\omega}{\pi\hbar}\bigr)^{1/4}\frac{1}{\sqrt{2^n n!}}e^{-x^2/2x_0^2}H_n(x/x_0)\): \(n\) nodes, parity \((-1)^n\), turning points \(\pm x_0\sqrt{2n+1}\).</li>
+  </ul>
+</section>
+
+<nav class="next-prev" aria-label="Next and previous pages" data-auto></nav>
+<footer class="footer"><span>Quantum Wiki · quantum ideas in plain words</span><a href="#">Back to top ↑</a></footer>
+</main>
+
+<aside class="toc" id="toc" aria-label="On this page"></aside>
+</div>
+<footer class="course-license-footer"><span>Original educational content</span><div class="course-license-links"><a class="course-license-badge" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><a href="/quantum-wiki/license.html">Scope and third-party exceptions ↗</a></div><a href="#">Back to top ↑</a></footer></body>
+</html>
